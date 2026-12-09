@@ -27,6 +27,8 @@ esp_err_t AudioOut_EnsureBuffer(void);
 size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms);
 
 // Drops everything queued (used on stop / track skip).
+// True once the audio buffer exists (see AudioOut_EnsureBuffer).
+bool AudioOut_IsReady(void);
 void AudioOut_Flush(void);
 
 // Consumer side (Bluetooth stack task). Always fills Bytes; pads with silence

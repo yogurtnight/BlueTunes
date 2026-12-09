@@ -82,6 +82,11 @@ size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms
     return Sent;
 }
 
+bool AudioOut_IsReady(void)
+{
+    return Ring != NULL;
+}
+
 void AudioOut_Flush(void)
 {
     if (Ring == NULL) return;

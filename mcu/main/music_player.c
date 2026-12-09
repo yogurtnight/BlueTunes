@@ -436,6 +436,7 @@ static bool WriteOut(const int16_t *pSamples, size_t Frames)
         if (SkipPending() || PausePending()) return false;
         if (OutputReady != NULL && !OutputReady()) return false;
         const size_t Sent = AudioOut_Write((const int16_t *)pBytes, Left, kWriteTimeout_ms);
+        if (Sent == 0 && !AudioOut_IsReady()) return false;    // no buffer: don't spin
         pBytes += Sent;
         Left -= Sent;
     }
@@ -559,6 +560,7 @@ static void PlayerMain(void *pArg)
     Buffers_t *pB = NULL;
     sdmmc_card_t *pCard = NULL;
     bool Mounted = false;
+    bool Ready = false;     // card, decoder and audio buffer all in place
 
     // Mount the card first: its driver makes many small allocations, some of
     // which must be DMA-capable, and it needs them before the decoder's big
@@ -587,6 +589,7 @@ static void PlayerMain(void *pArg)
         UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
         goto Exit;
     }
+    Ready = true;
     printf("MUSIC buffers ready: free=%u largest=%u\n",
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
@@ -678,7 +681,7 @@ Exit:
     // then PlayIndex starts a fresh task).
     xSemaphoreTake(Lock, portMAX_DELAY);
     portENTER_CRITICAL(&CmdLock);
-    const bool Restart = pB != NULL && Mounted && (PendingCmd & kCmd_Load) != 0;
+    const bool Restart = Ready && (PendingCmd & kCmd_Load) != 0;
     portEXIT_CRITICAL(&CmdLock);
     if (!Restart)
     {
