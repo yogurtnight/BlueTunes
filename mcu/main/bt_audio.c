@@ -52,10 +52,11 @@ enum {
     // deciding whether the headphones left us or just went out of range.
     kLeaveDecision_ms = 2000,
 
-    // Paging (calling the headphones) timeout, units of 0.625 ms. Default is
-    // 5.12 s; AirPods answer well within this, and shorter means less radio
-    // time per attempt.
-    kPageTimeout = 0x1400,      // 3.2 s
+    // Paging (calling the headphones) timeout, units of 0.625 ms. AirPods
+    // that are busy with another device answer slowly, so automatic attempts
+    // use the standard 5.12 s and a CONNECT you pressed waits 10.24 s.
+    kPageTimeoutAuto = 0x2000,
+    kPageTimeoutManual = 0x4000,
     kDisconnectWait_ms = 1500,
 
     kTaskStack = 3584,
@@ -135,6 +136,7 @@ static TickType_t LastActivity;
 static TickType_t LastDemand;
 static TickType_t NextReconnect;
 static int ReconnectsLeft;
+static TickType_t ConnectStartedAt;
 static uint32_t ReconnectGap_ms = kReconnectInterval_ms;
 static bool LeavePending;       // headphones disconnected on their side; reason not settled yet
 static TickType_t LeftAt;
@@ -562,8 +564,6 @@ static esp_err_t StackUp(void)
     esp_bt_pin_code_t Pin = {0};
     esp_bt_gap_set_pin(ESP_BT_PIN_TYPE_VARIABLE, 0, Pin);
 
-    esp_bt_gap_set_page_timeout(kPageTimeout);
-
     // Connectable but invisible: headphones that already know us (paired)
     // can connect on their own, which AirPods do when taken out of the case
     // if the Chromatic was the last device they used. Unpaired devices can't
@@ -609,6 +609,8 @@ static void StartConnect(const uint8_t *pAddr)
     printf("BT connecting to %02X:%02X:%02X (%s)\n", pAddr[3], pAddr[4], pAddr[5],
            PendingPairIndex >= 0 ? "pairing" : AutoConnecting ? "auto" : "manual");
     memcpy(PeerAddr, pAddr, sizeof(esp_bd_addr_t));
+    esp_bt_gap_set_page_timeout(AutoConnecting ? kPageTimeoutAuto : kPageTimeoutManual);
+    ConnectStartedAt = xTaskGetTickCount();
     SetLink(kBtLink_Connecting);
     LastActivity = xTaskGetTickCount();
     if (esp_a2d_source_connect(PeerAddr) != ESP_OK)
@@ -854,6 +856,8 @@ static void HandleMessage(const Msg_t *pMsg)
             portEXIT_CRITICAL(&StateLock);
             if (Previous == kBtLink_Connecting)
             {
+                printf("BT connect failed after %u ms\n",
+                       (unsigned)((xTaskGetTickCount() - ConnectStartedAt) * portTICK_PERIOD_MS));
                 SetMessage(PendingPairIndex >= 0 ? "COULD NOT PAIR" :
                            AutoConnecting ? "WAITING FOR HEADPHONES" : "HEADPHONES NOT FOUND");
                 if (PendingPairIndex >= 0)
