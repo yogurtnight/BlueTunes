@@ -137,7 +137,7 @@ Put a few MP3s in a folder called `MUSIC` at the top of the SD card (subfolders 
 
 ## Known limits / things to tune
 
-- **RAM is tight.** Turning on Bluetooth in the build reserves some RAM for the radio even while it's off (the BLE part is given back at boot). The player needs ~50 KB while playing. If something runs out, the knobs are: `kBufferBytes` in `audio_out.c` (24 KB), `kInBufBytes` in `music_player.c`, and `CONFIG_BTDM_CTRL_BR_EDR_MAX_ACL_CONN` (already 1).
+- **RAM is tight.** The screen buffer and LVGL memory were moved from static RAM to the heap so the Bluetooth reservation fits. Turning on Bluetooth in the build reserves some RAM for the radio even while it's off (the BLE part is given back at boot). The player needs ~50 KB while playing. If something runs out, the knobs are: `kBufferBytes` in `audio_out.c` (24 KB), `kInBufBytes` in `music_player.c`, and `CONFIG_BTDM_CTRL_BR_EDR_MAX_ACL_CONN` (already 1).
 - **Bluetooth lag** is ~150–250 ms. That's fine for music, but noticeable for game audio in Part 2.
 - Only one pair of headphones is remembered.
 - The menu font is ASCII-only; other characters show as `?`.

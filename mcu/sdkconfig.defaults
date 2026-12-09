@@ -23,7 +23,6 @@ CONFIG_BT_ENABLED=y
 CONFIG_BT_BLUEDROID_ENABLED=y
 CONFIG_BT_CLASSIC_ENABLED=y
 CONFIG_BT_A2DP_ENABLE=y
-CONFIG_BT_SSP_ENABLED=y
 # Classic Bluetooth only: no BLE in the host or the controller.
 CONFIG_BT_BLE_ENABLED=n
 CONFIG_BTDM_CTRL_MODE_BR_EDR_ONLY=y
@@ -39,3 +38,12 @@ CONFIG_BTDM_CTRL_MODEM_SLEEP=y
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
 CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+
+# --- Audio mod: static RAM ---------------------------------------------------
+# Enabling Bluetooth reserves ~56 KB of the ESP32's ~160 KB static-RAM area for
+# the radio controller, so move other big fixed allocations to the heap:
+# LVGL allocates from the normal heap instead of a fixed 32 KB pool...
+CONFIG_LV_MEM_CUSTOM=y
+# ...and the Bluetooth host allocates its tables when Bluetooth is turned on
+# instead of reserving them permanently.
+CONFIG_BT_BLE_DYNAMIC_ENV_MEMORY=y

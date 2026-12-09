@@ -1,3 +1,4 @@
+#include <assert.h>
 #include <stdio.h>
 
 #include "driver/gpio.h"
@@ -5,6 +6,7 @@
 #include "driver/uart.h"
 #include "esp_console.h"
 #include "esp_err.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "esp_vfs.h"
@@ -125,7 +127,10 @@ static void lvglTimerTask(void* param)
     }
 }
 
-static DMA_ATTR lv_color_t buffy[160*144];
+// LVGL draw buffer (46 KB). Allocated from the heap at boot instead of being a
+// static array: the ESP32 only allows ~160 KB of static RAM, and enabling
+// Bluetooth reserves part of it for the radio controller.
+static lv_color_t *buffy;
 
 static void send_lines(spi_device_handle_t spi, int ypos, uint16_t *linedata)
 {
@@ -254,6 +259,11 @@ static esp_console_dev_uart_config_t ReplHWConfig = ESP_CONSOLE_DEV_UART_CONFIG_
 
 void app_main(void)
 {
+    // Grab the display buffer first, while the heap is still unfragmented.
+    // MALLOC_CAP_DMA keeps it in internal RAM that the SPI DMA can read.
+    buffy = heap_caps_malloc(sizeof(lv_color_t) * 160 * 144, MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+    assert(buffy != NULL);
+
     persist_storage_init();
     Mutex_Init();
     ESP_ERROR_CHECK(CartLink_Init());
@@ -333,7 +343,7 @@ void app_main(void)
     lv_init();
     // alloc draw buffers used by LVGL
     // it's recommended to choose the size of the draw buffer(s) to be at least 1/10 screen sized
-    lv_color_t *buf1 = (lv_color_t*)&buffy;
+    lv_color_t *buf1 = buffy;
     assert(buf1);
     lv_disp_draw_buf_init(&disp_buf, buf1, NULL, kOSD_NumPixels);
 
