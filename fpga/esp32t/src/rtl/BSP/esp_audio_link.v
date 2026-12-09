@@ -17,7 +17,8 @@
 //
 // Music from the ESP32 is stepped up to the codec rate with linear
 // interpolation (three steps per link frame). Game audio sent to the ESP32 is
-// the average of three samples per link frame.
+// the average of three samples per link frame. Both divide by 3 with shifts
+// and adds (x * 341 / 1024) instead of multipliers, to keep the design small.
 //
 // All samples are signed 16-bit.
 //
@@ -85,11 +86,23 @@ module esp_audio_link (
     reg        [31:0] tx_sr;
     reg        [31:0] echo_word;        // last word received (test mode echo)
 
-    // x/3 for the 18-bit sums, rounded to the nearest step:
-    // (x * 5592405 + 2^23) >> 24, where 5592405 = round(2^24 / 3). Three equal
-    // samples give that sample exactly; the result stays in 16-bit range.
-    wire signed [43:0] avg_l_full = acc_l * $signed(25'sd5592405) + 44'sd8388608;
-    wire signed [43:0] avg_r_full = acc_r * $signed(25'sd5592405) + 44'sd8388608;
+    // Divide by 3 without a multiplier: x * 341 / 1024 (= x / 3.0029), built
+    // from four additions and rounded down. One unit per channel, shared:
+    // at sub 0 of slot 0 it averages the game samples, at the other times
+    // it gives a third of the music step (see the interpolation below).
+    function signed [17:0] div3(input signed [17:0] x);
+        reg signed [28:0] e, p;
+        begin
+            e = x;
+            p = (e <<< 8) + (e <<< 6) + (e <<< 4) + (e <<< 2) + e + 29'sd512;
+            div3 = p[27:10];
+        end
+    endfunction
+
+    wire               avg_time = (sub == 3'd0) && (slot == 5'd0);
+    wire signed [17:0] d_l, d_r;            // music step, from below
+    wire signed [17:0] q_l = div3(avg_time ? acc_l : d_l);
+    wire signed [17:0] q_r = div3(avg_time ? acc_r : d_r);
 
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
@@ -104,7 +117,7 @@ module esp_audio_link (
                 else if (test)
                     tx_word <= echo_word;
                 else
-                    tx_word <= {avg_l_full[39:24], avg_r_full[39:24]};
+                    tx_word <= {q_l[15:0], q_r[15:0]};
                 acc_l   <= {{2{game_l[15]}}, game_l};
                 acc_r   <= {{2{game_r[15]}}, game_r};
             end else begin
@@ -157,31 +170,6 @@ module esp_audio_link (
             echo_word <= rx_word;
     end
 
-    // (a - b) / 3 and 2 * (a - b) / 3 for 16-bit signed a, b, rounded to the
-    // nearest step. The results stay within the range between a and b, so
-    // adding them to b can't overflow 16 bits.
-    // Constants are round(2^24 / 3) and round(2^25 / 3); the products are
-    // accurate to well under a hundredth of a step before rounding.
-    function signed [15:0] third_of(input signed [15:0] a, input signed [15:0] b);
-        reg signed [16:0] d;
-        reg signed [42:0] p;
-        begin
-            d = {a[15], a} - {b[15], b};
-            p = d * $signed(26'sd5592405) + 43'sd8388608;
-            third_of = p[39:24];
-        end
-    endfunction
-
-    function signed [15:0] two_thirds_of(input signed [15:0] a, input signed [15:0] b);
-        reg signed [16:0] d;
-        reg signed [42:0] p;
-        begin
-            d = {a[15], a} - {b[15], b};
-            p = d * $signed(26'sd11184811) + 43'sd8388608;
-            two_thirds_of = p[39:24];
-        end
-    endfunction
-
     // ------------------------------------------------------------------
     // Linear interpolation to the codec rate: three steps per frame, about
     // 64 gClk apart (end of slots 0, 10 and 21).
@@ -195,6 +183,10 @@ module esp_audio_link (
     wire step2 = slot_end && (slot == 5'd21);
 
     reg signed [15:0] cur_l, cur_r;         // sample being interpolated towards
+    assign d_l = {{2{cur_l[15]}}, cur_l} - {{2{base_l[15]}}, base_l};
+    assign d_r = {{2{cur_r[15]}}, cur_r} - {{2{base_r[15]}}, base_r};
+    // base + third and base + 2 * third: the true results lie between base
+    // and cur, so 16-bit wrap-around arithmetic gives them exactly.
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
             base_l  <= 16'sd0;  base_r  <= 16'sd0;
@@ -214,11 +206,11 @@ module esp_audio_link (
             music_r <= cur_r;
         end else if (step1) begin
             // base now holds the previous sample and cur the new one.
-            music_l <= base_l + third_of(cur_l, base_l);
-            music_r <= base_r + third_of(cur_r, base_r);
+            music_l <= base_l + q_l[15:0];
+            music_r <= base_r + q_r[15:0];
         end else if (step2) begin
-            music_l <= base_l + two_thirds_of(cur_l, base_l);
-            music_r <= base_r + two_thirds_of(cur_r, base_r);
+            music_l <= base_l + {q_l[14:0], 1'b0};
+            music_r <= base_r + {q_r[14:0], 1'b0};
         end
     end
 
