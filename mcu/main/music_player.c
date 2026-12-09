@@ -6,6 +6,7 @@
 
 #include "esp_console.h"
 #include "esp_heap_caps.h"
+#include "esp_timer.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
@@ -443,8 +444,26 @@ static bool WriteOut(const int16_t *pSamples, size_t Frames)
     return true;
 }
 
+// Speed check for the log: share of real time spent reading, decoding and
+// waiting for room in the output buffer, per ~3 s of decoded audio.
+typedef struct {
+    int64_t ReadUs, DecodeUs, WaitUs, SlowestReadUs;
+    uint64_t Frames;
+} Speed_t;
+
+static void ReportSpeed(Speed_t *pS, uint32_t Rate)
+{
+    if (Rate == 0 || pS->Frames < 3u * Rate) return;
+    const int64_t AudioUs = (int64_t)(pS->Frames * 1000000u / Rate);
+    printf("MUSIC speed: read=%d%% decode=%d%% waiting=%d%% (slowest read %d ms)\n",
+           (int)(pS->ReadUs * 100 / AudioUs), (int)(pS->DecodeUs * 100 / AudioUs),
+           (int)(pS->WaitUs * 100 / AudioUs), (int)(pS->SlowestReadUs / 1000));
+    memset(pS, 0, sizeof(*pS));
+}
+
 static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 {
+    Speed_t Speed = {0};
     FILE *pFile = fopen(pPath, "rb");
     if (pFile == NULL)
     {
@@ -484,7 +503,11 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
             memmove(pB->In, pB->In + Pos, Avail - Pos);
             Avail -= Pos;
             Pos = 0;
+            const int64_t ReadStart = esp_timer_get_time();
             const size_t Read = fread(pB->In + Avail, 1, kInBufBytes - Avail, pFile);
+            const int64_t ReadUs = esp_timer_get_time() - ReadStart;
+            Speed.ReadUs += ReadUs;
+            if (ReadUs > Speed.SlowestReadUs) Speed.SlowestReadUs = ReadUs;
             if (Read == 0)
             {
                 Eof = true;
@@ -496,7 +519,9 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         if (Pos >= Avail) break;    // finished
 
         mp3dec_frame_info_t Info;
+        const int64_t DecodeStart = esp_timer_get_time();
         const int Samples = mp3dec_decode_frame(pB->pDecoderState, pB->In + Pos, (int)(Avail - Pos), pB->Pcm, &Info);
+        Speed.DecodeUs += esp_timer_get_time() - DecodeStart;
         if (Info.frame_bytes == 0)
         {
             // Not enough data for a frame, or no frame in a full buffer.
@@ -530,10 +555,14 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         {
             const size_t Frames = (size_t)(Samples - Offset) < kSliceFrames ? (size_t)(Samples - Offset) : kSliceFrames;
             const size_t Produced = Resampler_Process(&Resampler, pB->Pcm + Offset * 2, Frames, pB->Out, kOutFrames);
+            const int64_t WaitStart = esp_timer_get_time();
             Interrupted = !WriteOut(pB->Out, Produced);
+            Speed.WaitUs += esp_timer_get_time() - WaitStart;
         }
 
         DecodedFrames += (uint64_t)Samples;
+        Speed.Frames += (uint64_t)Samples;
+        ReportSpeed(&Speed, Rate);
         const uint32_t Seconds = (uint32_t)(DecodedFrames / Rate);
         if (Seconds != ShownSeconds)
         {

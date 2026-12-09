@@ -13,7 +13,7 @@ static const char *TAG = "AudioOut";
 enum {
     // ~46 ms at 44.1 kHz stereo. Small because RAM is very tight with
     // Bluetooth on; raise it if music stutters and FREE RAM allows.
-    kBufferBytes = 6 * 1024,           // ~35 ms at 44.1 kHz stereo
+    kBufferBytes = 8 * 1024,           // ~46 ms at 44.1 kHz stereo
     kDefaultVolume = 10,
 };
 
@@ -144,18 +144,26 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     // Sound level check for the log: loudest sample over ~3 s, before volume.
     static int Peak;
     static uint32_t PulledBytes;
+    static uint32_t GotBytes;       // how much of what was asked for was real audio
+    static uint32_t ShortPulls;     // requests only partly filled
     for (size_t k = 0; k < Filled / sizeof(int16_t); ++k)
     {
         const int V = pSamples[k] < 0 ? -pSamples[k] : pSamples[k];
         if (V > Peak) Peak = V;
     }
     PulledBytes += (uint32_t)Bytes;
+    GotBytes += (uint32_t)Filled;
+    if (Filled < Bytes && Active) ++ShortPulls;
     if (PulledBytes >= 3u * 44100u * 4u)
     {
-        printf("AUDIO level: peak=%d of 32767, volume=%u%s, underruns=%lu\n", Peak, (unsigned)Volume,
-               SoftwareVolume ? "" : " (set on headphones)", (unsigned long)Underruns);
+        printf("AUDIO level: peak=%d of 32767, volume=%u%s, filled=%lu%%, short=%lu, underruns=%lu\n", Peak,
+               (unsigned)Volume, SoftwareVolume ? "" : " (set on headphones)",
+               (unsigned long)((uint64_t)GotBytes * 100u / PulledBytes), (unsigned long)ShortPulls,
+               (unsigned long)Underruns);
         Peak = 0;
         PulledBytes = 0;
+        GotBytes = 0;
+        ShortPulls = 0;
     }
 
     ApplyVolume(pSamples, Filled / sizeof(int16_t));
