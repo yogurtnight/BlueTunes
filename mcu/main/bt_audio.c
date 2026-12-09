@@ -640,7 +640,7 @@ static void HandleMessage(const Msg_t *pMsg)
 
         case kMsg_Pair:
         {
-            esp_bd_addr_t Addr;
+            esp_bd_addr_t Addr = {0};
             bool Valid;
             portENTER_CRITICAL(&StateLock);
             Valid = pMsg->Index < Status.NumFound;

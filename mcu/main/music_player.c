@@ -389,7 +389,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
     SkipId3v2(pFile);
     mp3dec_init(&pB->Decoder);
 
-    Resampler_t Resampler;
+    Resampler_t Resampler = {0};
     uint32_t Rate = 0;
     uint64_t DecodedFrames = 0;
     uint32_t ShownSeconds = 0;
@@ -515,7 +515,7 @@ Start:
 
     for (;;)
     {
-        char Path[kPathSize];
+        char Path[2 * kPathSize];
         size_t Count;
         xSemaphoreTake(Lock, portMAX_DELAY);
         Count = PlaylistCount;
@@ -525,7 +525,8 @@ Start:
             UpdateStatus(kMusic_Stopped, "");
             break;
         }
-        snprintf(Path, sizeof(Path), "%s/%s", PlaylistDir, Playlist[Track]);
+        const int PathLength = snprintf(Path, sizeof(Path), "%s/%s", PlaylistDir, Playlist[Track]);
+        if (PathLength < 0 || PathLength >= (int)sizeof(Path)) Path[0] = '\0';   // fails to open -> skipped
         TitleFromName(Playlist[Track], Status.Title);
         Status.Track = (uint16_t)(Track + 1);
         Status.TrackCount = (uint16_t)Count;
