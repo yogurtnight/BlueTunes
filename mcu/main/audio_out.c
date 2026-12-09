@@ -9,6 +9,7 @@
 #include "freertos/task.h"
 #include "nvs.h"
 
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -24,6 +25,16 @@ enum {
     kGameLowFrames = 64,
     kGameSilencePeak = 96,          // below this the game counts as silent
     kGameActiveHold_ms = 10000,
+
+    // Music to the speaker link: a feeder task moves it from the music ring
+    // to the I2S DMA, so decoder and SD card hiccups are absorbed by the
+    // ring (the DMA alone holds only ~22 ms). It starts once this much is
+    // buffered, and again after running dry.
+    kSpkStartFrames = 1024,         // 23 ms
+    kSpkChunkFrames = 128,
+    kSpkTaskStack = 2560,
+    kSpkTaskPriority = 6,           // above the decoder (5), like the game RX task
+    kSpkTaskCore = 1,
 };
 
 // Ring buffers hold one 32-bit word per stereo frame (left in the low half,
@@ -64,21 +75,43 @@ static volatile bool GamePrimed;
 static volatile bool GameMuted;
 static volatile int64_t GameLoudAt;                  // last time game audio wasn't silent
 
+// Measurements for "music debug on"
+static volatile uint32_t GameFramesIn, GameFramesDropped, GameFramesMixed, GameRefills;
+static volatile uint32_t GameMinFill = UINT32_MAX;
+static volatile uint32_t SpkFramesOut, SpkUnderruns;
+
+static TaskHandle_t SpkTask;
+static volatile bool SpkPrimed;
+
 void AudioOut_SetVerbose(bool On) { Verbose = On; }
 bool AudioOut_IsVerbose(void)     { return Verbose; }
 
 // ---------------------------------------------------------------------------
 // Rings
 // ---------------------------------------------------------------------------
-static esp_err_t RingCreate(Ring_t *pR, uint32_t IramFrames, uint32_t DramFrames, const char *pName)
+// A buffer in the IRAM-only region, or NULL.
+static uint32_t *IramAlloc(uint32_t Frames)
 {
-    if (pR->p != NULL) return ESP_OK;
-    uint32_t Frames = IramFrames;
     uint32_t *pNew = heap_caps_malloc(Frames * 4u, MALLOC_CAP_EXEC | MALLOC_CAP_32BIT);
     if (pNew != NULL && ((uintptr_t)pNew < IRAM_ONLY_LOW || (uintptr_t)pNew + Frames * 4u > IRAM_ONLY_HIGH))
     {
         free(pNew);     // came from RAM shared with data: no gain
         pNew = NULL;
+    }
+    return pNew;
+}
+
+// Tries a big buffer in IRAM, then a smaller one, then normal RAM.
+static esp_err_t RingCreate(Ring_t *pR, uint32_t BigIramFrames, uint32_t IramFrames, uint32_t DramFrames,
+                            const char *pName)
+{
+    if (pR->p != NULL) return ESP_OK;
+    uint32_t Frames = BigIramFrames;
+    uint32_t *pNew = IramAlloc(Frames);
+    if (pNew == NULL)
+    {
+        Frames = IramFrames;
+        pNew = IramAlloc(Frames);
     }
     const bool InIram = pNew != NULL;
     if (pNew == NULL)
@@ -91,9 +124,8 @@ static esp_err_t RingCreate(Ring_t *pR, uint32_t IramFrames, uint32_t DramFrames
         ESP_LOGE(TAG, "no memory for %s buffer", pName);
         return ESP_ERR_NO_MEM;
     }
-    if (Verbose)
-        printf("AUDIO %s buffer: %lu ms in %s\n", pName, (unsigned long)(Frames * 1000u / 44100u),
-               InIram ? "IRAM" : "RAM");
+    printf("AUDIO %s buffer: %lu ms in %s\n", pName, (unsigned long)(Frames * 1000u / 44100u),
+           InIram ? "IRAM" : "RAM");
     portENTER_CRITICAL(&pR->Lock);
     pR->Mask = Frames - 1;
     pR->Head = pR->Tail = 0;
@@ -163,7 +195,7 @@ esp_err_t AudioOut_EnsureBuffer(void)
 {
     // Allocated the first time something plays, not at boot. Kept afterwards:
     // the Bluetooth task may read it at any moment.
-    return RingCreate(&Music, 2048, 1024, "music");     // 46 ms / 23 ms
+    return RingCreate(&Music, 4096, 2048, 1024, "music");     // 93 / 46 / 23 ms
 }
 
 esp_err_t AudioOut_Init(void)
@@ -203,28 +235,85 @@ static inline int16_t Scale(int32_t Sample, uint32_t GainQ15)
     return (int16_t)((Sample * (int32_t)GainQ15) >> 15);
 }
 
+// Speaker link: music ring -> I2S. Runs from the first music written to the
+// speaker until reboot (it sleeps while the speaker isn't the output).
+static void SpkFeeder(void *pArg)
+{
+    (void)pArg;
+    int16_t Chunk[2 * kSpkChunkFrames];
+    for (;;)
+    {
+        if (Sink != kAudioSink_Fpga || !FpgaAudio_TxRunning() || Music.p == NULL)
+        {
+            SpkPrimed = false;
+            vTaskDelay(pdMS_TO_TICKS(10));
+            continue;
+        }
+        if (!SpkPrimed)
+        {
+            // Wait for a cushion, but let the last bit of a song through.
+            const uint32_t Fill = RingFill(&Music);
+            if (Fill >= kSpkStartFrames || (Fill > 0 && !Active)) SpkPrimed = true;
+            else
+            {
+                vTaskDelay(pdMS_TO_TICKS(2));
+                continue;
+            }
+        }
+        const uint32_t n = RingGet(&Music, Chunk, kSpkChunkFrames);
+        if (n == 0)
+        {
+            // Ran dry: the DMA plays silence until the ring has a cushion again.
+            SpkPrimed = false;
+            if (Active) ++SpkUnderruns;
+            continue;
+        }
+        const uint32_t Gain = kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume];
+        if (Gain < 32767)
+            for (uint32_t i = 0; i < 2 * n; ++i) Chunk[i] = Scale(Chunk[i], Gain);
+        // Blocks while the DMA is full: this is what paces the feeder.
+        size_t Sent = 0;
+        while (Sent < n * 4u)
+        {
+            const size_t w = FpgaAudio_Write((const int16_t *)((const uint8_t *)Chunk + Sent), n * 4u - Sent, 50);
+            if (w == 0) break;      // link closed meanwhile
+            Sent += w;
+        }
+        SpkFramesOut += (uint32_t)(Sent / 4);
+
+        static int64_t WindowStart;
+        const int64_t Now = esp_timer_get_time();
+        if (WindowStart == 0) WindowStart = Now;
+        if (Now - WindowStart >= 3000000)
+        {
+            if (Verbose)
+                printf("AUDIO speaker: sent=%lu in %lu ms (43.69k: 131072 per 3 s) dry=%lu fill=%lu/%lu\n",
+                       (unsigned long)SpkFramesOut, (unsigned long)((Now - WindowStart) / 1000),
+                       (unsigned long)SpkUnderruns, (unsigned long)RingFill(&Music),
+                       (unsigned long)(Music.Mask + 1));
+            SpkFramesOut = 0;
+            WindowStart = Now;
+        }
+    }
+}
+
 size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms)
 {
     if (pSamples == NULL || Bytes < 4) return 0;
     const uint32_t Frames = (uint32_t)(Bytes / 4);
     const uint32_t Gain = kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume];
 
+    (void)Gain;     // applied where the ring is read (Bluetooth: AudioOut_Read, speaker: SpkFeeder)
     if (Sink == kAudioSink_Fpga)
     {
         if (!FpgaAudio_TxRunning() && FpgaAudio_StartTx() != ESP_OK) return 0;
-        // Music level applied here; the wheel sets the codec's volume.
-        int16_t Chunk[2 * 64];
-        uint32_t Done = 0;
-        while (Done < Frames)
+        if (SpkTask == NULL &&
+            xTaskCreatePinnedToCore(SpkFeeder, "spk_tx", kSpkTaskStack, NULL, kSpkTaskPriority, &SpkTask,
+                                    kSpkTaskCore) != pdPASS)
         {
-            uint32_t n = Frames - Done;
-            if (n > 64) n = 64;
-            for (uint32_t i = 0; i < 2 * n; ++i) Chunk[i] = Scale(pSamples[2 * Done + i], Gain);
-            const size_t Wrote = FpgaAudio_Write(Chunk, n * 4, Timeout_ms) / 4;
-            Done += (uint32_t)Wrote;
-            if (Wrote < n) break;
+            SpkTask = NULL;
+            return 0;
         }
-        return (size_t)Done * 4;
     }
 
     if (Music.p == NULL) return 0;
@@ -235,7 +324,7 @@ size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms
         const uint32_t n = RingPut(&Music, pSamples + 2 * Done, Frames - Done);
         Done += n;
         if (Done >= Frames) break;
-        if (Sink != kAudioSink_Bluetooth) break;    // nobody is reading
+        if (Sink == kAudioSink_None) break;         // nobody is reading
         if ((int32_t)(Deadline - xTaskGetTickCount()) <= 0) break;
         vTaskDelay(1);
     }
@@ -258,7 +347,7 @@ void AudioOut_Flush(void)
 esp_err_t AudioOut_StartGame(void)
 {
     GamePrimed = false;
-    return RingCreate(&Game, 2048, 1024, "game");
+    return RingCreate(&Game, 4096, 2048, 1024, "game");
 }
 
 void AudioOut_StopGame(void)
@@ -278,7 +367,9 @@ void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames)
     if (Peak > kGameSilencePeak) GameLoudAt = esp_timer_get_time();
     // When the buffer is full the newest frames are dropped (the FPGA runs a
     // hair faster than Bluetooth); a lost frame here and there is inaudible.
-    (void)RingPut(&Game, pSamples, (uint32_t)Frames);
+    const uint32_t Put = RingPut(&Game, pSamples, (uint32_t)Frames);
+    GameFramesIn += (uint32_t)Frames;
+    GameFramesDropped += (uint32_t)Frames - Put;
 }
 
 void AudioOut_SetGameMuted(bool Muted)
@@ -316,8 +407,13 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     if (Game.p != NULL)
     {
         const uint32_t Fill = RingFill(&Game);
+        if (GamePrimed && Fill < GameMinFill) GameMinFill = Fill;
         if (!GamePrimed && Fill >= kGameStartFrames) GamePrimed = true;
-        if (GamePrimed && Fill < kGameLowFrames) GamePrimed = false;
+        if (GamePrimed && Fill < kGameLowFrames)
+        {
+            GamePrimed = false;
+            ++GameRefills;
+        }
         if (GamePrimed)
         {
             int16_t Chunk[2 * 64];
@@ -327,6 +423,7 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
                 if (n > 64) n = 64;
                 n = RingGet(&Game, Chunk, n);
                 if (n == 0) break;
+                GameFramesMixed += n;
                 for (uint32_t i = 0; i < 2 * n && !GameMuted; ++i)
                 {
                     int32_t v = (int32_t)pSamples[2 * Done + i] + Chunk[i];
@@ -363,12 +460,23 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     {
         const int64_t Now = esp_timer_get_time();
         if (Verbose)
+        {
             printf("AUDIO level: peak=%d, music=%lu%%, game=%s, underruns=%lu, 3000 ms sent in %lu ms, "
                    "free=%u largest=%u\n", Peak, (unsigned long)((uint64_t)GotBytes * 100u / PulledBytes),
                    GamePrimed ? "on" : "off", (unsigned long)Underruns,
                    (unsigned long)((Now - WindowStart) / 1000),
                    (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
                    (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+            if (Game.p != NULL)
+                printf("AUDIO game: in=%lu dropped=%lu mixed=%lu (3 s at 44.1k = 132300) refills=%lu "
+                       "lowest=%lu fill=%lu/%lu muted=%d\n",
+                       (unsigned long)GameFramesIn, (unsigned long)GameFramesDropped,
+                       (unsigned long)GameFramesMixed, (unsigned long)GameRefills,
+                       (unsigned long)(GameMinFill == UINT32_MAX ? 0 : GameMinFill),
+                       (unsigned long)RingFill(&Game), (unsigned long)(Game.Mask + 1), GameMuted ? 1 : 0);
+        }
+        GameFramesIn = GameFramesDropped = GameFramesMixed = GameRefills = 0;
+        GameMinFill = UINT32_MAX;
         WindowStart = Now;
         Peak = 0;
         PulledBytes = GotBytes = 0;

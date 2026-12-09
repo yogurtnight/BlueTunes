@@ -131,6 +131,8 @@ typedef struct AudioUIBackend {
     // MUTE GAME: no game sound while music plays (in the headphones)
     bool (*GetMuteGame)(void);
     void (*SetMuteGame)(bool On);
+    // Pause the game (FPGA packet 0x11) while MUSIC MODE is open or locked
+    void (*SetGameStopped)(bool Stop);
 
     // AGGRESSIVE: take the headphones whenever Bluetooth is on
     bool (*GetAggressive)(void);

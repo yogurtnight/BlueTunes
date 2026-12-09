@@ -35,6 +35,7 @@ enum {
     kFlag_PokeButton,
     kFlag_SetPaletteStyle,
     kFlag_RequestBGPD,
+    kFlag_SetGameCtl,
     kNumFlags,
 };
 
@@ -46,6 +47,7 @@ typedef enum {
     kTxFlag_PokeButton       = (1 << kFlag_PokeButton),
     kTxFlag_SetPaletteStyle  = (1 << kFlag_SetPaletteStyle),
     kTxFlag_RequestBGPD      = (1 << kFlag_RequestBGPD),
+    kTxFlag_SetGameCtl       = (1 << kFlag_SetGameCtl),
     kTxFlag_AllFlags         = ((1 << kNumFlags) - 1),
 } TxFlags_t;
 
@@ -63,6 +65,7 @@ typedef enum {
     kTxCmd_ReqBGPD          = 0xD,
     kTxCmd_CartMaintenance  = 0xE,
     kTxCmd_CartStreamAck    = 0x10,
+    kTxCmd_GameControl      = 0x11,     // audio mod: [0] mute the game, [1] pause it
 
     kNumTxCmds,
 } TxIDs_t;
@@ -75,6 +78,8 @@ static StaticEventGroup_t xCreatedEventGroup;
 static const char* TAG = "FpgaTx";
 
 static size_t SetupTxBuffer(uint8_t *const pBuffer, TxIDs_t eID, uint8_t Len, void* pData);
+
+static volatile uint16_t GameControlBits;
 
 void FPGA_TxTask(void *arg)
 {
@@ -100,7 +105,7 @@ void FPGA_TxTask(void *arg)
 
         const EventBits_t EventBits = xEventGroupWaitBits(
             xEventGroupHandle,
-            (kTxFlag_WriteBrightness | kTxFlag_SetSysCtl | kTxFlag_RequestFWVer | kTxFlag_PokeButton | kTxFlag_SetPaletteStyle | kTxFlag_RequestBGPD),
+            (kTxFlag_WriteBrightness | kTxFlag_SetSysCtl | kTxFlag_RequestFWVer | kTxFlag_PokeButton | kTxFlag_SetPaletteStyle | kTxFlag_RequestBGPD | kTxFlag_SetGameCtl),
             pdTRUE, // DO clear the flags to complete the request
             pdFALSE, // Any bit will do
             pdMS_TO_TICKS(100)
@@ -133,6 +138,14 @@ void FPGA_TxTask(void *arg)
             const uint16_t Payload = ( (frame_blending << 1) | (color_correct << 2) | ismuted | (playernum << 4) | (EnableScreenTransitionFix << 12) | (IgnoreDiagonalInputs << 11) | (LowBattIconControl << 13))
                                      | AudioBackend_SysCtlBits();   // speaker mute for Bluetooth, audio link bits
             const size_t Size = SetupTxBuffer(TxBuffer, kTxCmd_SysCtrl, sizeof(Payload), (void*)&Payload);
+            (void) uart_write_bytes(UART_NUM_1, TxBuffer, Size);
+        }
+
+        if ((EventBits & kTxFlag_SetGameCtl) == kTxFlag_SetGameCtl)
+        {
+            // FPGAs without the audio mod ignore this address.
+            uint16_t Payload = GameControlBits;
+            const size_t Size = SetupTxBuffer(TxBuffer, kTxCmd_GameControl, sizeof(Payload), (void*)&Payload);
             (void) uart_write_bytes(UART_NUM_1, TxBuffer, Size);
         }
 
@@ -217,6 +230,12 @@ void FPGA_Tx_WriteBrightness(void)
 void FPGA_Tx_SendSysCtl(void)
 {
    (void) xEventGroupSetBits(xEventGroupHandle, kTxFlag_SetSysCtl);
+}
+
+void FPGA_Tx_SetGameControl(uint16_t Bits)
+{
+    GameControlBits = Bits;
+    if (xEventGroupHandle != NULL) (void) xEventGroupSetBits(xEventGroupHandle, kTxFlag_SetGameCtl);
 }
 
 void FPGA_Tx_PokeButtons(void)

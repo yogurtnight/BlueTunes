@@ -2,6 +2,8 @@
 
 module emu_system_top
 (
+    input               game_mute_h,    // hclk domain: silence the core's audio
+    input               game_stop_h,    // hclk domain: pause the core
     input               hclk,
     input               pclk,
     input               xclk,
@@ -202,7 +204,7 @@ module emu_system_top
     speedcontrol u_speedcontrol
     (
         .clk_sys     (hclk),
-        .pause       (sleep_savestate),
+        .pause       (sleep_savestate | game_stop_h),
         .speedup     (),
         .cart_act    (rd | wr),
         .DMA_on      (),
@@ -537,7 +539,7 @@ module emu_system_top
     
     audio_filter_deterministic u_audio_filter
     (
-       .reset    (~reset_n),
+       .reset    (~reset_n | game_mute_h),
        .clk      (hclk),
 
        .core_l   (snd_l),

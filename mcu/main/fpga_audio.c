@@ -10,6 +10,7 @@
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "nvs.h"
 
@@ -54,6 +55,28 @@ static uint8_t TxFormat = kFmt_Default;
 static bool FormatLoaded;
 
 static i2s_chan_handle_t TxChan;
+
+// The speaker feeder task (audio_out.c) writes to TxChan while the routing
+// timer may close or reopen it: TxLock keeps those apart.
+static StaticSemaphore_t TxLockBuffer;
+static SemaphoreHandle_t TxLock;
+static portMUX_TYPE TxLockInit = portMUX_INITIALIZER_UNLOCKED;
+
+static void LockTx(void)
+{
+    if (TxLock == NULL)
+    {
+        portENTER_CRITICAL(&TxLockInit);
+        if (TxLock == NULL) TxLock = xSemaphoreCreateMutexStatic(&TxLockBuffer);
+        portEXIT_CRITICAL(&TxLockInit);
+    }
+    xSemaphoreTake(TxLock, portMAX_DELAY);
+}
+
+static void UnlockTx(void)
+{
+    xSemaphoreGive(TxLock);
+}
 static i2s_chan_handle_t RxChan;
 static volatile bool TxOn;
 static volatile bool TestMode;
@@ -176,7 +199,10 @@ esp_err_t FpgaAudio_StartTx(void)
     if (!Available) return ESP_ERR_NOT_SUPPORTED;
     if (TxChan != NULL) return ESP_OK;
     LoadFormat();
-    const esp_err_t Err = OpenChannel(TX_PORT, true, TxFormat, kTxDescs, kTxFramesPerDesc, &TxChan);
+    LockTx();
+    const esp_err_t Err = TxChan != NULL ? ESP_OK :
+                          OpenChannel(TX_PORT, true, TxFormat, kTxDescs, kTxFramesPerDesc, &TxChan);
+    UnlockTx();
     if (Err != ESP_OK)
     {
         printf("AUDIO speaker link start failed: %s\n", esp_err_to_name(Err));
@@ -200,7 +226,9 @@ void FpgaAudio_StopTx(void)
     if (TxChan == NULL) return;
     TxOn = false;
     SysCtlChanged();
+    LockTx();
     CloseChannel(&TxChan);
+    UnlockTx();
     if (SleepInhibited)
     {
         PwrMgr_AllowSleep();
@@ -215,26 +243,33 @@ size_t FpgaAudio_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_m
 {
     if (TxChan == NULL || pSamples == NULL) return 0;
     Bytes &= ~(size_t)3;
-    if (!(TxFormat & kFmt_Swap))
-    {
-        size_t Written = 0;
-        (void)i2s_channel_write(TxChan, pSamples, Bytes, &Written, Timeout_ms);
-        return Written & ~(size_t)3;
-    }
-    // Swap left/right through a small buffer.
-    int16_t Chunk[2 * 64];
+    LockTx();
     size_t Done = 0;
-    while (Done < Bytes)
+    if (TxChan == NULL)
     {
-        size_t n = Bytes - Done;
-        if (n > sizeof(Chunk)) n = sizeof(Chunk);
-        memcpy(Chunk, (const uint8_t *)pSamples + Done, n);
-        SwapHalves(Chunk, n / 4);
-        size_t Written = 0;
-        (void)i2s_channel_write(TxChan, Chunk, n, &Written, Timeout_ms);
-        Done += Written;
-        if (Written < n) break;
+        // closed meanwhile
     }
+    else if (!(TxFormat & kFmt_Swap))
+    {
+        (void)i2s_channel_write(TxChan, pSamples, Bytes, &Done, Timeout_ms);
+    }
+    else
+    {
+        // Swap left/right through a small buffer.
+        int16_t Chunk[2 * 64];
+        while (Done < Bytes)
+        {
+            size_t n = Bytes - Done;
+            if (n > sizeof(Chunk)) n = sizeof(Chunk);
+            memcpy(Chunk, (const uint8_t *)pSamples + Done, n);
+            SwapHalves(Chunk, n / 4);
+            size_t Written = 0;
+            (void)i2s_channel_write(TxChan, Chunk, n, &Written, Timeout_ms);
+            Done += Written;
+            if (Written < n) break;
+        }
+    }
+    UnlockTx();
     return Done & ~(size_t)3;
 }
 
@@ -306,8 +341,10 @@ void FpgaAudio_StopRx(void)
     // Same as in FpgaAudio_StopTx: set the music channel up again.
     if (TxChan != NULL)
     {
+        LockTx();
         CloseChannel(&TxChan);
         (void)OpenChannel(TX_PORT, true, TxFormat, kTxDescs, kTxFramesPerDesc, &TxChan);
+        UnlockTx();
         if (TxChan == NULL)
         {
             TxOn = false;

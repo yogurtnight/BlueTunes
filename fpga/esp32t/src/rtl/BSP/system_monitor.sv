@@ -34,6 +34,7 @@ module system_monitor(
     output  reg         LED_Yellow,
     output  reg         LED_White,
     output  reg [15:0]  system_control,
+    output  reg [1:0]   game_control,     // packet 0x11: [0] game mute, [1] stop game (see top.v)
     output  reg [31:0]  debug_system,
     output  reg [63:0]  paletteBGIn,
     output  reg [63:0]  paletteOBJ0In,
@@ -238,6 +239,7 @@ module system_monitor(
     begin
         if(reset) begin
             system_control <= 16'd0;
+            game_control   <= 2'd0;
             MCU_buttons    <= 9'd0;
             request_gpd   <= 1'b0;
         end else begin
@@ -280,6 +282,11 @@ module system_monitor(
                 end
                 if(rx_address == 7'd4) begin
                     system_control  <=  rx_data[15:0];
+                end
+                // Own address (stock firmware never sends it): rx_data is a
+                // shift register, so bits above a packet's length are stale.
+                if(rx_address == 7'h11) begin
+                    game_control    <=  rx_data[1:0];
                 end
                 if(rx_address == 7'd2) begin
                     request_buttons <= 1'b1;

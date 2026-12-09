@@ -255,7 +255,7 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
   - In a playlist: PLAY ALL, RENAME (UP/DOWN picks a letter, LEFT/RIGHT moves, START erases, A saves), A on a song plays from there, and START on a song twice removes it.
   - In the playlist list, START twice on a playlist deletes it.
   - They're saved as standard `.m3u8` files in a `PLAYLISTS` folder on the SD card (up to 32 playlists of 256 songs). Computer music players can open them, and playlists made on a computer work too (`.m3u` or `.m3u8`, with the songs under `MUSIC`).
-- **MUTE GAME** (AUDIO > MUTE GAME, on by default and remembered). While a song plays in the headphones the game is silent, on the speaker and in the headphones. Pause or stop the music and the game comes back within a quarter second. The volume wheel keeps working as before. When the music itself plays on the speaker (Part 2, no headphones), music and game are mixed inside the FPGA, so muting the game there would need an FPGA change; for now both play.
+- **MUTE GAME** (AUDIO > MUTE GAME, on by default and remembered). While a song plays in the headphones the game is silent, on the speaker and in the headphones. Pause or stop the music and the game comes back within a quarter second. The volume wheel keeps working as before. With music on the speaker (no headphones) it needs the FPGA's game-control packet (see "Part 3.1" below).
 - **Text.** Curly apostrophes (’), quotes, dashes, "…" and accented letters in song, folder and game names now show as plain letters ("DON'T", "BEYONCE") instead of `?`. The fonts already had every keyboard symbol; the `?` came from these characters. The BACKUPS game list uses this too. Characters with no close match, such as Japanese, still show as `?`.
 
 ## Test
@@ -279,3 +279,28 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
 | `audio status` | Now also shows `mute_game` (the setting) and `game_muted_now` |
 | `music status` | Now also shows the folder or playlist playing (`source`) and `shuffle` |
 | `playlist ls` / `playlist show N` | List playlists / the songs in one |
+
+
+# Part 3.1: speaker buffering, game control, audio logging
+
+The FPGA build from Dec 9 (built with Gowin 1.9.12 after the place-and-route crash fix) adds packet **0x11, game control**: bit 0 mutes the game's sound everywhere (speaker, headphone jack, the feed to the ESP32) while music from the ESP32 keeps playing; bit 1 pauses the game core (cartridge or SD) and mutes it. FPGAs without it ignore the packet.
+
+**PnR crash fix (in `evt1_x2.sdc`):** the `clk24p` constraint pointed at a USB PLL output that is turned off (`CLKOUT2_EN = "FALSE"`), and that crashed Gowin 1.9.12's place-and-route (access violation). It is commented out. `aud_shift_clk` is now constrained on `ESP_BOOT_DELAY_COUNTER_0_s0/Q`, the flop synthesis merges with gClkHalf. `// USB Clocks` became `# USB Clocks`. Result: 23026/23040 logic cells (100%), no negative slack on any clock.
+
+ESP32 side:
+- **Speaker music is buffered.** Before, music went straight into the I2S DMA, which holds only ~22 ms, so any decoder or SD card hiccup made it choppy. Now it goes through the music ring (up to 93 ms when there is spare IRAM), and a feeder task (`spk_tx`, priority 6) moves it to the DMA. The rate conversion was already there: music is resampled to the link's 43,690.67 Hz for the speaker, and game audio from the link to 44.1 kHz for Bluetooth.
+- **MUTE GAME on the speaker** sends game-control bit 0 while music plays (any output).
+- **The game pauses** (bit 1) while MUSIC MODE is on screen and while locked. It resumes when you leave MUSIC MODE or close the menu (when not locked).
+- **Bigger rings** when IRAM allows: the music and game rings try 4096 frames (93 ms), then 2048 (46 ms) in IRAM, then 1024 in RAM. The size is printed at first use (`AUDIO music buffer: ...`).
+- **Logging** (`music debug on`), every 3 s:
+  - `AUDIO game: in=… dropped=… mixed=… refills=… lowest=… fill=…`: game frames received from the FPGA, dropped because the buffer was full, and sent to Bluetooth; how often the buffer ran low and had to refill; and the lowest fill seen.
+  - `AUDIO speaker: sent=… dry=… fill=…`: frames sent to the FPGA (131072 per 3 s is real time), and how often it ran dry.
+  - The existing `AUDIO level:` line's "3000 ms sent in N ms" shows how fast Bluetooth pulls audio.
+- `audio status` shows `game_control` (the bits last sent).
+
+### Bluetooth game audio cutting out after 1-2 s (open)
+The cause isn't known yet; the logging above is for finding it. To capture it:
+1. Load the new FPGA, flash this firmware, open the monitor.
+2. `music debug on`.
+3. AirPods connected, GAME SOUND = HEADPHONES, music stopped. Start a game and let it cut out.
+4. Wait about 10 s, then send the log, plus `audio status` and `bt status`.

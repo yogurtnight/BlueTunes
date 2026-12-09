@@ -151,6 +151,8 @@ typedef struct {
     char Toast[64];
     uint32_t ToastUntil;            // 0: none
 
+    bool GameStopped;               // last value given to SetGameStopped
+
     lv_obj_t *pNames[kVisibleRows];
     lv_obj_t *pValues[kVisibleRows];
     lv_obj_t *pSelection;
@@ -594,7 +596,7 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             SetHint("PLAY SONGS IN A RANDOM ORDER");
             return;
         case kRow_MuteGame:
-            SetHint("ON: NO GAME SOUND WHILE MUSIC PLAYS IN THE HEADPHONES. IT COMES BACK ON PAUSE");
+            SetHint("ON: NO GAME SOUND WHILE MUSIC PLAYS. IT COMES BACK WHEN YOU PAUSE");
             return;
         default:
             break;
@@ -1639,6 +1641,14 @@ OSD_Result_t AudioUI_Draw(void *pArg)
 
     WatchMenu();
     HandleStartSelect();
+
+    // The game waits while MUSIC MODE is on screen, and while locked.
+    const bool StopGame = Ctx.Locked || (Ctx.Screen == kScreen_NowPlaying && OSD_IsVisible());
+    if (StopGame != Ctx.GameStopped && Ctx.B.SetGameStopped != NULL)
+    {
+        Ctx.GameStopped = StopGame;
+        Ctx.B.SetGameStopped(StopGame);
+    }
     if (Ctx.ToastUntil != 0 && (int32_t)(Now_ms() - Ctx.ToastUntil) >= 0)
     {
         Ctx.ToastUntil = 0;
@@ -1730,6 +1740,8 @@ OSD_Result_t AudioUI_OnTransition(void *pArg)
     }
     SetScreenOff(false);
     Ctx.Locked = false;
+    if (Ctx.GameStopped && Ctx.HaveBackend && Ctx.B.SetGameStopped != NULL) Ctx.B.SetGameStopped(false);
+    Ctx.GameStopped = false;
     Ctx.LibOpen = false;
     Ctx.PlLoaded = false;
     Ctx.AddLoaded = false;
