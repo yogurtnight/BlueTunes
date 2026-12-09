@@ -68,5 +68,9 @@ idf_component_register(SRCS "minimp3_impl.c"
 
 if(NOT CMAKE_BUILD_EARLY_EXPANSION)
     # minimp3 is third-party code; don't let its warnings fail our build.
-    target_compile_options(${COMPONENT_LIB} PRIVATE -O2 -Wno-unused-function -Wno-unused-variable -Wno-maybe-uninitialized)
+    # -fno-builtin / -fno-tree-loop-distribute-patterns: keep the compiler
+    # from turning copy loops into memcpy/memset calls or inline byte loops,
+    # which would make byte accesses to the IRAM arrays (see minimp3_impl.c).
+    target_compile_options(${COMPONENT_LIB} PRIVATE -O2 -fno-builtin -fno-tree-loop-distribute-patterns
+                           -Wno-unused-function -Wno-unused-variable -Wno-maybe-uninitialized)
 endif()
