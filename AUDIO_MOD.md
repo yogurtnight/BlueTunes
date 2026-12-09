@@ -150,7 +150,7 @@ Put a few MP3s in a folder called `MUSIC` at the top of the SD card (subfolders 
 
 - **Music through the speaker and wired headphones** when no Bluetooth headphones are in use (Bluetooth off, or nothing paired). With Bluetooth on and headphones saved, songs still wait for the headphones, as in Part 1.
 - **Game sound in the Bluetooth headphones.** AUDIO → **GAME SOUND**: `HEADPHONES` (default) sends it to the headphones and mutes the speaker while they're connected; `SPEAKER` keeps it on the speaker. Expect ~150–250 ms of lag, which is Bluetooth itself.
-- **Volume:** the wheel is the master volume for everything, speaker or headphones. **MUSIC VOL** (was VOLUME) sets how loud music is next to the game.
+- **Volume:** the wheel is the volume for everything, speaker or headphones. (Part 2 had a separate MUSIC VOL for music next to the game; Part 3 removed it, so the wheel is the only volume control and music plays at full level.)
 - With the stock 18.38 FPGA everything from Part 1 still works, and GAME SOUND says it needs the FPGA update.
 
 ## How it works
@@ -212,7 +212,7 @@ Load the FPGA (P2) after the ESP32 has booted, then **open the menu once**. That
 1. [ ] `audio status`: the link is available.
 2. [ ] `audio linktest`: it ends with `PASSED`, and the format it found is saved. If it fails, send me the whole output. It tries all four ESP32 data formats in both directions.
 3. [ ] Bluetooth off, play a song: it comes out of the speaker. Try wired headphones too. The wheel changes the volume.
-4. [ ] Play a game with music on the speaker. Both are heard. MUSIC VOL changes the music only.
+4. [ ] Play a game with music on the speaker (MUTE GAME off). Both are heard.
 5. [ ] Bluetooth on, AirPods connected, GAME SOUND = HEADPHONES. Game sound is in the AirPods and the speaker is silent.
 6. [ ] Music and game together in the AirPods. The wheel changes the AirPods volume.
 7. [ ] GAME SOUND = SPEAKER: the game is on the speaker and music is in the AirPods.
@@ -237,7 +237,7 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
   |---|---|
   | A | Play / pause (when nothing is playing: pick music) |
   | LEFT / RIGHT | Previous / next song (LEFT restarts the song if it's past 3 seconds) |
-  | UP / DOWN | Music volume |
+  | UP / DOWN | Nothing (the wheel is the volume) |
   | START | Shuffle on / off |
   | SELECT | Screen off. Any button turns it back on. |
   | B | Back to where you were |
@@ -245,6 +245,8 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
 
 - **Lock.** Every button does nothing except the volume wheel and the unlock hold. SELECT can still turn the screen off, but not on. The MENU button closes the menu by itself, in the FPGA, so if it gets pressed while locked the ESP32 opens the menu again after about half a second. Locking works from any AUDIO screen and jumps to MUSIC MODE. Switching the Chromatic off clears the lock.
 - **Screen off.** The backlight goes to its lowest level and the screen shows black. Your brightness setting isn't changed. Closing the menu (when not locked) turns the screen back on.
+- **SHUFFLE ALL** (AUDIO > SHUFFLE ALL): every MP3 in every folder under MUSIC, in random order, without repeats until all have played. It turns SHUFFLE on. It reads all the folders first, which takes a moment with a big library. Up to 256 folders.
+- **One volume control.** MUSIC VOL is gone: the wheel sets the volume of everything and music always plays at full level.
 - **SHUFFLE** (AUDIO > SHUFFLE, or START in MUSIC MODE). It is remembered across power-offs. Turning it on mid-song keeps that song playing and shuffles the rest.
 - **Playlists** (AUDIO > PLAYLISTS):
   - **+ NEW PLAYLIST** makes "PLAYLIST 1", "PLAYLIST 2", and so on.
@@ -263,14 +265,16 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
 4. [ ] Hold SELECT + START: "KEEP HOLDING: LOCK IN 3, 2, 1", then LOCKED. Every button now does nothing; the wheel still changes the volume.
 5. [ ] While locked, press MENU: the game shows for a moment, then MUSIC MODE comes back.
 6. [ ] Lock, SELECT (screen off), then press buttons: the screen stays dark. Hold SELECT + START: unlocked and the screen is back on.
-7. [ ] SHUFFLE on: the order is random and "3/12" counts up in the shuffled order. Power off and on: still on.
-8. [ ] Make a playlist, add a song and a folder, rename it, play it, remove a song, delete it. Check the `.m3u8` on a computer.
-9. [ ] MUTE GAME on, AirPods connected: start a game, then play a song. The game goes quiet. Pause: the game is back. Try both GAME SOUND settings. The wheel still changes the volume.
-10. [ ] Jog test: lock with the screen off and the Chromatic in a pocket for a few songs.
+7. [ ] SHUFFLE ALL: songs come from different folders, and the count ("1/250") is the whole library.
+8. [ ] SHUFFLE on: the order is random and "3/12" counts up in the shuffled order. Power off and on: still on.
+9. [ ] Make a playlist, add a song and a folder, rename it, play it, remove a song, delete it. Check the `.m3u8` on a computer.
+10. [ ] MUTE GAME on, AirPods connected: start a game, then play a song. The game goes quiet. Pause: the game is back. Try both GAME SOUND settings. The wheel still changes the volume.
+11. [ ] Jog test: lock with the screen off and the Chromatic in a pocket for a few songs.
 
 | Command | Does |
 |---|---|
 | `music shuffle on` / `off` | Shuffle |
+| `music all` | SHUFFLE ALL |
 | `audio status` | Now also shows `mute_game` (the setting) and `game_muted_now` |
 | `music status` | Now also shows the folder or playlist playing (`source`) and `shuffle` |
 | `playlist ls` / `playlist show N` | List playlists / the songs in one |

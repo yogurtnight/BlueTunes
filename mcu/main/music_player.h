@@ -63,6 +63,10 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index);
 esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Count, size_t Start,
                                const char *pSource);
 
+// SHUFFLE ALL: every MP3 in every folder under MUSIC, in random order (turns
+// shuffle on). *pSongs: how many were found. ESP_ERR_NOT_FOUND: none.
+esp_err_t MusicPlayer_PlayAll(size_t *pSongs);
+
 // Shuffle: random order, remembered across restarts. Turning it on while a
 // song plays keeps that song and shuffles the rest.
 void MusicPlayer_SetShuffle(bool On);

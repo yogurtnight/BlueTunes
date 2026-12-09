@@ -111,6 +111,7 @@ typedef struct AudioUIBackend {
     esp_err_t (*RemoveFromPlaylist)(size_t Song);
     void (*ClosePlaylist)(void);
     esp_err_t (*PlayPlaylist)(size_t Song);    // the open one; AUDIO_UI_START_ANY: from the top
+    esp_err_t (*PlayAll)(size_t *pSongs);       // SHUFFLE ALL: every song in every folder
     uint8_t MaxPlaylistName;
 
     // Puts the menu back up (MUSIC MODE's lock keeps it open in a pocket)

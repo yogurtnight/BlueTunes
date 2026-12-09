@@ -45,6 +45,10 @@ enum {
 
     kRestartInsteadOfPrev_s = 3,
 
+    // SHUFFLE ALL
+    kMaxFolders = 256,
+    kMaxAllSongs = 65535,
+
     // Stop (and free the player's ~50 KB of RAM) after sitting paused with no
     // headphones connected for this long. Bluetooth itself turns off sooner.
     kStopWhenNoOutput_ms = 5 * 60 * 1000,
@@ -84,15 +88,26 @@ static Entry_t *Catalog;
 static size_t CatalogCount;
 
 // --- Play queue + status (shared, guarded by Lock) ------------------------
-// The queue is a list of entries; each file is PlaylistDir + "/" + entry.
-// With shuffle on, Order holds the play order (indexes into Playlist).
+// The queue is either a list of entries (each file is PlaylistDir + "/" +
+// entry) or, for SHUFFLE ALL, the whole library: the folders under MUSIC and
+// how many MP3s each holds; a song's file name is looked up when it starts,
+// so a big library costs a few bytes per folder, not per song.
+// With shuffle on, the play order is a keyed permutation (no table).
+typedef struct {
+    char *pPath;
+    uint32_t Songs;
+} Folder_t;
+
 static SemaphoreHandle_t Lock;
 static char PlaylistDir[kPathSize];
-static char **Playlist;
-static size_t PlaylistCount;
-static uint16_t *Order;         // NULL: play in list order
+static char **Playlist;         // list queue (NULL for the library queue)
+static Folder_t *Folders;       // library queue
+static size_t FolderCount;
+static size_t PlaylistCount;    // songs in the queue
 static size_t PlayPos;          // position in the play order
 static bool ShuffleOn;
+static uint32_t ShuffleKey;
+static size_t ShuffleOffset;
 static MusicStatus_t Status;
 static TaskHandle_t PlayerTask;
 static volatile bool WaitingToStart;    // picked before the headphones were connected
@@ -149,6 +164,26 @@ static bool HasMp3Extension(const char *pName)
 {
     const char *pDot = strrchr(pName, '.');
     return pDot != NULL && strcasecmp(pDot, ".mp3") == 0;
+}
+
+enum { kKind_Skip, kKind_Song, kKind_Folder };
+
+// What a folder entry is: an MP3, a folder, or something to skip (hidden
+// files such as macOS's "._song.mp3", other file types).
+static int EntryKind(const char *pDir, const struct dirent *pEntry)
+{
+    if (pEntry->d_name[0] == '.') return kKind_Skip;
+    bool Directory = pEntry->d_type == DT_DIR;
+    if (pEntry->d_type != DT_DIR && pEntry->d_type != DT_REG)
+    {
+        char Path[kPathSize];
+        struct stat St;
+        if (snprintf(Path, sizeof(Path), "%s/%s", pDir, pEntry->d_name) >= (int)sizeof(Path) ||
+            stat(Path, &St) != 0) return kKind_Skip;
+        Directory = S_ISDIR(St.st_mode);
+    }
+    if (Directory) return kKind_Folder;
+    return HasMp3Extension(pEntry->d_name) ? kKind_Song : kKind_Skip;
 }
 
 static void TitleFromName(const char *pName, char Out[64])
@@ -632,36 +667,105 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
     return End;
 }
 
-// Index into Playlist of the song at play position Pos (Lock held).
-static size_t TrackAt(size_t Pos)
+// --- Shuffle order --------------------------------------------------------
+// A random permutation of 0..N-1 without a table: a small Feistel network
+// over the next power of 4, walking the cycle until the result is below N.
+
+static unsigned HalfBits(size_t N)
 {
-    return Order != NULL ? Order[Pos] : Pos;
+    unsigned Bits = 1;
+    while (((size_t)1 << Bits) < N) ++Bits;
+    return (Bits + 1) / 2;
 }
 
-// A random play order with entry First at the front (Fisher-Yates).
-static uint16_t *MakeOrder(size_t Count, size_t First)
+static uint32_t RoundFn(uint32_t x, uint32_t Key, uint32_t Round)
 {
-    if (Count == 0 || Count > UINT16_MAX) return NULL;
-    uint16_t *pOrder = malloc(Count * sizeof(uint16_t));
-    if (pOrder == NULL) return NULL;
-    for (size_t k = 0; k < Count; ++k) pOrder[k] = (uint16_t)k;
-    for (size_t k = Count - 1; k > 0; --k)
+    uint32_t h = (x + 1) * 0x9E3779B1u ^ (Key + Round * 0x85EBCA6Bu);
+    h ^= h >> 15;
+    h *= 0x2C1B3C6Du;
+    h ^= h >> 12;
+    h *= 0x297A2D39u;
+    h ^= h >> 15;
+    return h;
+}
+
+enum { kFeistelRounds = 4 };
+
+static uint32_t Encrypt(uint32_t x, unsigned Half, uint32_t Key)
+{
+    const uint32_t Mask = (1u << Half) - 1;
+    uint32_t L = x >> Half, R = x & Mask;
+    for (uint32_t r = 0; r < kFeistelRounds; ++r)
     {
-        const size_t j = esp_random() % (k + 1);
-        const uint16_t t = pOrder[k];
-        pOrder[k] = pOrder[j];
-        pOrder[j] = t;
+        const uint32_t T = L ^ (RoundFn(R, Key, r) & Mask);
+        L = R;
+        R = T;
     }
-    for (size_t k = 0; k < Count && First < Count; ++k)
+    return (L << Half) | R;
+}
+
+static uint32_t Decrypt(uint32_t y, unsigned Half, uint32_t Key)
+{
+    const uint32_t Mask = (1u << Half) - 1;
+    uint32_t L = y >> Half, R = y & Mask;
+    for (uint32_t r = kFeistelRounds; r-- > 0;)
     {
-        if (pOrder[k] == First)
+        const uint32_t T = R ^ (RoundFn(L, Key, r) & Mask);
+        R = L;
+        L = T;
+    }
+    return (L << Half) | R;
+}
+
+static size_t Permute(size_t i, size_t N, uint32_t Key)
+{
+    const unsigned Half = HalfBits(N);
+    uint32_t y = Encrypt((uint32_t)i, Half, Key);
+    while (y >= N) y = Encrypt(y, Half, Key);
+    return y;
+}
+
+static size_t Unpermute(size_t y, size_t N, uint32_t Key)
+{
+    const unsigned Half = HalfBits(N);
+    uint32_t x = Decrypt((uint32_t)y, Half, Key);
+    while (x >= N) x = Decrypt(x, Half, Key);
+    return x;
+}
+
+// Index in the queue of the song at play position Pos (Lock held).
+static size_t TrackAt(size_t Pos)
+{
+    if (!ShuffleOn || PlaylistCount < 2) return Pos;
+    return Permute((Pos + ShuffleOffset) % PlaylistCount, PlaylistCount, ShuffleKey);
+}
+
+// New random order whose first song is First (Lock held).
+static void ShuffleFrom(size_t First)
+{
+    ShuffleKey = esp_random();
+    ShuffleOffset = PlaylistCount < 2 ? 0 : Unpermute(First, PlaylistCount, ShuffleKey);
+}
+
+// Finds the N-th MP3 (in folder order, as counted by the library scan) in a
+// folder. The card is mounted by the player.
+static bool NthSong(const char *pDir, size_t N, char *pName, size_t NameSize)
+{
+    DIR *pD = opendir(pDir);
+    if (pD == NULL) return false;
+    bool Found = false;
+    struct dirent *pEntry;
+    while (!Found && (pEntry = readdir(pD)) != NULL)
+    {
+        if (EntryKind(pDir, pEntry) != kKind_Song) continue;
+        if (N-- == 0)
         {
-            pOrder[k] = pOrder[0];
-            pOrder[0] = (uint16_t)First;
-            break;
+            snprintf(pName, NameSize, "%s", pEntry->d_name);
+            Found = true;
         }
     }
-    return pOrder;
+    closedir(pD);
+    return Found;
 }
 
 static void PlayerMain(void *pArg)
@@ -763,7 +867,10 @@ Start:
         portEXIT_CRITICAL(&CmdLock);
 
         char Path[2 * kPathSize];
-        size_t Count;
+        static char Folder[kPathSize];      // static: the player task's stack is small
+        static char Name[256];
+        Folder[0] = '\0';
+        size_t Count, InFolder = 0;
         xSemaphoreTake(Lock, portMAX_DELAY);
         Count = PlaylistCount;
         if (PlayPos >= Count)
@@ -772,16 +879,49 @@ Start:
             UpdateStatus(kMusic_Stopped, "");
             break;
         }
-        const char *pEntry = Playlist[TrackAt(PlayPos)];
-        const int PathLength = snprintf(Path, sizeof(Path), "%s/%s", PlaylistDir, pEntry);
-        if (PathLength < 0 || PathLength >= (int)sizeof(Path)) Path[0] = '\0';   // fails to open -> skipped
-        TitleFromName(pEntry, Status.Title);
+        size_t Track = TrackAt(PlayPos);
+        if (Playlist != NULL)
+        {
+            const char *pEntry = Playlist[Track];
+            const int PathLength = snprintf(Path, sizeof(Path), "%s/%s", PlaylistDir, pEntry);
+            if (PathLength < 0 || PathLength >= (int)sizeof(Path)) Path[0] = '\0';   // fails to open -> skipped
+            TitleFromName(pEntry, Status.Title);
+        }
+        else
+        {
+            // Library queue: which folder, then which song in it (looked up below).
+            for (size_t f = 0; f < FolderCount; ++f)
+            {
+                if (Track < Folders[f].Songs)
+                {
+                    snprintf(Folder, sizeof(Folder), "%s", Folders[f].pPath);
+                    InFolder = Track;
+                    break;
+                }
+                Track -= Folders[f].Songs;
+            }
+            Path[0] = '\0';
+            Status.Title[0] = '\0';
+        }
         Status.Track = (uint16_t)(PlayPos + 1);
         Status.TrackCount = (uint16_t)Count;
         Status.Elapsed_s = 0;
         Status.State = kMusic_Playing;
         ++Status.Generation;
         xSemaphoreGive(Lock);
+
+        if (Folder[0] != '\0')
+        {
+            if (NthSong(Folder, InFolder, Name, sizeof(Name)) &&
+                snprintf(Path, sizeof(Path), "%s/%s", Folder, Name) < (int)sizeof(Path))
+            {
+                xSemaphoreTake(Lock, portMAX_DELAY);
+                TitleFromName(Name, Status.Title);
+                ++Status.Generation;
+                xSemaphoreGive(Lock);
+            }
+            else Path[0] = '\0';     // the card changed since the scan: skipped
+        }
 
         printf("MUSIC playing %s\n", Path);
         AudioOut_SetActive(true);
@@ -889,14 +1029,63 @@ static void FreeList(char **ppEntries, size_t Count)
 }
 
 // Lock held.
+static void FreeFolders(Folder_t *pFolders, size_t Count)
+{
+    if (pFolders == NULL) return;
+    for (size_t k = 0; k < Count; ++k) free(pFolders[k].pPath);
+    free(pFolders);
+}
+
 static void FreePlaylist(void)
 {
-    FreeList(Playlist, PlaylistCount);
+    if (Playlist != NULL) FreeList(Playlist, PlaylistCount);
     Playlist = NULL;
+    FreeFolders(Folders, FolderCount);
+    Folders = NULL;
+    FolderCount = 0;
     PlaylistCount = 0;
-    free(Order);
-    Order = NULL;
     PlayPos = 0;
+}
+
+static void SaveShuffle(bool On)
+{
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
+    {
+        (void)nvs_set_u8(Handle, kNvsKeyShuffle, On ? 1 : 0);
+        (void)nvs_commit(Handle);
+        nvs_close(Handle);
+    }
+}
+
+// Starts (or redirects) the player for the queue just set up. Lock held.
+static BaseType_t StartQueue(bool NotConnected, const char *pSource)
+{
+    snprintf(Status.Source, sizeof(Status.Source), "%s", pSource != NULL ? pSource : "");
+    Status.Message[0] = '\0';
+    if (NotConnected)
+    {
+        WaitingToStart = true;
+        snprintf(Status.Message, sizeof(Status.Message), "%s", "CONNECTING HEADPHONES");
+    }
+    ++Status.Generation;
+
+    // Flag the load while still holding Lock (see the exit path in PlayerMain).
+    portENTER_CRITICAL(&CmdLock);
+    PendingCmd |= kCmd_Load;
+    portEXIT_CRITICAL(&CmdLock);
+
+    if (PlayerTask != NULL)
+    {
+        xTaskNotifyGive(PlayerTask);
+        return pdPASS;
+    }
+    // FreeRTOS fills in the handle before the new task can run, and the
+    // task cannot reach its exit path without taking Lock, which we hold.
+    const BaseType_t Created = xTaskCreatePinnedToCore(PlayerMain, "music", kTaskStack, NULL,
+                                                       kTaskPriority, &PlayerTask, kTaskCore);
+    if (Created != pdPASS) PlayerTask = NULL;
+    return Created;
 }
 
 const char *MusicPlayer_CatalogDir(void)
@@ -923,44 +1112,17 @@ esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Cou
     FreePlaylist();
     Playlist = ppEntries;
     PlaylistCount = Count;
+    snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", pPrefix);
     if (ShuffleOn)
     {
-        const size_t First = Start == MUSIC_START_ANY ? esp_random() % Count : Start;
-        Order = MakeOrder(Count, First);
-        PlayPos = Order != NULL ? 0 : First;
+        ShuffleFrom(Start == MUSIC_START_ANY ? esp_random() % Count : Start);
+        PlayPos = 0;
     }
     else
     {
         PlayPos = Start == MUSIC_START_ANY ? 0 : Start;
     }
-    snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", pPrefix);
-    snprintf(Status.Source, sizeof(Status.Source), "%s", pSource != NULL ? pSource : "");
-    Status.Message[0] = '\0';
-    if (NotConnected)
-    {
-        WaitingToStart = true;
-        snprintf(Status.Message, sizeof(Status.Message), "%s", "CONNECTING HEADPHONES");
-    }
-    ++Status.Generation;
-
-    // Flag the load while still holding Lock (see the exit path in PlayerMain).
-    portENTER_CRITICAL(&CmdLock);
-    PendingCmd |= kCmd_Load;
-    portEXIT_CRITICAL(&CmdLock);
-
-    BaseType_t Created = pdPASS;
-    if (PlayerTask != NULL)
-    {
-        xTaskNotifyGive(PlayerTask);
-    }
-    else
-    {
-        // FreeRTOS fills in the handle before the new task can run, and the
-        // task cannot reach its exit path without taking Lock, which we hold.
-        Created = xTaskCreatePinnedToCore(PlayerMain, "music", kTaskStack, NULL,
-                                          kTaskPriority, &PlayerTask, kTaskCore);
-        if (Created != pdPASS) PlayerTask = NULL;
-    }
+    const BaseType_t Created = StartQueue(NotConnected, pSource);
     xSemaphoreGive(Lock);
 
     if (Created != pdPASS)
@@ -968,6 +1130,82 @@ esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Cou
         UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
         return ESP_ERR_NO_MEM;
     }
+    return ESP_OK;
+}
+
+esp_err_t MusicPlayer_PlayAll(size_t *pSongs)
+{
+    if (pSongs != NULL) *pSongs = 0;
+    if (Lock == NULL) return ESP_ERR_INVALID_STATE;
+    const bool NotConnected = OutputReady != NULL && !OutputReady();
+
+    sdmmc_card_t *pCard = NULL;
+    esp_err_t Result = SDCard_Mount(&pCard);
+    if (Result != ESP_OK) return Result;
+
+    // Every folder under MUSIC, breadth first, with its MP3 count.
+    Folder_t *pFolders = calloc(kMaxFolders, sizeof(Folder_t));
+    size_t Count = 0, Songs = 0;
+    if (pFolders == NULL || (pFolders[0].pPath = strdup(MUSIC_ROOT)) == NULL) Result = ESP_ERR_NO_MEM;
+    else Count = 1;
+    for (size_t k = 0; Result == ESP_OK && k < Count; ++k)
+    {
+        DIR *pDir = opendir(pFolders[k].pPath);
+        if (pDir == NULL) continue;
+        struct dirent *pEntry;
+        while ((pEntry = readdir(pDir)) != NULL)
+        {
+            const int Kind = EntryKind(pFolders[k].pPath, pEntry);
+            if (Kind == kKind_Song && Songs < kMaxAllSongs)
+            {
+                ++pFolders[k].Songs;
+                ++Songs;
+            }
+            else if (Kind == kKind_Folder && Count < kMaxFolders)
+            {
+                char Path[kPathSize];
+                const int n = snprintf(Path, sizeof(Path), "%s/%s", pFolders[k].pPath, pEntry->d_name);
+                if (n <= 0 || n >= (int)sizeof(Path)) continue;
+                if ((pFolders[Count].pPath = strdup(Path)) == NULL)
+                {
+                    Result = ESP_ERR_NO_MEM;
+                    break;
+                }
+                ++Count;
+            }
+        }
+        closedir(pDir);
+    }
+    Result = Result == ESP_OK ? SDCard_Unmount(pCard) : (SDCard_Unmount(pCard), Result);
+    if (Result == ESP_OK && Songs == 0) Result = ESP_ERR_NOT_FOUND;
+    if (Result != ESP_OK)
+    {
+        FreeFolders(pFolders, Count);
+        return Result;
+    }
+
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    FreePlaylist();
+    Folders = pFolders;
+    FolderCount = Count;
+    PlaylistCount = Songs;
+    snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", MUSIC_ROOT);
+    const bool WasShuffled = ShuffleOn;
+    ShuffleOn = true;
+    Status.Shuffle = true;
+    ShuffleFrom(esp_random() % Songs);
+    PlayPos = 0;
+    const BaseType_t Created = StartQueue(NotConnected, "ALL SONGS");
+    xSemaphoreGive(Lock);
+    if (!WasShuffled) SaveShuffle(true);
+
+    if (Created != pdPASS)
+    {
+        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
+        return ESP_ERR_NO_MEM;
+    }
+    if (pSongs != NULL) *pSongs = Songs;
+    printf("MUSIC shuffling %u songs in %u folders\n", (unsigned)Songs, (unsigned)Count);
     return ESP_OK;
 }
 
@@ -1003,17 +1241,15 @@ void MusicPlayer_SetShuffle(bool On)
     xSemaphoreTake(Lock, portMAX_DELAY);
     if (On != ShuffleOn)
     {
-        ShuffleOn = On;
         // Keep the current song where it is; shuffle (or unshuffle) the rest.
         const size_t Current = PlayPos < PlaylistCount ? TrackAt(PlayPos) : 0;
-        free(Order);
-        Order = NULL;
+        ShuffleOn = On;
         if (PlaylistCount > 0)
         {
             if (On)
             {
-                Order = MakeOrder(PlaylistCount, Current);
-                PlayPos = Order != NULL ? 0 : Current;
+                ShuffleFrom(Current);
+                PlayPos = 0;
             }
             else
             {
@@ -1025,14 +1261,7 @@ void MusicPlayer_SetShuffle(bool On)
         ++Status.Generation;
     }
     xSemaphoreGive(Lock);
-
-    nvs_handle_t Handle;
-    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
-    {
-        (void)nvs_set_u8(Handle, kNvsKeyShuffle, On ? 1 : 0);
-        (void)nvs_commit(Handle);
-        nvs_close(Handle);
-    }
+    SaveShuffle(On);
 }
 
 bool MusicPlayer_GetShuffle(void)
@@ -1108,6 +1337,7 @@ static int MusicCommand(int argc, char **argv)
     else if (strcmp(pVerb, "stop") == 0) MusicPlayer_Stop();
     else if (strcmp(pVerb, "vol") == 0 && argc > 2) AudioOut_SetVolume((uint8_t)Arg);
     else if (strcmp(pVerb, "shuffle") == 0 && argc > 2) MusicPlayer_SetShuffle(strcmp(argv[2], "on") == 0);
+    else if (strcmp(pVerb, "all") == 0) Result = MusicPlayer_PlayAll(NULL);
     else if (strcmp(pVerb, "debug") == 0 && argc > 2)
     {
         AudioOut_SetVerbose(strcmp(argv[2], "on") == 0);
@@ -1132,7 +1362,7 @@ static int MusicCommand(int argc, char **argv)
     }
     else if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|status|mem|debug on|off\n");
+        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status|mem|debug on|off\n");
         return 1;
     }
 
@@ -1158,7 +1388,7 @@ esp_err_t MusicPlayer_RegisterConsoleCommand(void)
 {
     const esp_console_cmd_t Command = {
         .command = "music",
-        .help = "MP3 player: ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|status",
+        .help = "MP3 player: ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status",
         .hint = NULL,
         .func = MusicCommand,
         .argtable = NULL,

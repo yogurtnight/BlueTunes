@@ -136,6 +136,13 @@ static esp_err_t PrepareOutput(void)
     return ESP_OK;
 }
 
+// SHUFFLE ALL: every song in every folder, random order.
+static esp_err_t PlayAll(size_t *pSongs)
+{
+    const esp_err_t Result = PrepareOutput();
+    return Result == ESP_OK ? MusicPlayer_PlayAll(pSongs) : Result;
+}
+
 static esp_err_t PlayIndex(size_t Index)
 {
     const esp_err_t Result = PrepareOutput();
@@ -326,6 +333,9 @@ esp_err_t AudioBackend_Init(void)
 {
     esp_err_t Err;
     if ((Err = AudioOut_Init()) != ESP_OK) goto Fail;
+    // There is no separate music level any more: the wheel is the one volume
+    // control, so music always plays at full level.
+    if (AudioOut_GetVolume() != kAudioOut_MaxVolume) AudioOut_SetVolume(kAudioOut_MaxVolume);
     if ((Err = MusicPlayer_Init(OutputReady)) != ESP_OK) goto Fail;
     if ((Err = BtAudio_Init(PullPcm, BtDemand, OnRemoteCommand)) != ESP_OK) goto Fail;
     {
@@ -382,6 +392,7 @@ esp_err_t AudioBackend_Init(void)
         .RemoveFromPlaylist = Playlists_RemoveSong,
         .ClosePlaylist = Playlists_Close,
         .PlayPlaylist = PlayPlaylist,
+        .PlayAll = PlayAll,
         .MaxPlaylistName = kPlaylists_MaxName,
 
         .ReopenMenu = ReopenMenu,

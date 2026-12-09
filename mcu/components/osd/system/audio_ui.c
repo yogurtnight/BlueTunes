@@ -59,12 +59,12 @@ typedef enum {
     kRow_Headphones,
     kRow_PairNew,
     kRow_Music,
+    kRow_ShuffleAll,
     kRow_Playlists,
     kRow_MusicMode,
     kRow_PlayPause,
     kRow_Next,
     kRow_Shuffle,
-    kRow_Volume,
     kRow_GameSound,
     kRow_MuteGame,
     kRow_Aggressive,
@@ -78,12 +78,12 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_Headphones] = "HEADPHONES",
     [kRow_PairNew]    = "PAIR NEW",
     [kRow_Music]      = "MUSIC",
+    [kRow_ShuffleAll] = "SHUFFLE ALL",
     [kRow_Playlists]  = "PLAYLISTS",
     [kRow_MusicMode]  = "MUSIC MODE",
     [kRow_PlayPause]  = "PLAY/PAUSE",
     [kRow_Next]       = "NEXT TRACK",
     [kRow_Shuffle]    = "SHUFFLE",
-    [kRow_Volume]     = "MUSIC VOL",
     [kRow_GameSound]  = "GAME SOUND",
     [kRow_MuteGame]   = "MUTE GAME",
     [kRow_Aggressive] = "AGGRESSIVE",
@@ -110,7 +110,6 @@ typedef struct {
     size_t LibCount;
     bool LibOpen;
     esp_err_t LibError;
-    bool EditingVolume;
     bool ConfirmForget;
 
     // Playlists
@@ -511,13 +510,6 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
         case kRow_Shuffle:
             snprintf(pValue, ValueSize, "%s", ShuffleOn() ? "ON" : "OFF");
             break;
-        case kRow_Volume:
-        {
-            const unsigned V = Ctx.B.GetVolume != NULL ? Ctx.B.GetVolume() : 0;
-            if (Ctx.EditingVolume) snprintf(pValue, ValueSize, "< %u/%u >", V, Ctx.B.MaxVolume);
-            else snprintf(pValue, ValueSize, "%u/%u", V, Ctx.B.MaxVolume);
-            break;
-        }
         case kRow_GameSound:
             if (Ctx.B.IsSpeakerLinkAvailable == NULL || !Ctx.B.IsSpeakerLinkAvailable())
                 snprintf(pValue, ValueSize, "%s", "SPEAKER");
@@ -552,11 +544,6 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
 static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
 {
     char Text[96];
-    if (Ctx.EditingVolume)
-    {
-        SetHint("UP/DOWN: CHANGE  A: DONE");
-        return;
-    }
     if (Ctx.ConfirmForget)
     {
         SetHint(pBt->HasSaved ? pBt->SavedName : "NO HEADPHONES SAVED");
@@ -583,8 +570,8 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             else
                 SetHint("WHERE GAME SOUND GOES WHILE HEADPHONES ARE CONNECTED");
             return;
-        case kRow_Volume:
-            SetHint("MUSIC LEVEL NEXT TO THE GAME. WHEEL = MASTER VOLUME");
+        case kRow_ShuffleAll:
+            SetHint("EVERY SONG IN EVERY FOLDER, IN RANDOM ORDER");
             return;
         case kRow_Aggressive:
             if (Ctx.B.GetAggressive == NULL) break;
@@ -650,17 +637,28 @@ static void OpenPlaylistsScreen(void)
     Ctx.PlConfirm = SIZE_MAX;
 }
 
-static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
+static void ShuffleAll(void)
 {
-    if (Ctx.EditingVolume)
+    if (Ctx.B.PlayAll == NULL) return;
+    size_t Songs = 0;
+    const esp_err_t Result = Ctx.B.PlayAll(&Songs);     // reads every folder: a moment
+    char Text[64];
+    if (Result == ESP_OK)
     {
-        const uint8_t V = Ctx.B.GetVolume();
-        if (Button == kButton_Up && V < Ctx.B.MaxVolume) Ctx.B.SetVolume(V + 1);
-        else if (Button == kButton_Down && V > 0) Ctx.B.SetVolume(V - 1);
-        else if (Button == kButton_A || Button == kButton_B) Ctx.EditingVolume = false;
+        GoNowPlaying(Ctx.Screen);
+        snprintf(Text, sizeof(Text), "SHUFFLING %u SONGS", (unsigned)Songs);
+        Toast(Text);
         return;
     }
+    AudioUIMusicStatus_t Music;
+    Ctx.B.GetMusicStatus(&Music);
+    if (Result == ESP_ERR_NOT_FOUND) Toast("NO SONGS IN THE MUSIC FOLDER");
+    else if (Music.Message[0] != '\0') Toast(Music.Message);
+    else Toast(SdErrorText(Result));
+}
 
+static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
+{
     if (Button == kButton_Up || Button == kButton_Down)
     {
         Ctx.ConfirmForget = false;
@@ -718,6 +716,10 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
             OpenLibraryScreen();
             break;
 
+        case kRow_ShuffleAll:
+            ShuffleAll();
+            break;
+
         case kRow_Playlists:
             OpenPlaylistsScreen();
             break;
@@ -737,10 +739,6 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
 
         case kRow_Shuffle:
             ToggleShuffle();
-            break;
-
-        case kRow_Volume:
-            Ctx.EditingVolume = true;
             break;
 
         case kRow_GameSound:
@@ -1431,9 +1429,7 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
     lv_label_set_text(Ctx.pNpState, Text);
 
     const AudioUIOutput_t Out = Ctx.B.GetOutput != NULL ? Ctx.B.GetOutput() : kAudioUI_OutputNone;
-    snprintf(Text, sizeof(Text), "SHUFFLE %s   VOL %u/%u   %s",
-             pMusic->Shuffle ? "ON" : "OFF",
-             (unsigned)(Ctx.B.GetVolume != NULL ? Ctx.B.GetVolume() : 0), (unsigned)Ctx.B.MaxVolume,
+    snprintf(Text, sizeof(Text), "SHUFFLE %s   %s", pMusic->Shuffle ? "ON" : "OFF",
              Out == kAudioUI_OutputHeadphones ? "HEADPHONES" : Out == kAudioUI_OutputSpeaker ? "SPEAKER" : "");
     lv_label_set_text(Ctx.pNpInfo, Text);
 
@@ -1447,8 +1443,8 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
     else if (Stopped)
         snprintf(Text, sizeof(Text), "A: PICK MUSIC   B: BACK\nSTART: SHUFFLE ON/OFF\n\n%s", Last);
     else
-        snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   LEFT/RIGHT: TRACK\nUP/DOWN: VOLUME   START: SHUFFLE\n"
-                                     "SELECT: SCREEN OFF   B: BACK\n%s", Last);
+        snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   LEFT/RIGHT: TRACK\nSTART: SHUFFLE   SELECT: SCREEN OFF\n"
+                                     "B: BACK   WHEEL: VOLUME\n%s", Last);
     lv_label_set_text(Ctx.pNpLegend, Text);
 }
 
@@ -1466,14 +1462,6 @@ static void NowPlayingButton(Button_t Button, const AudioUIMusicStatus_t *pMusic
         case kButton_Right:
             Ctx.B.Next();
             break;
-        case kButton_Up:
-        case kButton_Down:
-        {
-            const uint8_t V = Ctx.B.GetVolume();
-            if (Button == kButton_Up && V < Ctx.B.MaxVolume) Ctx.B.SetVolume(V + 1);
-            else if (Button == kButton_Down && V > 0) Ctx.B.SetVolume(V - 1);
-            break;
-        }
         case kButton_B:
             Ctx.Screen = Ctx.ReturnScreen;
             if (Ctx.Screen == kScreen_Library && !Ctx.LibOpen) Ctx.Screen = kScreen_Root;
@@ -1495,7 +1483,6 @@ static void ToggleLock(void)
     Ctx.Locked = !Ctx.Locked;
     if (Ctx.Locked)
     {
-        Ctx.EditingVolume = false;
         Ctx.ConfirmForget = false;
         if (Ctx.Screen != kScreen_NowPlaying) GoNowPlaying(Ctx.Screen);
         Toast("LOCKED");
@@ -1748,7 +1735,6 @@ OSD_Result_t AudioUI_OnTransition(void *pArg)
     Ctx.AddLoaded = false;
     Ctx.PlConfirm = Ctx.SongConfirm = SIZE_MAX;
     Ctx.Screen = kScreen_Root;
-    Ctx.EditingVolume = false;
     Ctx.ConfirmForget = false;
     Ctx.ComboSince = 0;
     Ctx.ToastUntil = 0;
