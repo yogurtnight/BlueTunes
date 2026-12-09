@@ -1,6 +1,7 @@
 #include "audio_out.h"
 
 #include "esp_log.h"
+#include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/ringbuf.h"
 #include "nvs.h"
@@ -146,6 +147,8 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     static uint32_t PulledBytes;
     static uint32_t GotBytes;       // how much of what was asked for was real audio
     static uint32_t ShortPulls;     // requests only partly filled
+    static int64_t WindowStart;     // to check the stream runs at real-time speed
+    if (WindowStart == 0) WindowStart = esp_timer_get_time();
     for (size_t k = 0; k < Filled / sizeof(int16_t); ++k)
     {
         const int V = pSamples[k] < 0 ? -pSamples[k] : pSamples[k];
@@ -156,10 +159,13 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     if (Filled < Bytes && Active) ++ShortPulls;
     if (PulledBytes >= 3u * 44100u * 4u)
     {
-        printf("AUDIO level: peak=%d of 32767, volume=%u%s, filled=%lu%%, short=%lu, underruns=%lu\n", Peak,
+        const int64_t Now = esp_timer_get_time();
+        printf("AUDIO level: peak=%d of 32767, volume=%u%s, filled=%lu%%, short=%lu, underruns=%lu, "
+               "3000 ms of audio sent in %lu ms\n", Peak,
                (unsigned)Volume, SoftwareVolume ? "" : " (set on headphones)",
                (unsigned long)((uint64_t)GotBytes * 100u / PulledBytes), (unsigned long)ShortPulls,
-               (unsigned long)Underruns);
+               (unsigned long)Underruns, (unsigned long)((Now - WindowStart) / 1000));
+        WindowStart = Now;
         Peak = 0;
         PulledBytes = 0;
         GotBytes = 0;

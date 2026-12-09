@@ -143,10 +143,15 @@ enum {
     kTl_VolumeNotify = 2,
     kTl_SetVolume = 3,
     kVolumeLevels = 16,         // matches kAudioOut_MaxVolume
+    kVolumeGap_ms = 300,
+    kSignalCheck_ms = 5000,
 };
 static volatile bool RemoteVolume;          // headphones handle volume
 static volatile uint8_t WantedLevel = 10;   // 0..kVolumeLevels
 static volatile uint16_t PeerEventBits;     // events the headphones can notify
+static int SentLevel = -1;                  // last level sent to the headphones
+static TickType_t LastVolumeSend;
+static TickType_t LastSignalCheck;
 static uint32_t ReconnectGap_ms = kReconnectInterval_ms;
 static bool LeavePending;       // headphones disconnected on their side; reason not settled yet
 static TickType_t LeftAt;
@@ -421,6 +426,13 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
             }
             break;
 
+        case ESP_BT_GAP_READ_RSSI_DELTA_EVT:
+            // 0 = signal inside the ideal range (-45..-20 dBm); negative = weaker.
+            printf("BT signal: %d%s\n", (int)pParam->read_rssi_delta.rssi_delta,
+                   pParam->read_rssi_delta.rssi_delta == 0 ? " (good)" :
+                   pParam->read_rssi_delta.rssi_delta < 0 ? " (below ideal)" : " (very strong)");
+            break;
+
         case ESP_BT_GAP_MODE_CHG_EVT:
             // Sniff mode means the link only wakes every "interval" slots:
             // fine while idle, but it can't carry a music stream.
@@ -573,6 +585,13 @@ static uint8_t LevelToAbsolute(uint8_t Level)
 static void SendHeadphoneVolume(void)
 {
     if (!RemoteVolume || GetLink() != kBtLink_Connected) return;
+    // Turning the wheel produces a burst of steps. Every command shares the
+    // radio with the music, so send at most a few per second: the latest
+    // level goes out from Periodic once the gap has passed.
+    if (WantedLevel == SentLevel) return;
+    if (xTaskGetTickCount() - LastVolumeSend < pdMS_TO_TICKS(kVolumeGap_ms)) return;
+    LastVolumeSend = xTaskGetTickCount();
+    SentLevel = WantedLevel;
     const uint8_t Absolute = LevelToAbsolute(WantedLevel);
     printf("BT setting headphones volume %u/127 (level %u)\n", (unsigned)Absolute, (unsigned)WantedLevel);
     esp_avrc_ct_send_set_absolute_volume_cmd(kTl_SetVolume, Absolute);
@@ -611,6 +630,10 @@ static esp_err_t StackUp(void)
     esp_bt_controller_config_t Config = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
     if ((Err = esp_bt_controller_init(&Config)) != ESP_OK) goto Fail0;
     if ((Err = esp_bt_controller_enable(ESP_BT_MODE_CLASSIC_BT)) != ESP_OK) goto Fail1;
+    // Allow up to +9 dBm (default ceiling +3). Power control only goes that
+    // high when the link needs it, which helps a stream through a hand or a
+    // pocket at the cost of a little battery while it's needed.
+    esp_bredr_tx_power_set(ESP_PWR_LVL_N0, ESP_PWR_LVL_P9);
     if ((Err = esp_bluedroid_init()) != ESP_OK) goto Fail2;
     if ((Err = esp_bluedroid_enable()) != ESP_OK) goto Fail3;
 
@@ -995,6 +1018,7 @@ static void HandleMessage(const Msg_t *pMsg)
             {
                 esp_avrc_ct_send_register_notification_cmd(kTl_VolumeNotify, ESP_AVRC_RN_VOLUME_CHANGE, 0);
                 RemoteVolume = true;
+                SentLevel = -1;     // new connection: always send
                 SendHeadphoneVolume();
             }
             break;
@@ -1077,6 +1101,17 @@ static void Periodic(void)
                     Stream = kStream_Stopped;
                 break;
         }
+    }
+
+    // Send the latest volume once the rate limit allows (see SendHeadphoneVolume).
+    if (Link == kBtLink_Connected) SendHeadphoneVolume();
+
+    // Signal strength to the log while music streams.
+    if (Link == kBtLink_Connected && Stream == kStream_Started &&
+        Now - LastSignalCheck > pdMS_TO_TICKS(kSignalCheck_ms))
+    {
+        LastSignalCheck = Now;
+        esp_bt_gap_read_rssi_delta(PeerAddr);
     }
 
     // Settle why the headphones went.
