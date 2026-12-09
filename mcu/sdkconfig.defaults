@@ -47,3 +47,10 @@ CONFIG_LV_MEM_CUSTOM=y
 # ...and the Bluetooth host allocates its tables when Bluetooth is turned on
 # instead of reserving them permanently.
 CONFIG_BT_BLE_DYNAMIC_ENV_MEMORY=y
+
+# --- Audio mod: SD card RAM --------------------------------------------------
+# FATFS sizes every buffer (one per mounted volume plus one per open file) for
+# the largest sector size. SD cards always use 512-byte sectors; the default
+# 4096 only matters for FAT on internal flash, which the Chromatic doesn't use.
+# Saves ~14 KB while the card is mounted, which the MP3 player needs.
+CONFIG_FATFS_SECTOR_512=y

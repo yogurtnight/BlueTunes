@@ -52,11 +52,6 @@ enum {
     // deciding whether the headphones left us or just went out of range.
     kLeaveDecision_ms = 2000,
 
-    // Paging (calling the headphones) timeout, units of 0.625 ms. AirPods
-    // that are busy with another device answer slowly, so automatic attempts
-    // use the standard 5.12 s and a CONNECT you pressed waits 10.24 s.
-    kPageTimeoutAuto = 0x2000,
-    kPageTimeoutManual = 0x4000,
     kDisconnectWait_ms = 1500,
 
     kTaskStack = 3584,
@@ -618,7 +613,6 @@ static void StartConnect(const uint8_t *pAddr)
     printf("BT connecting to %02X:%02X:%02X (%s)\n", pAddr[3], pAddr[4], pAddr[5],
            PendingPairIndex >= 0 ? "pairing" : AutoConnecting ? "auto" : "manual");
     memcpy(PeerAddr, pAddr, sizeof(esp_bd_addr_t));
-    esp_bt_gap_set_page_timeout(AutoConnecting ? kPageTimeoutAuto : kPageTimeoutManual);
     ConnectStartedAt = xTaskGetTickCount();
     SetLink(kBtLink_Connecting);
     LastActivity = xTaskGetTickCount();
