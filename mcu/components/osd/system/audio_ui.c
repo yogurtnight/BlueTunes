@@ -2,6 +2,8 @@
 
 #include "brightness.h"
 #include "button.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "lvgl.h"
 #include "osd.h"
 #include "tab_shared.h"
@@ -211,9 +213,11 @@ static void SanitizeTitle(const char *pName, bool Directory, char *pOut, size_t 
     else snprintf(pOut, OutSize, "%s", Clean);
 }
 
+// Real milliseconds. (Not lv_tick_get: this firmware feeds LVGL's clock in
+// microseconds, so it runs 1000 times too fast.)
 static uint32_t Now_ms(void)
 {
-    const uint32_t t = lv_tick_get();
+    const uint32_t t = (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
     return t != 0 ? t : 1;      // 0 means "not set" in the context
 }
 
