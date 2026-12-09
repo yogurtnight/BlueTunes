@@ -49,8 +49,10 @@ CONFIG_LV_MEM_CUSTOM=y
 CONFIG_BT_BLE_DYNAMIC_ENV_MEMORY=y
 
 # --- Audio mod: SD card RAM --------------------------------------------------
-# FATFS sizes every buffer (one per mounted volume plus one per open file) for
-# the largest sector size. SD cards always use 512-byte sectors; the default
-# 4096 only matters for FAT on internal flash, which the Chromatic doesn't use.
-# Saves ~14 KB while the card is mounted, which the MP3 player needs.
+# FATFS sizes its buffers (one per mounted volume plus one per open file) for
+# the largest sector size it might meet: MAX(512, wear-levelling sector size).
+# SD cards always use 512-byte sectors and the Chromatic keeps no FAT volume on
+# internal flash, so set both to 512. Saves ~14 KB while the card is mounted,
+# which the MP3 player needs.
+CONFIG_WL_SECTOR_SIZE_512=y
 CONFIG_FATFS_SECTOR_512=y
