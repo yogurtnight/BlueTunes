@@ -82,6 +82,10 @@ typedef enum {
     kMsg_EvtSourceReady,
     kMsg_EvtScanDone,
     kMsg_EvtLinkLost,
+    kMsg_SetVolume,
+    kMsg_EvtRemoteControl,      // AVRCP link up (Index 1) or down (0)
+    kMsg_EvtRemoteCaps,
+    kMsg_EvtPeerVolume,         // Index = volume the headphones report, 0..127
 } MsgType_t;
 
 typedef struct {
@@ -132,6 +136,17 @@ static TickType_t LastDemand;
 static TickType_t NextReconnect;
 static int ReconnectsLeft;
 static TickType_t ConnectStartedAt;
+
+// Remote (AVRCP absolute) volume
+enum {
+    kTl_GetCaps = 1,
+    kTl_VolumeNotify = 2,
+    kTl_SetVolume = 3,
+    kVolumeLevels = 16,         // matches kAudioOut_MaxVolume
+};
+static volatile bool RemoteVolume;          // headphones handle volume
+static volatile uint8_t WantedLevel = 10;   // 0..kVolumeLevels
+static volatile uint16_t PeerEventBits;     // events the headphones can notify
 static uint32_t ReconnectGap_ms = kReconnectInterval_ms;
 static bool LeavePending;       // headphones disconnected on their side; reason not settled yet
 static TickType_t LeftAt;
@@ -512,8 +527,46 @@ static int32_t A2dpDataCallback(uint8_t *pData, int32_t Length)
 
 static void AvrcCtCallback(esp_avrc_ct_cb_event_t Event, esp_avrc_ct_cb_param_t *pParam)
 {
-    (void)Event;
-    (void)pParam;
+    switch (Event)
+    {
+        case ESP_AVRC_CT_CONNECTION_STATE_EVT:
+            printf("BT remote control %s\n", pParam->conn_stat.connected ? "connected" : "disconnected");
+            Post(kMsg_EvtRemoteControl, pParam->conn_stat.connected ? 1 : 0, pParam->conn_stat.remote_bda);
+            break;
+        case ESP_AVRC_CT_REMOTE_FEATURES_EVT:
+            printf("BT remote features=0x%lx tg=0x%x\n", (unsigned long)pParam->rmt_feats.feat_mask,
+                   (unsigned)pParam->rmt_feats.tg_feat_flag);
+            break;
+        case ESP_AVRC_CT_GET_RN_CAPABILITIES_RSP_EVT:
+            PeerEventBits = pParam->get_rn_caps_rsp.evt_set.bits;
+            Post(kMsg_EvtRemoteCaps, 0, NULL);
+            break;
+        case ESP_AVRC_CT_CHANGE_NOTIFY_EVT:
+            if (pParam->change_ntf.event_id == ESP_AVRC_RN_VOLUME_CHANGE)
+            {
+                Post(kMsg_EvtPeerVolume, pParam->change_ntf.event_parameter.volume, NULL);
+            }
+            break;
+        case ESP_AVRC_CT_SET_ABSOLUTE_VOLUME_RSP_EVT:
+            printf("BT headphones volume now %u/127\n", (unsigned)pParam->set_volume_rsp.volume);
+            break;
+        default:
+            break;
+    }
+}
+
+static uint8_t LevelToAbsolute(uint8_t Level)
+{
+    if (Level > kVolumeLevels) Level = kVolumeLevels;
+    return (uint8_t)((Level * 127u + kVolumeLevels / 2) / kVolumeLevels);
+}
+
+static void SendHeadphoneVolume(void)
+{
+    if (!RemoteVolume || GetLink() != kBtLink_Connected) return;
+    const uint8_t Absolute = LevelToAbsolute(WantedLevel);
+    printf("BT setting headphones volume %u/127 (level %u)\n", (unsigned)Absolute, (unsigned)WantedLevel);
+    esp_avrc_ct_send_set_absolute_volume_cmd(kTl_SetVolume, Absolute);
 }
 
 static void AvrcTgCallback(esp_avrc_tg_cb_event_t Event, esp_avrc_tg_cb_param_t *pParam)
@@ -855,6 +908,7 @@ static void HandleMessage(const Msg_t *pMsg)
             }
             SetLink(kBtLink_Idle);
             Stream = kStream_Stopped;
+            RemoteVolume = false;
             portENTER_CRITICAL(&StateLock);
             Status.Streaming = false;
             Touch();
@@ -895,6 +949,47 @@ static void HandleMessage(const Msg_t *pMsg)
             LastActivity = xTaskGetTickCount();
             break;
         }
+
+        case kMsg_SetVolume:
+            WantedLevel = pMsg->Index;
+            SendHeadphoneVolume();
+            break;
+
+        case kMsg_EvtRemoteControl:
+            if (pMsg->Index)
+            {
+                // Ask what the headphones can report; volume support decides
+                // whether they or we control the volume.
+                esp_avrc_ct_send_get_rn_capabilities_cmd(kTl_GetCaps);
+            }
+            else
+            {
+                RemoteVolume = false;
+            }
+            break;
+
+        case kMsg_EvtRemoteCaps:
+        {
+            esp_avrc_rn_evt_cap_mask_t Caps = { .bits = PeerEventBits };
+            const bool Volume = esp_avrc_rn_evt_bit_mask_operation(ESP_AVRC_BIT_MASK_OP_TEST, &Caps,
+                                                                   ESP_AVRC_RN_VOLUME_CHANGE);
+            printf("BT headphones %s remote volume (events=0x%04x)\n", Volume ? "support" : "don't support",
+                   (unsigned)PeerEventBits);
+            if (Volume)
+            {
+                esp_avrc_ct_send_register_notification_cmd(kTl_VolumeNotify, ESP_AVRC_RN_VOLUME_CHANGE, 0);
+                RemoteVolume = true;
+                SendHeadphoneVolume();
+            }
+            break;
+        }
+
+        case kMsg_EvtPeerVolume:
+            printf("BT headphones report volume %u/127\n", (unsigned)pMsg->Index);
+            // Notifications are one-shot: ask for the next change too.
+            if (RemoteVolume)
+                esp_avrc_ct_send_register_notification_cmd(kTl_VolumeNotify, ESP_AVRC_RN_VOLUME_CHANGE, 0);
+            break;
 
         case kMsg_EvtLinkLost:
             if (HasSaved() && memcmp(pMsg->Addr, SavedAddr, sizeof(esp_bd_addr_t)) == 0)
@@ -1135,6 +1230,18 @@ static int BtCommand(int argc, char **argv)
     }
     printf("]}\n");
     return 0;
+}
+
+void BtAudio_SetHeadphoneVolume(uint8_t Level)
+{
+    if (Level > kVolumeLevels) Level = kVolumeLevels;
+    WantedLevel = Level;
+    if (RemoteVolume) Post(kMsg_SetVolume, Level, NULL);
+}
+
+bool BtAudio_HeadphoneVolumeActive(void)
+{
+    return RemoteVolume;
 }
 
 esp_err_t BtAudio_RegisterConsoleCommand(void)

@@ -8,3 +8,8 @@
 esp_err_t AudioBackend_Init(void);
 
 esp_err_t AudioBackend_RegisterConsoleCommands(void);
+
+// The Chromatic's volume wheel position, 0..100, as reported by the FPGA
+// (several times a second, also during games). Turning it sets the music and
+// headphone volume.
+void AudioBackend_OnVolumeWheel(uint8_t Percent);

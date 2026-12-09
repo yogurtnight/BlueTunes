@@ -30,6 +30,7 @@ static RingbufHandle_t volatile Ring;
 static volatile bool Active;
 static volatile uint8_t Volume = kDefaultVolume;
 static volatile uint32_t Underruns;
+static volatile bool SoftwareVolume = true;
 
 esp_err_t AudioOut_EnsureBuffer(void)
 {
@@ -101,6 +102,7 @@ void AudioOut_Flush(void)
 
 static void ApplyVolume(int16_t *pSamples, size_t Count)
 {
+    if (!SoftwareVolume) return;
     const uint32_t Gain = kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume];
     if (Gain >= 32767) return;
     for (size_t k = 0; k < Count; ++k)
@@ -139,6 +141,23 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
         if (Active && Filled == 0) ++Underruns;
         memset(pOut + Filled, 0, Bytes - Filled);
     }
+    // Sound level check for the log: loudest sample over ~3 s, before volume.
+    static int Peak;
+    static uint32_t PulledBytes;
+    for (size_t k = 0; k < Filled / sizeof(int16_t); ++k)
+    {
+        const int V = pSamples[k] < 0 ? -pSamples[k] : pSamples[k];
+        if (V > Peak) Peak = V;
+    }
+    PulledBytes += (uint32_t)Bytes;
+    if (PulledBytes >= 3u * 44100u * 4u)
+    {
+        printf("AUDIO level: peak=%d of 32767, volume=%u%s, underruns=%lu\n", Peak, (unsigned)Volume,
+               SoftwareVolume ? "" : " (set on headphones)", (unsigned long)Underruns);
+        Peak = 0;
+        PulledBytes = 0;
+    }
+
     ApplyVolume(pSamples, Filled / sizeof(int16_t));
 }
 
@@ -146,6 +165,13 @@ void AudioOut_SetActive(bool IsActive) { Active = IsActive; }
 bool AudioOut_IsActive(void)           { return Active; }
 uint8_t AudioOut_GetVolume(void)       { return Volume; }
 uint32_t AudioOut_GetUnderruns(void)   { return Underruns; }
+
+void AudioOut_SetSoftwareVolume(bool Enabled) { SoftwareVolume = Enabled; }
+
+void AudioOut_SetVolumeUnsaved(uint8_t NewVolume)
+{
+    Volume = NewVolume > kAudioOut_MaxVolume ? kAudioOut_MaxVolume : NewVolume;
+}
 
 void AudioOut_SetVolume(uint8_t NewVolume)
 {

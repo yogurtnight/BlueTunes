@@ -82,4 +82,13 @@ bool BtAudio_GetFoundName(uint8_t Index, char Name[kBtAudio_NameLength]);
 // True once the headphones are connected and can take audio.
 bool BtAudio_IsReady(void);
 
+// Headphone volume, 0..16. Headphones that support remote volume (AVRCP
+// absolute volume; AirPods do) get their own volume set to this, so the audio
+// itself can be sent at full level. Safe to call any time; remembered and
+// applied when headphones connect.
+void BtAudio_SetHeadphoneVolume(uint8_t Level);
+
+// True while connected headphones handle volume themselves (see above).
+bool BtAudio_HeadphoneVolumeActive(void);
+
 esp_err_t BtAudio_RegisterConsoleCommand(void);

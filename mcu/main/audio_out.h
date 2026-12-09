@@ -41,5 +41,10 @@ bool AudioOut_IsActive(void);
 
 uint8_t AudioOut_GetVolume(void);
 void AudioOut_SetVolume(uint8_t Volume);       // 0..kAudioOut_MaxVolume, saved
+void AudioOut_SetVolumeUnsaved(uint8_t Volume); // same, without writing flash (volume wheel)
+
+// When the headphones apply the volume themselves, send audio at full level
+// instead of scaling it down here.
+void AudioOut_SetSoftwareVolume(bool Enabled);
 
 uint32_t AudioOut_GetUnderruns(void);
