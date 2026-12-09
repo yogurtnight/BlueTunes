@@ -1,0 +1,148 @@
+#include "audio_out.h"
+
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/ringbuf.h"
+#include "nvs.h"
+
+#include <string.h>
+
+static const char *TAG = "AudioOut";
+
+enum {
+    // ~140 ms at 44.1 kHz stereo. Enough to ride out an SD card hiccup without
+    // spending much of the ESP32's limited RAM.
+    kBufferBytes = 24 * 1024,
+    kDefaultVolume = 10,
+};
+
+static const char *const kNvsNamespace = "cm_audio";
+static const char *const kNvsKeyVolume = "volume";
+
+// Volume steps mapped to a roughly perceptual curve (Q15 gain).
+static const uint16_t kGainQ15[kAudioOut_MaxVolume + 1] = {
+    0, 128, 256, 512, 819, 1229, 1720, 2294, 3277,
+    4588, 6144, 8192, 11469, 15073, 19661, 25559, 32767,
+};
+
+static RingbufHandle_t volatile Ring;
+static volatile bool Active;
+static volatile uint8_t Volume = kDefaultVolume;
+static volatile uint32_t Underruns;
+
+esp_err_t AudioOut_EnsureBuffer(void)
+{
+    // Allocated the first time something plays, not at boot, so people who
+    // never use the audio features keep the RAM. Kept afterwards: the
+    // Bluetooth task may read it at any moment, so freeing it isn't safe.
+    if (Ring != NULL) return ESP_OK;
+    RingbufHandle_t New = xRingbufferCreate(kBufferBytes, RINGBUF_TYPE_BYTEBUF);
+    if (New == NULL)
+    {
+        ESP_LOGE(TAG, "no memory for %u byte buffer", (unsigned)kBufferBytes);
+        return ESP_ERR_NO_MEM;
+    }
+    Ring = New;
+    return ESP_OK;
+}
+
+esp_err_t AudioOut_Init(void)
+{
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READONLY, &Handle) == ESP_OK)
+    {
+        uint8_t Saved;
+        if (nvs_get_u8(Handle, kNvsKeyVolume, &Saved) == ESP_OK && Saved <= kAudioOut_MaxVolume)
+        {
+            Volume = Saved;
+        }
+        nvs_close(Handle);
+    }
+    return ESP_OK;
+}
+
+size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms)
+{
+    if (Ring == NULL || pSamples == NULL || Bytes == 0) return 0;
+    // Byte buffers accept partial writes only as whole items, so send in
+    // modest chunks to make progress even when the buffer is nearly full.
+    const uint8_t *pBytes = (const uint8_t *)pSamples;
+    size_t Sent = 0;
+    const TickType_t Deadline = xTaskGetTickCount() + pdMS_TO_TICKS(Timeout_ms);
+    while (Sent < Bytes)
+    {
+        size_t Chunk = Bytes - Sent;
+        if (Chunk > 1024) Chunk = 1024;
+        const TickType_t Now = xTaskGetTickCount();
+        const TickType_t Wait = (int32_t)(Deadline - Now) > 0 ? Deadline - Now : 0;
+        if (xRingbufferSend(Ring, pBytes + Sent, Chunk, Wait) != pdTRUE) break;
+        Sent += Chunk;
+    }
+    return Sent;
+}
+
+void AudioOut_Flush(void)
+{
+    if (Ring == NULL) return;
+    for (;;)
+    {
+        size_t Got = 0;
+        void *pItem = xRingbufferReceiveUpTo(Ring, &Got, 0, kBufferBytes);
+        if (pItem == NULL) break;
+        vRingbufferReturnItem(Ring, pItem);
+    }
+}
+
+static void ApplyVolume(int16_t *pSamples, size_t Count)
+{
+    const uint32_t Gain = kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume];
+    if (Gain >= 32767) return;
+    for (size_t k = 0; k < Count; ++k)
+    {
+        pSamples[k] = (int16_t)(((int32_t)pSamples[k] * (int32_t)Gain) >> 15);
+    }
+}
+
+void AudioOut_Read(int16_t *pSamples, size_t Bytes)
+{
+    uint8_t *pOut = (uint8_t *)pSamples;
+    size_t Filled = 0;
+
+    // A byte ring buffer can hand back data in two pieces when it wraps.
+    for (int Pass = 0; Ring != NULL && Pass < 2 && Filled < Bytes; ++Pass)
+    {
+        size_t Got = 0;
+        void *pItem = xRingbufferReceiveUpTo(Ring, &Got, 0, Bytes - Filled);
+        if (pItem == NULL) break;
+        memcpy(pOut + Filled, pItem, Got);
+        vRingbufferReturnItem(Ring, pItem);
+        Filled += Got;
+    }
+
+    // Every write and read is a whole number of 4-byte stereo frames and the
+    // buffer size is a multiple of 4, so Filled always lands on a frame edge.
+    if (Filled < Bytes)
+    {
+        if (Active && Filled == 0) ++Underruns;
+        memset(pOut + Filled, 0, Bytes - Filled);
+    }
+    ApplyVolume(pSamples, Filled / sizeof(int16_t));
+}
+
+void AudioOut_SetActive(bool IsActive) { Active = IsActive; }
+bool AudioOut_IsActive(void)           { return Active; }
+uint8_t AudioOut_GetVolume(void)       { return Volume; }
+uint32_t AudioOut_GetUnderruns(void)   { return Underruns; }
+
+void AudioOut_SetVolume(uint8_t NewVolume)
+{
+    if (NewVolume > kAudioOut_MaxVolume) NewVolume = kAudioOut_MaxVolume;
+    Volume = NewVolume;
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
+    {
+        (void)nvs_set_u8(Handle, kNvsKeyVolume, NewVolume);
+        (void)nvs_commit(Handle);
+        nvs_close(Handle);
+    }
+}

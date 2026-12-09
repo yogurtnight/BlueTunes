@@ -40,11 +40,58 @@ static const lv_img_dsc_t BackupTitle = {
     .data = BackupTitleData,
 };
 
+// AUDIO tab: a beamed pair of eighth notes, drawn in the same outline style.
+static const uint8_t AudioGlyphData[] = {
+    0x1f, 0x11, 0x1f, 0x11, 0x11, 0x11, 0x77, 0xf7, 0xf7, 0x62,
+};
+
+static const lv_img_dsc_t AudioGlyph = {
+    .header.cf = LV_IMG_CF_ALPHA_1BIT,
+    .header.w = 8,
+    .header.h = 10,
+    .data_size = sizeof(AudioGlyphData),
+    .data = AudioGlyphData,
+};
+
+// "AUDIO" in the same block lettering as the BACKUPS title.
+static const uint8_t AudioTitleData[] = {
+    0x3c, 0x39, 0xcf, 0xc3, 0x8f, 0xc0,
+    0x7e, 0x39, 0xcf, 0xe3, 0x9f, 0xe0,
+    0xef, 0x39, 0xce, 0xf3, 0x9c, 0xe0,
+    0xe7, 0x39, 0xce, 0x73, 0x9c, 0xe0,
+    0xff, 0x39, 0xce, 0x73, 0x9c, 0xe0,
+    0xff, 0x39, 0xce, 0x73, 0x9c, 0xe0,
+    0xe7, 0x3f, 0x8f, 0xe3, 0x9f, 0xc0,
+    0xc6, 0x1f, 0x0f, 0xc3, 0x0f, 0x80,
+};
+
+static const lv_img_dsc_t AudioTitle = {
+    .header.cf = LV_IMG_CF_ALPHA_1BIT,
+    .header.w = 43,
+    .header.h = 8,
+    .data_size = sizeof(AudioTitleData),
+    .data = AudioTitleData,
+};
+
+// Tabs drawn as small buttons to the right of the stock tab strip.
+typedef struct ExtraTab {
+    TabID_t ID;
+    int X;
+    const lv_img_dsc_t *pGlyph;
+    const lv_img_dsc_t *pTitle;
+} ExtraTab_t;
+
+static const ExtraTab_t ExtraTabs[] = {
+    { kTabID_Backups, 108, &BackupGlyph, &BackupTitle },
+    { kTabID_Audio,   126, &AudioGlyph,  &AudioTitle  },
+};
+
 typedef struct MenuMgrCtx
 {
     TabID_t eCurTab;
     MenuTab_t* pMenus[kNumTabIDs];
     lv_obj_t *pBackupTab;
+    lv_obj_t *pAudioTab;
     lv_obj_t *pBackupFrameAccent;
     lv_obj_t *pInactiveSystem;
     lv_obj_t *pBackupTitle;
@@ -73,26 +120,38 @@ static lv_obj_t *Box(lv_obj_t *pScreen, int X, int Y, int Width, int Height)
     return pBox;
 }
 
-static void DrawBackupTab(lv_obj_t *pScreen)
+static bool IsExtraTab(TabID_t ID)
 {
-    if (_Ctx.pBackupTab != NULL) return;
-    const bool Selected = _Ctx.eCurTab == kTabID_Backups;
+    for (size_t k = 0; k < ARRAY_SIZE(ExtraTabs); ++k)
+    {
+        if (ExtraTabs[k].ID == ID) return true;
+    }
+    return false;
+}
+
+static lv_obj_t *DrawExtraTabButton(lv_obj_t *pScreen, const ExtraTab_t *pTab)
+{
+    const bool Selected = _Ctx.eCurTab == pTab->ID;
     const lv_color_t Accent = Selected ? _Ctx.pMenus[_Ctx.eCurTab]->Accent
                                       : lv_color_black();
     const lv_color_t Color = lv_color_hex(Selected ? 0xffffff : 0x666666);
-    _Ctx.pBackupTab = Box(pScreen, 108, 7, 17, 16);
-    lv_obj_set_style_bg_color(_Ctx.pBackupTab, lv_color_black(), 0);
-    lv_obj_set_style_bg_opa(_Ctx.pBackupTab, LV_OPA_COVER, 0);
-    lv_obj_set_style_border_color(_Ctx.pBackupTab, Selected ? Accent : Color, 0);
-    lv_obj_set_style_border_width(_Ctx.pBackupTab, 1, 0);
-    lv_obj_set_style_radius(_Ctx.pBackupTab, 3, 0);
-    lv_obj_t *pGlyph = lv_img_create(_Ctx.pBackupTab);
-    lv_img_set_src(pGlyph, &BackupGlyph);
+    lv_obj_t *pButton = Box(pScreen, pTab->X, 7, 17, 16);
+    lv_obj_set_style_bg_color(pButton, lv_color_black(), 0);
+    lv_obj_set_style_bg_opa(pButton, LV_OPA_COVER, 0);
+    lv_obj_set_style_border_color(pButton, Selected ? Accent : Color, 0);
+    lv_obj_set_style_border_width(pButton, 1, 0);
+    lv_obj_set_style_radius(pButton, 3, 0);
+    lv_obj_t *pGlyph = lv_img_create(pButton);
+    lv_img_set_src(pGlyph, pTab->pGlyph);
     lv_obj_center(pGlyph);
     lv_obj_set_style_img_recolor(pGlyph, Color, 0);
     lv_obj_set_style_img_recolor_opa(pGlyph, LV_OPA_COVER, 0);
+
     if (Selected)
     {
+        // The extra tabs reuse the SYSTEM tab's header image, so cover its
+        // highlighted SYSTEM button with an unselected one, then draw our title.
+        const lv_color_t TabAccent = _Ctx.pMenus[_Ctx.eCurTab]->Accent;
         _Ctx.pInactiveSystem = Box(pScreen, 88, 7, 19, 16);
         lv_obj_set_style_bg_color(_Ctx.pInactiveSystem, lv_color_hex(0xff00ff), 0);
         lv_obj_set_style_bg_opa(_Ctx.pInactiveSystem, LV_OPA_COVER, 0);
@@ -100,17 +159,25 @@ static void DrawBackupTab(lv_obj_t *pScreen)
         lv_img_set_src(pStock, &menu_status);
         lv_obj_set_pos(pStock, -80, 0);
         lv_obj_t *pBorder = Box(_Ctx.pInactiveSystem, 0, 15, 19, 1);
-        lv_obj_set_style_bg_color(pBorder, Accent, 0);
+        lv_obj_set_style_bg_color(pBorder, TabAccent, 0);
         lv_obj_set_style_bg_opa(pBorder, LV_OPA_COVER, 0);
         _Ctx.pBackupTitle = Box(pScreen, 20, 29, 76, 8);
-        lv_obj_set_style_bg_color(_Ctx.pBackupTitle, Accent, 0);
+        lv_obj_set_style_bg_color(_Ctx.pBackupTitle, TabAccent, 0);
         lv_obj_set_style_bg_opa(_Ctx.pBackupTitle, LV_OPA_COVER, 0);
         lv_obj_t *pTitle = lv_img_create(_Ctx.pBackupTitle);
-        lv_img_set_src(pTitle, &BackupTitle);
+        lv_img_set_src(pTitle, pTab->pTitle);
         lv_obj_set_style_img_recolor(pTitle, lv_color_black(), 0);
         lv_obj_set_style_img_recolor_opa(pTitle, LV_OPA_COVER, 0);
         lv_obj_set_pos(pTitle, 0, 0);
     }
+    return pButton;
+}
+
+static void DrawExtraTabs(lv_obj_t *pScreen)
+{
+    if (_Ctx.pBackupTab != NULL) return;
+    _Ctx.pBackupTab = DrawExtraTabButton(pScreen, &ExtraTabs[0]);
+    _Ctx.pAudioTab = DrawExtraTabButton(pScreen, &ExtraTabs[1]);
 }
 
 OSD_Result_t MenuMgr_Initialize(OSD_Widget_t* const pWidget, lv_obj_t *const pScreen)
@@ -185,7 +252,7 @@ static OSD_Result_t MenuMgr_Draw(void* arg)
     }
 
     lv_img_set_src(pTab->pImgObj, pTab->pImageDesc);
-    if (eID == kTabID_Backups && _Ctx.pBackupFrameAccent == NULL)
+    if (IsExtraTab(eID) && _Ctx.pBackupFrameAccent == NULL)
     {
         _Ctx.pBackupFrameAccent = lv_img_create(pScreen);
         lv_img_set_src(_Ctx.pBackupFrameAccent, &menu_backups_accent);
@@ -193,7 +260,7 @@ static OSD_Result_t MenuMgr_Draw(void* arg)
         lv_obj_set_style_img_recolor(_Ctx.pBackupFrameAccent, pTab->Accent, 0);
         lv_obj_set_style_img_recolor_opa(_Ctx.pBackupFrameAccent, LV_OPA_COVER, 0);
     }
-    DrawBackupTab(pScreen);
+    DrawExtraTabs(pScreen);
 
     if (pTab->Widget.fnDraw != NULL)
     {
@@ -308,7 +375,7 @@ static OSD_Result_t MenuMgr_OnTransition(void *arg)
         pTab->pImgObj = NULL;
     }
 
-    lv_obj_t **Extra[] = {&_Ctx.pBackupTab, &_Ctx.pBackupFrameAccent,
+    lv_obj_t **Extra[] = {&_Ctx.pBackupTab, &_Ctx.pAudioTab, &_Ctx.pBackupFrameAccent,
                          &_Ctx.pInactiveSystem, &_Ctx.pBackupTitle};
     for (size_t Index = 0; Index < ARRAY_SIZE(Extra); ++Index)
     {

@@ -68,3 +68,8 @@ if(DEFINED VIRTUAL_CART_TEST_SOURCE)
   target_compile_definitions(virtual_transition_test PRIVATE CM_VIRTUAL_CART_SOURCE="${VIRTUAL_CART_TEST_SOURCE}")
 endif()
 add_test(NAME virtual_final_save COMMAND virtual_transition_test)
+
+# Audio mod: resampler (no ESP-IDF or LVGL needed)
+add_executable(resampler_test resampler_test.c "${FW_ROOT}/main/resampler.c")
+target_include_directories(resampler_test PRIVATE "${FW_ROOT}/main")
+target_link_libraries(resampler_test PRIVATE m)

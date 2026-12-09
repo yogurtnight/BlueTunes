@@ -23,6 +23,7 @@
 #include "system/cart_backup_ui.h"
 #include "system/pc_backup_mode.h"
 #include "system/rom_browser_ui.h"
+#include "system/audio_ui.h"
 #include "osd.h"
 #include "osd_shared.h"
 #include "esp_log.h"
@@ -41,6 +42,7 @@ static void CreateMenuControls(lv_obj_t *const pScreen);
 static void CreateMenuPalette(lv_obj_t *const pScreen);
 static void CreateMenuSystem(lv_obj_t *const pScreen);
 static void CreateMenuBackups(void);
+static void CreateMenuAudio(void);
 
 void OSD_Default_Init(lv_obj_t *const pScreen)
 {
@@ -72,6 +74,7 @@ void OSD_Default_Init(lv_obj_t *const pScreen)
     CreateMenuPalette(pScreen);
     CreateMenuSystem(pScreen);
     CreateMenuBackups();
+    CreateMenuAudio();
 
     OSD_AddWidget(&Battery);
     OSD_AddWidget(&MenuMgr);
@@ -486,5 +489,25 @@ static void CreateMenuBackups(void)
     if (Result != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "BACKUPS menu init failed %d", Result);
+    }
+}
+
+static void CreateMenuAudio(void)
+{
+    static MenuTab_t Audio = {
+        .Widget = {
+            .Name = "AUDIO",
+            .fnDraw = AudioUI_Draw,
+            .fnOnButton = AudioUI_OnButton,
+            .fnOnTransition = AudioUI_OnTransition,
+        },
+        .pImageDesc = &menu_system,
+    };
+
+    Audio.Accent = lv_color_make(0x33, 0xCC, 0xFF);
+    const OSD_Result_t Result = MenuMgr_AddTab(kTabID_Audio, &Audio);
+    if (Result != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "AUDIO menu init failed %d", Result);
     }
 }

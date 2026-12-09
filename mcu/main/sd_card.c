@@ -17,13 +17,27 @@
 #include <unistd.h>
 
 enum {
-    kMaxOpenFiles = 2,
+    // Raised from 2: the music player keeps one file open for the length of a
+    // song while saves, backups and the ROM browser may open up to two more.
+    kMaxOpenFiles = 4,
     kAllocationUnitSize = 16 * 1024,
+    kMountLockWait_ms = 1000,
 };
 
-static StaticSemaphore_t MountGateStorage;
-static SemaphoreHandle_t MountGate;
-static portMUX_TYPE GateInitLock = portMUX_INITIALIZER_UNLOCKED;
+// The card is mounted on first use and stays mounted until the last user
+// unmounts it (reference counted). Before this change only one feature could
+// have the card mounted at a time, which would have let the music player block
+// game saves for the length of a song. FATFS is built reentrant, so parallel
+// file operations from different tasks are safe.
+//
+// MountLock only guards the bookkeeping and the mount/unmount calls themselves.
+// It is never held between SDCard_Mount and SDCard_Unmount, so the task that
+// unmounts does not have to be the one that mounted.
+static StaticSemaphore_t MountLockStorage;
+static SemaphoreHandle_t MountLock;
+static portMUX_TYPE LockInitLock = portMUX_INITIALIZER_UNLOCKED;
+static sdmmc_card_t *SharedCard;
+static uint32_t MountRefCount;
 
 static const char *const TAG = "SDCard";
 static const char *const MountPoint = SDCARD_MOUNT_POINT;
@@ -51,12 +65,22 @@ esp_err_t SDCard_Mount(sdmmc_card_t **const ppCard)
         return ESP_ERR_INVALID_ARG;
     }
 
-    portENTER_CRITICAL(&GateInitLock);
-    if (MountGate == NULL) MountGate = xSemaphoreCreateMutexStatic(&MountGateStorage);
-    portEXIT_CRITICAL(&GateInitLock);
-    if (MountGate == NULL) return ESP_ERR_NO_MEM;
-    if (xSemaphoreTake(MountGate, pdMS_TO_TICKS(250)) != pdTRUE) return ESP_ERR_INVALID_STATE;
+    portENTER_CRITICAL(&LockInitLock);
+    if (MountLock == NULL) MountLock = xSemaphoreCreateMutexStatic(&MountLockStorage);
+    portEXIT_CRITICAL(&LockInitLock);
+    if (MountLock == NULL) return ESP_ERR_NO_MEM;
+    if (xSemaphoreTake(MountLock, pdMS_TO_TICKS(kMountLockWait_ms)) != pdTRUE) return ESP_ERR_INVALID_STATE;
     *ppCard = NULL;
+
+    if (MountRefCount > 0 && SharedCard != NULL)
+    {
+        // Already mounted by another user: share it.
+        ++MountRefCount;
+        *ppCard = SharedCard;
+        xSemaphoreGive(MountLock);
+        return ESP_OK;
+    }
+
     sdmmc_host_t Host = SDMMC_HOST_DEFAULT();
     Host.do_transaction = MountTransaction;
     CardResponded = false;
@@ -80,8 +104,14 @@ esp_err_t SDCard_Mount(sdmmc_card_t **const ppCard)
                esp_err_to_name(LastCommandError));
         if (Result == ESP_ERR_TIMEOUT && !CardResponded)
             Result = ESP_ERR_NOT_FOUND;
-        xSemaphoreGive(MountGate);
+        *ppCard = NULL;
     }
+    else
+    {
+        SharedCard = *ppCard;
+        MountRefCount = 1;
+    }
+    xSemaphoreGive(MountLock);
     return Result;
 }
 
@@ -227,13 +257,28 @@ esp_err_t SDCard_RunReadWriteTest(void)
 
 esp_err_t SDCard_Unmount(sdmmc_card_t *const pCard)
 {
-    if (pCard == NULL)
+    if (pCard == NULL || MountLock == NULL)
     {
         return ESP_ERR_INVALID_ARG;
     }
-    esp_err_t Result = esp_vfs_fat_sdcard_unmount(MountPoint, pCard);
-    xSemaphoreGive(MountGate);
+    (void)xSemaphoreTake(MountLock, portMAX_DELAY);
+    esp_err_t Result = ESP_OK;
+    if (MountRefCount == 0 || pCard != SharedCard)
+    {
+        Result = ESP_ERR_INVALID_STATE;
+    }
+    else if (--MountRefCount == 0)
+    {
+        Result = esp_vfs_fat_sdcard_unmount(MountPoint, pCard);
+        SharedCard = NULL;
+    }
+    xSemaphoreGive(MountLock);
     return Result;
+}
+
+bool SDCard_IsMounted(void)
+{
+    return MountRefCount > 0;
 }
 
 static int SDTestCommand(const int argc, char **const argv)

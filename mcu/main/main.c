@@ -42,6 +42,7 @@
 #include "pwrmgr.h"
 #include "rom_browser.h"
 #include "virtual_cart.h"
+#include "audio_backend.h"
 
 enum {
     kLVGL_TickPeriod_us = 1000u, // 1 millisecond
@@ -365,6 +366,14 @@ void app_main(void)
     OSD_Default_Init(scr);
     register_update_callbacks();
 
+    // Bluetooth headphones + MP3 player. Not fatal: the handheld must keep
+    // working as a game console even if audio can't start (e.g. low memory).
+    const esp_err_t AudioResult = AudioBackend_Init();
+    if (AudioResult != ESP_OK)
+    {
+        ESP_LOGE(TAG, "Audio features unavailable: %s", esp_err_to_name(AudioResult));
+    }
+
     Gfx_Start(scr);
 
     xTaskCreatePinnedToCore(lvglTimerTask, "lvgl Timer", kTimerTask_StackDepth, NULL, 4, NULL, 1);
@@ -386,6 +395,10 @@ void app_main(void)
     ESP_ERROR_CHECK(CartBackup_RegisterConsoleCommand());
     ESP_ERROR_CHECK(VirtualCart_RegisterConsoleCommands());
     ESP_ERROR_CHECK(PCBackup_RegisterConsoleCommand());
+    if (AudioResult == ESP_OK)
+    {
+        (void)AudioBackend_RegisterConsoleCommands();
+    }
     // All commands must be registered prior to starting the REPL
     ESP_ERROR_CHECK(esp_console_start_repl(pRepl));
     PCBackup_ConsoleReady();

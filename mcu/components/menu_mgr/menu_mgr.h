@@ -12,6 +12,7 @@ typedef enum TabID {
     kTabID_Palette,
     kTabID_System,
     kTabID_Backups,
+    kTabID_Audio,
     kNumTabIDs,
 
     kTabID_First = 0,

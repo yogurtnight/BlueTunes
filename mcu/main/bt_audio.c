@@ -1,0 +1,934 @@
+#include "bt_audio.h"
+
+#include "pwrmgr.h"
+
+#include "esp_a2dp_api.h"
+#include "esp_avrc_api.h"
+#include "esp_bt.h"
+#include "esp_bt_main.h"
+#include "esp_console.h"
+#include "esp_gap_bt_api.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/task.h"
+#include "nvs.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static const char *TAG = "BtAudio";
+
+// ---------------------------------------------------------------------------
+// Tunables
+// ---------------------------------------------------------------------------
+enum {
+    // Turn the radio off after this long with nothing playing and nothing
+    // being set up. This is the main protection against battery drain.
+    kAutoOff_ms = 3 * 60 * 1000,
+
+    // Suspend the A2DP stream after this long with nothing to play. AirPods
+    // go quiet and the ESP32 stops encoding silence. Resuming takes ~1 s.
+    kSuspendAfterIdle_ms = 4000,
+
+    kStreamStartTimeout_ms = 4000,
+    kScanDuration_units = 8,            // x 1.28 s
+    kReconnectAttempts = 4,
+    kReconnectInterval_ms = 8000,
+    kDisconnectWait_ms = 1500,
+
+    kTaskStack = 4096,
+    kTaskPriority = 6,
+    kQueueDepth = 8,
+    kTick_ms = 200,
+};
+
+static const char *const kNvsNamespace = "cm_audio";
+static const char *const kNvsKeyAddr = "bt_addr";
+static const char *const kNvsKeyName = "bt_name";
+
+// ---------------------------------------------------------------------------
+// State
+// ---------------------------------------------------------------------------
+typedef enum {
+    kMsg_Enable,
+    kMsg_Disable,
+    kMsg_Scan,
+    kMsg_Pair,
+    kMsg_ConnectSaved,
+    kMsg_Disconnect,
+    kMsg_Forget,
+    // Events forwarded from stack callbacks
+    kMsg_EvtConnected,
+    kMsg_EvtDisconnected,
+    kMsg_EvtSourceReady,
+    kMsg_EvtScanDone,
+} MsgType_t;
+
+typedef struct {
+    MsgType_t Type;
+    uint8_t Index;
+    esp_bd_addr_t Addr;
+} Msg_t;
+
+typedef struct {
+    esp_bd_addr_t Addr;
+    char Name[kBtAudio_NameLength];
+} FoundDevice_t;
+
+typedef enum {
+    kStream_Stopped,
+    kStream_Starting,
+    kStream_Started,
+    kStream_Suspending,
+} StreamState_t;
+
+static portMUX_TYPE StateLock = portMUX_INITIALIZER_UNLOCKED;
+static BtAudioStatus_t Status;
+static FoundDevice_t Found[kBtAudio_MaxFound];
+static esp_bd_addr_t SavedAddr;
+static esp_bd_addr_t PeerAddr;          // device we are connecting/connected to
+static int PendingPairIndex = -1;       // index into Found while pairing
+
+static QueueHandle_t Queue;
+static BtPcmSource_t PcmSource;
+static BtDemandFn_t DemandFn;
+static BtRemoteHandler_t RemoteHandler;
+
+// Owned by the manager task only
+static bool ControllerMemReleased;
+static bool SleepInhibited;
+static StreamState_t Stream;
+static TickType_t StreamStateSince;
+static TickType_t LastActivity;
+static TickType_t LastDemand;
+static TickType_t NextReconnect;
+static int ReconnectsLeft;
+
+// ---------------------------------------------------------------------------
+// Small helpers
+// ---------------------------------------------------------------------------
+static void Touch(void)
+{
+    // Caller holds StateLock
+    ++Status.Generation;
+}
+
+static void SetMessage(const char *pMessage)
+{
+    portENTER_CRITICAL(&StateLock);
+    snprintf(Status.Message, sizeof(Status.Message), "%s", pMessage);
+    Touch();
+    portEXIT_CRITICAL(&StateLock);
+}
+
+static void SetPower(BtPower_t Power)
+{
+    portENTER_CRITICAL(&StateLock);
+    Status.Power = Power;
+    Touch();
+    portEXIT_CRITICAL(&StateLock);
+}
+
+static void SetLink(BtLink_t Link)
+{
+    portENTER_CRITICAL(&StateLock);
+    Status.Link = Link;
+    Touch();
+    portEXIT_CRITICAL(&StateLock);
+}
+
+static BtPower_t GetPower(void)
+{
+    portENTER_CRITICAL(&StateLock);
+    const BtPower_t Power = Status.Power;
+    portEXIT_CRITICAL(&StateLock);
+    return Power;
+}
+
+static BtLink_t GetLink(void)
+{
+    portENTER_CRITICAL(&StateLock);
+    const BtLink_t Link = Status.Link;
+    portEXIT_CRITICAL(&StateLock);
+    return Link;
+}
+
+static void Post(MsgType_t Type, uint8_t Index, const uint8_t *pAddr)
+{
+    if (Queue == NULL) return;
+    Msg_t Msg = { .Type = Type, .Index = Index };
+    if (pAddr != NULL) memcpy(Msg.Addr, pAddr, sizeof(esp_bd_addr_t));
+    if (xQueueSend(Queue, &Msg, 0) != pdTRUE)
+    {
+        ESP_LOGW(TAG, "queue full, dropped %d", Type);
+    }
+}
+
+static void CopyName(char Out[kBtAudio_NameLength], const char *pIn, size_t Length)
+{
+    size_t k = 0;
+    for (; k < Length && k + 1 < kBtAudio_NameLength && pIn[k] != '\0'; ++k)
+    {
+        Out[k] = pIn[k];
+    }
+    Out[k] = '\0';
+}
+
+static void FormatAddrName(char Out[kBtAudio_NameLength], const uint8_t *pAddr)
+{
+    snprintf(Out, kBtAudio_NameLength, "DEVICE %02X:%02X:%02X",
+             pAddr[3], pAddr[4], pAddr[5]);
+}
+
+// ---------------------------------------------------------------------------
+// Saved headphones (NVS)
+// ---------------------------------------------------------------------------
+static void LoadSaved(void)
+{
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READONLY, &Handle) != ESP_OK) return;
+
+    size_t AddrLen = sizeof(esp_bd_addr_t);
+    char Name[kBtAudio_NameLength] = {0};
+    size_t NameLen = sizeof(Name);
+    if (nvs_get_blob(Handle, kNvsKeyAddr, SavedAddr, &AddrLen) == ESP_OK &&
+        AddrLen == sizeof(esp_bd_addr_t))
+    {
+        if (nvs_get_str(Handle, kNvsKeyName, Name, &NameLen) != ESP_OK)
+        {
+            FormatAddrName(Name, SavedAddr);
+        }
+        portENTER_CRITICAL(&StateLock);
+        Status.HasSaved = true;
+        snprintf(Status.SavedName, sizeof(Status.SavedName), "%s", Name);
+        Touch();
+        portEXIT_CRITICAL(&StateLock);
+    }
+    nvs_close(Handle);
+}
+
+static void StoreSaved(const uint8_t *pAddr, const char *pName)
+{
+    memcpy(SavedAddr, pAddr, sizeof(esp_bd_addr_t));
+    portENTER_CRITICAL(&StateLock);
+    Status.HasSaved = true;
+    snprintf(Status.SavedName, sizeof(Status.SavedName), "%s", pName);
+    Touch();
+    portEXIT_CRITICAL(&StateLock);
+
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
+    (void)nvs_set_blob(Handle, kNvsKeyAddr, pAddr, sizeof(esp_bd_addr_t));
+    (void)nvs_set_str(Handle, kNvsKeyName, pName);
+    (void)nvs_commit(Handle);
+    nvs_close(Handle);
+}
+
+static void ClearSaved(void)
+{
+    memset(SavedAddr, 0, sizeof(SavedAddr));
+    portENTER_CRITICAL(&StateLock);
+    Status.HasSaved = false;
+    Status.SavedName[0] = '\0';
+    Touch();
+    portEXIT_CRITICAL(&StateLock);
+
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
+    (void)nvs_erase_key(Handle, kNvsKeyAddr);
+    (void)nvs_erase_key(Handle, kNvsKeyName);
+    (void)nvs_commit(Handle);
+    nvs_close(Handle);
+}
+
+static bool HasSaved(void)
+{
+    portENTER_CRITICAL(&StateLock);
+    const bool Saved = Status.HasSaved;
+    portEXIT_CRITICAL(&StateLock);
+    return Saved;
+}
+
+// ---------------------------------------------------------------------------
+// Stack callbacks (run in the Bluetooth stack's task: keep them short)
+// ---------------------------------------------------------------------------
+static void HandleDiscoveryResult(const esp_bt_gap_cb_param_t *pParam)
+{
+    uint32_t Cod = 0;
+    char Name[kBtAudio_NameLength] = {0};
+    uint8_t *pEir = NULL;
+
+    for (int k = 0; k < pParam->disc_res.num_prop; ++k)
+    {
+        const esp_bt_gap_dev_prop_t *pProp = &pParam->disc_res.prop[k];
+        switch (pProp->type)
+        {
+            case ESP_BT_GAP_DEV_PROP_COD:
+                Cod = *(uint32_t *)pProp->val;
+                break;
+            case ESP_BT_GAP_DEV_PROP_BDNAME:
+                CopyName(Name, (const char *)pProp->val, (size_t)pProp->len);
+                break;
+            case ESP_BT_GAP_DEV_PROP_EIR:
+                pEir = (uint8_t *)pProp->val;
+                break;
+            default:
+                break;
+        }
+    }
+
+    // Only list audio devices (headphones, speakers). Devices that do not
+    // report a class at all are kept, just in case.
+    if (Cod != 0 && esp_bt_gap_is_valid_cod(Cod) &&
+        esp_bt_gap_get_cod_major_dev(Cod) != ESP_BT_COD_MAJOR_DEV_AV)
+    {
+        return;
+    }
+
+    if (Name[0] == '\0' && pEir != NULL)
+    {
+        uint8_t Length = 0;
+        uint8_t *pName = esp_bt_gap_resolve_eir_data(pEir, ESP_BT_EIR_TYPE_CMPL_LOCAL_NAME, &Length);
+        if (pName == NULL)
+        {
+            pName = esp_bt_gap_resolve_eir_data(pEir, ESP_BT_EIR_TYPE_SHORT_LOCAL_NAME, &Length);
+        }
+        if (pName != NULL) CopyName(Name, (const char *)pName, Length);
+    }
+    if (Name[0] == '\0') FormatAddrName(Name, pParam->disc_res.bda);
+
+    portENTER_CRITICAL(&StateLock);
+    int Slot = -1;
+    for (int k = 0; k < Status.NumFound; ++k)
+    {
+        if (memcmp(Found[k].Addr, pParam->disc_res.bda, sizeof(esp_bd_addr_t)) == 0)
+        {
+            Slot = k;
+            break;
+        }
+    }
+    if (Slot < 0 && Status.NumFound < kBtAudio_MaxFound)
+    {
+        Slot = Status.NumFound++;
+        memcpy(Found[Slot].Addr, pParam->disc_res.bda, sizeof(esp_bd_addr_t));
+        Found[Slot].Name[0] = '\0';
+    }
+    if (Slot >= 0 && (Found[Slot].Name[0] == '\0' || strncmp(Found[Slot].Name, "DEVICE ", 7) == 0))
+    {
+        snprintf(Found[Slot].Name, sizeof(Found[Slot].Name), "%s", Name);
+        Touch();
+    }
+    portEXIT_CRITICAL(&StateLock);
+}
+
+static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pParam)
+{
+    switch (Event)
+    {
+        case ESP_BT_GAP_DISC_RES_EVT:
+            HandleDiscoveryResult(pParam);
+            break;
+
+        case ESP_BT_GAP_DISC_STATE_CHANGED_EVT:
+            if (pParam->disc_st_chg.state == ESP_BT_GAP_DISCOVERY_STOPPED)
+            {
+                Post(kMsg_EvtScanDone, 0, NULL);
+            }
+            break;
+
+        case ESP_BT_GAP_AUTH_CMPL_EVT:
+            if (pParam->auth_cmpl.stat != ESP_BT_STATUS_SUCCESS)
+            {
+                ESP_LOGW(TAG, "pairing failed, status %d", pParam->auth_cmpl.stat);
+                SetMessage("PAIRING FAILED");
+            }
+            break;
+
+        case ESP_BT_GAP_PIN_REQ_EVT:
+        {
+            // Legacy (pre-2.1) headsets. Most use 0000.
+            esp_bt_pin_code_t Pin = {'0', '0', '0', '0'};
+            esp_bt_gap_pin_reply(pParam->pin_req.bda, true, 4, Pin);
+            break;
+        }
+
+        case ESP_BT_GAP_CFM_REQ_EVT:
+            // Numeric comparison: there is no keypad or way to show a code on
+            // the headphones, so accept.
+            esp_bt_gap_ssp_confirm_reply(pParam->cfm_req.bda, true);
+            break;
+
+        default:
+            break;
+    }
+}
+
+static void A2dpCallback(esp_a2d_cb_event_t Event, esp_a2d_cb_param_t *pParam)
+{
+    switch (Event)
+    {
+        case ESP_A2D_CONNECTION_STATE_EVT:
+            if (pParam->conn_stat.state == ESP_A2D_CONNECTION_STATE_CONNECTED)
+            {
+                Post(kMsg_EvtConnected, 0, pParam->conn_stat.remote_bda);
+            }
+            else if (pParam->conn_stat.state == ESP_A2D_CONNECTION_STATE_DISCONNECTED)
+            {
+                Post(kMsg_EvtDisconnected, 0, pParam->conn_stat.remote_bda);
+            }
+            break;
+
+        case ESP_A2D_AUDIO_STATE_EVT:
+        {
+            // Compare against STARTED only: the name of the "suspended" state
+            // changed between ESP-IDF 5.x releases.
+            const bool Started = pParam->audio_stat.state == ESP_A2D_AUDIO_STATE_STARTED;
+            portENTER_CRITICAL(&StateLock);
+            Status.Streaming = Started;
+            Touch();
+            portEXIT_CRITICAL(&StateLock);
+            break;
+        }
+
+        case ESP_A2D_MEDIA_CTRL_ACK_EVT:
+            if (pParam->media_ctrl_stat.cmd == ESP_A2D_MEDIA_CTRL_CHECK_SRC_RDY &&
+                pParam->media_ctrl_stat.status == ESP_A2D_MEDIA_CTRL_ACK_SUCCESS)
+            {
+                Post(kMsg_EvtSourceReady, 0, NULL);
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+
+static int32_t A2dpDataCallback(uint8_t *pData, int32_t Length)
+{
+    if (pData == NULL || Length <= 0) return 0;
+    if (PcmSource != NULL)
+    {
+        PcmSource((int16_t *)pData, (size_t)Length);
+    }
+    else
+    {
+        memset(pData, 0, (size_t)Length);
+    }
+    return Length;
+}
+
+static void AvrcCtCallback(esp_avrc_ct_cb_event_t Event, esp_avrc_ct_cb_param_t *pParam)
+{
+    (void)Event;
+    (void)pParam;
+}
+
+static void AvrcTgCallback(esp_avrc_tg_cb_event_t Event, esp_avrc_tg_cb_param_t *pParam)
+{
+    if (Event != ESP_AVRC_TG_PASSTHROUGH_CMD_EVT || RemoteHandler == NULL) return;
+    if (pParam->psth_cmd.key_state != ESP_AVRC_PT_CMD_STATE_PRESSED) return;
+
+    switch (pParam->psth_cmd.key_code)
+    {
+        case ESP_AVRC_PT_CMD_PLAY:     RemoteHandler(kBtRemote_Play); break;
+        case ESP_AVRC_PT_CMD_PAUSE:    RemoteHandler(kBtRemote_Pause); break;
+        case ESP_AVRC_PT_CMD_STOP:     RemoteHandler(kBtRemote_Pause); break;
+        case ESP_AVRC_PT_CMD_FORWARD:  RemoteHandler(kBtRemote_Next); break;
+        case ESP_AVRC_PT_CMD_BACKWARD: RemoteHandler(kBtRemote_Previous); break;
+        default: break;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Stack bring-up / tear-down (manager task only)
+// ---------------------------------------------------------------------------
+static esp_err_t StackUp(void)
+{
+    esp_err_t Err;
+
+    esp_bt_controller_config_t Config = BT_CONTROLLER_INIT_CONFIG_DEFAULT();
+    if ((Err = esp_bt_controller_init(&Config)) != ESP_OK) goto Fail0;
+    if ((Err = esp_bt_controller_enable(ESP_BT_MODE_CLASSIC_BT)) != ESP_OK) goto Fail1;
+    if ((Err = esp_bluedroid_init()) != ESP_OK) goto Fail2;
+    if ((Err = esp_bluedroid_enable()) != ESP_OK) goto Fail3;
+
+    esp_bt_gap_register_callback(GapCallback);
+
+    // AVRCP must be initialised before A2DP.
+    esp_avrc_ct_register_callback(AvrcCtCallback);
+    esp_avrc_ct_init();
+    esp_avrc_tg_register_callback(AvrcTgCallback);
+    esp_avrc_tg_init();
+    esp_avrc_psth_bit_mask_t PassThrough = {0};
+    // Accept every passthrough command the stack can handle (play, pause,
+    // next, previous, ...); unhandled ones are simply ignored in our callback.
+    esp_avrc_tg_get_psth_cmd_filter(ESP_AVRC_PSTH_FILTER_ALLOWED_CMD, &PassThrough);
+    esp_avrc_tg_set_psth_cmd_filter(ESP_AVRC_PSTH_FILTER_SUPPORTED_CMD, &PassThrough);
+
+    esp_a2d_register_callback(A2dpCallback);
+    esp_a2d_source_register_data_callback(A2dpDataCallback);
+    if ((Err = esp_a2d_source_init()) != ESP_OK) goto Fail4;
+
+    // "Just works" pairing: the Chromatic has no way to show or type a code.
+    esp_bt_io_cap_t IoCap = ESP_BT_IO_CAP_NONE;
+    esp_bt_gap_set_security_param(ESP_BT_SP_IOCAP_MODE, &IoCap, sizeof(IoCap));
+    esp_bt_pin_code_t Pin = {0};
+    esp_bt_gap_set_pin(ESP_BT_PIN_TYPE_VARIABLE, 0, Pin);
+
+    // We always connect out to the headphones, so don't listen for incoming
+    // connections or advertise ourselves. That saves radio time.
+    esp_bt_gap_set_scan_mode(ESP_BT_NON_CONNECTABLE, ESP_BT_NON_DISCOVERABLE);
+    return ESP_OK;
+
+Fail4:
+    esp_avrc_tg_deinit();
+    esp_avrc_ct_deinit();
+    esp_bluedroid_disable();
+Fail3:
+    esp_bluedroid_deinit();
+Fail2:
+    esp_bt_controller_disable();
+Fail1:
+    esp_bt_controller_deinit();
+Fail0:
+    ESP_LOGE(TAG, "bring-up failed: %s", esp_err_to_name(Err));
+    return Err;
+}
+
+static void StackDown(void)
+{
+    // AVRCP must be shut down before A2DP.
+    esp_avrc_tg_deinit();
+    esp_avrc_ct_deinit();
+    esp_a2d_source_deinit();
+    vTaskDelay(pdMS_TO_TICKS(200));     // let the deinit requests drain
+    esp_bluedroid_disable();
+    esp_bluedroid_deinit();
+    esp_bt_controller_disable();
+    esp_bt_controller_deinit();
+}
+
+// ---------------------------------------------------------------------------
+// Manager task
+// ---------------------------------------------------------------------------
+static void StartConnect(const uint8_t *pAddr)
+{
+    memcpy(PeerAddr, pAddr, sizeof(esp_bd_addr_t));
+    SetLink(kBtLink_Connecting);
+    LastActivity = xTaskGetTickCount();
+    if (esp_a2d_source_connect(PeerAddr) != ESP_OK)
+    {
+        SetLink(kBtLink_Idle);
+        SetMessage("CONNECT FAILED");
+    }
+}
+
+static void DoEnable(void)
+{
+    if (GetPower() != kBtPower_Off) return;
+    SetPower(kBtPower_Starting);
+    if (!SleepInhibited)
+    {
+        PwrMgr_InhibitSleep();
+        SleepInhibited = true;
+    }
+    if (StackUp() != ESP_OK)
+    {
+        PwrMgr_AllowSleep();
+        SleepInhibited = false;
+        SetPower(kBtPower_Off);
+        SetMessage("BLUETOOTH ERROR");
+        return;
+    }
+    SetPower(kBtPower_On);
+    SetLink(kBtLink_Idle);
+    SetMessage("");
+    Stream = kStream_Stopped;
+    LastActivity = xTaskGetTickCount();
+    ReconnectsLeft = HasSaved() ? kReconnectAttempts : 0;
+    NextReconnect = xTaskGetTickCount();
+}
+
+static void DoDisable(const char *pReason)
+{
+    if (GetPower() != kBtPower_On) return;
+    SetPower(kBtPower_Stopping);
+
+    const BtLink_t Link = GetLink();
+    if (Link == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
+    if (Link == kBtLink_Connected || Link == kBtLink_Connecting)
+    {
+        esp_a2d_source_disconnect(PeerAddr);
+        const TickType_t Start = xTaskGetTickCount();
+        while (GetLink() != kBtLink_Idle &&
+               xTaskGetTickCount() - Start < pdMS_TO_TICKS(kDisconnectWait_ms))
+        {
+            Msg_t Msg;
+            if (xQueueReceive(Queue, &Msg, pdMS_TO_TICKS(50)) == pdTRUE &&
+                Msg.Type == kMsg_EvtDisconnected)
+            {
+                SetLink(kBtLink_Idle);
+            }
+        }
+    }
+
+    StackDown();
+
+    portENTER_CRITICAL(&StateLock);
+    Status.Link = kBtLink_Idle;
+    Status.Streaming = false;
+    Status.NumFound = 0;
+    Touch();
+    portEXIT_CRITICAL(&StateLock);
+    Stream = kStream_Stopped;
+    PendingPairIndex = -1;
+
+    if (SleepInhibited)
+    {
+        PwrMgr_AllowSleep();
+        SleepInhibited = false;
+    }
+    SetPower(kBtPower_Off);
+    SetMessage(pReason != NULL ? pReason : "");
+}
+
+static void HandleMessage(const Msg_t *pMsg)
+{
+    const BtPower_t Power = GetPower();
+    if (pMsg->Type == kMsg_Enable) { DoEnable(); return; }
+    if (pMsg->Type == kMsg_Disable) { DoDisable(NULL); return; }
+    if (pMsg->Type == kMsg_Forget && Power == kBtPower_Off)
+    {
+        // The stack is down, so only our record can be cleared. The old
+        // pairing keys stay in the stack's storage but are never used again,
+        // and pairing the same headphones later simply replaces them.
+        ClearSaved();
+        SetMessage("HEADPHONES FORGOTTEN");
+        return;
+    }
+    if (Power != kBtPower_On) return;
+
+    switch (pMsg->Type)
+    {
+        case kMsg_Scan:
+            if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
+            {
+                esp_a2d_source_disconnect(PeerAddr);
+            }
+            ReconnectsLeft = 0;
+            portENTER_CRITICAL(&StateLock);
+            Status.NumFound = 0;
+            Touch();
+            portEXIT_CRITICAL(&StateLock);
+            if (esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, kScanDuration_units, 0) == ESP_OK)
+            {
+                SetLink(kBtLink_Scanning);
+                SetMessage("");
+            }
+            else
+            {
+                SetMessage("SCAN FAILED");
+            }
+            LastActivity = xTaskGetTickCount();
+            break;
+
+        case kMsg_EvtScanDone:
+            if (GetLink() == kBtLink_Scanning) SetLink(kBtLink_Idle);
+            break;
+
+        case kMsg_Pair:
+        {
+            esp_bd_addr_t Addr;
+            bool Valid;
+            portENTER_CRITICAL(&StateLock);
+            Valid = pMsg->Index < Status.NumFound;
+            if (Valid) memcpy(Addr, Found[pMsg->Index].Addr, sizeof(Addr));
+            portEXIT_CRITICAL(&StateLock);
+            if (!Valid) break;
+            if (GetLink() == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
+            PendingPairIndex = pMsg->Index;
+            ReconnectsLeft = 0;
+            StartConnect(Addr);
+            break;
+        }
+
+        case kMsg_ConnectSaved:
+            if (HasSaved() && GetLink() == kBtLink_Idle)
+            {
+                ReconnectsLeft = 0;
+                StartConnect(SavedAddr);
+            }
+            break;
+
+        case kMsg_Disconnect:
+            ReconnectsLeft = 0;
+            if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
+            {
+                esp_a2d_source_disconnect(PeerAddr);
+            }
+            break;
+
+        case kMsg_Forget:
+            ReconnectsLeft = 0;
+            if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
+            {
+                esp_a2d_source_disconnect(PeerAddr);
+            }
+            if (HasSaved()) esp_bt_gap_remove_bond_device(SavedAddr);
+            ClearSaved();
+            SetMessage("HEADPHONES FORGOTTEN");
+            break;
+
+        case kMsg_EvtConnected:
+            memcpy(PeerAddr, pMsg->Addr, sizeof(esp_bd_addr_t));
+            SetLink(kBtLink_Connected);
+            Stream = kStream_Stopped;
+            ReconnectsLeft = 0;
+            LastActivity = xTaskGetTickCount();
+            if (PendingPairIndex >= 0)
+            {
+                char Name[kBtAudio_NameLength];
+                portENTER_CRITICAL(&StateLock);
+                snprintf(Name, sizeof(Name), "%s", Found[PendingPairIndex].Name);
+                portEXIT_CRITICAL(&StateLock);
+                StoreSaved(PeerAddr, Name);
+                PendingPairIndex = -1;
+            }
+            SetMessage("CONNECTED");
+            break;
+
+        case kMsg_EvtDisconnected:
+        {
+            const BtLink_t Previous = GetLink();
+            SetLink(kBtLink_Idle);
+            Stream = kStream_Stopped;
+            portENTER_CRITICAL(&StateLock);
+            Status.Streaming = false;
+            Touch();
+            portEXIT_CRITICAL(&StateLock);
+            if (Previous == kBtLink_Connecting)
+            {
+                SetMessage(PendingPairIndex >= 0 ? "COULD NOT PAIR" : "HEADPHONES NOT FOUND");
+                PendingPairIndex = -1;
+            }
+            else if (Previous == kBtLink_Connected)
+            {
+                SetMessage("DISCONNECTED");
+            }
+            NextReconnect = xTaskGetTickCount() + pdMS_TO_TICKS(kReconnectInterval_ms);
+            LastActivity = xTaskGetTickCount();
+            break;
+        }
+
+        case kMsg_EvtSourceReady:
+            if (Stream == kStream_Starting && GetLink() == kBtLink_Connected)
+            {
+                esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_START);
+            }
+            break;
+
+        default:
+            break;
+    }
+}
+
+static void Periodic(void)
+{
+    if (GetPower() != kBtPower_On) return;
+
+    const TickType_t Now = xTaskGetTickCount();
+    const BtLink_t Link = GetLink();
+    const bool Demand = DemandFn != NULL && DemandFn();
+    if (Demand) LastDemand = Now;
+
+    portENTER_CRITICAL(&StateLock);
+    const bool Streaming = Status.Streaming;
+    portEXIT_CRITICAL(&StateLock);
+
+    // Keep the A2DP stream running only while there is something to hear.
+    if (Link == kBtLink_Connected)
+    {
+        switch (Stream)
+        {
+            case kStream_Stopped:
+                if (Demand)
+                {
+                    Stream = kStream_Starting;
+                    StreamStateSince = Now;
+                    esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_CHECK_SRC_RDY);
+                }
+                break;
+            case kStream_Starting:
+                if (Streaming) Stream = kStream_Started;
+                else if (Now - StreamStateSince > pdMS_TO_TICKS(kStreamStartTimeout_ms))
+                    Stream = kStream_Stopped;    // retry on the next tick
+                break;
+            case kStream_Started:
+                if (!Streaming) Stream = kStream_Stopped;
+                else if (!Demand && Now - LastDemand > pdMS_TO_TICKS(kSuspendAfterIdle_ms))
+                {
+                    Stream = kStream_Suspending;
+                    StreamStateSince = Now;
+                    esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_SUSPEND);
+                }
+                break;
+            case kStream_Suspending:
+                if (!Streaming || Now - StreamStateSince > pdMS_TO_TICKS(kStreamStartTimeout_ms))
+                    Stream = kStream_Stopped;
+                break;
+        }
+    }
+
+    // Auto-reconnect to the saved headphones for a little while after
+    // Bluetooth is turned on or the link drops.
+    if (Link == kBtLink_Idle && ReconnectsLeft > 0 && HasSaved() &&
+        (int32_t)(Now - NextReconnect) >= 0)
+    {
+        --ReconnectsLeft;
+        NextReconnect = Now + pdMS_TO_TICKS(kReconnectInterval_ms);
+        StartConnect(SavedAddr);
+    }
+
+    // Idle auto-off.
+    if (Demand || Link == kBtLink_Scanning || Link == kBtLink_Connecting || ReconnectsLeft > 0)
+    {
+        LastActivity = Now;
+    }
+    if (Now - LastActivity > pdMS_TO_TICKS(kAutoOff_ms))
+    {
+        DoDisable("BT OFF: IDLE");
+    }
+}
+
+static void ManagerTask(void *pArg)
+{
+    (void)pArg;
+    for (;;)
+    {
+        Msg_t Msg;
+        if (xQueueReceive(Queue, &Msg, pdMS_TO_TICKS(kTick_ms)) == pdTRUE)
+        {
+            HandleMessage(&Msg);
+        }
+        Periodic();
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+esp_err_t BtAudio_Init(BtPcmSource_t Source, BtDemandFn_t Demand, BtRemoteHandler_t Handler)
+{
+    if (Queue != NULL) return ESP_ERR_INVALID_STATE;
+    if (!ControllerMemReleased)
+    {
+        // We only use Classic Bluetooth. Hand the RAM reserved for the BLE
+        // half of the controller back to the heap right away, at boot, so the
+        // rest of the firmware keeps as much memory as possible.
+        (void)esp_bt_controller_mem_release(ESP_BT_MODE_BLE);
+        ControllerMemReleased = true;
+    }
+    PcmSource = Source;
+    DemandFn = Demand;
+    RemoteHandler = Handler;
+    LoadSaved();
+    Queue = xQueueCreate(kQueueDepth, sizeof(Msg_t));
+    if (Queue == NULL) return ESP_ERR_NO_MEM;
+    if (xTaskCreate(ManagerTask, "bt_audio", kTaskStack, NULL, kTaskPriority, NULL) != pdPASS)
+    {
+        return ESP_ERR_NO_MEM;
+    }
+    return ESP_OK;
+}
+
+void BtAudio_SetEnabled(bool Enabled) { Post(Enabled ? kMsg_Enable : kMsg_Disable, 0, NULL); }
+void BtAudio_StartScan(void)          { Post(kMsg_Scan, 0, NULL); }
+void BtAudio_PairFound(uint8_t Index) { Post(kMsg_Pair, Index, NULL); }
+void BtAudio_ConnectSaved(void)       { Post(kMsg_ConnectSaved, 0, NULL); }
+void BtAudio_Disconnect(void)         { Post(kMsg_Disconnect, 0, NULL); }
+void BtAudio_ForgetSaved(void)        { Post(kMsg_Forget, 0, NULL); }
+
+void BtAudio_GetStatus(BtAudioStatus_t *pStatus)
+{
+    if (pStatus == NULL) return;
+    portENTER_CRITICAL(&StateLock);
+    *pStatus = Status;
+    portEXIT_CRITICAL(&StateLock);
+}
+
+bool BtAudio_GetFoundName(uint8_t Index, char Name[kBtAudio_NameLength])
+{
+    bool Valid;
+    portENTER_CRITICAL(&StateLock);
+    Valid = Index < Status.NumFound;
+    if (Valid) snprintf(Name, kBtAudio_NameLength, "%s", Found[Index].Name);
+    portEXIT_CRITICAL(&StateLock);
+    return Valid;
+}
+
+bool BtAudio_IsReady(void)
+{
+    portENTER_CRITICAL(&StateLock);
+    const bool Ready = Status.Power == kBtPower_On && Status.Link == kBtLink_Connected;
+    portEXIT_CRITICAL(&StateLock);
+    return Ready;
+}
+
+// ---------------------------------------------------------------------------
+// Console: "bt on|off|scan|pair <n>|connect|disconnect|forget|status"
+// ---------------------------------------------------------------------------
+static const char *PowerName(BtPower_t P)
+{
+    static const char *Names[] = {"off", "starting", "on", "stopping"};
+    return (unsigned)P < 4 ? Names[P] : "?";
+}
+
+static const char *LinkName(BtLink_t L)
+{
+    static const char *Names[] = {"idle", "scanning", "connecting", "connected"};
+    return (unsigned)L < 4 ? Names[L] : "?";
+}
+
+static int BtCommand(int argc, char **argv)
+{
+    const char *pVerb = argc > 1 ? argv[1] : "status";
+    if (strcmp(pVerb, "on") == 0) BtAudio_SetEnabled(true);
+    else if (strcmp(pVerb, "off") == 0) BtAudio_SetEnabled(false);
+    else if (strcmp(pVerb, "scan") == 0) BtAudio_StartScan();
+    else if (strcmp(pVerb, "pair") == 0 && argc > 2) BtAudio_PairFound((uint8_t)atoi(argv[2]));
+    else if (strcmp(pVerb, "connect") == 0) BtAudio_ConnectSaved();
+    else if (strcmp(pVerb, "disconnect") == 0) BtAudio_Disconnect();
+    else if (strcmp(pVerb, "forget") == 0) BtAudio_ForgetSaved();
+    else if (strcmp(pVerb, "status") != 0)
+    {
+        printf("usage: bt on|off|scan|pair <n>|connect|disconnect|forget|status\n");
+        return 1;
+    }
+
+    BtAudioStatus_t S;
+    BtAudio_GetStatus(&S);
+    printf("{\"power\":\"%s\",\"link\":\"%s\",\"streaming\":%s,\"saved\":\"%s\",\"message\":\"%s\",\"found\":[",
+           PowerName(S.Power), LinkName(S.Link), S.Streaming ? "true" : "false",
+           S.HasSaved ? S.SavedName : "", S.Message);
+    for (uint8_t k = 0; k < S.NumFound; ++k)
+    {
+        char Name[kBtAudio_NameLength];
+        if (BtAudio_GetFoundName(k, Name)) printf("%s\"%s\"", k ? "," : "", Name);
+    }
+    printf("]}\n");
+    return 0;
+}
+
+esp_err_t BtAudio_RegisterConsoleCommand(void)
+{
+    const esp_console_cmd_t Command = {
+        .command = "bt",
+        .help = "Bluetooth headphones: on|off|scan|pair <n>|connect|disconnect|forget|status",
+        .hint = NULL,
+        .func = BtCommand,
+        .argtable = NULL,
+    };
+    return esp_console_cmd_register(&Command);
+}

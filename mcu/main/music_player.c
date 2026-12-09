@@ -1,0 +1,783 @@
+#include "music_player.h"
+
+#include "audio_out.h"
+#include "resampler.h"
+#include "sd_card.h"
+
+#include "esp_console.h"
+#include "esp_heap_caps.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+
+#include "minimp3.h"
+
+#include <dirent.h>
+#include <errno.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <strings.h>
+#include <sys/stat.h>
+
+static const char *TAG = "Music";
+
+enum {
+    kMaxEntries = 256,
+    kPathSize = 300,
+
+    kInBufBytes = 8 * 1024,
+    kRefillBelow = 4 * 1024,
+    kSliceFrames = 256,                 // resampler input per call
+    kOutFrames = 1600,                  // >= 256 * 44100 / 8000 + 2
+    kWriteTimeout_ms = 100,
+
+    // mp3dec_decode_frame keeps ~16 KB of scratch on the stack.
+    kTaskStack = 24 * 1024,
+    kTaskPriority = 5,
+    kTaskCore = 1,
+
+    kRestartInsteadOfPrev_s = 3,
+
+    // Stop (and free the player's ~50 KB of RAM) after sitting paused with no
+    // headphones connected for this long. Bluetooth itself turns off sooner.
+    kStopWhenNoOutput_ms = 5 * 60 * 1000,
+};
+
+// Commands to the player task (bit flags)
+enum {
+    kCmd_Stop   = 1u << 0,
+    kCmd_Load   = 1u << 1,
+    kCmd_Next   = 1u << 2,
+    kCmd_Prev   = 1u << 3,
+    kCmd_Pause  = 1u << 4,
+    kCmd_Resume = 1u << 5,
+    kCmd_Skip   = kCmd_Stop | kCmd_Load | kCmd_Next | kCmd_Prev,
+};
+
+typedef struct {
+    char *pName;
+    bool Directory;
+} Entry_t;
+
+typedef enum {
+    kEnd_Finished,
+    kEnd_Next,
+    kEnd_Prev,
+    kEnd_Stop,
+    kEnd_Load,
+    kEnd_Error,
+} TrackEnd_t;
+
+// --- Catalog (menu/console side) ------------------------------------------
+static char CatalogDir[kPathSize] = MUSIC_ROOT;
+static Entry_t *Catalog;
+static size_t CatalogCount;
+
+// --- Playlist + status (shared, guarded by Lock) --------------------------
+static SemaphoreHandle_t Lock;
+static char PlaylistDir[kPathSize];
+static char **Playlist;
+static size_t PlaylistCount;
+static size_t StartTrack;
+static MusicStatus_t Status;
+static TaskHandle_t PlayerTask;
+
+static portMUX_TYPE CmdLock = portMUX_INITIALIZER_UNLOCKED;
+static uint32_t PendingCmd;
+
+static MusicOutputReadyFn_t OutputReady;
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+static void SendCommand(uint32_t Cmd)
+{
+    portENTER_CRITICAL(&CmdLock);
+    PendingCmd |= Cmd;
+    portEXIT_CRITICAL(&CmdLock);
+    TaskHandle_t Task = PlayerTask;
+    if (Task != NULL) xTaskNotifyGive(Task);
+}
+
+static uint32_t FetchCommands(void)
+{
+    portENTER_CRITICAL(&CmdLock);
+    const uint32_t Cmd = PendingCmd;
+    PendingCmd = 0;
+    portEXIT_CRITICAL(&CmdLock);
+    return Cmd;
+}
+
+static bool SkipPending(void)
+{
+    portENTER_CRITICAL(&CmdLock);
+    const bool Pending = (PendingCmd & kCmd_Skip) != 0;
+    portEXIT_CRITICAL(&CmdLock);
+    return Pending;
+}
+
+static void UpdateStatus(MusicState_t State, const char *pMessage)
+{
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    Status.State = State;
+    if (pMessage != NULL) snprintf(Status.Message, sizeof(Status.Message), "%s", pMessage);
+    ++Status.Generation;
+    xSemaphoreGive(Lock);
+}
+
+static bool HasMp3Extension(const char *pName)
+{
+    const char *pDot = strrchr(pName, '.');
+    return pDot != NULL && strcasecmp(pDot, ".mp3") == 0;
+}
+
+static void TitleFromName(const char *pName, char Out[64])
+{
+    const char *pDot = strrchr(pName, '.');
+    size_t Length = pDot != NULL ? (size_t)(pDot - pName) : strlen(pName);
+    if (Length > 63) Length = 63;
+    memcpy(Out, pName, Length);
+    Out[Length] = '\0';
+}
+
+// ---------------------------------------------------------------------------
+// Catalog
+// ---------------------------------------------------------------------------
+static int CompareEntries(const void *pA, const void *pB)
+{
+    const Entry_t *A = pA, *B = pB;
+    if (A->Directory != B->Directory) return A->Directory ? -1 : 1;
+    return strcasecmp(A->pName, B->pName);
+}
+
+void MusicPlayer_CloseCatalog(void)
+{
+    for (size_t k = 0; k < CatalogCount; ++k) free(Catalog[k].pName);
+    free(Catalog);
+    Catalog = NULL;
+    CatalogCount = 0;
+}
+
+static esp_err_t ReadCatalog(size_t *pCount)
+{
+    MusicPlayer_CloseCatalog();
+    *pCount = 0;
+
+    sdmmc_card_t *pCard = NULL;
+    esp_err_t Result = SDCard_Mount(&pCard);
+    if (Result != ESP_OK) return Result;
+
+    DIR *pDir = opendir(CatalogDir);
+    if (pDir == NULL)
+    {
+        // A missing MUSIC folder is just an empty library.
+        Result = (errno == ENOENT && strcmp(CatalogDir, MUSIC_ROOT) == 0) ? ESP_OK : ESP_FAIL;
+        goto Done;
+    }
+
+    Catalog = calloc(kMaxEntries, sizeof(Entry_t));
+    if (Catalog == NULL)
+    {
+        Result = ESP_ERR_NO_MEM;
+        closedir(pDir);
+        goto Done;
+    }
+
+    struct dirent *pEntry;
+    while ((pEntry = readdir(pDir)) != NULL && CatalogCount < kMaxEntries)
+    {
+        // Skip ".", "..", and hidden files such as the "._song.mp3" files
+        // that macOS leaves on SD cards.
+        if (pEntry->d_name[0] == '.') continue;
+
+        bool Directory = pEntry->d_type == DT_DIR;
+        if (pEntry->d_type != DT_DIR && pEntry->d_type != DT_REG)
+        {
+            char Path[kPathSize];
+            struct stat St;
+            if (snprintf(Path, sizeof(Path), "%s/%s", CatalogDir, pEntry->d_name) >= (int)sizeof(Path) ||
+                stat(Path, &St) != 0) continue;
+            Directory = S_ISDIR(St.st_mode);
+        }
+        if (!Directory && !HasMp3Extension(pEntry->d_name)) continue;
+        if (strlen(CatalogDir) + 1 + strlen(pEntry->d_name) + 1 > kPathSize) continue;
+
+        char *pName = strdup(pEntry->d_name);
+        if (pName == NULL)
+        {
+            Result = ESP_ERR_NO_MEM;
+            break;
+        }
+        Catalog[CatalogCount].pName = pName;
+        Catalog[CatalogCount].Directory = Directory;
+        ++CatalogCount;
+    }
+    closedir(pDir);
+    qsort(Catalog, CatalogCount, sizeof(Entry_t), CompareEntries);
+
+Done:
+    {
+        const esp_err_t Unmount = SDCard_Unmount(pCard);
+        if (Result == ESP_OK) Result = Unmount;
+    }
+    if (Result != ESP_OK)
+    {
+        MusicPlayer_CloseCatalog();
+        return Result;
+    }
+    *pCount = CatalogCount;
+    return ESP_OK;
+}
+
+esp_err_t MusicPlayer_OpenCatalog(size_t *pCount)
+{
+    if (pCount == NULL) return ESP_ERR_INVALID_ARG;
+    esp_err_t Result = ReadCatalog(pCount);
+    if (Result != ESP_OK && !MusicPlayer_AtRoot())
+    {
+        // The folder we were in may have been removed; start over at the top.
+        snprintf(CatalogDir, sizeof(CatalogDir), "%s", MUSIC_ROOT);
+        Result = ReadCatalog(pCount);
+    }
+    return Result;
+}
+
+const char *MusicPlayer_NameAt(size_t Index)
+{
+    return Index < CatalogCount ? Catalog[Index].pName : NULL;
+}
+
+bool MusicPlayer_IsDirectory(size_t Index)
+{
+    return Index < CatalogCount && Catalog[Index].Directory;
+}
+
+bool MusicPlayer_AtRoot(void)
+{
+    return strcmp(CatalogDir, MUSIC_ROOT) == 0;
+}
+
+esp_err_t MusicPlayer_Enter(size_t Index, size_t *pCount)
+{
+    if (!MusicPlayer_IsDirectory(Index) || pCount == NULL) return ESP_ERR_INVALID_ARG;
+    const size_t Length = strlen(CatalogDir);
+    if (Length + 1 + strlen(Catalog[Index].pName) + 1 > sizeof(CatalogDir)) return ESP_ERR_INVALID_SIZE;
+    CatalogDir[Length] = '/';
+    strcpy(CatalogDir + Length + 1, Catalog[Index].pName);
+    return ReadCatalog(pCount);
+}
+
+esp_err_t MusicPlayer_Parent(size_t *pCount, size_t *pSelected)
+{
+    if (pCount == NULL || pSelected == NULL) return ESP_ERR_INVALID_ARG;
+    *pSelected = 0;
+    if (MusicPlayer_AtRoot()) return ReadCatalog(pCount);
+
+    char *pSlash = strrchr(CatalogDir, '/');
+    char Child[kPathSize];
+    snprintf(Child, sizeof(Child), "%s", pSlash + 1);
+    *pSlash = '\0';
+    const esp_err_t Result = ReadCatalog(pCount);
+    for (size_t k = 0; Result == ESP_OK && k < CatalogCount; ++k)
+    {
+        if (Catalog[k].Directory && strcmp(Catalog[k].pName, Child) == 0)
+        {
+            *pSelected = k;
+            break;
+        }
+    }
+    return Result;
+}
+
+// ---------------------------------------------------------------------------
+// Playback task
+// ---------------------------------------------------------------------------
+static void SkipId3v2(FILE *pFile)
+{
+    uint8_t Header[10];
+    if (fread(Header, 1, sizeof(Header), pFile) == sizeof(Header) &&
+        memcmp(Header, "ID3", 3) == 0 &&
+        !((Header[6] | Header[7] | Header[8] | Header[9]) & 0x80))
+    {
+        // Tag size is "syncsafe": 7 bits per byte. Skipping it explicitly
+        // keeps embedded album art from being mistaken for audio.
+        uint32_t Size = ((uint32_t)Header[6] << 21) | ((uint32_t)Header[7] << 14) |
+                        ((uint32_t)Header[8] << 7) | Header[9];
+        if (Header[5] & 0x10) Size += 10;   // footer present
+        if (fseek(pFile, (long)(10 + Size), SEEK_SET) == 0) return;
+    }
+    fseek(pFile, 0, SEEK_SET);
+}
+
+// Waits while paused. Returns any skip commands that arrived; 0 means resume.
+static uint32_t WaitWhilePaused(const char *pReason)
+{
+    AudioOut_SetActive(false);
+    UpdateStatus(kMusic_Paused, pReason);
+    TickType_t NoOutputSince = xTaskGetTickCount();
+    for (;;)
+    {
+        (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(500));
+        const uint32_t Cmd = FetchCommands();
+        if (Cmd & kCmd_Skip) return Cmd & kCmd_Skip;
+        if (OutputReady == NULL || OutputReady())
+        {
+            NoOutputSince = xTaskGetTickCount();
+        }
+        else if (xTaskGetTickCount() - NoOutputSince > pdMS_TO_TICKS(kStopWhenNoOutput_ms))
+        {
+            return kCmd_Stop;
+        }
+        if (Cmd & kCmd_Resume)
+        {
+            if (OutputReady == NULL || OutputReady()) break;
+            UpdateStatus(kMusic_Paused, "CONNECT HEADPHONES");
+        }
+    }
+    AudioOut_SetActive(true);
+    UpdateStatus(kMusic_Playing, "");
+    return 0;
+}
+
+static TrackEnd_t CommandToEnd(uint32_t Cmd)
+{
+    if (Cmd & kCmd_Stop) return kEnd_Stop;
+    if (Cmd & kCmd_Load) return kEnd_Load;
+    if (Cmd & kCmd_Prev) return kEnd_Prev;
+    return kEnd_Next;
+}
+
+typedef struct {
+    mp3dec_t Decoder;
+    uint8_t In[kInBufBytes];
+    int16_t Pcm[MINIMP3_MAX_SAMPLES_PER_FRAME];
+    int16_t Out[kOutFrames * 2];
+} Buffers_t;
+
+static bool PausePending(void)
+{
+    portENTER_CRITICAL(&CmdLock);
+    const bool Pending = (PendingCmd & kCmd_Pause) != 0;
+    portEXIT_CRITICAL(&CmdLock);
+    return Pending;
+}
+
+// Pushes resampled audio out. Gives up early (returning false) if a command
+// arrives or the output goes away: if the headphones disconnect nothing drains
+// the buffer, so waiting for space would otherwise block forever.
+static bool WriteOut(const int16_t *pSamples, size_t Frames)
+{
+    const uint8_t *pBytes = (const uint8_t *)pSamples;
+    size_t Left = Frames * 4;
+    while (Left > 0)
+    {
+        if (SkipPending() || PausePending()) return false;
+        if (OutputReady != NULL && !OutputReady()) return false;
+        const size_t Sent = AudioOut_Write((const int16_t *)pBytes, Left, kWriteTimeout_ms);
+        pBytes += Sent;
+        Left -= Sent;
+    }
+    return true;
+}
+
+static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
+{
+    FILE *pFile = fopen(pPath, "rb");
+    if (pFile == NULL) return kEnd_Error;
+    SkipId3v2(pFile);
+    mp3dec_init(&pB->Decoder);
+
+    Resampler_t Resampler;
+    uint32_t Rate = 0;
+    uint64_t DecodedFrames = 0;
+    uint32_t ShownSeconds = 0;
+    size_t Avail = 0, Pos = 0;
+    bool Eof = false, ForceRefill = false, AnyAudio = false;
+    TrackEnd_t End = kEnd_Finished;
+
+    for (;;)
+    {
+        const uint32_t Cmd = FetchCommands();
+        if (Cmd & kCmd_Skip) { End = CommandToEnd(Cmd); break; }
+        if (Cmd & kCmd_Pause)
+        {
+            const uint32_t Skip = WaitWhilePaused("");
+            if (Skip) { End = CommandToEnd(Skip); break; }
+        }
+        if (OutputReady != NULL && !OutputReady())
+        {
+            AudioOut_Flush();
+            const uint32_t Skip = WaitWhilePaused("HEADPHONES DISCONNECTED");
+            if (Skip) { End = CommandToEnd(Skip); break; }
+        }
+
+        // Keep the input buffer topped up.
+        if (!Eof && (ForceRefill || Avail - Pos < kRefillBelow))
+        {
+            memmove(pB->In, pB->In + Pos, Avail - Pos);
+            Avail -= Pos;
+            Pos = 0;
+            const size_t Read = fread(pB->In + Avail, 1, sizeof(pB->In) - Avail, pFile);
+            if (Read == 0)
+            {
+                Eof = true;
+                if (ferror(pFile)) { End = kEnd_Error; break; }
+            }
+            Avail += Read;
+            ForceRefill = false;
+        }
+        if (Pos >= Avail) break;    // finished
+
+        mp3dec_frame_info_t Info;
+        const int Samples = mp3dec_decode_frame(&pB->Decoder, pB->In + Pos, (int)(Avail - Pos), pB->Pcm, &Info);
+        if (Info.frame_bytes == 0)
+        {
+            // Not enough data for a frame, or no frame in a full buffer.
+            if (Eof) break;
+            if (Pos == 0 && Avail == sizeof(pB->In)) Pos = Avail;   // drop junk
+            ForceRefill = true;
+            continue;
+        }
+        Pos += (size_t)Info.frame_bytes;
+        if (Samples <= 0 || Info.hz <= 0) continue;     // skipped non-audio data
+
+        if ((uint32_t)Info.hz != Rate)
+        {
+            Rate = (uint32_t)Info.hz;
+            Resampler_Init(&Resampler, Rate, kAudioOut_SampleRate);
+        }
+        if (Info.channels == 1)
+        {
+            // Mono to stereo in place, back to front.
+            for (int k = Samples - 1; k >= 0; --k)
+            {
+                pB->Pcm[2 * k + 1] = pB->Pcm[k];
+                pB->Pcm[2 * k] = pB->Pcm[k];
+            }
+        }
+        AnyAudio = true;
+
+        bool Interrupted = false;
+        for (int Offset = 0; Offset < Samples && !Interrupted; Offset += kSliceFrames)
+        {
+            const size_t Frames = (size_t)(Samples - Offset) < kSliceFrames ? (size_t)(Samples - Offset) : kSliceFrames;
+            const size_t Produced = Resampler_Process(&Resampler, pB->Pcm + Offset * 2, Frames, pB->Out, kOutFrames);
+            Interrupted = !WriteOut(pB->Out, Produced);
+        }
+
+        DecodedFrames += (uint64_t)Samples;
+        const uint32_t Seconds = (uint32_t)(DecodedFrames / Rate);
+        if (Seconds != ShownSeconds)
+        {
+            ShownSeconds = Seconds;
+            xSemaphoreTake(Lock, portMAX_DELAY);
+            Status.Elapsed_s = Seconds;
+            ++Status.Generation;
+            xSemaphoreGive(Lock);
+        }
+    }
+
+    fclose(pFile);
+    if (End == kEnd_Finished && !AnyAudio) End = kEnd_Error;
+    return End;
+}
+
+static void PlayerMain(void *pArg)
+{
+    (void)pArg;
+    Buffers_t *pB = heap_caps_malloc(sizeof(Buffers_t), MALLOC_CAP_8BIT);
+    sdmmc_card_t *pCard = NULL;
+    bool Mounted = false;
+
+    if (pB == NULL || AudioOut_EnsureBuffer() != ESP_OK)
+    {
+        ESP_LOGE(TAG, "no memory for decoder (%u bytes)", (unsigned)sizeof(Buffers_t));
+        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
+        goto Exit;
+    }
+    if (SDCard_Mount(&pCard) != ESP_OK)
+    {
+        UpdateStatus(kMusic_Stopped, "NO SD CARD");
+        goto Exit;
+    }
+    Mounted = true;
+
+    size_t Track = 0;
+    size_t Errors = 0;
+Start:
+    (void)FetchCommands();      // the Load that (re)started us
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    Track = StartTrack;
+    xSemaphoreGive(Lock);
+    Errors = 0;
+
+    for (;;)
+    {
+        char Path[kPathSize];
+        size_t Count;
+        xSemaphoreTake(Lock, portMAX_DELAY);
+        Count = PlaylistCount;
+        if (Track >= Count)
+        {
+            xSemaphoreGive(Lock);
+            UpdateStatus(kMusic_Stopped, "");
+            break;
+        }
+        snprintf(Path, sizeof(Path), "%s/%s", PlaylistDir, Playlist[Track]);
+        TitleFromName(Playlist[Track], Status.Title);
+        Status.Track = (uint16_t)(Track + 1);
+        Status.TrackCount = (uint16_t)Count;
+        Status.Elapsed_s = 0;
+        Status.State = kMusic_Playing;
+        ++Status.Generation;
+        xSemaphoreGive(Lock);
+
+        AudioOut_SetActive(true);
+        const TrackEnd_t End = PlayFile(pB, Path);
+
+        if (End == kEnd_Stop)
+        {
+            UpdateStatus(kMusic_Stopped, "");
+            break;
+        }
+        if (End == kEnd_Next || End == kEnd_Prev || End == kEnd_Load) AudioOut_Flush();
+
+        switch (End)
+        {
+            case kEnd_Load:
+                xSemaphoreTake(Lock, portMAX_DELAY);
+                Track = StartTrack;
+                xSemaphoreGive(Lock);
+                Errors = 0;
+                break;
+            case kEnd_Prev:
+            {
+                xSemaphoreTake(Lock, portMAX_DELAY);
+                const uint32_t Elapsed = Status.Elapsed_s;
+                xSemaphoreGive(Lock);
+                if (Elapsed < kRestartInsteadOfPrev_s && Track > 0) --Track;
+                break;
+            }
+            case kEnd_Error:
+                ESP_LOGW(TAG, "could not play %s", Path);
+                UpdateStatus(kMusic_Playing, "SKIPPED A BAD FILE");
+                if (++Errors >= Count)
+                {
+                    UpdateStatus(kMusic_Stopped, "COULD NOT PLAY FILES");
+                    goto Exit;
+                }
+                ++Track;
+                break;
+            default:    // finished or next
+                Errors = 0;
+                ++Track;
+                break;
+        }
+    }
+
+Exit:
+    AudioOut_SetActive(false);
+    AudioOut_Flush();
+
+    // A new song may have been chosen while we were finishing. PlayIndex sets
+    // the Load flag while holding Lock, so checking it under Lock here means
+    // the request is either seen now or made after PlayerTask reads NULL (and
+    // then PlayIndex starts a fresh task).
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    portENTER_CRITICAL(&CmdLock);
+    const bool Restart = pB != NULL && Mounted && (PendingCmd & kCmd_Load) != 0;
+    portEXIT_CRITICAL(&CmdLock);
+    if (!Restart)
+    {
+        PlayerTask = NULL;
+        Status.State = kMusic_Stopped;
+        ++Status.Generation;
+    }
+    xSemaphoreGive(Lock);
+    if (Restart) goto Start;
+
+    if (Mounted) (void)SDCard_Unmount(pCard);
+    free(pB);
+    vTaskDelete(NULL);
+}
+
+// ---------------------------------------------------------------------------
+// Public API
+// ---------------------------------------------------------------------------
+esp_err_t MusicPlayer_Init(MusicOutputReadyFn_t Ready)
+{
+    if (Lock != NULL) return ESP_OK;
+    OutputReady = Ready;
+    Lock = xSemaphoreCreateMutex();
+    return Lock != NULL ? ESP_OK : ESP_ERR_NO_MEM;
+}
+
+static void FreePlaylist(void)
+{
+    for (size_t k = 0; k < PlaylistCount; ++k) free(Playlist[k]);
+    free(Playlist);
+    Playlist = NULL;
+    PlaylistCount = 0;
+}
+
+esp_err_t MusicPlayer_PlayIndex(size_t Index)
+{
+    if (Index >= CatalogCount || Catalog[Index].Directory) return ESP_ERR_INVALID_ARG;
+    if (OutputReady != NULL && !OutputReady())
+    {
+        UpdateStatus(Status.State, "CONNECT HEADPHONES FIRST");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    // Copy this folder's files into a new playlist.
+    size_t Files = 0;
+    for (size_t k = 0; k < CatalogCount; ++k) Files += Catalog[k].Directory ? 0 : 1;
+    char **pList = calloc(Files, sizeof(char *));
+    if (pList == NULL) return ESP_ERR_NO_MEM;
+    size_t n = 0, Start = 0;
+    for (size_t k = 0; k < CatalogCount; ++k)
+    {
+        if (Catalog[k].Directory) continue;
+        if (k == Index) Start = n;
+        pList[n] = strdup(Catalog[k].pName);
+        if (pList[n] == NULL)
+        {
+            for (size_t j = 0; j < n; ++j) free(pList[j]);
+            free(pList);
+            return ESP_ERR_NO_MEM;
+        }
+        ++n;
+    }
+
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    // The player task copies a track's path under Lock before using it, so
+    // swapping the list here is safe even mid-song.
+    FreePlaylist();
+    Playlist = pList;
+    PlaylistCount = Files;
+    StartTrack = Start;
+    snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", CatalogDir);
+    Status.Message[0] = '\0';
+
+    // Flag the load while still holding Lock (see the exit path in PlayerMain).
+    portENTER_CRITICAL(&CmdLock);
+    PendingCmd |= kCmd_Load;
+    portEXIT_CRITICAL(&CmdLock);
+
+    BaseType_t Created = pdPASS;
+    if (PlayerTask != NULL)
+    {
+        xTaskNotifyGive(PlayerTask);
+    }
+    else
+    {
+        // FreeRTOS fills in the handle before the new task can run, and the
+        // task cannot reach its exit path without taking Lock, which we hold.
+        Created = xTaskCreatePinnedToCore(PlayerMain, "music", kTaskStack, NULL,
+                                          kTaskPriority, &PlayerTask, kTaskCore);
+        if (Created != pdPASS) PlayerTask = NULL;
+    }
+    xSemaphoreGive(Lock);
+
+    if (Created != pdPASS)
+    {
+        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
+        return ESP_ERR_NO_MEM;
+    }
+    return ESP_OK;
+}
+
+void MusicPlayer_GetStatus(MusicStatus_t *pStatus)
+{
+    if (pStatus == NULL || Lock == NULL) return;
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    *pStatus = Status;
+    xSemaphoreGive(Lock);
+}
+
+void MusicPlayer_Pause(void)  { if (PlayerTask != NULL) SendCommand(kCmd_Pause); }
+void MusicPlayer_Resume(void) { if (PlayerTask != NULL) SendCommand(kCmd_Resume); }
+void MusicPlayer_Next(void)   { if (PlayerTask != NULL) SendCommand(kCmd_Next); }
+void MusicPlayer_Previous(void) { if (PlayerTask != NULL) SendCommand(kCmd_Prev); }
+void MusicPlayer_Stop(void)   { if (PlayerTask != NULL) SendCommand(kCmd_Stop); }
+
+void MusicPlayer_TogglePause(void)
+{
+    MusicStatus_t S;
+    MusicPlayer_GetStatus(&S);
+    if (S.State == kMusic_Playing) MusicPlayer_Pause();
+    else if (S.State == kMusic_Paused) MusicPlayer_Resume();
+}
+
+// ---------------------------------------------------------------------------
+// Console: "music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|status"
+// ---------------------------------------------------------------------------
+static void PrintStatus(void)
+{
+    static const char *States[] = {"stopped", "playing", "paused"};
+    MusicStatus_t S;
+    MusicPlayer_GetStatus(&S);
+    printf("{\"state\":\"%s\",\"title\":\"%s\",\"track\":%u,\"tracks\":%u,\"elapsed\":%lu,"
+           "\"message\":\"%s\",\"volume\":%u,\"underruns\":%lu,"
+           "\"heap_free\":%u,\"heap_min\":%u,\"heap_largest\":%u}\n",
+           States[S.State], S.Title, S.Track, S.TrackCount, (unsigned long)S.Elapsed_s,
+           S.Message, AudioOut_GetVolume(), (unsigned long)AudioOut_GetUnderruns(),
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+           (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+}
+
+static int MusicCommand(int argc, char **argv)
+{
+    const char *pVerb = argc > 1 ? argv[1] : "status";
+    const size_t Arg = argc > 2 ? (size_t)atoi(argv[2]) : 0;
+    size_t Count = 0, Selected = 0;
+    esp_err_t Result = ESP_OK;
+
+    if (strcmp(pVerb, "ls") == 0) Result = MusicPlayer_OpenCatalog(&Count);
+    else if (strcmp(pVerb, "cd") == 0) Result = MusicPlayer_Enter(Arg, &Count);
+    else if (strcmp(pVerb, "up") == 0) Result = MusicPlayer_Parent(&Count, &Selected);
+    else if (strcmp(pVerb, "play") == 0) Result = MusicPlayer_PlayIndex(Arg);
+    else if (strcmp(pVerb, "pause") == 0) MusicPlayer_Pause();
+    else if (strcmp(pVerb, "resume") == 0) MusicPlayer_Resume();
+    else if (strcmp(pVerb, "next") == 0) MusicPlayer_Next();
+    else if (strcmp(pVerb, "prev") == 0) MusicPlayer_Previous();
+    else if (strcmp(pVerb, "stop") == 0) MusicPlayer_Stop();
+    else if (strcmp(pVerb, "vol") == 0 && argc > 2) AudioOut_SetVolume((uint8_t)Arg);
+    else if (strcmp(pVerb, "status") != 0)
+    {
+        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|status\n");
+        return 1;
+    }
+
+    if (Result != ESP_OK)
+    {
+        printf("{\"error\":\"%s\"}\n", esp_err_to_name(Result));
+        return 1;
+    }
+    if (strcmp(pVerb, "ls") == 0 || strcmp(pVerb, "cd") == 0 || strcmp(pVerb, "up") == 0)
+    {
+        printf("%s\n", CatalogDir);
+        for (size_t k = 0; k < CatalogCount; ++k)
+        {
+            printf("%3u %s%s\n", (unsigned)k, Catalog[k].pName, Catalog[k].Directory ? "/" : "");
+        }
+        return 0;
+    }
+    PrintStatus();
+    return 0;
+}
+
+esp_err_t MusicPlayer_RegisterConsoleCommand(void)
+{
+    const esp_console_cmd_t Command = {
+        .command = "music",
+        .help = "MP3 player: ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|status",
+        .hint = NULL,
+        .func = MusicCommand,
+        .argtable = NULL,
+    };
+    return esp_console_cmd_register(&Command);
+}
