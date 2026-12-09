@@ -651,7 +651,9 @@ static void DoEnable(void)
     AutoConnecting = false;
     ReconnectsLeft = (HasSaved() && WasLastDevice) ? kReconnectAttempts : 0;
     ReconnectGap_ms = kReconnectInterval_ms;
-    NextReconnect = xTaskGetTickCount();
+    // Give the freshly started stack a moment before the first call: an
+    // immediate attempt failed within 50 ms every time.
+    NextReconnect = xTaskGetTickCount() + pdMS_TO_TICKS(1500);
     LeavePending = false;
     LinkLostSeen = false;
 }

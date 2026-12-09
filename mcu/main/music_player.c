@@ -30,8 +30,8 @@ enum {
 
     kInBufBytes = 3 * 1024,             // 2 max-size MP3 frames
     kRefillBelow = 1536,
-    kSliceFrames = 128,                 // resampler input per call
-    kOutFrames = 720,                   // >= 128 * 44100 / 8000 + 2
+    kSliceFrames = 32,                  // resampler input per call
+    kOutFrames = 180,                   // >= 32 * 44100 / 8000 + 2
     kWriteTimeout_ms = 100,
 
     // minimp3's 16 KB scratch space is a separate heap block now (patched at
@@ -580,6 +580,16 @@ static void PlayerMain(void *pArg)
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 
     pB = AllocBuffers();
+    if (pB == NULL)
+    {
+        // Right after the headphones connect, the Bluetooth stack is still
+        // busy setting up and holds extra memory for a moment. Try once more.
+        vTaskDelay(pdMS_TO_TICKS(1500));
+        printf("MUSIC retrying: free=%u largest=%u\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+        pB = AllocBuffers();
+    }
     if (pB == NULL || AudioOut_EnsureBuffer() != ESP_OK)
     {
         printf("MUSIC out of memory (decoder %s): free=%u largest=%u\n",
@@ -842,9 +852,25 @@ static int MusicCommand(int argc, char **argv)
     else if (strcmp(pVerb, "prev") == 0) MusicPlayer_Previous();
     else if (strcmp(pVerb, "stop") == 0) MusicPlayer_Stop();
     else if (strcmp(pVerb, "vol") == 0 && argc > 2) AudioOut_SetVolume((uint8_t)Arg);
+    else if (strcmp(pVerb, "mem") == 0)
+    {
+        // Measures what mounting the SD card costs, without playing anything.
+        printf("MEM before mount: free=%u largest=%u\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+        sdmmc_card_t *pCard = NULL;
+        Result = SDCard_Mount(&pCard);
+        printf("MEM mounted (%s): free=%u largest=%u\n", esp_err_to_name(Result),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+        if (Result == ESP_OK) (void)SDCard_Unmount(pCard);
+        printf("MEM after unmount: free=%u largest=%u\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+    }
     else if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|status\n");
+        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|status|mem\n");
         return 1;
     }
 

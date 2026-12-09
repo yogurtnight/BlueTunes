@@ -3,6 +3,7 @@
 #include "driver/sdmmc_host.h"
 #include "esp_console.h"
 #include "esp_log.h"
+#include "esp_heap_caps.h"
 #include "esp_vfs_fat.h"
 #include "sdmmc_cmd.h"
 #include "freertos/FreeRTOS.h"
@@ -98,7 +99,11 @@ esp_err_t SDCard_Mount(sdmmc_card_t **const ppCard)
         .allocation_unit_size = kAllocationUnitSize,
     };
 
+    const size_t FreeBefore = heap_caps_get_free_size(MALLOC_CAP_8BIT);
     esp_err_t Result = esp_vfs_fat_sdmmc_mount(MountPoint, &Host, &Slot, &MountConfig, ppCard);
+    printf("SDCARD mount took %d bytes (free %u)\n",
+           (int)FreeBefore - (int)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT));
     if (Result != ESP_OK)
     {
         printf("SDCARD_MOUNT error=%s responded=%u command=%d command_error=%s\n",
