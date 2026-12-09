@@ -531,6 +531,22 @@ module system_monitor(
         6'd18  // 6 bits major version
     };
 
+    // Report the volume wheel when it moves, also while the menu is closed,
+    // so Bluetooth headphone volume follows the wheel during games (the ESP32
+    // only heard about it when the menu opened). Bit 0 is left out: the
+    // reading flickers by one step on its own.
+    reg [5:0] reportedVolume = 6'd0;
+    reg volumeMoved = 1'b0;
+    always @(posedge clk)
+    begin
+        volumeMoved <= 1'b0;
+        if (hVolume[6:1] != reportedVolume)
+        begin
+            reportedVolume <= hVolume[6:1];
+            volumeMoved <= 1'b1;
+        end
+    end
+
     wire [9:0] stockChannelsNewDataValid =
     {
         request_gpd,                                  // Game Palette Data
@@ -539,7 +555,7 @@ module system_monitor(
         ~menuDisabled | request_version,              // version info
         ~menuDisabled,                                // pmic sys status
         ~menuDisabled,                                // System Control
-        ~menuDisabled | updateBrightness,             // Audio + Brightness
+        ~menuDisabled | updateBrightness | volumeMoved, // Audio + Brightness
         ~menuDisabled | request_buttons,              // Buttons
         (~menuDisabled & transmitVolt & bat_is_LI),   // Lithium
         (~menuDisabled & transmitVolt & ~bat_is_LI)   // AA

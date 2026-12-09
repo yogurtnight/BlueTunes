@@ -247,6 +247,7 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
 - **Screen off.** The backlight goes to its lowest level and the screen shows black. Your brightness setting isn't changed. Closing the menu (when not locked) turns the screen back on.
 - **SHUFFLE ALL** (AUDIO > SHUFFLE ALL): every MP3 in every folder under MUSIC, in random order, without repeats until all have played. It turns SHUFFLE on. It reads all the folders first, which takes a moment with a big library. Up to 256 folders.
 - **One volume control.** MUSIC VOL is gone: the wheel sets the volume of everything and music always plays at full level.
+- **Wheel and Bluetooth headphones while the menu is closed.** The stock FPGA only tells the ESP32 where the wheel is while the menu is open, so with the menu closed (in a game) the AirPods volume caught up only when the menu opened. The Part 2 FPGA build now also reports the wheel whenever it moves (`system_monitor.sv`, a few cells). Until that FPGA is loaded, the wheel changes the AirPods volume live only while the menu (e.g. MUSIC MODE) is open.
 - **SHUFFLE** (AUDIO > SHUFFLE, or START in MUSIC MODE). It is remembered across power-offs. Turning it on mid-song keeps that song playing and shuffles the rest.
 - **Playlists** (AUDIO > PLAYLISTS):
   - **+ NEW PLAYLIST** makes "PLAYLIST 1", "PLAYLIST 2", and so on.
