@@ -38,6 +38,17 @@ if(NOT CMAKE_BUILD_EARLY_EXPANSION)
                    "float (*mdct_overlap)[9*32], *qmf_state;" MP3_TEXT "${MP3_TEXT}")
     string(REPLACE "float grbuf[2][576], scf[40], syn[18 + 15][2*32];"
                    "float (*grbuf)[576], scf[40], (*syn)[2*32];" MP3_TEXT "${MP3_TEXT}")
+    # The decoder wipes its state when it loses sync. That state now holds
+    # the array pointers: keep them, and clear the arrays they point to.
+    string(REPLACE "memset(dec, 0, sizeof(mp3dec_t));"
+                   "{ float (*keep_o)[9*32] = dec->mdct_overlap; float *keep_q = dec->qmf_state; memset((void *)dec, 0, sizeof(mp3dec_t)); dec->mdct_overlap = keep_o; dec->qmf_state = keep_q; memset(keep_o, 0, sizeof(float)*2*9*32); memset(keep_q, 0, sizeof(float)*15*2*32); }"
+                   MP3_TEXT "${MP3_TEXT}")
+    # Any other wipe of the state would also lose the pointers.
+    string(REGEX MATCH "memset\\(dec,|sizeof\\(\\*dec\\)" MP3_BAD_WIPE "${MP3_TEXT}")
+    if(MP3_BAD_WIPE)
+        message(FATAL_ERROR "minimp3.h clears its decoder state in a way this patch can't handle ('${MP3_BAD_WIPE}'). "
+                            "Send this message to the person who made the mod.")
+    endif()
     # sizeof() of a pointer is not the array size: spell those sizes out.
     string(REPLACE "sizeof(scratch.grbuf)" "(sizeof(float)*2*576)" MP3_TEXT "${MP3_TEXT}")
 
