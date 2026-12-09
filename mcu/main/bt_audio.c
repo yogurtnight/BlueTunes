@@ -421,6 +421,15 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
             }
             break;
 
+        case ESP_BT_GAP_MODE_CHG_EVT:
+            // Sniff mode means the link only wakes every "interval" slots:
+            // fine while idle, but it can't carry a music stream.
+            printf("BT link mode %s (%u, interval %u slots)\n",
+                   pParam->mode_chg.mode == ESP_BT_PM_MD_ACTIVE ? "active" :
+                   pParam->mode_chg.mode == ESP_BT_PM_MD_SNIFF ? "sniff" : "other",
+                   (unsigned)pParam->mode_chg.mode, (unsigned)pParam->mode_chg.interval);
+            break;
+
         case ESP_BT_GAP_ACL_CONN_CMPL_STAT_EVT:
         {
             unsigned Stat = (unsigned)pParam->acl_conn_cmpl_stat.stat;
@@ -571,7 +580,14 @@ static void SendHeadphoneVolume(void)
 
 static void AvrcTgCallback(esp_avrc_tg_cb_event_t Event, esp_avrc_tg_cb_param_t *pParam)
 {
-    if (Event != ESP_AVRC_TG_PASSTHROUGH_CMD_EVT || RemoteHandler == NULL) return;
+    if (Event != ESP_AVRC_TG_PASSTHROUGH_CMD_EVT)
+    {
+        printf("BT remote event %d from headphones\n", (int)Event);
+        return;
+    }
+    printf("BT headphones button 0x%02X %s\n", (unsigned)pParam->psth_cmd.key_code,
+           pParam->psth_cmd.key_state == ESP_AVRC_PT_CMD_STATE_PRESSED ? "pressed" : "released");
+    if (RemoteHandler == NULL) return;
     if (pParam->psth_cmd.key_state != ESP_AVRC_PT_CMD_STATE_PRESSED) return;
 
     switch (pParam->psth_cmd.key_code)
