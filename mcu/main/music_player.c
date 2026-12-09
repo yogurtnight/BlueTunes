@@ -12,6 +12,7 @@
 #include "freertos/task.h"
 
 #include "minimp3.h"
+#include "minimp3_scratch.h"
 
 #include <dirent.h>
 #include <errno.h>
@@ -33,8 +34,9 @@ enum {
     kOutFrames = 720,                   // >= 128 * 44100 / 8000 + 2
     kWriteTimeout_ms = 100,
 
-    // mp3dec_decode_frame keeps ~16 KB of scratch on the stack.
-    kTaskStack = 21 * 1024,
+    // minimp3's 16 KB scratch space is a separate heap block now (patched at
+    // build time), so the task itself needs only a modest stack.
+    kTaskStack = 7 * 1024,
     kTaskPriority = 5,
     kTaskCore = 1,
 
@@ -370,12 +372,49 @@ static TrackEnd_t CommandToEnd(uint32_t Cmd)
     return kEnd_Next;
 }
 
+// Allocated as separate blocks: with Bluetooth on, free RAM is fragmented
+// into pieces too small for one big allocation.
 typedef struct {
-    mp3dec_t Decoder;
-    uint8_t In[kInBufBytes];
-    int16_t Pcm[MINIMP3_MAX_SAMPLES_PER_FRAME];
-    int16_t Out[kOutFrames * 2];
+    mp3dec_t *pDecoderState;
+    uint8_t *In;
+    int16_t *Pcm;
+    int16_t *Out;
+    void *pScratch;
 } Buffers_t;
+
+static void FreeBuffers(Buffers_t *pB)
+{
+    if (pB == NULL) return;
+    minimp3_set_scratch(NULL);
+    free(pB->pScratch);
+    free(pB->Out);
+    free(pB->Pcm);
+    free(pB->In);
+    free(pB->pDecoderState);
+    free(pB);
+}
+
+static Buffers_t *AllocBuffers(void)
+{
+    Buffers_t *pB = calloc(1, sizeof(Buffers_t));
+    if (pB == NULL) return NULL;
+    // Biggest first, while the most room is left.
+    pB->pScratch = heap_caps_malloc(minimp3_scratch_size(), MALLOC_CAP_8BIT);
+    pB->pDecoderState = heap_caps_malloc(sizeof(mp3dec_t), MALLOC_CAP_8BIT);
+    pB->Pcm = heap_caps_malloc(MINIMP3_MAX_SAMPLES_PER_FRAME * sizeof(int16_t), MALLOC_CAP_8BIT);
+    pB->In = heap_caps_malloc(kInBufBytes, MALLOC_CAP_8BIT);
+    pB->Out = heap_caps_malloc(kOutFrames * 2 * sizeof(int16_t), MALLOC_CAP_8BIT);
+    if (pB->pScratch == NULL || pB->pDecoderState == NULL || pB->Pcm == NULL ||
+        pB->In == NULL || pB->Out == NULL)
+    {
+        printf("MUSIC alloc failed: scratch=%p state=%p pcm=%p in=%p out=%p\n",
+               pB->pScratch, (void *)pB->pDecoderState, (void *)pB->Pcm, (void *)pB->In, (void *)pB->Out);
+        FreeBuffers(pB);
+        return NULL;
+    }
+    minimp3_set_scratch(pB->pScratch);
+    return pB;
+}
 
 static bool PausePending(void)
 {
@@ -412,7 +451,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         return kEnd_Error;
     }
     SkipId3v2(pFile);
-    mp3dec_init(&pB->Decoder);
+    mp3dec_init(pB->pDecoderState);
 
     Resampler_t Resampler = {0};
     uint32_t Rate = 0;
@@ -444,7 +483,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
             memmove(pB->In, pB->In + Pos, Avail - Pos);
             Avail -= Pos;
             Pos = 0;
-            const size_t Read = fread(pB->In + Avail, 1, sizeof(pB->In) - Avail, pFile);
+            const size_t Read = fread(pB->In + Avail, 1, kInBufBytes - Avail, pFile);
             if (Read == 0)
             {
                 Eof = true;
@@ -456,12 +495,12 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         if (Pos >= Avail) break;    // finished
 
         mp3dec_frame_info_t Info;
-        const int Samples = mp3dec_decode_frame(&pB->Decoder, pB->In + Pos, (int)(Avail - Pos), pB->Pcm, &Info);
+        const int Samples = mp3dec_decode_frame(pB->pDecoderState, pB->In + Pos, (int)(Avail - Pos), pB->Pcm, &Info);
         if (Info.frame_bytes == 0)
         {
             // Not enough data for a frame, or no frame in a full buffer.
             if (Eof) break;
-            if (Pos == 0 && Avail == sizeof(pB->In)) Pos = Avail;   // drop junk
+            if (Pos == 0 && Avail == kInBufBytes) Pos = Avail;   // drop junk
             ForceRefill = true;
             continue;
         }
@@ -513,14 +552,13 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 static void PlayerMain(void *pArg)
 {
     (void)pArg;
-    Buffers_t *pB = heap_caps_malloc(sizeof(Buffers_t), MALLOC_CAP_8BIT);
-    sdmmc_card_t *pCard = NULL;
-    bool Mounted = false;
-
-    printf("MUSIC start: free=%u largest=%u need=%u+%u\n",
+    printf("MUSIC start: free=%u largest=%u scratch=%u state=%u\n",
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
-           (unsigned)sizeof(Buffers_t), 12u * 1024u);
+           (unsigned)minimp3_scratch_size(), (unsigned)sizeof(mp3dec_t));
+    Buffers_t *pB = AllocBuffers();
+    sdmmc_card_t *pCard = NULL;
+    bool Mounted = false;
     if (pB == NULL || AudioOut_EnsureBuffer() != ESP_OK)
     {
         printf("MUSIC out of memory (decoder %s)\n", pB == NULL ? "failed" : "ok, audio buffer failed");
@@ -635,7 +673,8 @@ Exit:
     if (Restart) goto Start;
 
     if (Mounted) (void)SDCard_Unmount(pCard);
-    free(pB);
+    FreeBuffers(pB);
+    printf("MUSIC stopped: free=%u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT));
     vTaskDelete(NULL);
 }
 

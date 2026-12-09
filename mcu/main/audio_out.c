@@ -11,9 +11,9 @@
 static const char *TAG = "AudioOut";
 
 enum {
-    // ~70 ms at 44.1 kHz stereo. Small because RAM is very tight with
+    // ~46 ms at 44.1 kHz stereo. Small because RAM is very tight with
     // Bluetooth on; raise it if music stutters and FREE RAM allows.
-    kBufferBytes = 12 * 1024,
+    kBufferBytes = 8 * 1024,
     kDefaultVolume = 10,
 };
 
