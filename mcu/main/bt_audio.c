@@ -1263,9 +1263,20 @@ static int BtCommand(int argc, char **argv)
     else if (strcmp(pVerb, "connect") == 0) BtAudio_ConnectSaved();
     else if (strcmp(pVerb, "disconnect") == 0) BtAudio_Disconnect();
     else if (strcmp(pVerb, "forget") == 0) BtAudio_ForgetSaved();
+    else if (strcmp(pVerb, "log") == 0 && argc > 2)
+    {
+        // The Bluetooth stack's own warnings and errors are built in but
+        // silenced (the firmware logs nothing by default). They go through
+        // the runtime log filter, so they can be switched on here. Only the
+        // stack logs this way; everything else is compiled out.
+        const bool On = strcmp(argv[2], "on") == 0;
+        esp_log_level_set("*", On ? ESP_LOG_WARN : ESP_LOG_NONE);
+        printf("BT stack log %s\n", On ? "on (warnings and errors)" : "off");
+        return 0;
+    }
     else if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: bt on|off|scan|pair <n>|connect|disconnect|forget|status\n");
+        printf("usage: bt on|off|scan|pair <n>|connect|disconnect|forget|log on|off|status\n");
         return 1;
     }
 
