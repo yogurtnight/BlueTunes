@@ -64,6 +64,7 @@ typedef enum {
     kRow_Shuffle,
     kRow_Volume,
     kRow_GameSound,
+    kRow_MuteGame,
     kRow_Aggressive,
     kRow_Forget,
     kRow_Memory,
@@ -82,6 +83,7 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_Shuffle]    = "SHUFFLE",
     [kRow_Volume]     = "MUSIC VOL",
     [kRow_GameSound]  = "GAME SOUND",
+    [kRow_MuteGame]   = "MUTE GAME",
     [kRow_Aggressive] = "AGGRESSIVE",
     [kRow_Forget]     = "FORGET",
     [kRow_Memory]     = "FREE RAM",
@@ -519,6 +521,9 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
                 snprintf(pValue, ValueSize, "%s",
                          Ctx.B.GetGameToHeadphones != NULL && Ctx.B.GetGameToHeadphones() ? "HEADPHONES" : "SPEAKER");
             break;
+        case kRow_MuteGame:
+            snprintf(pValue, ValueSize, "%s", Ctx.B.GetMuteGame != NULL && Ctx.B.GetMuteGame() ? "ON" : "OFF");
+            break;
         case kRow_Aggressive:
             snprintf(pValue, ValueSize, "%s",
                      Ctx.B.GetAggressive != NULL && Ctx.B.GetAggressive() ? "ON" : "OFF");
@@ -596,6 +601,9 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             return;
         case kRow_Shuffle:
             SetHint("PLAY SONGS IN A RANDOM ORDER");
+            return;
+        case kRow_MuteGame:
+            SetHint("ON: NO GAME SOUND WHILE MUSIC PLAYS IN THE HEADPHONES. IT COMES BACK ON PAUSE");
             return;
         default:
             break;
@@ -735,6 +743,11 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
             if (Ctx.B.IsSpeakerLinkAvailable != NULL && Ctx.B.IsSpeakerLinkAvailable() &&
                 Ctx.B.GetGameToHeadphones != NULL && Ctx.B.SetGameToHeadphones != NULL)
                 Ctx.B.SetGameToHeadphones(!Ctx.B.GetGameToHeadphones());
+            break;
+
+        case kRow_MuteGame:
+            if (Ctx.B.GetMuteGame != NULL && Ctx.B.SetMuteGame != NULL)
+                Ctx.B.SetMuteGame(!Ctx.B.GetMuteGame());
             break;
 
         case kRow_Aggressive:

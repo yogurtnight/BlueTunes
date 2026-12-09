@@ -127,6 +127,10 @@ typedef struct AudioUIBackend {
     void (*SetGameToHeadphones)(bool On);
     bool (*IsSpeakerLinkAvailable)(void);   // FPGA with the audio link (18.39+)
 
+    // MUTE GAME: no game sound while music plays (in the headphones)
+    bool (*GetMuteGame)(void);
+    void (*SetMuteGame)(bool On);
+
     // AGGRESSIVE: take the headphones whenever Bluetooth is on
     bool (*GetAggressive)(void);
     void (*SetAggressive)(bool On);

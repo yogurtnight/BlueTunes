@@ -252,6 +252,7 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
   - In a playlist: PLAY ALL, RENAME (UP/DOWN picks a letter, LEFT/RIGHT moves, START erases, A saves), A on a song plays from there, and START on a song twice removes it.
   - In the playlist list, START twice on a playlist deletes it.
   - They're saved as standard `.m3u8` files in a `PLAYLISTS` folder on the SD card (up to 32 playlists of 256 songs). Computer music players can open them, and playlists made on a computer work too (`.m3u` or `.m3u8`, with the songs under `MUSIC`).
+- **MUTE GAME** (AUDIO > MUTE GAME, on by default and remembered). While a song plays in the headphones the game is silent, on the speaker and in the headphones. Pause or stop the music and the game comes back within a quarter second. The volume wheel keeps working as before. When the music itself plays on the speaker (Part 2, no headphones), music and game are mixed inside the FPGA, so muting the game there would need an FPGA change; for now both play.
 - **Text.** Curly apostrophes (’), quotes, dashes, "…" and accented letters in song, folder and game names now show as plain letters ("DON'T", "BEYONCE") instead of `?`. The fonts already had every keyboard symbol; the `?` came from these characters. The BACKUPS game list uses this too. Characters with no close match, such as Japanese, still show as `?`.
 
 ## Test
@@ -264,10 +265,12 @@ ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just 
 6. [ ] Lock, SELECT (screen off), then press buttons: the screen stays dark. Hold SELECT + START: unlocked and the screen is back on.
 7. [ ] SHUFFLE on: the order is random and "3/12" counts up in the shuffled order. Power off and on: still on.
 8. [ ] Make a playlist, add a song and a folder, rename it, play it, remove a song, delete it. Check the `.m3u8` on a computer.
-9. [ ] Jog test: lock with the screen off and the Chromatic in a pocket for a few songs.
+9. [ ] MUTE GAME on, AirPods connected: start a game, then play a song. The game goes quiet. Pause: the game is back. Try both GAME SOUND settings. The wheel still changes the volume.
+10. [ ] Jog test: lock with the screen off and the Chromatic in a pocket for a few songs.
 
 | Command | Does |
 |---|---|
 | `music shuffle on` / `off` | Shuffle |
+| `audio status` | Now also shows `mute_game` (the setting) and `game_muted_now` |
 | `music status` | Now also shows the folder or playlist playing (`source`) and `shuffle` |
 | `playlist ls` / `playlist show N` | List playlists / the songs in one |

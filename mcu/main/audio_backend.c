@@ -29,8 +29,11 @@ enum {
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyGameToHeadphones = "game_bt";
+static const char *const kNvsKeyMuteGame = "mute_game";
 
 static volatile bool GameToHeadphones = true;   // AUDIO > GAME SOUND
+static volatile bool MuteGameSetting = true;    // AUDIO > MUTE GAME (while music plays)
+static volatile bool GameMutedForMusic;
 static volatile bool SpeakerMuted;              // game sound is on the headphones
 static volatile bool WaitForHeadphones;         // a song was picked to connect them
 static int64_t WaitSince;
@@ -233,7 +236,18 @@ static void Route(TimerHandle_t Timer)
         FpgaAudio_StopRx();
         AudioOut_StopGame();
     }
-    const bool Mute = Game && FpgaAudio_RxRunning();
+    // MUTE GAME: silence the game while music plays in the headphones; it comes
+    // back as soon as the music is paused or stopped. (Music on the speaker is
+    // mixed with the game inside the FPGA, so there the game can't be muted
+    // without muting the music too.) The wheel keeps setting the volume.
+    const bool MuteGame = MuteGameSetting && M.State == kMusic_Playing && Want == kAudioSink_Bluetooth;
+    if (MuteGame != GameMutedForMusic)
+    {
+        GameMutedForMusic = MuteGame;
+        AudioOut_SetGameMuted(MuteGame);
+    }
+
+    const bool Mute = (Game && FpgaAudio_RxRunning()) || MuteGame;
     if (Mute != SpeakerMuted)
     {
         SpeakerMuted = Mute;
@@ -242,6 +256,20 @@ static void Route(TimerHandle_t Timer)
 }
 
 static bool GetGameToHeadphones(void) { return GameToHeadphones; }
+
+static bool GetMuteGame(void) { return MuteGameSetting; }
+
+static void SetMuteGame(bool On)
+{
+    MuteGameSetting = On;
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
+    {
+        (void)nvs_set_u8(Handle, kNvsKeyMuteGame, On ? 1 : 0);
+        (void)nvs_commit(Handle);
+        nvs_close(Handle);
+    }
+}
 
 static void SetGameToHeadphones(bool On)
 {
@@ -306,6 +334,7 @@ esp_err_t AudioBackend_Init(void)
         {
             uint8_t v;
             if (nvs_get_u8(Handle, kNvsKeyGameToHeadphones, &v) == ESP_OK) GameToHeadphones = v != 0;
+            if (nvs_get_u8(Handle, kNvsKeyMuteGame, &v) == ESP_OK) MuteGameSetting = v != 0;
             nvs_close(Handle);
         }
     }
@@ -365,6 +394,8 @@ esp_err_t AudioBackend_Init(void)
         .GetGameToHeadphones = GetGameToHeadphones,
         .SetGameToHeadphones = SetGameToHeadphones,
         .IsSpeakerLinkAvailable = FpgaAudio_IsAvailable,
+        .GetMuteGame = GetMuteGame,
+        .SetMuteGame = SetMuteGame,
 
         .GetAggressive = BtAudio_GetAggressive,
         .SetAggressive = BtAudio_SetAggressive,
@@ -402,10 +433,11 @@ static int AudioCommand(int argc, char **argv)
     }
     static const char *const Sinks[] = { "none", "bluetooth", "speaker" };
     printf("{\"link\":%s,\"output\":\"%s\",\"speaker_tx\":%s,\"game_rx\":%s,\"speaker_muted\":%s,"
-           "\"game_sound\":\"%s\",\"music_vol\":%u}\n",
+           "\"game_sound\":\"%s\",\"mute_game\":%s,\"game_muted_now\":%s,\"music_vol\":%u}\n",
            FpgaAudio_IsAvailable() ? "true" : "false", Sinks[AudioOut_GetSink()],
            FpgaAudio_TxRunning() ? "true" : "false", FpgaAudio_RxRunning() ? "true" : "false",
            SpeakerMuted ? "true" : "false", GameToHeadphones ? "headphones" : "speaker",
+           MuteGameSetting ? "true" : "false", GameMutedForMusic ? "true" : "false",
            (unsigned)AudioOut_GetVolume());
     return 0;
 }

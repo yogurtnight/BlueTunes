@@ -68,6 +68,9 @@ void AudioOut_StopGame(void);
 void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames);
 // Game audio wasn't silent within the last few seconds.
 bool AudioOut_GameActive(void);
+// Leave the game out of the Bluetooth mix (it keeps arriving, so it comes
+// back instantly). Used for MUTE GAME while music plays.
+void AudioOut_SetGameMuted(bool Muted);
 
 uint32_t AudioOut_GetUnderruns(void);
 

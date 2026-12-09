@@ -61,6 +61,7 @@ static volatile bool SoftwareMaster;                 // apply Master here
 static volatile uint32_t Underruns;
 static volatile bool Verbose;
 static volatile bool GamePrimed;
+static volatile bool GameMuted;
 static volatile int64_t GameLoudAt;                  // last time game audio wasn't silent
 
 void AudioOut_SetVerbose(bool On) { Verbose = On; }
@@ -280,6 +281,11 @@ void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames)
     (void)RingPut(&Game, pSamples, (uint32_t)Frames);
 }
 
+void AudioOut_SetGameMuted(bool Muted)
+{
+    GameMuted = Muted;
+}
+
 bool AudioOut_GameActive(void)
 {
     if (Game.p == NULL || GameLoudAt == 0) return false;
@@ -321,7 +327,7 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
                 if (n > 64) n = 64;
                 n = RingGet(&Game, Chunk, n);
                 if (n == 0) break;
-                for (uint32_t i = 0; i < 2 * n; ++i)
+                for (uint32_t i = 0; i < 2 * n && !GameMuted; ++i)
                 {
                     int32_t v = (int32_t)pSamples[2 * Done + i] + Chunk[i];
                     if (v > 32767) v = 32767;
