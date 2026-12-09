@@ -11,3 +11,7 @@ uint8_t Brightness_GetLevel(void);
 OSD_Result_t Brightness_ApplySetting(SettingValue_t const *const pValue);
 void Brightness_RegisterOnUpdateCb(fnOnUpdateCb_t fnOnUpdate);
 void Brightness_SetLowPowerOverride(const bool Enable);
+// Screen off (AUDIO > MUSIC MODE): the backlight goes to its lowest level
+// until turned back on; the saved brightness setting is not touched.
+void Brightness_SetScreenOff(const bool Off);
+bool Brightness_IsScreenOff(void);

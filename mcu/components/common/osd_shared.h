@@ -3,6 +3,7 @@
 #include "dlist.h"
 #include "lvgl.h"
 #include "button.h"
+#include <stddef.h>
 #include <stdint.h>
 
 #define ARRAY_SIZE(x) (sizeof(x)/sizeof(x[0]))
@@ -78,3 +79,10 @@ lv_style_t* OSD_GetStyleTextWhite(void);
 lv_style_t* OSD_GetStyleTextGrey(void);
 lv_style_t* OSD_GetStyleTextBlack(void);
 lv_style_t* OSD_GetStyleTextWhite_L(void);
+
+// Converts UTF-8 text (file names, Bluetooth device names) into what the menu
+// fonts can show: upper case ASCII. Curly quotes and apostrophes, dashes and
+// ellipses become their plain versions, accented letters lose the accent
+// (E for e-acute, SS for sharp s), '_' becomes a space, and anything else that
+// can't be shown becomes one '?'. Always terminates pOut (OutSize > 0).
+void OSD_MenuText(const char *pIn, char *pOut, size_t OutSize);

@@ -36,6 +36,10 @@ typedef struct MenuTab {
         TabCollection_t* Menu;
     };
 
+    // Optional: buttons (1 << Button_t) the tab wants for itself right now
+    // besides A/B/Up/Down. Left and Right then go to the tab instead of
+    // switching tabs (the AUDIO tab's music mode and lock use this).
+    uint16_t (*fnClaimedButtons)(void);
 } MenuTab_t;
 
 OSD_Result_t MenuMgr_Initialize(OSD_Widget_t* const pWidget, lv_obj_t *const pScreen);

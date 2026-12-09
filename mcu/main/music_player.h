@@ -2,10 +2,10 @@
 
 // MP3 player. Music lives in the MUSIC folder at the top of the SD card
 // (subfolders allowed). Playing a file queues every MP3 in that folder, in
-// name order, starting from the chosen one.
+// name order, starting from the chosen one; playlists (playlists.h) queue
+// their own list. SHUFFLE plays the queue in a random order.
 //
-// Decoded audio goes to audio_out at 44.1 kHz stereo. In part 1 the only
-// output is Bluetooth, so playback needs connected headphones.
+// Decoded audio goes to audio_out (Bluetooth headphones or the speaker link).
 
 #include "esp_err.h"
 
@@ -28,6 +28,8 @@ typedef struct MusicStatus {
     uint16_t TrackCount;
     uint32_t Elapsed_s;
     char Message[32];       // last notable event, for the UI
+    char Source[32];        // folder or playlist being played
+    bool Shuffle;
     uint32_t Generation;    // increments on every change
 } MusicStatus_t;
 
@@ -46,8 +48,25 @@ bool MusicPlayer_AtRoot(void);
 int MusicPlayer_LastErrno(void);    // errno from the last failed folder read, for diagnostics
 void MusicPlayer_CloseCatalog(void);
 
+// The folder the catalog is showing (full path, e.g. "/sdcard/MUSIC/Rock").
+const char *MusicPlayer_CatalogDir(void);
+
 // Starts playing catalog entry Index (must be a file) and the rest of its folder.
 esp_err_t MusicPlayer_PlayIndex(size_t Index);
+
+// Plays a list of files: each is pPrefix + "/" + entry (entries may contain
+// folders, e.g. prefix "/sdcard", entry "MUSIC/Rock/song.mp3"). Takes
+// ownership of ppEntries and its strings (malloc'd), also on failure.
+// Start is the entry to begin with; MUSIC_START_ANY means the first one, or a
+// random one with shuffle on. pSource names the list for the UI.
+#define MUSIC_START_ANY ((size_t)-1)
+esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Count, size_t Start,
+                               const char *pSource);
+
+// Shuffle: random order, remembered across restarts. Turning it on while a
+// song plays keeps that song and shuffles the rest.
+void MusicPlayer_SetShuffle(bool On);
+bool MusicPlayer_GetShuffle(void);
 
 void MusicPlayer_TogglePause(void);
 void MusicPlayer_Pause(void);

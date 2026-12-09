@@ -3,9 +3,11 @@
 #include "audio_out.h"
 #include "audio_ui.h"
 #include "bt_audio.h"
+#include "button.h"
 #include "fpga_audio.h"
 #include "fpga_tx.h"
 #include "music_player.h"
+#include "playlists.h"
 
 #include "esp_console.h"
 #include "esp_heap_caps.h"
@@ -45,6 +47,7 @@ _Static_assert((int)kAudioUI_LinkIdle == (int)kBtLink_Idle && (int)kAudioUI_Link
 _Static_assert((int)kAudioUI_MusicStopped == (int)kMusic_Stopped && (int)kAudioUI_MusicPaused == (int)kMusic_Paused,
                "MusicState and AudioUIMusicState must match");
 _Static_assert((int)kAudioUI_NameLength == (int)kBtAudio_NameLength, "name lengths must match");
+_Static_assert(AUDIO_UI_START_ANY == MUSIC_START_ANY, "start-anywhere values must match");
 
 static void GetBtStatus(AudioUIBtStatus_t *pOut)
 {
@@ -69,6 +72,8 @@ static void GetMusicStatus(AudioUIMusicStatus_t *pOut)
     pOut->TrackCount = S.TrackCount;
     pOut->Elapsed_s = S.Elapsed_s;
     snprintf(pOut->Message, sizeof(pOut->Message), "%s", S.Message);
+    snprintf(pOut->Source, sizeof(pOut->Source), "%s", S.Source);
+    pOut->Shuffle = S.Shuffle;
     pOut->Generation = S.Generation;
 }
 
@@ -103,7 +108,7 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
 //    start as soon as they're ready. An explicit request, so like CONNECT it
 //    may take them from another device.
 //  - otherwise: play through the speaker / headphone jack.
-static esp_err_t PlayIndex(size_t Index)
+static esp_err_t PrepareOutput(void)
 {
     WaitForHeadphones = false;
     if (!BtAudio_IsReady())
@@ -125,7 +130,44 @@ static esp_err_t PlayIndex(size_t Index)
             return ESP_ERR_INVALID_STATE;
         }
     }
-    return MusicPlayer_PlayIndex(Index);
+    return ESP_OK;
+}
+
+static esp_err_t PlayIndex(size_t Index)
+{
+    const esp_err_t Result = PrepareOutput();
+    return Result == ESP_OK ? MusicPlayer_PlayIndex(Index) : Result;
+}
+
+// Plays the playlist open in the menu, from song Song (or from the top).
+static esp_err_t PlayPlaylist(size_t Song)
+{
+    esp_err_t Result = PrepareOutput();
+    if (Result != ESP_OK) return Result;
+    char **ppSongs = NULL;
+    size_t Count = 0;
+    if ((Result = Playlists_CopySongs(&ppSongs, &Count)) != ESP_OK) return Result;
+    char Name[kAudioUI_NameLength];
+    const char *pName = Playlists_NameAt(Playlists_OpenIndex());
+    snprintf(Name, sizeof(Name), "%s", pName != NULL ? pName : "PLAYLIST");
+    return MusicPlayer_PlayList(PLAYLISTS_ROOT, ppSongs, Count, Song, Name);
+}
+
+static AudioUIOutput_t GetOutput(void)
+{
+    switch (AudioOut_GetSink())
+    {
+        case kAudioSink_Bluetooth: return kAudioUI_OutputHeadphones;
+        case kAudioSink_Fpga:      return kAudioUI_OutputSpeaker;
+        default:                   return kAudioUI_OutputNone;
+    }
+}
+
+// MUSIC MODE's lock: a stray MENU press closed the menu; open it again (the
+// same pulse the FPGA uses to toggle it, see RomBrowser_CloseMenu).
+static void ReopenMenu(void)
+{
+    (void)FPGA_Tx_PulseButtons(kButtonBits_MenuEnAlt);
 }
 
 // Whether the player has somewhere to send music right now.
@@ -291,7 +333,29 @@ esp_err_t AudioBackend_Init(void)
         .PlayIndex = PlayIndex,
         .TogglePause = MusicPlayer_TogglePause,
         .Next = MusicPlayer_Next,
+        .Previous = MusicPlayer_Previous,
         .Stop = MusicPlayer_Stop,
+        .CatalogDir = MusicPlayer_CatalogDir,
+        .GetShuffle = MusicPlayer_GetShuffle,
+        .SetShuffle = MusicPlayer_SetShuffle,
+        .GetOutput = GetOutput,
+
+        .RefreshPlaylists = Playlists_Refresh,
+        .PlaylistName = Playlists_NameAt,
+        .PlaylistSongCount = Playlists_SongCountAt,
+        .ReleasePlaylists = Playlists_Release,
+        .CreatePlaylist = Playlists_Create,
+        .DeletePlaylist = Playlists_Delete,
+        .RenamePlaylist = Playlists_Rename,
+        .AddToPlaylist = Playlists_Add,
+        .OpenPlaylist = Playlists_Open,
+        .PlaylistSongAt = Playlists_SongAt,
+        .RemoveFromPlaylist = Playlists_RemoveSong,
+        .ClosePlaylist = Playlists_Close,
+        .PlayPlaylist = PlayPlaylist,
+        .MaxPlaylistName = kPlaylists_MaxName,
+
+        .ReopenMenu = ReopenMenu,
 
         .GetLibraryErrno = MusicPlayer_LastErrno,
         .GetFreeHeap = FreeHeap,
@@ -350,6 +414,7 @@ esp_err_t AudioBackend_RegisterConsoleCommands(void)
 {
     esp_err_t Err = BtAudio_RegisterConsoleCommand();
     if (Err == ESP_OK) Err = MusicPlayer_RegisterConsoleCommand();
+    if (Err == ESP_OK) Err = Playlists_RegisterConsoleCommand();
     if (Err == ESP_OK)
     {
         const esp_console_cmd_t Command = {

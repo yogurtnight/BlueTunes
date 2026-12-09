@@ -53,6 +53,7 @@ typedef struct Brightness {
     lv_obj_t* pBrightImgObj;
     int8_t BrightnessLevel;
     bool LowPowerOverride;
+    bool ScreenOff;
     lv_obj_t* pLowPwrWarnObj;
 
     #ifdef BRIGHTNESS_DISP_TEST
@@ -211,7 +212,7 @@ OSD_Result_t Brightness_Draw(void* arg)
 
 uint8_t Brightness_GetLevel(void)
 {
-    if (_Ctx.BrightnessLevel == 0)
+    if (_Ctx.BrightnessLevel == 0 || _Ctx.ScreenOff)
     {
         return 0;
     }
@@ -342,6 +343,21 @@ OSD_Result_t Brightness_ApplySetting(SettingValue_t const *const pValue)
 void Brightness_RegisterOnUpdateCb(fnOnUpdateCb_t fnOnUpdate)
 {
     _Ctx.fnOnUpdateCb = fnOnUpdate;
+}
+
+void Brightness_SetScreenOff(const bool Off)
+{
+    if (_Ctx.ScreenOff == Off) return;
+    _Ctx.ScreenOff = Off;
+    if (_Ctx.fnOnUpdateCb != NULL)
+    {
+        _Ctx.fnOnUpdateCb();
+    }
+}
+
+bool Brightness_IsScreenOff(void)
+{
+    return _Ctx.ScreenOff;
 }
 
 void Brightness_SetLowPowerOverride(const bool Enable)

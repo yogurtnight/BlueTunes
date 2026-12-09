@@ -432,8 +432,9 @@ static void ProcessMessage(const RxMsg_t *const pMsg)
             (void)headphone;
             AudioBackend_OnVolumeWheel((uint8_t)volume);
 
-            // Ignore this when the OSD is active since the MCU always has the latest brightness value
-            if (OSD_IsVisible() == false)
+            // Ignore this when the OSD is active since the MCU always has the latest brightness value.
+            // Also while MUSIC MODE has the screen off: the FPGA reports the lowest level then.
+            if (OSD_IsVisible() == false && !Brightness_IsScreenOff())
             {
                 if (PwrMgr_IsLPMActive() == false)
                 {

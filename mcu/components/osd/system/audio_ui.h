@@ -1,6 +1,7 @@
 #pragma once
 
-// AUDIO menu tab: Bluetooth headphones and the MP3 player.
+// AUDIO menu tab: Bluetooth headphones, the MP3 player, playlists and MUSIC
+// MODE (a full-screen player with its own buttons, screen off and a lock).
 //
 // Like the BACKUPS tab, the UI talks to the firmware through a table of
 // function pointers registered at start-up, so this component doesn't depend
@@ -52,8 +53,19 @@ typedef struct {
     uint16_t TrackCount;
     uint32_t Elapsed_s;
     char Message[kAudioUI_NameLength];
+    char Source[kAudioUI_NameLength];       // folder or playlist playing
+    bool Shuffle;
     uint32_t Generation;
 } AudioUIMusicStatus_t;
+
+typedef enum {
+    kAudioUI_OutputNone,
+    kAudioUI_OutputHeadphones,
+    kAudioUI_OutputSpeaker,
+} AudioUIOutput_t;
+
+// Start value for PlayPlaylist: from the top (or a random song with shuffle).
+#define AUDIO_UI_START_ANY ((size_t)-1)
 
 typedef struct AudioUIBackend {
     // Bluetooth
@@ -78,7 +90,31 @@ typedef struct AudioUIBackend {
     esp_err_t (*PlayIndex)(size_t Index);
     void (*TogglePause)(void);
     void (*Next)(void);
+    void (*Previous)(void);
     void (*Stop)(void);
+    const char *(*CatalogDir)(void);        // full path of the folder shown
+    bool (*GetShuffle)(void);
+    void (*SetShuffle)(bool On);
+    AudioUIOutput_t (*GetOutput)(void);
+
+    // Playlists (see playlists.h; song paths are from the SD card's root)
+    esp_err_t (*RefreshPlaylists)(size_t *pCount);
+    const char *(*PlaylistName)(size_t Index);  // static buffer: copy it
+    uint16_t (*PlaylistSongCount)(size_t Index);
+    void (*ReleasePlaylists)(void);
+    esp_err_t (*CreatePlaylist)(size_t *pIndex);
+    esp_err_t (*DeletePlaylist)(size_t Index);
+    esp_err_t (*RenamePlaylist)(size_t Index, const char *pName, size_t *pIndex);
+    esp_err_t (*AddToPlaylist)(size_t Index, const char *pFullPath, bool Folder, size_t *pAdded);
+    esp_err_t (*OpenPlaylist)(size_t Index, size_t *pCount);
+    const char *(*PlaylistSongAt)(size_t Song);
+    esp_err_t (*RemoveFromPlaylist)(size_t Song);
+    void (*ClosePlaylist)(void);
+    esp_err_t (*PlayPlaylist)(size_t Song);    // the open one; AUDIO_UI_START_ANY: from the top
+    uint8_t MaxPlaylistName;
+
+    // Puts the menu back up (MUSIC MODE's lock keeps it open in a pocket)
+    void (*ReopenMenu)(void);
 
     // Diagnostics
     int (*GetLibraryErrno)(void);
@@ -106,3 +142,6 @@ void AudioUI_RegisterBackend(const AudioUIBackend_t *pBackend);
 OSD_Result_t AudioUI_Draw(void *pArg);
 OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg);
 OSD_Result_t AudioUI_OnTransition(void *pArg);
+// Buttons the tab keeps from the menu (Left/Right in MUSIC MODE, while
+// renaming and while locked); see MenuTab_t.fnClaimedButtons.
+uint16_t AudioUI_ClaimedButtons(void);

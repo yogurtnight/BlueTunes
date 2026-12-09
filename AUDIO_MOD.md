@@ -224,3 +224,50 @@ Load the FPGA (P2) after the ESP32 has booted, then **open the menu once**. That
 |---|---|
 | `audio status` | Link available, where music is going, whether each direction of the link is running, speaker muted, GAME SOUND setting |
 | `audio linktest` | Checks the link both ways and saves the data format that works |
+
+# Part 3: music mode, shuffle, playlists, lock
+
+ESP32 only: no FPGA change, so this works with the stock FPGA (18.38) too, just without Part 2's speaker music. Flash it exactly like P3 above.
+
+## What it adds
+
+- **MUSIC MODE** (AUDIO > MUSIC MODE, or START on the AUDIO list): a full-screen player. Picking a song from MUSIC or a playlist opens it too.
+
+  | Button | Does |
+  |---|---|
+  | A | Play / pause (when nothing is playing: pick music) |
+  | LEFT / RIGHT | Previous / next song (LEFT restarts the song if it's past 3 seconds) |
+  | UP / DOWN | Music volume |
+  | START | Shuffle on / off |
+  | SELECT | Screen off. Any button turns it back on. |
+  | B | Back to where you were |
+  | Hold SELECT + START for 3 seconds | Lock / unlock |
+
+- **Lock.** Every button does nothing except the volume wheel and the unlock hold. SELECT can still turn the screen off, but not on. The MENU button closes the menu by itself, in the FPGA, so if it gets pressed while locked the ESP32 opens the menu again after about half a second. Locking works from any AUDIO screen and jumps to MUSIC MODE. Switching the Chromatic off clears the lock.
+- **Screen off.** The backlight goes to its lowest level and the screen shows black. Your brightness setting isn't changed. Closing the menu (when not locked) turns the screen back on.
+- **SHUFFLE** (AUDIO > SHUFFLE, or START in MUSIC MODE). It is remembered across power-offs. Turning it on mid-song keeps that song playing and shuffles the rest.
+- **Playlists** (AUDIO > PLAYLISTS):
+  - **+ NEW PLAYLIST** makes "PLAYLIST 1", "PLAYLIST 2", and so on.
+  - To add songs, open MUSIC, highlight a song and press START, then pick a playlist (or make a new one). START on a folder adds every song directly inside it. Songs already in the playlist are skipped.
+  - In a playlist: PLAY ALL, RENAME (UP/DOWN picks a letter, LEFT/RIGHT moves, START erases, A saves), A on a song plays from there, and START on a song twice removes it.
+  - In the playlist list, START twice on a playlist deletes it.
+  - They're saved as standard `.m3u8` files in a `PLAYLISTS` folder on the SD card (up to 32 playlists of 256 songs). Computer music players can open them, and playlists made on a computer work too (`.m3u` or `.m3u8`, with the songs under `MUSIC`).
+- **Text.** Curly apostrophes (’), quotes, dashes, "…" and accented letters in song, folder and game names now show as plain letters ("DON'T", "BEYONCE") instead of `?`. The fonts already had every keyboard symbol; the `?` came from these characters. The BACKUPS game list uses this too. Characters with no close match, such as Japanese, still show as `?`.
+
+## Test
+
+1. [ ] A song with ’ or é in its name shows correctly in MUSIC and MUSIC MODE.
+2. [ ] Pick a song: MUSIC MODE opens. A, LEFT, RIGHT, UP, DOWN, START and B do what the table says.
+3. [ ] SELECT: the screen goes dark. Any button wakes it, and that press does nothing else.
+4. [ ] Hold SELECT + START: "KEEP HOLDING: LOCK IN 3, 2, 1", then LOCKED. Every button now does nothing; the wheel still changes the volume.
+5. [ ] While locked, press MENU: the game shows for a moment, then MUSIC MODE comes back.
+6. [ ] Lock, SELECT (screen off), then press buttons: the screen stays dark. Hold SELECT + START: unlocked and the screen is back on.
+7. [ ] SHUFFLE on: the order is random and "3/12" counts up in the shuffled order. Power off and on: still on.
+8. [ ] Make a playlist, add a song and a folder, rename it, play it, remove a song, delete it. Check the `.m3u8` on a computer.
+9. [ ] Jog test: lock with the screen off and the Chromatic in a pocket for a few songs.
+
+| Command | Does |
+|---|---|
+| `music shuffle on` / `off` | Shuffle |
+| `music status` | Now also shows the folder or playlist playing (`source`) and `shuffle` |
+| `playlist ls` / `playlist show N` | List playlists / the songs in one |

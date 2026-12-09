@@ -1,6 +1,9 @@
 #include "audio_ui.h"
 
+#include "brightness.h"
+#include "button.h"
 #include "lvgl.h"
+#include "osd.h"
 #include "tab_shared.h"
 
 #include <stdbool.h>
@@ -18,12 +21,35 @@ enum {
     kValueX = 80,
     kValueW = 64,
     kHintY = 103,
+
+    // MUSIC MODE covers the whole screen.
+    kNpX = 6,
+    kNpW = 148,
+};
+
+enum {
+    kComboHold_ms = 3000,       // hold SELECT + START this long to lock / unlock
+    kClickMax_ms = 1000,        // longer presses of START / SELECT do nothing
+    kToast_ms = 2500,
+    kReopenAfter_ms = 600,      // locked: menu closed this long -> open it again
+    kReopenEvery_ms = 2000,
+};
+
+enum {
+    kBit_Start = 1u << kButton_Start,
+    kBit_Select = 1u << kButton_Select,
+    kBit_OtherButtons = 0xFFu & ~(kBit_Start | kBit_Select),   // A, B, d-pad
 };
 
 typedef enum {
     kScreen_Root,
     kScreen_Scan,
     kScreen_Library,
+    kScreen_AddTo,          // pick a playlist for a song or folder
+    kScreen_Playlists,
+    kScreen_Playlist,       // one playlist's songs
+    kScreen_Rename,
+    kScreen_NowPlaying,     // MUSIC MODE
 } Screen_t;
 
 typedef enum {
@@ -31,8 +57,11 @@ typedef enum {
     kRow_Headphones,
     kRow_PairNew,
     kRow_Music,
+    kRow_Playlists,
+    kRow_MusicMode,
     kRow_PlayPause,
     kRow_Next,
+    kRow_Shuffle,
     kRow_Volume,
     kRow_GameSound,
     kRow_Aggressive,
@@ -46,8 +75,11 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_Headphones] = "HEADPHONES",
     [kRow_PairNew]    = "PAIR NEW",
     [kRow_Music]      = "MUSIC",
+    [kRow_Playlists]  = "PLAYLISTS",
+    [kRow_MusicMode]  = "MUSIC MODE",
     [kRow_PlayPause]  = "PLAY/PAUSE",
     [kRow_Next]       = "NEXT TRACK",
+    [kRow_Shuffle]    = "SHUFFLE",
     [kRow_Volume]     = "MUSIC VOL",
     [kRow_GameSound]  = "GAME SOUND",
     [kRow_Aggressive] = "AGGRESSIVE",
@@ -55,11 +87,19 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_Memory]     = "FREE RAM",
 };
 
+// Rows above the songs in a playlist
+enum { kPlRow_PlayAll, kPlRow_Rename, kPlRow_FirstSong };
+
+// Letters for naming a playlist (UP/DOWN cycles through them).
+static const char kNameChars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'&!.,()+#";
+enum { kMaxNameBuffer = 32 };
+
 typedef struct {
     AudioUIBackend_t B;
     bool HaveBackend;
 
     Screen_t Screen;
+    Screen_t ReturnScreen;          // where B goes from MUSIC MODE
     size_t RootSelected;
     size_t ScanSelected;
     size_t LibSelected;
@@ -69,18 +109,71 @@ typedef struct {
     bool EditingVolume;
     bool ConfirmForget;
 
+    // Playlists
+    bool PlLoaded;
+    esp_err_t PlError;
+    size_t PlCount;
+    size_t PlSelected;              // row: 0 = NEW PLAYLIST, then playlists
+    size_t PlConfirm;               // row waiting for a second START (SIZE_MAX: none)
+    size_t PlOpen;                  // open playlist (index in the list)
+    char PlName[64];                // its name (raw)
+    size_t SongCount;
+    size_t SongSelected;            // row: PLAY ALL, RENAME, then songs
+    size_t SongConfirm;
+
+    // Adding a song / folder from MUSIC
+    bool AddLoaded;
+    esp_err_t AddError;
+    size_t AddSelected;             // row: 0 = NEW PLAYLIST, then playlists
+    char AddPath[300];
+    bool AddFolder;
+
+    // Renaming
+    char Name[kMaxNameBuffer];
+    size_t NameLength;
+    size_t Cursor;
+
+    // MUSIC MODE: lock and screen off
+    bool Locked;
+    bool ScreenOff;
+    uint16_t PrevHeld;
+    uint32_t StartDownAt, SelectDownAt;
+    bool StartSpoiled, SelectSpoiled;
+    uint32_t ComboSince;            // 0: not holding SELECT + START
+    bool ComboFired;
+    int ComboShown;
+    uint32_t HiddenSince;           // menu closed since (0: open)
+    uint32_t LastReopen;
+
+    char Toast[64];
+    uint32_t ToastUntil;            // 0: none
+
     lv_obj_t *pNames[kVisibleRows];
     lv_obj_t *pValues[kVisibleRows];
     lv_obj_t *pSelection;
     lv_obj_t *pStatus;
     lv_obj_t *pHint;
 
+    // MUSIC MODE
+    lv_obj_t *pNpBg;
+    lv_obj_t *pNpHeader;
+    lv_obj_t *pNpBadge;
+    lv_obj_t *pNpTitle;
+    lv_obj_t *pNpSource;
+    lv_obj_t *pNpState;
+    lv_obj_t *pNpInfo;
+    lv_obj_t *pNpLegend;
+    lv_obj_t *pBlackout;            // screen off
+
     bool RenderValid;
     uint32_t SeenBtGen;
     uint32_t SeenMusicGen;
 } AudioUIContext_t;
 
-static AudioUIContext_t Ctx;
+static AudioUIContext_t Ctx = {
+    .PlConfirm = SIZE_MAX,
+    .SongConfirm = SIZE_MAX,
+};
 
 void AudioUI_RegisterBackend(const AudioUIBackend_t *pBackend)
 {
@@ -93,30 +186,18 @@ void AudioUI_RegisterBackend(const AudioUIBackend_t *pBackend)
 // Text helpers
 // ---------------------------------------------------------------------------
 
-// Upper-case ASCII for the menu font; anything else (accents, emoji, ...)
-// becomes a single '?' per character; '_' becomes a space.
+// Text the menu font can show (see OSD_MenuText: curly apostrophes, accents...)
 static void Sanitize(const char *pIn, char *pOut, size_t OutSize)
 {
-    size_t n = 0;
-    for (const unsigned char *p = (const unsigned char *)pIn; p != NULL && *p && n + 1 < OutSize; ++p)
-    {
-        unsigned char c = *p;
-        if (c >= 0x80)
-        {
-            if ((c & 0xC0) == 0x80) continue;       // UTF-8 continuation byte
-            c = '?';
-        }
-        else if (c >= 'a' && c <= 'z') c = (unsigned char)(c - ('a' - 'A'));
-        else if (c == '_' || c < ' ') c = ' ';
-        pOut[n++] = (char)c;
-    }
-    pOut[n] = '\0';
+    OSD_MenuText(pIn, pOut, OutSize);
 }
 
+// A file or folder name for a list: no folders in front, no extension.
 static void SanitizeTitle(const char *pName, bool Directory, char *pOut, size_t OutSize)
 {
-    char Temp[96];
-    snprintf(Temp, sizeof(Temp), "%s", pName != NULL ? pName : "");
+    char Temp[128];
+    const char *pSlash = pName != NULL ? strrchr(pName, '/') : NULL;
+    snprintf(Temp, sizeof(Temp), "%s", pSlash != NULL ? pSlash + 1 : (pName != NULL ? pName : ""));
     if (!Directory)
     {
         char *pDot = strrchr(Temp, '.');
@@ -126,6 +207,26 @@ static void SanitizeTitle(const char *pName, bool Directory, char *pOut, size_t 
     Sanitize(Temp, Clean, sizeof(Clean));
     if (Directory) snprintf(pOut, OutSize, "[%s]", Clean);
     else snprintf(pOut, OutSize, "%s", Clean);
+}
+
+static uint32_t Now_ms(void)
+{
+    const uint32_t t = lv_tick_get();
+    return t != 0 ? t : 1;      // 0 means "not set" in the context
+}
+
+static void Toast(const char *pText)
+{
+    Sanitize(pText, Ctx.Toast, sizeof(Ctx.Toast));
+    Ctx.ToastUntil = Now_ms() + kToast_ms;
+    if (Ctx.ToastUntil == 0) Ctx.ToastUntil = 1;
+    Ctx.RenderValid = false;
+}
+
+static int ComboSecondsLeft(void)
+{
+    const uint32_t Held = Now_ms() - Ctx.ComboSince;
+    return Held >= kComboHold_ms ? 0 : (int)((kComboHold_ms - Held + 999) / 1000);
 }
 
 // ---------------------------------------------------------------------------
@@ -138,6 +239,19 @@ static lv_obj_t *Label(lv_obj_t *pScreen, int X, int Y, int Width)
     lv_obj_set_pos(pLabel, X, Y);
     lv_obj_set_width(pLabel, Width);
     return pLabel;
+}
+
+static lv_obj_t *BlackBox(lv_obj_t *pScreen)
+{
+    lv_obj_t *pBox = lv_obj_create(pScreen);
+    lv_obj_remove_style_all(pBox);
+    lv_obj_set_pos(pBox, 0, 0);
+    lv_obj_set_size(pBox, kOSD_Width_px, kOSD_Height_px);
+    lv_obj_set_style_bg_color(pBox, lv_color_hex(0x000000), 0);
+    lv_obj_set_style_bg_opa(pBox, LV_OPA_COVER, 0);
+    lv_obj_clear_flag(pBox, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_add_flag(pBox, LV_OBJ_FLAG_HIDDEN);
+    return pBox;
 }
 
 static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
@@ -165,11 +279,42 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
         lv_label_set_long_mode(Ctx.pValues[Row], LV_LABEL_LONG_DOT);
         lv_obj_set_style_text_align(Ctx.pValues[Row], LV_TEXT_ALIGN_RIGHT, 0);
     }
+
+    // MUSIC MODE, on top of the menu (created after it, so drawn over it).
+    Ctx.pNpBg = BlackBox(pScreen);
+    Ctx.pNpHeader = Label(pScreen, kNpX, 6, 90);
+    lv_obj_set_style_text_color(Ctx.pNpHeader, Accent, 0);
+    Ctx.pNpBadge = Label(pScreen, kNpX + 90, 6, kNpW - 90);
+    lv_obj_set_style_text_align(Ctx.pNpBadge, LV_TEXT_ALIGN_RIGHT, 0);
+    lv_obj_set_style_text_color(Ctx.pNpBadge, Accent, 0);
+    Ctx.pNpTitle = lv_label_create(pScreen);
+    lv_obj_add_style(Ctx.pNpTitle, OSD_GetStyleTextWhite_L(), 0);
+    lv_obj_set_pos(Ctx.pNpTitle, kNpX, 20);
+    lv_obj_set_width(Ctx.pNpTitle, kNpW);
+    lv_label_set_long_mode(Ctx.pNpTitle, LV_LABEL_LONG_SCROLL_CIRCULAR);
+    Ctx.pNpSource = Label(pScreen, kNpX, 40, kNpW);
+    lv_label_set_long_mode(Ctx.pNpSource, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_color(Ctx.pNpSource, lv_color_hex(0x999999), 0);
+    Ctx.pNpState = Label(pScreen, kNpX, 56, kNpW);
+    lv_label_set_long_mode(Ctx.pNpState, LV_LABEL_LONG_DOT);
+    Ctx.pNpInfo = Label(pScreen, kNpX, 68, kNpW);
+    lv_label_set_long_mode(Ctx.pNpInfo, LV_LABEL_LONG_DOT);
+    lv_obj_set_style_text_color(Ctx.pNpInfo, lv_color_hex(0x999999), 0);
+    Ctx.pNpLegend = Label(pScreen, kNpX, 92, kNpW);
+    lv_label_set_long_mode(Ctx.pNpLegend, LV_LABEL_LONG_WRAP);
+    lv_obj_set_style_text_color(Ctx.pNpLegend, lv_color_hex(0x999999), 0);
+    lv_obj_t *NowPlaying[] = {Ctx.pNpHeader, Ctx.pNpBadge, Ctx.pNpTitle, Ctx.pNpSource,
+                              Ctx.pNpState, Ctx.pNpInfo, Ctx.pNpLegend};
+    for (size_t k = 0; k < ARRAY_SIZE(NowPlaying); ++k) lv_obj_add_flag(NowPlaying[k], LV_OBJ_FLAG_HIDDEN);
+
+    Ctx.pBlackout = BlackBox(pScreen);
 }
 
 static void DeleteObjects(void)
 {
-    lv_obj_t **Singles[] = {&Ctx.pStatus, &Ctx.pHint, &Ctx.pSelection};
+    lv_obj_t **Singles[] = {&Ctx.pStatus, &Ctx.pHint, &Ctx.pSelection,
+                            &Ctx.pNpBg, &Ctx.pNpHeader, &Ctx.pNpBadge, &Ctx.pNpTitle, &Ctx.pNpSource,
+                            &Ctx.pNpState, &Ctx.pNpInfo, &Ctx.pNpLegend, &Ctx.pBlackout};
     for (size_t k = 0; k < ARRAY_SIZE(Singles); ++k)
     {
         if (*Singles[k] != NULL) lv_obj_del(*Singles[k]);
@@ -180,6 +325,22 @@ static void DeleteObjects(void)
         if (Ctx.pNames[Row] != NULL) lv_obj_del(Ctx.pNames[Row]);
         if (Ctx.pValues[Row] != NULL) lv_obj_del(Ctx.pValues[Row]);
         Ctx.pNames[Row] = Ctx.pValues[Row] = NULL;
+    }
+}
+
+static void ShowNowPlayingObjects(bool Show)
+{
+    lv_obj_t *Objects[] = {Ctx.pNpBg, Ctx.pNpHeader, Ctx.pNpBadge, Ctx.pNpTitle, Ctx.pNpSource,
+                           Ctx.pNpState, Ctx.pNpInfo, Ctx.pNpLegend};
+    for (size_t k = 0; k < ARRAY_SIZE(Objects); ++k)
+    {
+        if (Show) lv_obj_clear_flag(Objects[k], LV_OBJ_FLAG_HIDDEN);
+        else lv_obj_add_flag(Objects[k], LV_OBJ_FLAG_HIDDEN);
+    }
+    if (Show)
+    {
+        // Other menu pieces may have been created since; stay on top of them.
+        for (size_t k = 0; k < ARRAY_SIZE(Objects); ++k) lv_obj_move_foreground(Objects[k]);
     }
 }
 
@@ -241,11 +402,46 @@ static void ShowMessage(const char *pText)
     lv_label_set_text(Ctx.pStatus, pText);
 }
 
+// The hint line; a recent toast or the lock countdown takes its place.
 static void SetHint(const char *pText)
 {
     char Clean[96];
-    Sanitize(pText, Clean, sizeof(Clean));
+    if (Ctx.ComboSince != 0)
+    {
+        snprintf(Clean, sizeof(Clean), "KEEP HOLDING: %s IN %d", Ctx.Locked ? "UNLOCK" : "LOCK", ComboSecondsLeft());
+    }
+    else if (Ctx.ToastUntil != 0)
+    {
+        snprintf(Clean, sizeof(Clean), "%s", Ctx.Toast);
+    }
+    else
+    {
+        Sanitize(pText, Clean, sizeof(Clean));
+    }
     lv_label_set_text(Ctx.pHint, Clean);
+}
+
+// Errors from the SD card, for messages.
+static const char *SdErrorText(esp_err_t Error)
+{
+    return Error == ESP_ERR_NOT_FOUND ? "NO SD CARD INSTALLED" :
+           Error == ESP_ERR_TIMEOUT ? "SD CARD NOT RESPONDING" :
+           Error == ESP_ERR_NO_MEM ? "NOT ENOUGH MEMORY" :
+           "COULD NOT READ SD CARD";
+}
+
+static void SetScreenOff(bool Off)
+{
+    if (Ctx.ScreenOff == Off) return;
+    Ctx.ScreenOff = Off;
+    Brightness_SetScreenOff(Off);
+    Ctx.RenderValid = false;
+}
+
+static void GoNowPlaying(Screen_t From)
+{
+    Ctx.ReturnScreen = From == kScreen_NowPlaying ? kScreen_Root : From;
+    Ctx.Screen = kScreen_NowPlaying;
 }
 
 // ---------------------------------------------------------------------------
@@ -276,6 +472,19 @@ static const char *HeadphonesText(const AudioUIBtStatus_t *pBt)
     return "";
 }
 
+static bool ShuffleOn(void)
+{
+    return Ctx.B.GetShuffle != NULL && Ctx.B.GetShuffle();
+}
+
+static void ToggleShuffle(void)
+{
+    if (Ctx.B.SetShuffle == NULL) return;
+    const bool On = !ShuffleOn();
+    Ctx.B.SetShuffle(On);
+    Toast(On ? "SHUFFLE ON" : "SHUFFLE OFF");
+}
+
 static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue, size_t ValueSize,
                        const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
 {
@@ -292,6 +501,9 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
             snprintf(pValue, ValueSize, "%s",
                      pMusic->State == kAudioUI_MusicPlaying ? "PLAYING" :
                      pMusic->State == kAudioUI_MusicPaused ? "PAUSED" : "STOPPED");
+            break;
+        case kRow_Shuffle:
+            snprintf(pValue, ValueSize, "%s", ShuffleOn() ? "ON" : "OFF");
             break;
         case kRow_Volume:
         {
@@ -354,31 +566,39 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             return;
         }
     }
-    if (Ctx.RootSelected == kRow_GameSound)
+    switch ((Row_t)Ctx.RootSelected)
     {
-        if (Ctx.B.IsSpeakerLinkAvailable == NULL || !Ctx.B.IsSpeakerLinkAvailable())
-            SetHint("NEEDS THE AUDIO FPGA UPDATE (18.39)");
-        else
-            SetHint("WHERE GAME SOUND GOES WHILE HEADPHONES ARE CONNECTED");
-        return;
-    }
-    if (Ctx.RootSelected == kRow_Volume && !Ctx.EditingVolume)
-    {
-        SetHint("MUSIC LEVEL NEXT TO THE GAME. WHEEL = MASTER VOLUME");
-        return;
-    }
-    if (Ctx.RootSelected == kRow_Aggressive && Ctx.B.GetAggressive != NULL)
-    {
-        SetHint(Ctx.B.GetAggressive() ? "ON: BT ON = TAKE HEADPHONES FROM OTHER DEVICES"
-                                       : "OFF: RECONNECT ONLY IF CHROMATIC WAS LAST USED");
-        return;
-    }
-    if (Ctx.RootSelected == kRow_Memory && Ctx.B.GetLargestFreeBlock != NULL)
-    {
-        snprintf(Text, sizeof(Text), "LARGEST FREE BLOCK %luK",
-                 (unsigned long)(Ctx.B.GetLargestFreeBlock() / 1024));
-        SetHint(Text);
-        return;
+        case kRow_GameSound:
+            if (Ctx.B.IsSpeakerLinkAvailable == NULL || !Ctx.B.IsSpeakerLinkAvailable())
+                SetHint("NEEDS THE AUDIO FPGA UPDATE (18.39)");
+            else
+                SetHint("WHERE GAME SOUND GOES WHILE HEADPHONES ARE CONNECTED");
+            return;
+        case kRow_Volume:
+            SetHint("MUSIC LEVEL NEXT TO THE GAME. WHEEL = MASTER VOLUME");
+            return;
+        case kRow_Aggressive:
+            if (Ctx.B.GetAggressive == NULL) break;
+            SetHint(Ctx.B.GetAggressive() ? "ON: BT ON = TAKE HEADPHONES FROM OTHER DEVICES"
+                                           : "OFF: RECONNECT ONLY IF CHROMATIC WAS LAST USED");
+            return;
+        case kRow_Memory:
+            if (Ctx.B.GetLargestFreeBlock == NULL) break;
+            snprintf(Text, sizeof(Text), "LARGEST FREE BLOCK %luK",
+                     (unsigned long)(Ctx.B.GetLargestFreeBlock() / 1024));
+            SetHint(Text);
+            return;
+        case kRow_Playlists:
+            SetHint("MAKE AND PLAY PLAYLISTS");
+            return;
+        case kRow_MusicMode:
+            SetHint("FULL-SCREEN PLAYER WITH SCREEN OFF AND LOCK");
+            return;
+        case kRow_Shuffle:
+            SetHint("PLAY SONGS IN A RANDOM ORDER");
+            return;
+        default:
+            break;
     }
     if (pMusic->State != kAudioUI_MusicStopped)
     {
@@ -403,6 +623,19 @@ static void DrawRoot(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
 {
     ShowList(kNumRows, Ctx.RootSelected, true, GetRootRow, pBt, pMusic);
     RootHint(pBt, pMusic);
+}
+
+static void OpenLibraryScreen(void)
+{
+    Ctx.Screen = kScreen_Library;
+    Ctx.LibOpen = false;
+}
+
+static void OpenPlaylistsScreen(void)
+{
+    Ctx.Screen = kScreen_Playlists;
+    Ctx.PlLoaded = false;
+    Ctx.PlConfirm = SIZE_MAX;
 }
 
 static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
@@ -470,21 +703,28 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
             break;
 
         case kRow_Music:
-            Ctx.Screen = kScreen_Library;
-            Ctx.LibOpen = false;
+            OpenLibraryScreen();
+            break;
+
+        case kRow_Playlists:
+            OpenPlaylistsScreen();
+            break;
+
+        case kRow_MusicMode:
+            GoNowPlaying(kScreen_Root);
             break;
 
         case kRow_PlayPause:
-            if (pMusic->State == kAudioUI_MusicStopped)
-            {
-                Ctx.Screen = kScreen_Library;
-                Ctx.LibOpen = false;
-            }
+            if (pMusic->State == kAudioUI_MusicStopped) OpenLibraryScreen();
             else Ctx.B.TogglePause();
             break;
 
         case kRow_Next:
             Ctx.B.Next();
+            break;
+
+        case kRow_Shuffle:
+            ToggleShuffle();
             break;
 
         case kRow_Volume:
@@ -615,12 +855,9 @@ static void DrawLibrary(const AudioUIMusicStatus_t *pMusic)
     {
         char Text[96];
         const int Errno = Ctx.B.GetLibraryErrno != NULL ? Ctx.B.GetLibraryErrno() : 0;
-        snprintf(Text, sizeof(Text), "%s\n\n%s\nERRNO %d",
-                 Ctx.LibError == ESP_ERR_NOT_FOUND ? "NO SD CARD INSTALLED" :
-                 Ctx.LibError == ESP_ERR_TIMEOUT ? "SD CARD NOT RESPONDING" :
-                 "COULD NOT READ SD CARD",
+        snprintf(Text, sizeof(Text), "%s\n\n%s\nERRNO %d", SdErrorText(Ctx.LibError),
                  esp_err_to_name(Ctx.LibError), Errno);
-        ShowMessage(Text);      // e.g. "COULD NOT READ SD CARD / ESP_ERR_NO_MEM / ERRNO 0" 
+        ShowMessage(Text);      // e.g. "COULD NOT READ SD CARD / ESP_ERR_NO_MEM / ERRNO 0"
         SetHint("A: RETRY   B: BACK");
         return;
     }
@@ -634,16 +871,20 @@ static void DrawLibrary(const AudioUIMusicStatus_t *pMusic)
 
     char Text[96];
     if (pMusic->Message[0] != '\0') SetHint(pMusic->Message);
-    else if (pMusic->State != kAudioUI_MusicStopped)
-    {
-        snprintf(Text, sizeof(Text), "%s %s", pMusic->State == kAudioUI_MusicPlaying ? ">" : "||", pMusic->Title);
-        SetHint(Text);
-    }
     else
     {
-        snprintf(Text, sizeof(Text), "%u/%u", (unsigned)(Ctx.LibSelected + 1), (unsigned)Ctx.LibCount);
+        snprintf(Text, sizeof(Text), "%u/%u  A: %s  START: ADD TO PLAYLIST",
+                 (unsigned)(Ctx.LibSelected + 1), (unsigned)Ctx.LibCount,
+                 Ctx.B.IsDirectory(Ctx.LibSelected) ? "OPEN" : "PLAY");
         SetHint(Text);
     }
+}
+
+static void LeaveLibrary(void)
+{
+    Ctx.B.CloseLibrary();
+    Ctx.LibOpen = false;
+    Ctx.Screen = kScreen_Root;
 }
 
 static void LibraryButton(Button_t Button)
@@ -659,12 +900,7 @@ static void LibraryButton(Button_t Button)
                 const esp_err_t Result = Ctx.B.Parent(&Count, &Selected);
                 SetLibResult(Result, Count, Selected);
             }
-            else
-            {
-                Ctx.B.CloseLibrary();
-                Ctx.LibOpen = false;
-                Ctx.Screen = kScreen_Root;
-            }
+            else LeaveLibrary();
         }
         return;
     }
@@ -684,10 +920,11 @@ static void LibraryButton(Button_t Button)
                 const esp_err_t Result = Ctx.B.Enter(Ctx.LibSelected, &Count);
                 SetLibResult(Result, Count, 0);
             }
-            else
+            else if (Ctx.B.PlayIndex(Ctx.LibSelected) == ESP_OK)
             {
-                (void)Ctx.B.PlayIndex(Ctx.LibSelected);    // errors show in the hint line
+                GoNowPlaying(kScreen_Library);
             }
+            // else: the reason shows in the hint line
             break;
         case kButton_B:
             if (!Ctx.B.AtRoot())
@@ -696,10 +933,130 @@ static void LibraryButton(Button_t Button)
                 const esp_err_t Result = Ctx.B.Parent(&Count, &Selected);
                 SetLibResult(Result, Count, Selected);
             }
+            else LeaveLibrary();
+            break;
+        default:
+            break;
+    }
+}
+
+// START on a song or folder: choose a playlist for it.
+static void LibraryStart(void)
+{
+    if (Ctx.LibError != ESP_OK || Ctx.LibCount == 0 || Ctx.B.CatalogDir == NULL) return;
+    const char *pName = Ctx.B.NameAt(Ctx.LibSelected);
+    if (pName == NULL) return;
+    const int n = snprintf(Ctx.AddPath, sizeof(Ctx.AddPath), "%s/%s", Ctx.B.CatalogDir(), pName);
+    if (n <= 0 || (size_t)n >= sizeof(Ctx.AddPath))
+    {
+        Toast("NAME TOO LONG");
+        return;
+    }
+    Ctx.AddFolder = Ctx.B.IsDirectory(Ctx.LibSelected);
+    Ctx.AddLoaded = false;
+    Ctx.AddSelected = 0;
+    Ctx.Screen = kScreen_AddTo;
+}
+
+// ---------------------------------------------------------------------------
+// Lists of playlists (PLAYLISTS screen and "add to")
+// ---------------------------------------------------------------------------
+static void GetPlaylistRow(size_t Index, char *pName, size_t NameSize, char *pValue, size_t ValueSize,
+                           const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
+{
+    (void)pBt; (void)pMusic;
+    if (Index == 0)
+    {
+        snprintf(pName, NameSize, "%s", "+ NEW PLAYLIST");
+        return;
+    }
+    Sanitize(Ctx.B.PlaylistName(Index - 1), pName, NameSize);
+    const bool Confirm = Ctx.Screen == kScreen_Playlists && Ctx.PlConfirm == Index;
+    if (Confirm) snprintf(pValue, ValueSize, "%s", "DELETE?");
+    else snprintf(pValue, ValueSize, "%u", (unsigned)Ctx.B.PlaylistSongCount(Index - 1));
+}
+
+static void LoadPlaylists(esp_err_t *pError, size_t *pSelected)
+{
+    size_t Count = 0;
+    *pError = Ctx.B.RefreshPlaylists(&Count);
+    Ctx.PlCount = *pError == ESP_OK ? Count : 0;
+    if (*pSelected > Ctx.PlCount) *pSelected = Ctx.PlCount;
+}
+
+static void OpenPlaylistView(size_t Index)
+{
+    size_t Count = 0;
+    const esp_err_t Result = Ctx.B.OpenPlaylist(Index, &Count);
+    if (Result != ESP_OK)
+    {
+        Toast(SdErrorText(Result));
+        return;
+    }
+    Ctx.PlOpen = Index;
+    snprintf(Ctx.PlName, sizeof(Ctx.PlName), "%s", Ctx.B.PlaylistName(Index));
+    Ctx.SongCount = Count;
+    Ctx.SongSelected = kPlRow_PlayAll;
+    Ctx.SongConfirm = SIZE_MAX;
+    Ctx.Screen = kScreen_Playlist;
+}
+
+static void DrawPlaylists(void)
+{
+    if (!Ctx.PlLoaded)
+    {
+        LoadPlaylists(&Ctx.PlError, &Ctx.PlSelected);
+        Ctx.PlLoaded = true;
+    }
+    if (Ctx.PlError != ESP_OK)
+    {
+        ShowMessage(SdErrorText(Ctx.PlError));
+        SetHint("A: RETRY   B: BACK");
+        return;
+    }
+    ShowList(Ctx.PlCount + 1, Ctx.PlSelected, true, GetPlaylistRow, NULL, NULL);
+    if (Ctx.PlConfirm != SIZE_MAX) SetHint("START AGAIN: DELETE IT   B: KEEP IT");
+    else if (Ctx.PlSelected == 0)
+        SetHint(Ctx.PlCount == 0 ? "NO PLAYLISTS YET. A: MAKE ONE" : "A: MAKE A NEW PLAYLIST");
+    else SetHint("A: OPEN   START: DELETE");
+}
+
+static void PlaylistsButton(Button_t Button)
+{
+    if (Ctx.PlError != ESP_OK)
+    {
+        if (Button == kButton_A) Ctx.PlLoaded = false;
+        else if (Button == kButton_B) { Ctx.B.ReleasePlaylists(); Ctx.Screen = kScreen_Root; }
+        return;
+    }
+    const size_t Rows = Ctx.PlCount + 1;
+    switch (Button)
+    {
+        case kButton_Up:
+            Ctx.PlConfirm = SIZE_MAX;
+            Ctx.PlSelected = Ctx.PlSelected == 0 ? Rows - 1 : Ctx.PlSelected - 1;
+            break;
+        case kButton_Down:
+            Ctx.PlConfirm = SIZE_MAX;
+            Ctx.PlSelected = (Ctx.PlSelected + 1) % Rows;
+            break;
+        case kButton_A:
+            Ctx.PlConfirm = SIZE_MAX;
+            if (Ctx.PlSelected == 0)
+            {
+                size_t Index = 0;
+                const esp_err_t Result = Ctx.B.CreatePlaylist(&Index);
+                Ctx.PlLoaded = false;
+                if (Result == ESP_OK) OpenPlaylistView(Index);
+                else Toast(Result == ESP_ERR_NO_MEM ? "TOO MANY PLAYLISTS" : "COULD NOT MAKE A PLAYLIST");
+            }
+            else OpenPlaylistView(Ctx.PlSelected - 1);
+            break;
+        case kButton_B:
+            if (Ctx.PlConfirm != SIZE_MAX) Ctx.PlConfirm = SIZE_MAX;
             else
             {
-                Ctx.B.CloseLibrary();
-                Ctx.LibOpen = false;
+                Ctx.B.ReleasePlaylists();
                 Ctx.Screen = kScreen_Root;
             }
             break;
@@ -708,9 +1065,557 @@ static void LibraryButton(Button_t Button)
     }
 }
 
+static void PlaylistsStart(void)
+{
+    if (Ctx.PlError != ESP_OK || Ctx.PlSelected == 0) return;
+    if (Ctx.PlConfirm != Ctx.PlSelected)
+    {
+        Ctx.PlConfirm = Ctx.PlSelected;
+        return;
+    }
+    char Name[64];
+    Sanitize(Ctx.B.PlaylistName(Ctx.PlSelected - 1), Name, sizeof(Name));
+    const esp_err_t Result = Ctx.B.DeletePlaylist(Ctx.PlSelected - 1);
+    Ctx.PlConfirm = SIZE_MAX;
+    Ctx.PlLoaded = false;
+    char Text[96];
+    snprintf(Text, sizeof(Text), Result == ESP_OK ? "DELETED %s" : "COULD NOT DELETE %s", Name);
+    Toast(Text);
+}
+
+// "Add to playlist" picker
+static void DrawAddTo(void)
+{
+    if (!Ctx.AddLoaded)
+    {
+        LoadPlaylists(&Ctx.AddError, &Ctx.AddSelected);
+        Ctx.AddLoaded = true;
+    }
+    if (Ctx.AddError != ESP_OK)
+    {
+        ShowMessage(SdErrorText(Ctx.AddError));
+        SetHint("A: RETRY   B: BACK");
+        return;
+    }
+    ShowList(Ctx.PlCount + 1, Ctx.AddSelected, true, GetPlaylistRow, NULL, NULL);
+    char What[64], Text[128];
+    SanitizeTitle(Ctx.AddPath, Ctx.AddFolder, What, sizeof(What));
+    snprintf(Text, sizeof(Text), "ADD %s%s TO...  A: ADD  B: CANCEL", Ctx.AddFolder ? "FOLDER " : "", What);
+    SetHint(Text);
+}
+
+static void AddToButton(Button_t Button)
+{
+    if (Button == kButton_B)
+    {
+        Ctx.Screen = kScreen_Library;
+        return;
+    }
+    if (Ctx.AddError != ESP_OK)
+    {
+        if (Button == kButton_A) Ctx.AddLoaded = false;
+        return;
+    }
+    const size_t Rows = Ctx.PlCount + 1;
+    if (Button == kButton_Up) Ctx.AddSelected = Ctx.AddSelected == 0 ? Rows - 1 : Ctx.AddSelected - 1;
+    else if (Button == kButton_Down) Ctx.AddSelected = (Ctx.AddSelected + 1) % Rows;
+    if (Button != kButton_A) return;
+
+    size_t Index = Ctx.AddSelected - 1;
+    if (Ctx.AddSelected == 0)
+    {
+        const esp_err_t Made = Ctx.B.CreatePlaylist(&Index);
+        if (Made != ESP_OK)
+        {
+            Ctx.AddLoaded = false;
+            Toast(Made == ESP_ERR_NO_MEM ? "TOO MANY PLAYLISTS" : "COULD NOT MAKE A PLAYLIST");
+            return;
+        }
+    }
+    char Name[48];
+    Sanitize(Ctx.B.PlaylistName(Index), Name, sizeof(Name));
+    size_t Added = 0;
+    const esp_err_t Result = Ctx.B.AddToPlaylist(Index, Ctx.AddPath, Ctx.AddFolder, &Added);
+    char Text[96];
+    if (Result == ESP_OK && Added > 0)
+        snprintf(Text, sizeof(Text), "ADDED %u SONG%s TO %s", (unsigned)Added, Added == 1 ? "" : "S", Name);
+    else if (Result == ESP_OK)
+        snprintf(Text, sizeof(Text), Ctx.AddFolder ? "NO NEW SONGS FOR %s" : "ALREADY IN %s", Name);
+    else if (Result == ESP_ERR_NO_MEM)
+        snprintf(Text, sizeof(Text), "%s IS FULL", Name);
+    else
+        snprintf(Text, sizeof(Text), "COULD NOT SAVE %s", Name);
+    Toast(Text);
+    Ctx.AddLoaded = false;
+    Ctx.Screen = kScreen_Library;
+}
+
+// ---------------------------------------------------------------------------
+// One playlist
+// ---------------------------------------------------------------------------
+static void GetSongRow(size_t Index, char *pName, size_t NameSize, char *pValue, size_t ValueSize,
+                       const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
+{
+    (void)pValue; (void)ValueSize; (void)pBt; (void)pMusic;
+    if (Index == kPlRow_PlayAll)
+    {
+        snprintf(pName, NameSize, "PLAY ALL (%u)%s", (unsigned)Ctx.SongCount, ShuffleOn() ? " SHUFFLED" : "");
+        return;
+    }
+    if (Index == kPlRow_Rename)
+    {
+        snprintf(pName, NameSize, "%s", "RENAME");
+        return;
+    }
+    char Title[96];
+    SanitizeTitle(Ctx.B.PlaylistSongAt(Index - kPlRow_FirstSong), false, Title, sizeof(Title));
+    if (Ctx.SongConfirm == Index) snprintf(pName, NameSize, "REMOVE? %s", Title);
+    else snprintf(pName, NameSize, "%s", Title);
+}
+
+static void DrawPlaylist(void)
+{
+    ShowList(Ctx.SongCount + kPlRow_FirstSong, Ctx.SongSelected, false, GetSongRow, NULL, NULL);
+    char Name[64], Text[128];
+    Sanitize(Ctx.PlName, Name, sizeof(Name));
+    if (Ctx.SongConfirm != SIZE_MAX) SetHint("START AGAIN: REMOVE IT   B: KEEP IT");
+    else if (Ctx.SongSelected == kPlRow_Rename) SetHint("A: GIVE IT A NEW NAME");
+    else if (Ctx.SongSelected == kPlRow_PlayAll)
+    {
+        if (Ctx.SongCount == 0) snprintf(Text, sizeof(Text), "%s IS EMPTY: ADD SONGS IN MUSIC WITH START", Name);
+        else snprintf(Text, sizeof(Text), "%s  A: PLAY", Name);
+        SetHint(Text);
+    }
+    else SetHint("A: PLAY FROM HERE   START: REMOVE");
+}
+
+static void PlayFromPlaylist(size_t Song)
+{
+    if (Ctx.SongCount == 0)
+    {
+        Toast("THE PLAYLIST IS EMPTY");
+        return;
+    }
+    if (Ctx.B.PlayPlaylist(Song) == ESP_OK)
+    {
+        GoNowPlaying(kScreen_Playlist);
+        return;
+    }
+    AudioUIMusicStatus_t Music;
+    Ctx.B.GetMusicStatus(&Music);
+    Toast(Music.Message[0] != '\0' ? Music.Message : "COULD NOT PLAY THE PLAYLIST");
+}
+
+static void StartRename(void)
+{
+    char Clean[64];
+    Sanitize(Ctx.PlName, Clean, sizeof(Clean));
+    size_t Max = Ctx.B.MaxPlaylistName;
+    if (Max == 0 || Max >= kMaxNameBuffer) Max = kMaxNameBuffer - 1;
+    size_t n = 0;
+    for (const char *p = Clean; *p && n < Max; ++p)
+        Ctx.Name[n++] = strchr(kNameChars, *p) != NULL ? *p : ' ';
+    Ctx.Name[n] = '\0';
+    Ctx.NameLength = n;
+    Ctx.Cursor = n < Max ? n : Max - 1;
+    Ctx.Screen = kScreen_Rename;
+}
+
+static void PlaylistButton(Button_t Button)
+{
+    const size_t Rows = Ctx.SongCount + kPlRow_FirstSong;
+    switch (Button)
+    {
+        case kButton_Up:
+            Ctx.SongConfirm = SIZE_MAX;
+            Ctx.SongSelected = Ctx.SongSelected == 0 ? Rows - 1 : Ctx.SongSelected - 1;
+            break;
+        case kButton_Down:
+            Ctx.SongConfirm = SIZE_MAX;
+            Ctx.SongSelected = (Ctx.SongSelected + 1) % Rows;
+            break;
+        case kButton_A:
+            Ctx.SongConfirm = SIZE_MAX;
+            if (Ctx.SongSelected == kPlRow_PlayAll) PlayFromPlaylist(AUDIO_UI_START_ANY);
+            else if (Ctx.SongSelected == kPlRow_Rename) StartRename();
+            else PlayFromPlaylist(Ctx.SongSelected - kPlRow_FirstSong);
+            break;
+        case kButton_B:
+            if (Ctx.SongConfirm != SIZE_MAX) Ctx.SongConfirm = SIZE_MAX;
+            else
+            {
+                Ctx.B.ClosePlaylist();
+                OpenPlaylistsScreen();
+                Ctx.PlSelected = Ctx.PlOpen + 1;
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+static void PlaylistStart(void)
+{
+    if (Ctx.SongSelected < kPlRow_FirstSong) return;
+    if (Ctx.SongConfirm != Ctx.SongSelected)
+    {
+        Ctx.SongConfirm = Ctx.SongSelected;
+        return;
+    }
+    const esp_err_t Result = Ctx.B.RemoveFromPlaylist(Ctx.SongSelected - kPlRow_FirstSong);
+    Ctx.SongConfirm = SIZE_MAX;
+    if (Result != ESP_OK)
+    {
+        Toast("COULD NOT SAVE THE PLAYLIST");
+        return;
+    }
+    --Ctx.SongCount;
+    if (Ctx.SongSelected >= Ctx.SongCount + kPlRow_FirstSong) Ctx.SongSelected = Ctx.SongCount + kPlRow_FirstSong - 1;
+    Toast("REMOVED");
+}
+
+// ---------------------------------------------------------------------------
+// Renaming a playlist
+// ---------------------------------------------------------------------------
+static size_t MaxName(void)
+{
+    const size_t Max = Ctx.B.MaxPlaylistName;
+    return Max == 0 || Max >= kMaxNameBuffer ? kMaxNameBuffer - 1 : Max;
+}
+
+static void DrawRename(void)
+{
+    // The letter being changed is shown in brackets: "JOG [M]IX".
+    char Text[128];
+    size_t n = (size_t)snprintf(Text, sizeof(Text), "%s", "NEW NAME:\n\n");
+    for (size_t k = 0; k <= Ctx.NameLength && n + 4 < sizeof(Text); ++k)
+    {
+        const char c = k < Ctx.NameLength ? Ctx.Name[k] : '_';
+        if (k == Ctx.Cursor)
+        {
+            Text[n++] = '[';
+            Text[n++] = c == ' ' ? '_' : c;
+            Text[n++] = ']';
+        }
+        else if (k < Ctx.NameLength)
+        {
+            Text[n++] = c;
+        }
+    }
+    Text[n] = '\0';
+    ShowMessage(Text);
+    SetHint("UP/DOWN: LETTER  LEFT/RIGHT: MOVE  START: ERASE  A: SAVE  B: CANCEL");
+}
+
+static void RenameButton(Button_t Button)
+{
+    const size_t Max = MaxName();
+    switch (Button)
+    {
+        case kButton_Up:
+        case kButton_Down:
+        {
+            const size_t NumChars = sizeof(kNameChars) - 1;
+            size_t Index = 0;
+            if (Ctx.Cursor < Ctx.NameLength)
+            {
+                const char *p = strchr(kNameChars, Ctx.Name[Ctx.Cursor]);
+                Index = p != NULL ? (size_t)(p - kNameChars) : 0;
+                Index = Button == kButton_Up ? (Index + 1) % NumChars : (Index + NumChars - 1) % NumChars;
+            }
+            else
+            {
+                if (Ctx.NameLength >= Max) break;
+                Index = Button == kButton_Up ? 1 : NumChars - 1;    // start at A (or the last symbol)
+                Ctx.NameLength = Ctx.Cursor + 1;
+                Ctx.Name[Ctx.NameLength] = '\0';
+            }
+            Ctx.Name[Ctx.Cursor] = kNameChars[Index];
+            break;
+        }
+        case kButton_Left:
+            if (Ctx.Cursor > 0) --Ctx.Cursor;
+            break;
+        case kButton_Right:
+            if (Ctx.Cursor < Ctx.NameLength && Ctx.Cursor + 1 < Max) ++Ctx.Cursor;
+            break;
+        case kButton_B:
+            Ctx.Screen = kScreen_Playlist;
+            break;
+        case kButton_A:
+        {
+            size_t NewIndex = Ctx.PlOpen;
+            const esp_err_t Result = Ctx.B.RenamePlaylist(Ctx.PlOpen, Ctx.Name, &NewIndex);
+            if (Result == ESP_ERR_INVALID_STATE) { Toast("THAT NAME IS ALREADY USED"); break; }
+            if (Result == ESP_ERR_INVALID_ARG) { Toast("TYPE A NAME FIRST"); break; }
+            if (Result != ESP_OK) Toast("COULD NOT RENAME IT");
+            // Renaming rereads the list (closing the playlist): open it again.
+            OpenPlaylistView(NewIndex);
+            Ctx.SongSelected = kPlRow_Rename;
+            if (Result == ESP_OK) Toast("RENAMED");
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+static void RenameStart(void)
+{
+    // Erase the letter at the cursor (or the one before it at the end).
+    if (Ctx.Cursor < Ctx.NameLength)
+    {
+        memmove(&Ctx.Name[Ctx.Cursor], &Ctx.Name[Ctx.Cursor + 1], Ctx.NameLength - Ctx.Cursor);
+        --Ctx.NameLength;
+    }
+    else if (Ctx.NameLength > 0)
+    {
+        Ctx.Name[--Ctx.NameLength] = '\0';
+        Ctx.Cursor = Ctx.NameLength;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// MUSIC MODE (full screen)
+// ---------------------------------------------------------------------------
+static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
+{
+    char Text[160], Clean[96];
+    const bool Stopped = pMusic->State == kAudioUI_MusicStopped;
+
+    lv_label_set_text(Ctx.pNpHeader, "MUSIC MODE");
+    lv_label_set_text(Ctx.pNpBadge, Ctx.Locked ? "LOCKED" : "");
+
+    if (Stopped) lv_label_set_text(Ctx.pNpTitle, "NOTHING PLAYING");
+    else
+    {
+        Sanitize(pMusic->Title, Clean, sizeof(Clean));
+        lv_label_set_text(Ctx.pNpTitle, Clean);
+    }
+
+    if (Stopped || pMusic->Source[0] == '\0') lv_label_set_text(Ctx.pNpSource, "");
+    else
+    {
+        Sanitize(pMusic->Source, Clean, sizeof(Clean));
+        snprintf(Text, sizeof(Text), "FROM %s", Clean);
+        lv_label_set_text(Ctx.pNpSource, Text);
+    }
+
+    // State line: what's happening, or the last message / toast.
+    if (Ctx.ToastUntil != 0) snprintf(Text, sizeof(Text), "%s", Ctx.Toast);
+    else if (pMusic->Message[0] != '\0' && pMusic->State != kAudioUI_MusicPlaying)
+        Sanitize(pMusic->Message, Text, sizeof(Text));
+    else if (Stopped) snprintf(Text, sizeof(Text), "%s", "STOPPED");
+    else
+        snprintf(Text, sizeof(Text), "%s   %lu:%02lu   %u/%u",
+                 pMusic->State == kAudioUI_MusicPlaying ? "> PLAYING" : "|| PAUSED",
+                 (unsigned long)(pMusic->Elapsed_s / 60), (unsigned long)(pMusic->Elapsed_s % 60),
+                 (unsigned)pMusic->Track, (unsigned)pMusic->TrackCount);
+    lv_label_set_text(Ctx.pNpState, Text);
+
+    const AudioUIOutput_t Out = Ctx.B.GetOutput != NULL ? Ctx.B.GetOutput() : kAudioUI_OutputNone;
+    snprintf(Text, sizeof(Text), "SHUFFLE %s   VOL %u/%u   %s",
+             pMusic->Shuffle ? "ON" : "OFF",
+             (unsigned)(Ctx.B.GetVolume != NULL ? Ctx.B.GetVolume() : 0), (unsigned)Ctx.B.MaxVolume,
+             Out == kAudioUI_OutputHeadphones ? "HEADPHONES" : Out == kAudioUI_OutputSpeaker ? "SPEAKER" : "");
+    lv_label_set_text(Ctx.pNpInfo, Text);
+
+    char Last[64];
+    if (Ctx.ComboSince != 0)
+        snprintf(Last, sizeof(Last), "KEEP HOLDING: %s IN %d", Ctx.Locked ? "UNLOCK" : "LOCK", ComboSecondsLeft());
+    else
+        snprintf(Last, sizeof(Last), "HOLD SELECT+START 3 SEC: %s", Ctx.Locked ? "UNLOCK" : "LOCK");
+    if (Ctx.Locked)
+        snprintf(Text, sizeof(Text), "BUTTONS ARE LOCKED\nTHE VOLUME WHEEL STILL WORKS\nSELECT: SCREEN OFF\n%s", Last);
+    else if (Stopped)
+        snprintf(Text, sizeof(Text), "A: PICK MUSIC   B: BACK\nSTART: SHUFFLE ON/OFF\n\n%s", Last);
+    else
+        snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   LEFT/RIGHT: TRACK\nUP/DOWN: VOLUME   START: SHUFFLE\n"
+                                     "SELECT: SCREEN OFF   B: BACK\n%s", Last);
+    lv_label_set_text(Ctx.pNpLegend, Text);
+}
+
+static void NowPlayingButton(Button_t Button, const AudioUIMusicStatus_t *pMusic)
+{
+    switch (Button)
+    {
+        case kButton_A:
+            if (pMusic->State == kAudioUI_MusicStopped) OpenLibraryScreen();
+            else Ctx.B.TogglePause();
+            break;
+        case kButton_Left:
+            if (Ctx.B.Previous != NULL) Ctx.B.Previous();
+            break;
+        case kButton_Right:
+            Ctx.B.Next();
+            break;
+        case kButton_Up:
+        case kButton_Down:
+        {
+            const uint8_t V = Ctx.B.GetVolume();
+            if (Button == kButton_Up && V < Ctx.B.MaxVolume) Ctx.B.SetVolume(V + 1);
+            else if (Button == kButton_Down && V > 0) Ctx.B.SetVolume(V - 1);
+            break;
+        }
+        case kButton_B:
+            Ctx.Screen = Ctx.ReturnScreen;
+            if (Ctx.Screen == kScreen_Library && !Ctx.LibOpen) Ctx.Screen = kScreen_Root;
+            break;
+        default:
+            break;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// START / SELECT and the lock
+// ---------------------------------------------------------------------------
+// The menu only reports START and SELECT as held buttons, so they are read
+// raw: a short press of one alone is a "click"; holding both for 3 seconds
+// locks or unlocks.
+
+static void ToggleLock(void)
+{
+    Ctx.Locked = !Ctx.Locked;
+    if (Ctx.Locked)
+    {
+        Ctx.EditingVolume = false;
+        Ctx.ConfirmForget = false;
+        if (Ctx.Screen != kScreen_NowPlaying) GoNowPlaying(Ctx.Screen);
+        Toast("LOCKED");
+    }
+    else
+    {
+        SetScreenOff(false);
+        Toast("UNLOCKED");
+    }
+}
+
+static void OnStartClick(void)
+{
+    if (Ctx.Locked) return;
+    if (Ctx.ScreenOff)
+    {
+        SetScreenOff(false);
+        return;
+    }
+    switch (Ctx.Screen)
+    {
+        case kScreen_Root:      GoNowPlaying(kScreen_Root); break;
+        case kScreen_Library:   LibraryStart(); break;
+        case kScreen_Playlists: PlaylistsStart(); break;
+        case kScreen_Playlist:  PlaylistStart(); break;
+        case kScreen_Rename:    RenameStart(); break;
+        case kScreen_NowPlaying: ToggleShuffle(); break;
+        default: break;
+    }
+    Ctx.RenderValid = false;
+}
+
+static void OnSelectClick(void)
+{
+    if (Ctx.ScreenOff)
+    {
+        if (!Ctx.Locked) SetScreenOff(false);   // locked: stays dark in the pocket
+        return;
+    }
+    if (Ctx.Screen == kScreen_NowPlaying) SetScreenOff(true);
+}
+
+static void HandleStartSelect(void)
+{
+    if (!OSD_IsVisible())
+    {
+        // Held buttons aren't reported while the menu is closed.
+        Ctx.PrevHeld = 0;
+        if (Ctx.ComboSince != 0) Ctx.RenderValid = false;
+        Ctx.ComboSince = 0;
+        return;
+    }
+    const uint32_t Now = Now_ms();
+    const uint16_t Held = Button_GetHeld();
+    const bool Start = (Held & kBit_Start) != 0, Select = (Held & kBit_Select) != 0;
+    const bool WasStart = (Ctx.PrevHeld & kBit_Start) != 0, WasSelect = (Ctx.PrevHeld & kBit_Select) != 0;
+    Ctx.PrevHeld = Held;
+
+    if (Start && !WasStart) { Ctx.StartDownAt = Now; Ctx.StartSpoiled = false; }
+    if (Select && !WasSelect) { Ctx.SelectDownAt = Now; Ctx.SelectSpoiled = false; }
+    if ((Held & kBit_OtherButtons) != 0)
+    {
+        Ctx.StartSpoiled = true;
+        Ctx.SelectSpoiled = true;
+    }
+
+    if (Start && Select)
+    {
+        Ctx.StartSpoiled = Ctx.SelectSpoiled = true;
+        if (Ctx.ComboSince == 0)
+        {
+            Ctx.ComboSince = Now;
+            Ctx.ComboFired = false;
+            Ctx.ComboShown = -1;
+        }
+        else if (!Ctx.ComboFired && Now - Ctx.ComboSince >= kComboHold_ms)
+        {
+            Ctx.ComboFired = true;
+            ToggleLock();
+        }
+        if (Ctx.ComboFired)
+        {
+            // Done: show the result, not a countdown, until they let go.
+            if (Ctx.ComboShown != 0) Ctx.RenderValid = false;
+            Ctx.ComboShown = 0;
+        }
+        else if (ComboSecondsLeft() != Ctx.ComboShown)
+        {
+            Ctx.ComboShown = ComboSecondsLeft();
+            Ctx.RenderValid = false;
+        }
+    }
+    else if (Ctx.ComboSince != 0)
+    {
+        Ctx.ComboSince = 0;
+        Ctx.RenderValid = false;
+    }
+
+    if (!Start && WasStart && !Ctx.StartSpoiled && Now - Ctx.StartDownAt < kClickMax_ms) OnStartClick();
+    if (!Select && WasSelect && !Ctx.SelectSpoiled && Now - Ctx.SelectDownAt < kClickMax_ms) OnSelectClick();
+}
+
+// While locked, a stray press of the MENU button (it closes the menu by
+// itself, in the FPGA) is undone by opening the menu again. When not locked,
+// closing the menu turns the screen back on.
+static void WatchMenu(void)
+{
+    if (OSD_IsVisible())
+    {
+        Ctx.HiddenSince = 0;
+        return;
+    }
+    const uint32_t Now = Now_ms();
+    if (Ctx.HiddenSince == 0) Ctx.HiddenSince = Now;
+    if (!Ctx.Locked)
+    {
+        SetScreenOff(false);
+        return;
+    }
+    if (Now - Ctx.HiddenSince >= kReopenAfter_ms &&
+        (Ctx.LastReopen == 0 || Now - Ctx.LastReopen >= kReopenEvery_ms) && Ctx.B.ReopenMenu != NULL)
+    {
+        Ctx.LastReopen = Now;
+        Ctx.B.ReopenMenu();
+    }
+}
+
 // ---------------------------------------------------------------------------
 // OSD callbacks
 // ---------------------------------------------------------------------------
+static bool NeedsLoading(void)
+{
+    return (Ctx.Screen == kScreen_Library && !Ctx.LibOpen) ||
+           (Ctx.Screen == kScreen_Playlists && !Ctx.PlLoaded) ||
+           (Ctx.Screen == kScreen_AddTo && !Ctx.AddLoaded);
+}
+
 OSD_Result_t AudioUI_Draw(void *pArg)
 {
     if (pArg == NULL || ((Tab_DrawCtx_t *)pArg)->pScreen == NULL) return kOSD_Result_Err_NullDataPtr;
@@ -728,6 +1633,14 @@ OSD_Result_t AudioUI_Draw(void *pArg)
         return kOSD_Result_Ok;
     }
 
+    WatchMenu();
+    HandleStartSelect();
+    if (Ctx.ToastUntil != 0 && (int32_t)(Now_ms() - Ctx.ToastUntil) >= 0)
+    {
+        Ctx.ToastUntil = 0;
+        Ctx.RenderValid = false;
+    }
+
     AudioUIBtStatus_t Bt;
     AudioUIMusicStatus_t Music;
     Ctx.B.GetBtStatus(&Bt);
@@ -735,7 +1648,7 @@ OSD_Result_t AudioUI_Draw(void *pArg)
 
     // Only touch LVGL objects when something changed.
     if (Ctx.RenderValid && Bt.Generation == Ctx.SeenBtGen && Music.Generation == Ctx.SeenMusicGen &&
-        !(Ctx.Screen == kScreen_Library && !Ctx.LibOpen))
+        !NeedsLoading())
     {
         return kOSD_Result_Ok;
     }
@@ -743,12 +1656,25 @@ OSD_Result_t AudioUI_Draw(void *pArg)
     Ctx.SeenMusicGen = Music.Generation;
     Ctx.RenderValid = true;
 
+    ShowNowPlayingObjects(Ctx.Screen == kScreen_NowPlaying);
     switch (Ctx.Screen)
     {
-        case kScreen_Root:    DrawRoot(&Bt, &Music); break;
-        case kScreen_Scan:    DrawScan(&Bt); break;
-        case kScreen_Library: DrawLibrary(&Music); break;
+        case kScreen_Root:       DrawRoot(&Bt, &Music); break;
+        case kScreen_Scan:       DrawScan(&Bt); break;
+        case kScreen_Library:    DrawLibrary(&Music); break;
+        case kScreen_AddTo:      DrawAddTo(); break;
+        case kScreen_Playlists:  DrawPlaylists(); break;
+        case kScreen_Playlist:   DrawPlaylist(); break;
+        case kScreen_Rename:     DrawRename(); break;
+        case kScreen_NowPlaying: DrawNowPlaying(&Music); break;
     }
+
+    if (Ctx.ScreenOff)
+    {
+        lv_obj_clear_flag(Ctx.pBlackout, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_move_foreground(Ctx.pBlackout);
+    }
+    else lv_obj_add_flag(Ctx.pBlackout, LV_OBJ_FLAG_HIDDEN);
     return kOSD_Result_Ok;
 }
 
@@ -756,6 +1682,13 @@ OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg)
 {
     (void)pArg;
     if (State != kButtonState_Pressed || !Ctx.HaveBackend) return kOSD_Result_Ok;
+    if (Ctx.Locked) return kOSD_Result_Ok;     // only SELECT+START (read in Draw) gets through
+    Ctx.RenderValid = false;
+    if (Ctx.ScreenOff)
+    {
+        SetScreenOff(false);                    // the first press only wakes the screen
+        return kOSD_Result_Ok;
+    }
 
     AudioUIBtStatus_t Bt;
     AudioUIMusicStatus_t Music;
@@ -764,22 +1697,44 @@ OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg)
 
     switch (Ctx.Screen)
     {
-        case kScreen_Root:    RootButton(Button, &Bt, &Music); break;
-        case kScreen_Scan:    ScanButton(Button, &Bt); break;
-        case kScreen_Library: LibraryButton(Button); break;
+        case kScreen_Root:       RootButton(Button, &Bt, &Music); break;
+        case kScreen_Scan:       ScanButton(Button, &Bt); break;
+        case kScreen_Library:    LibraryButton(Button); break;
+        case kScreen_AddTo:      AddToButton(Button); break;
+        case kScreen_Playlists:  PlaylistsButton(Button); break;
+        case kScreen_Playlist:   PlaylistButton(Button); break;
+        case kScreen_Rename:     RenameButton(Button); break;
+        case kScreen_NowPlaying: NowPlayingButton(Button, &Music); break;
     }
-    Ctx.RenderValid = false;
     return kOSD_Result_Ok;
+}
+
+uint16_t AudioUI_ClaimedButtons(void)
+{
+    if (Ctx.Locked || Ctx.ScreenOff || Ctx.Screen == kScreen_NowPlaying || Ctx.Screen == kScreen_Rename)
+        return (uint16_t)((1u << kButton_Left) | (1u << kButton_Right));
+    return 0;
 }
 
 OSD_Result_t AudioUI_OnTransition(void *pArg)
 {
     (void)pArg;
-    if (Ctx.HaveBackend && Ctx.LibOpen) Ctx.B.CloseLibrary();
+    if (Ctx.HaveBackend)
+    {
+        if (Ctx.LibOpen) Ctx.B.CloseLibrary();
+        if (Ctx.B.ReleasePlaylists != NULL) Ctx.B.ReleasePlaylists();
+    }
+    SetScreenOff(false);
+    Ctx.Locked = false;
     Ctx.LibOpen = false;
+    Ctx.PlLoaded = false;
+    Ctx.AddLoaded = false;
+    Ctx.PlConfirm = Ctx.SongConfirm = SIZE_MAX;
     Ctx.Screen = kScreen_Root;
     Ctx.EditingVolume = false;
     Ctx.ConfirmForget = false;
+    Ctx.ComboSince = 0;
+    Ctx.ToastUntil = 0;
     Ctx.RenderValid = false;
     DeleteObjects();
     return kOSD_Result_Ok;

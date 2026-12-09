@@ -289,6 +289,20 @@ static OSD_Result_t MenuMgr_OnButton(const Button_t Button, const ButtonState_t 
         return kOSD_Result_Err_NullDataPtr;
     }
 
+    const uint16_t Claimed = pTab->fnClaimedButtons != NULL ? pTab->fnClaimedButtons() : 0;
+    if ((Claimed & (1u << Button)) != 0)
+    {
+        if (pTab->Widget.fnOnButton != NULL)
+        {
+            const OSD_Result_t eResult = pTab->Widget.fnOnButton(Button, State, pTab->Menu);
+            if (eResult != kOSD_Result_Ok)
+            {
+                ESP_LOGE(TAG, "%s OnButton call failed with %d", pTab->Widget.Name, eResult);
+            }
+        }
+        return kOSD_Result_Ok;
+    }
+
     switch (Button)
     {
         // Fall-through

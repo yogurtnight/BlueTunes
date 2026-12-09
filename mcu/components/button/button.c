@@ -90,6 +90,17 @@ void Button_ResetAll(void)
     }
 }
 
+uint16_t Button_GetHeld(void)
+{
+    uint16_t Held = 0;
+    if (Mutex_Take(kMutexKey_Buttons) == kMutexResult_Ok)
+    {
+        Held = (uint16_t)_PrevButtons;
+        (void) Mutex_Give(kMutexKey_Buttons);
+    }
+    return Held;
+}
+
 ButtonState_t Button_GetState(const Button_t b)
 {
     if (((unsigned)b >= kNumButtons) || (b == kButton_Select))

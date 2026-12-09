@@ -65,23 +65,19 @@ static bool IsDirectory(size_t Index)
 
 static void MakeDisplayName(const char *pName, bool Directory, char Output[64])
 {
-    size_t Length = 0;
-    if (Directory) Output[Length++] = '[';
-    if (pName != NULL)
+    // Drop the extension, then convert to what the menu font can show
+    // (curly apostrophes, accented letters, ...: see OSD_MenuText).
+    char Raw[256];
+    snprintf(Raw, sizeof(Raw), "%s", pName != NULL ? pName : "");
+    if (!Directory)
     {
-        const char *pDot = Directory ? NULL : strrchr(pName, '.');
-        const size_t Maximum = pDot != NULL ? (size_t)(pDot - pName)
-                                             : strlen(pName);
-        for (size_t Index = 0; Index < Maximum && Length + (Directory ? 2 : 1) < 64; ++Index)
-        {
-            const unsigned char Byte = (unsigned char)pName[Index];
-            Output[Length] = Byte >= 'a' && Byte <= 'z' ? Byte - ('a' - 'A')
-                : (Byte == '_' || Byte < ' ') ? ' ' : Byte;
-            ++Length;
-        }
+        char *pDot = strrchr(Raw, '.');
+        if (pDot != NULL) *pDot = '\0';
     }
-    if (Directory) Output[Length++] = ']';
-    Output[Length] = '\0';
+    char Clean[64];
+    OSD_MenuText(Raw, Clean, Directory ? sizeof(Clean) - 2 : sizeof(Clean));
+    if (Directory) snprintf(Output, 64, "[%s]", Clean);
+    else snprintf(Output, 64, "%s", Clean);
 }
 
 static void SetCatalogResult(esp_err_t Result, size_t Count, size_t Selected)

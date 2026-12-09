@@ -502,6 +502,7 @@ static void CreateMenuAudio(void)
             .fnOnTransition = AudioUI_OnTransition,
         },
         .pImageDesc = &menu_system,
+        .fnClaimedButtons = AudioUI_ClaimedButtons,
     };
 
     Audio.Accent = lv_color_make(0x33, 0xCC, 0xFF);

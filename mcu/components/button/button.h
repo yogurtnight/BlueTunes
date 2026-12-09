@@ -46,4 +46,8 @@ const char* Button_GetStateStr(const ButtonState_t s);
 void Button_ResetAll(void);
 void Button_RegisterOnButtonPokeCb(fnOnButtonPokeCb_t Handler);
 uint16_t Button_GetPokedInputs(void);
+// Raw bits (1 << Button_t) of the buttons held down, as last reported by the
+// FPGA (only while the menu is open). Unlike Button_GetState this includes
+// Select and tells holds apart from presses.
+uint16_t Button_GetHeld(void);
 void Button_RegisterCommands(void);

@@ -52,3 +52,149 @@ lv_style_t* OSD_GetStyleTextWhite_L(void)
 {
     return &_StyleTextWhite_L;
 }
+
+// ---------------------------------------------------------------------------
+// Menu text
+// ---------------------------------------------------------------------------
+
+// Plain letters for U+00C0..U+017F (Latin-1 letters and Latin Extended-A).
+// '*' marks the few that need two letters (see TwoLetters).
+static const char kLatinLetters[] =
+    "AAAAAA*CEEEEIIIIDNOOOOOXOUUUUY**"     // U+00C0
+    "AAAAAA*CEEEEIIIIDNOOOOO/OUUUUY*Y"     // U+00E0
+    "AAAAAACCCCCCCCDDDDEEEEEEEEEEGGGG"     // U+0100
+    "GGGGHHHHIIIIIIIIII**JJKKKLLLLLLL"     // U+0120
+    "LLLNNNNNNNNNOOOOOO**RRRRRRSSSSSS"     // U+0140
+    "SSTTTTTTUUUUUUUUUUUUWWYYYZZZZZZS";    // U+0160
+
+static const char *TwoLetters(uint32_t Cp)
+{
+    switch (Cp)
+    {
+        case 0x00C6: case 0x00E6: return "AE";
+        case 0x00DE: case 0x00FE: return "TH";
+        case 0x00DF: return "SS";
+        case 0x0132: case 0x0133: return "IJ";
+        case 0x0152: case 0x0153: return "OE";
+        default: return "?";
+    }
+}
+
+// What to show for one code point outside plain ASCII.
+static const char *Replacement(uint32_t Cp, char Single[2])
+{
+    if (Cp >= 0x00C0 && Cp <= 0x017F)
+    {
+        const char c = kLatinLetters[Cp - 0x00C0];
+        if (c == '*') return TwoLetters(Cp);
+        Single[0] = c;
+        Single[1] = '\0';
+        return Single;
+    }
+    switch (Cp)
+    {
+        // Apostrophes and single quotes (the curly one is what most song
+        // file names use: "Don't" typed on a phone or a Mac).
+        case 0x2018: case 0x2019: case 0x201A: case 0x201B: case 0x2032:
+        case 0x00B4: case 0x02B9: case 0x02BB: case 0x02BC: case 0x02BD:
+        case 0x0060:
+            return "'";
+        // Double quotes
+        case 0x201C: case 0x201D: case 0x201E: case 0x201F: case 0x2033:
+        case 0x00AB: case 0x00BB: case 0x2039: case 0x203A:
+            return "\"";
+        // Dashes, hyphens, minus
+        case 0x2010: case 0x2011: case 0x2012: case 0x2013: case 0x2014:
+        case 0x2015: case 0x2212: case 0x00AD:
+            return "-";
+        case 0x2026: return "...";
+        case 0x2022: case 0x00B7: case 0x30FB: return ".";
+        case 0x00A0: case 0x2002: case 0x2003: case 0x2009: case 0x200A:
+        case 0x202F: case 0x3000:
+            return " ";
+        case 0x200B: case 0x200C: case 0x200D: case 0xFEFF: case 0xFE0F:
+            return "";              // invisible joiners / byte order mark
+        case 0x00A1: return "!";
+        case 0x00BF: return "?";
+        case 0x00D7: return "X";
+        case 0x00B0: return "O";    // degree sign
+        case 0x00A9: return "(C)";
+        case 0x00AE: return "(R)";
+        case 0x2122: return "TM";
+        case 0x00BD: return "1/2";
+        case 0x00BC: return "1/4";
+        case 0x00BE: return "3/4";
+        case 0x00B9: return "1";
+        case 0x00B2: return "2";
+        case 0x00B3: return "3";
+        case 0x20AC: return "EUR";
+        case 0x00A3: return "GBP";
+        case 0x00A5: return "YEN";
+        case 0x266A: case 0x266B: return "#";   // music notes
+        case 0xFF06: return "&";
+        default:
+            break;
+    }
+    if (Cp >= 0xFF01 && Cp <= 0xFF5E)
+    {
+        // Full-width ASCII (common in Japanese file names)
+        char c = (char)(Cp - 0xFF01 + '!');
+        if (c >= 'a' && c <= 'z') c = (char)(c - ('a' - 'A'));
+        Single[0] = c;
+        Single[1] = '\0';
+        return Single;
+    }
+    return "?";
+}
+
+// Reads one UTF-8 sequence. Returns the number of bytes used (at least 1);
+// malformed bytes come back as U+FFFD one at a time.
+static size_t DecodeUtf8(const unsigned char *p, uint32_t *pCp)
+{
+    const unsigned char c = p[0];
+    if (c < 0x80) { *pCp = c; return 1; }
+    size_t Length;
+    uint32_t Cp;
+    if ((c & 0xE0) == 0xC0)      { Length = 2; Cp = c & 0x1F; }
+    else if ((c & 0xF0) == 0xE0) { Length = 3; Cp = c & 0x0F; }
+    else if ((c & 0xF8) == 0xF0) { Length = 4; Cp = c & 0x07; }
+    else { *pCp = 0xFFFD; return 1; }
+    for (size_t k = 1; k < Length; ++k)
+    {
+        if ((p[k] & 0xC0) != 0x80) { *pCp = 0xFFFD; return 1; }
+        Cp = (Cp << 6) | (p[k] & 0x3F);
+    }
+    *pCp = Cp;
+    return Length;
+}
+
+void OSD_MenuText(const char *pIn, char *pOut, size_t OutSize)
+{
+    if (pOut == NULL || OutSize == 0) return;
+    size_t n = 0;
+    const unsigned char *p = (const unsigned char *)(pIn != NULL ? pIn : "");
+    while (*p != '\0' && n + 1 < OutSize)
+    {
+        uint32_t Cp;
+        p += DecodeUtf8(p, &Cp);
+
+        char Single[2];
+        const char *pText;
+        if (Cp < 0x80)
+        {
+            char c = (char)Cp;
+            if (c >= 'a' && c <= 'z') c = (char)(c - ('a' - 'A'));
+            else if (c == '_' || c < ' ' || c == 0x7F) c = ' ';
+            else if (c == '`') c = '\'';
+            Single[0] = c;
+            Single[1] = '\0';
+            pText = Single;
+        }
+        else
+        {
+            pText = Replacement(Cp, Single);
+        }
+        for (; *pText != '\0' && n + 1 < OutSize; ++pText) pOut[n++] = *pText;
+    }
+    pOut[n] = '\0';
+}
