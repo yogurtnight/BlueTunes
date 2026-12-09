@@ -373,10 +373,13 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
             break;
 
         case ESP_BT_GAP_AUTH_CMPL_EVT:
+            printf("BT auth %02X:%02X:%02X status=%d\n", pParam->auth_cmpl.bda[3],
+                   pParam->auth_cmpl.bda[4], pParam->auth_cmpl.bda[5], pParam->auth_cmpl.stat);
             if (pParam->auth_cmpl.stat != ESP_BT_STATUS_SUCCESS)
             {
-                ESP_LOGW(TAG, "pairing failed, status %d", pParam->auth_cmpl.stat);
-                SetMessage("PAIRING FAILED");
+                char Text[kBtAudio_NameLength];
+                snprintf(Text, sizeof(Text), "PAIRING FAILED (%d)", pParam->auth_cmpl.stat);
+                SetMessage(Text);
             }
             break;
 
@@ -391,6 +394,7 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
         case ESP_BT_GAP_CFM_REQ_EVT:
             // Numeric comparison: there is no keypad or way to show a code on
             // the headphones, so accept.
+            printf("BT confirm request, accepting\n");
             esp_bt_gap_ssp_confirm_reply(pParam->cfm_req.bda, true);
             break;
 
@@ -404,6 +408,9 @@ static void A2dpCallback(esp_a2d_cb_event_t Event, esp_a2d_cb_param_t *pParam)
     switch (Event)
     {
         case ESP_A2D_CONNECTION_STATE_EVT:
+            printf("BT a2dp %02X:%02X:%02X state=%d reason=%d\n", pParam->conn_stat.remote_bda[3],
+                   pParam->conn_stat.remote_bda[4], pParam->conn_stat.remote_bda[5],
+                   pParam->conn_stat.state, pParam->conn_stat.disc_rsn);
             if (pParam->conn_stat.state == ESP_A2D_CONNECTION_STATE_CONNECTED)
             {
                 Post(kMsg_EvtConnected, 0, pParam->conn_stat.remote_bda);
@@ -552,6 +559,8 @@ static void StackDown(void)
 // ---------------------------------------------------------------------------
 static void StartConnect(const uint8_t *pAddr)
 {
+    printf("BT connecting to %02X:%02X:%02X (%s)\n", pAddr[3], pAddr[4], pAddr[5],
+           PendingPairIndex >= 0 ? "pairing" : AutoConnecting ? "auto" : "manual");
     memcpy(PeerAddr, pAddr, sizeof(esp_bd_addr_t));
     SetLink(kBtLink_Connecting);
     LastActivity = xTaskGetTickCount();
@@ -695,9 +704,6 @@ static void HandleMessage(const Msg_t *pMsg)
             portEXIT_CRITICAL(&StateLock);
             if (!Valid) break;
             if (GetLink() == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
-            // Start clean: old keys for this device (e.g. from before the
-            // headphones were reset) would make the new pairing fail.
-            esp_bt_gap_remove_bond_device(Addr);
             UpdateScanMode(true);
             PendingPairIndex = pMsg->Index;
             ReconnectsLeft = 0;
@@ -775,6 +781,14 @@ static void HandleMessage(const Msg_t *pMsg)
         case kMsg_EvtDisconnected:
         {
             const BtLink_t Previous = GetLink();
+            // A leftover disconnect from some other device (e.g. one we just
+            // turned away) must not cancel the connection we're making.
+            if ((Previous == kBtLink_Connecting || Previous == kBtLink_Connected) &&
+                memcmp(pMsg->Addr, PeerAddr, sizeof(esp_bd_addr_t)) != 0)
+            {
+                printf("BT ignoring disconnect from another device\n");
+                break;
+            }
             SetLink(kBtLink_Idle);
             Stream = kStream_Stopped;
             portENTER_CRITICAL(&StateLock);
