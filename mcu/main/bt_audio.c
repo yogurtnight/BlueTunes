@@ -273,6 +273,18 @@ static bool HasSaved(void)
     return Saved;
 }
 
+// Be reachable (connectable, still invisible) only when we have saved
+// headphones to wait for and aren't in the middle of pairing new ones.
+// Otherwise headphones that remember us from before a FORGET keep knocking
+// while we try to pair, and the two connection attempts collide.
+static void UpdateScanMode(bool Pairing)
+{
+    const bool Connectable = HasSaved() && !Pairing;
+    esp_bt_gap_set_scan_mode(Connectable ? ESP_BT_CONNECTABLE : ESP_BT_NON_CONNECTABLE,
+                             ESP_BT_NON_DISCOVERABLE);
+}
+
+
 // ---------------------------------------------------------------------------
 // Stack callbacks (run in the Bluetooth stack's task: keep them short)
 // ---------------------------------------------------------------------------
@@ -504,7 +516,7 @@ static esp_err_t StackUp(void)
     // if the Chromatic was the last device they used. Unpaired devices can't
     // see us. We never page the headphones by ourselves, so we never take
     // them from a phone that's using them; only an explicit CONNECT does.
-    esp_bt_gap_set_scan_mode(ESP_BT_CONNECTABLE, ESP_BT_NON_DISCOVERABLE);
+    UpdateScanMode(false);
     return ESP_OK;
 
 Fail4:
@@ -655,6 +667,7 @@ static void HandleMessage(const Msg_t *pMsg)
             Status.NumFound = 0;
             Touch();
             portEXIT_CRITICAL(&StateLock);
+            UpdateScanMode(true);
             if (esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, kScanDuration_units, 0) == ESP_OK)
             {
                 SetLink(kBtLink_Scanning);
@@ -669,6 +682,7 @@ static void HandleMessage(const Msg_t *pMsg)
 
         case kMsg_EvtScanDone:
             if (GetLink() == kBtLink_Scanning) SetLink(kBtLink_Idle);
+            if (PendingPairIndex < 0) UpdateScanMode(false);
             break;
 
         case kMsg_Pair:
@@ -681,8 +695,13 @@ static void HandleMessage(const Msg_t *pMsg)
             portEXIT_CRITICAL(&StateLock);
             if (!Valid) break;
             if (GetLink() == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
+            // Start clean: old keys for this device (e.g. from before the
+            // headphones were reset) would make the new pairing fail.
+            esp_bt_gap_remove_bond_device(Addr);
+            UpdateScanMode(true);
             PendingPairIndex = pMsg->Index;
             ReconnectsLeft = 0;
+            AutoConnecting = false;
             StartConnect(Addr);
             break;
         }
@@ -717,6 +736,7 @@ static void HandleMessage(const Msg_t *pMsg)
             }
             if (HasSaved()) esp_bt_gap_remove_bond_device(SavedAddr);
             ClearSaved();
+            UpdateScanMode(false);
             SetMessage("HEADPHONES FORGOTTEN");
             break;
 
@@ -747,6 +767,7 @@ static void HandleMessage(const Msg_t *pMsg)
                 portEXIT_CRITICAL(&StateLock);
                 StoreSaved(PeerAddr, Name);
                 PendingPairIndex = -1;
+                UpdateScanMode(false);
             }
             SetMessage("CONNECTED");
             break;
@@ -764,7 +785,11 @@ static void HandleMessage(const Msg_t *pMsg)
             {
                 SetMessage(PendingPairIndex >= 0 ? "COULD NOT PAIR" :
                            AutoConnecting ? "WAITING FOR HEADPHONES" : "HEADPHONES NOT FOUND");
-                PendingPairIndex = -1;
+                if (PendingPairIndex >= 0)
+                {
+                    PendingPairIndex = -1;
+                    UpdateScanMode(false);
+                }
             }
             else if (Previous == kBtLink_Connected)
             {
