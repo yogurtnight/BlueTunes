@@ -1,9 +1,7 @@
 #pragma once
 
-// One MP3 decoder (minimp3) whose ~19 KB of floating-point working arrays are
-// placed in the ESP32's spare instruction RAM when there is room, leaving the
-// normal data RAM to the Bluetooth stack. Only 32-bit float values live there,
-// which that memory supports. Falls back to normal RAM when IRAM is full.
+// One MP3 decoder (minimp3) with its working memory in several separately
+// allocated blocks instead of one large one or the task stack.
 #include <stdint.h>
 #include "minimp3.h"
 

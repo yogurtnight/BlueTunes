@@ -4,20 +4,30 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
-#include "freertos/ringbuf.h"
+#include "freertos/task.h"
 #include "nvs.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static const char *TAG = "AudioOut";
 
 enum {
-    // ~46 ms at 44.1 kHz stereo. Small because RAM is very tight with
-    // Bluetooth on; raise it if music stutters and FREE RAM allows.
-    kBufferBytes = 6 * 1024,           // ~35 ms at 44.1 kHz stereo
     kDefaultVolume = 10,
 };
+
+// The buffer between the music player and Bluetooth holds one 32-bit word
+// per stereo frame (left in the low half, right in the high half) and is only
+// ever touched with whole 32-bit reads and writes. That lets it live in the
+// ESP32's spare instruction RAM (IRAM), which allows nothing else, and leaves
+// normal RAM to the Bluetooth stack. Falls back to normal RAM if needed.
+// Capacities in frames (powers of two), tried in order.
+static const uint32_t kIramFrames[] = { 4096, 2048 };   // 93 ms / 46 ms
+static const uint32_t kDramFrames = 1024;                // 23 ms
+// Plain instruction RAM (not the area shared with data RAM).
+#define IRAM_ONLY_LOW  0x40080000u
+#define IRAM_ONLY_HIGH 0x400A0000u
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyVolume = "volume";
@@ -28,7 +38,11 @@ static const uint16_t kGainQ15[kAudioOut_MaxVolume + 1] = {
     4588, 6144, 8192, 11469, 15073, 19661, 25559, 32767,
 };
 
-static RingbufHandle_t volatile Ring;
+static volatile uint32_t *volatile Ring;
+static uint32_t RingMask;               // capacity - 1
+static volatile uint32_t Head;          // next frame to write (player)
+static volatile uint32_t Tail;          // next frame to read (Bluetooth)
+static portMUX_TYPE RingLock = portMUX_INITIALIZER_UNLOCKED;
 static volatile bool Active;
 static volatile uint8_t Volume = kDefaultVolume;
 static volatile uint32_t Underruns;
@@ -36,17 +50,39 @@ static volatile bool SoftwareVolume = true;
 
 esp_err_t AudioOut_EnsureBuffer(void)
 {
-    // Allocated the first time something plays, not at boot, so people who
-    // never use the audio features keep the RAM. Kept afterwards: the
-    // Bluetooth task may read it at any moment, so freeing it isn't safe.
+    // Allocated the first time something plays, not at boot. Kept afterwards:
+    // the Bluetooth task may read it at any moment.
     if (Ring != NULL) return ESP_OK;
-    RingbufHandle_t New = xRingbufferCreate(kBufferBytes, RINGBUF_TYPE_BYTEBUF);
-    if (New == NULL)
+    uint32_t *pNew = NULL;
+    uint32_t Frames = 0;
+    for (size_t k = 0; k < sizeof(kIramFrames) / sizeof(kIramFrames[0]) && pNew == NULL; ++k)
     {
-        ESP_LOGE(TAG, "no memory for %u byte buffer", (unsigned)kBufferBytes);
+        pNew = heap_caps_malloc(kIramFrames[k] * 4u, MALLOC_CAP_EXEC | MALLOC_CAP_32BIT);
+        if (pNew != NULL && ((uintptr_t)pNew < IRAM_ONLY_LOW || (uintptr_t)pNew + kIramFrames[k] * 4u > IRAM_ONLY_HIGH))
+        {
+            free(pNew);     // came from RAM shared with data: no gain
+            pNew = NULL;
+        }
+        if (pNew != NULL) Frames = kIramFrames[k];
+    }
+    const bool InIram = pNew != NULL;
+    if (pNew == NULL)
+    {
+        Frames = kDramFrames;
+        pNew = heap_caps_malloc(Frames * 4u, MALLOC_CAP_8BIT);
+    }
+    if (pNew == NULL)
+    {
+        ESP_LOGE(TAG, "no memory for audio buffer");
         return ESP_ERR_NO_MEM;
     }
-    Ring = New;
+    printf("AUDIO buffer: %lu ms in %s\n", (unsigned long)(Frames * 1000u / kAudioOut_SampleRate),
+           InIram ? "IRAM" : "RAM");
+    portENTER_CRITICAL(&RingLock);
+    RingMask = Frames - 1;
+    Head = Tail = 0;
+    Ring = pNew;
+    portEXIT_CRITICAL(&RingLock);
     return ESP_OK;
 }
 
@@ -67,22 +103,35 @@ esp_err_t AudioOut_Init(void)
 
 size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms)
 {
-    if (Ring == NULL || pSamples == NULL || Bytes == 0) return 0;
-    // Byte buffers accept partial writes only as whole items, so send in
-    // modest chunks to make progress even when the buffer is nearly full.
-    const uint8_t *pBytes = (const uint8_t *)pSamples;
-    size_t Sent = 0;
+    volatile uint32_t *const pRing = Ring;
+    if (pRing == NULL || pSamples == NULL || Bytes < 4) return 0;
+    const uint32_t Frames = (uint32_t)(Bytes / 4);
+    uint32_t Done = 0;
     const TickType_t Deadline = xTaskGetTickCount() + pdMS_TO_TICKS(Timeout_ms);
-    while (Sent < Bytes)
+    while (Done < Frames)
     {
-        size_t Chunk = Bytes - Sent;
-        if (Chunk > 1024) Chunk = 1024;
-        const TickType_t Now = xTaskGetTickCount();
-        const TickType_t Wait = (int32_t)(Deadline - Now) > 0 ? Deadline - Now : 0;
-        if (xRingbufferSend(Ring, pBytes + Sent, Chunk, Wait) != pdTRUE) break;
-        Sent += Chunk;
+        portENTER_CRITICAL(&RingLock);
+        const uint32_t H = Head, T = Tail;
+        portEXIT_CRITICAL(&RingLock);
+        uint32_t Space = RingMask + 1 - (H - T);
+        if (Space == 0)
+        {
+            if ((int32_t)(Deadline - xTaskGetTickCount()) <= 0) break;
+            vTaskDelay(1);
+            continue;
+        }
+        if (Space > Frames - Done) Space = Frames - Done;
+        for (uint32_t i = 0; i < Space; ++i)
+        {
+            const int16_t *p = pSamples + 2 * (Done + i);
+            pRing[(H + i) & RingMask] = (uint32_t)(uint16_t)p[0] | ((uint32_t)(uint16_t)p[1] << 16);
+        }
+        portENTER_CRITICAL(&RingLock);
+        Head = H + Space;
+        portEXIT_CRITICAL(&RingLock);
+        Done += Space;
     }
-    return Sent;
+    return (size_t)Done * 4;
 }
 
 bool AudioOut_IsReady(void)
@@ -92,14 +141,9 @@ bool AudioOut_IsReady(void)
 
 void AudioOut_Flush(void)
 {
-    if (Ring == NULL) return;
-    for (;;)
-    {
-        size_t Got = 0;
-        void *pItem = xRingbufferReceiveUpTo(Ring, &Got, 0, kBufferBytes);
-        if (pItem == NULL) break;
-        vRingbufferReturnItem(Ring, pItem);
-    }
+    portENTER_CRITICAL(&RingLock);
+    Tail = Head;
+    portEXIT_CRITICAL(&RingLock);
 }
 
 static void ApplyVolume(int16_t *pSamples, size_t Count)
@@ -122,26 +166,30 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
         Announced = true;
         printf("AUDIO first pull from Bluetooth: %u bytes\n", (unsigned)Bytes);
     }
-    uint8_t *pOut = (uint8_t *)pSamples;
     size_t Filled = 0;
-
-    // A byte ring buffer can hand back data in two pieces when it wraps.
-    for (int Pass = 0; Ring != NULL && Pass < 2 && Filled < Bytes; ++Pass)
+    volatile uint32_t *const pRing = Ring;
+    if (pRing != NULL)
     {
-        size_t Got = 0;
-        void *pItem = xRingbufferReceiveUpTo(Ring, &Got, 0, Bytes - Filled);
-        if (pItem == NULL) break;
-        memcpy(pOut + Filled, pItem, Got);
-        vRingbufferReturnItem(Ring, pItem);
-        Filled += Got;
+        portENTER_CRITICAL(&RingLock);
+        const uint32_t H = Head, T = Tail;
+        portEXIT_CRITICAL(&RingLock);
+        uint32_t Frames = H - T;
+        if (Frames > Bytes / 4) Frames = (uint32_t)(Bytes / 4);
+        for (uint32_t i = 0; i < Frames; ++i)
+        {
+            const uint32_t W = pRing[(T + i) & RingMask];
+            pSamples[2 * i] = (int16_t)(uint16_t)(W & 0xFFFFu);
+            pSamples[2 * i + 1] = (int16_t)(uint16_t)(W >> 16);
+        }
+        portENTER_CRITICAL(&RingLock);
+        if (Tail == T) Tail = T + Frames;   // unless flushed meanwhile
+        portEXIT_CRITICAL(&RingLock);
+        Filled = (size_t)Frames * 4;
     }
-
-    // Every write and read is a whole number of 4-byte stereo frames and the
-    // buffer size is a multiple of 4, so Filled always lands on a frame edge.
     if (Filled < Bytes)
     {
         if (Active && Filled == 0) ++Underruns;
-        memset(pOut + Filled, 0, Bytes - Filled);
+        memset((uint8_t *)pSamples + Filled, 0, Bytes - Filled);
     }
     // Sound level check for the log: loudest sample over ~3 s, before volume.
     static int Peak;
