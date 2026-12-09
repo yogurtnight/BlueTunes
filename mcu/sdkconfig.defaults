@@ -26,8 +26,11 @@ CONFIG_BT_A2DP_ENABLE=y
 # Classic Bluetooth only: no BLE in the host or the controller.
 CONFIG_BT_BLE_ENABLED=n
 CONFIG_BTDM_CTRL_MODE_BR_EDR_ONLY=y
-# One pair of headphones, no phone-call (SCO) links: saves RAM.
-CONFIG_BTDM_CTRL_BR_EDR_MAX_ACL_CONN=1
+# Two ACL links (the default). With 1, the controller refuses every outgoing
+# connection with "Connection Limit Exceeded" (HCI 0x09) even when nothing is
+# connected, so CONNECT never worked and only the headphones could connect.
+CONFIG_BTDM_CTRL_BR_EDR_MAX_ACL_CONN=2
+# No phone-call (SCO) links: saves RAM.
 CONFIG_BTDM_CTRL_BR_EDR_MAX_SYNC_CONN=0
 # Let the radio controller sleep between packets.
 CONFIG_BTDM_CTRL_MODEM_SLEEP=y
