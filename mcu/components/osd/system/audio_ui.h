@@ -80,6 +80,11 @@ typedef struct AudioUIBackend {
     void (*Next)(void);
     void (*Stop)(void);
 
+    // Diagnostics
+    int (*GetLibraryErrno)(void);
+    uint32_t (*GetFreeHeap)(void);          // bytes free now
+    uint32_t (*GetMinFreeHeap)(void);       // lowest since boot
+
     // Volume
     uint8_t (*GetVolume)(void);
     void (*SetVolume)(uint8_t Volume);

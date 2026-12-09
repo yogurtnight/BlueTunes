@@ -88,6 +88,7 @@ static portMUX_TYPE CmdLock = portMUX_INITIALIZER_UNLOCKED;
 static uint32_t PendingCmd;
 
 static MusicOutputReadyFn_t OutputReady;
+static int LastErrno;
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -170,10 +171,25 @@ static esp_err_t ReadCatalog(size_t *pCount)
     if (Result != ESP_OK) return Result;
 
     DIR *pDir = opendir(CatalogDir);
+    if (pDir == NULL && strcmp(CatalogDir, MUSIC_ROOT) == 0)
+    {
+        // No MUSIC folder yet: create it (handy for copying songs over USB)
+        // and treat it as an empty library. Don't rely on the exact errno
+        // FATFS reports for a missing folder.
+        LastErrno = errno;
+        struct stat St;
+        if (stat(MUSIC_ROOT, &St) != 0)
+        {
+            (void)mkdir(MUSIC_ROOT, 0777);
+            Result = ESP_OK;
+            goto Done;
+        }
+        pDir = opendir(CatalogDir);
+    }
     if (pDir == NULL)
     {
-        // A missing MUSIC folder is just an empty library.
-        Result = (errno == ENOENT && strcmp(CatalogDir, MUSIC_ROOT) == 0) ? ESP_OK : ESP_FAIL;
+        LastErrno = errno;
+        Result = ESP_FAIL;
         goto Done;
     }
 
@@ -252,6 +268,11 @@ const char *MusicPlayer_NameAt(size_t Index)
 bool MusicPlayer_IsDirectory(size_t Index)
 {
     return Index < CatalogCount && Catalog[Index].Directory;
+}
+
+int MusicPlayer_LastErrno(void)
+{
+    return LastErrno;
 }
 
 bool MusicPlayer_AtRoot(void)

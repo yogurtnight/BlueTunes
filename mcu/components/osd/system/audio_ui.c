@@ -35,6 +35,7 @@ typedef enum {
     kRow_Next,
     kRow_Volume,
     kRow_Forget,
+    kRow_Memory,
     kNumRows,
 } Row_t;
 
@@ -47,6 +48,7 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_Next]       = "NEXT TRACK",
     [kRow_Volume]     = "VOLUME",
     [kRow_Forget]     = "FORGET",
+    [kRow_Memory]     = "FREE RAM",
 };
 
 typedef struct {
@@ -297,6 +299,15 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
         case kRow_Forget:
             snprintf(pValue, ValueSize, "%s", Ctx.ConfirmForget ? "PRESS A AGAIN" : "");
             break;
+        case kRow_Memory:
+            // "now / lowest since boot", in KB. A refreshes it.
+            if (Ctx.B.GetFreeHeap != NULL && Ctx.B.GetMinFreeHeap != NULL)
+            {
+                snprintf(pValue, ValueSize, "%luK / %luK",
+                         (unsigned long)(Ctx.B.GetFreeHeap() / 1024),
+                         (unsigned long)(Ctx.B.GetMinFreeHeap() / 1024));
+            }
+            break;
         default:
             break;
     }
@@ -537,9 +548,14 @@ static void DrawLibrary(const AudioUIMusicStatus_t *pMusic)
 
     if (Ctx.LibError != ESP_OK)
     {
-        ShowMessage(Ctx.LibError == ESP_ERR_NOT_FOUND ? "NO SD CARD INSTALLED" :
-                    Ctx.LibError == ESP_ERR_TIMEOUT ? "SD CARD NOT RESPONDING" :
-                    "COULD NOT READ SD CARD");
+        char Text[96];
+        const int Errno = Ctx.B.GetLibraryErrno != NULL ? Ctx.B.GetLibraryErrno() : 0;
+        snprintf(Text, sizeof(Text), "%s\n\n%s\nERRNO %d",
+                 Ctx.LibError == ESP_ERR_NOT_FOUND ? "NO SD CARD INSTALLED" :
+                 Ctx.LibError == ESP_ERR_TIMEOUT ? "SD CARD NOT RESPONDING" :
+                 "COULD NOT READ SD CARD",
+                 esp_err_to_name(Ctx.LibError), Errno);
+        ShowMessage(Text);      // e.g. "COULD NOT READ SD CARD / ESP_ERR_NO_MEM / ERRNO 0" 
         SetHint("A: RETRY   B: BACK");
         return;
     }

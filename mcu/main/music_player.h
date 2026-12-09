@@ -43,6 +43,7 @@ bool MusicPlayer_IsDirectory(size_t Index);
 esp_err_t MusicPlayer_Enter(size_t Index, size_t *pCount);
 esp_err_t MusicPlayer_Parent(size_t *pCount, size_t *pSelected);
 bool MusicPlayer_AtRoot(void);
+int MusicPlayer_LastErrno(void);    // errno from the last failed folder read, for diagnostics
 void MusicPlayer_CloseCatalog(void);
 
 // Starts playing catalog entry Index (must be a file) and the rest of its folder.
