@@ -90,21 +90,24 @@ module mem_system_top #(parameter ISSIMU=0)
     wire RAM_ready;
     wire [15:0] RAM_dout;
    
-    wire BIST_req_read;
-    wire BIST_req_write;
-    wire [22:0] BIST_addr;
-    wire [15:0] BIST_din;
-    wire [10:0] BIST_burst_length;
-    assign RAMIn_request[RAMPORT_BIST] = BIST_finished
-        ? xVirtualRequest : (BIST_req_read | BIST_req_write);
-    assign RAMIn_RnW[RAMPORT_BIST] = BIST_finished
-        ? xVirtualRead : BIST_req_read;
-    assign RAMIn_addr[RAMPORT_BIST] = BIST_finished
-        ? xVirtualAddress : BIST_addr;
-    assign RAMIn_din[RAMPORT_BIST] = BIST_finished
-        ? xVirtualWriteData : BIST_din;
-    assign RAMIn_burst_length[RAMPORT_BIST] = BIST_finished
-        ? xVirtualLength : BIST_burst_length;
+    // The power-on PSRAM self-test was removed to make room for the ESP32
+    // audio link (the FPGA is nearly full). Nothing read its pass/fail
+    // result; what the rest of the design relies on is that BIST_finished
+    // rises once the PSRAM is initialized and then stays high. This flag
+    // does exactly that, and the port goes straight to the virtual cart.
+    reg bist_done_r = 1'b0;
+    always @(posedge xClk) begin
+        if (reset)          bist_done_r <= 1'b0;
+        else if (RAM_ready) bist_done_r <= 1'b1;
+    end
+    assign BIST_finished = bist_done_r;
+    assign BIST_failed   = 1'b0;
+
+    assign RAMIn_request[RAMPORT_BIST]      = BIST_finished & xVirtualRequest;
+    assign RAMIn_RnW[RAMPORT_BIST]          = xVirtualRead;
+    assign RAMIn_addr[RAMPORT_BIST]         = xVirtualAddress;
+    assign RAMIn_din[RAMPORT_BIST]          = xVirtualWriteData;
+    assign RAMIn_burst_length[RAMPORT_BIST] = xVirtualLength;
 
     assign xVirtualWriteNext = BIST_finished &&
         RAMOut_writeNext[RAMPORT_BIST];
@@ -154,29 +157,7 @@ module mem_system_top #(parameter ISSIMU=0)
        .psram_dq           (PS_DQ)
     );
     
-    PSRAMBIST_Burst #(
-        .BIST_BURSTLENGTH(512), 
-        .SHORTTEST(1)
-        )
-    iPSRAMBIST_Burst
-    (
-       .clk                  (xClk),  
-       .rst                  (reset),
-                                    
-       .test_finished        (BIST_finished),   
-       .test_failed          (BIST_failed),
-                                    
-       .ram_req_read         (BIST_req_read),
-       .ram_req_write        (BIST_req_write),
-       .ram_addr             (BIST_addr),
-       .ram_din              (BIST_din),
-       .burst_length         (BIST_burst_length),
-       .ram_ready            (RAM_ready),
-       .ram_writeNext        (RAMOut_writeNext[RAMPORT_BIST]),
-       .ram_done             (RAMOut_done[RAMPORT_BIST]),
-       .ram_dout             (RAM_dout),
-       .ram_dout_valid       (RAMOut_dout_valid[RAMPORT_BIST])
-    );  
+    // (PSRAMBIST_Burst instance removed, see BIST_finished above.)  
 
     wire [15:0] qData;
     wire [31:0] qAddress;

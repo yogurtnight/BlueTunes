@@ -15,9 +15,9 @@
 // WS changes one bit slot before the MSB of each channel. Data changes on the
 // falling edge of BCLK and is sampled on the rising edge.
 //
-// Music from the ESP32 is held for three codec frames per sample. Game audio
-// sent to the ESP32 is three samples per link frame weighted 1/4, 1/2, 1/4.
-// Both are as small as possible: the FPGA is nearly full.
+// Music from the ESP32 is held for three codec frames per sample; game audio
+// to the ESP32 is one sample per link frame. Both are as small as possible:
+// the FPGA is nearly full.
 //
 // All samples are signed 16-bit.
 //
@@ -75,44 +75,24 @@ module esp_audio_link (
     end
 
     // ------------------------------------------------------------------
-    // Game audio to the ESP32: three samples per link frame (taken at sub 0
-    // of slots 0, 11 and 21, roughly 64 gClk apart), weighted 1/4, 1/2, 1/4.
-    // That filters what would otherwise fold back as noise, and needs only
-    // two adders and a shift.
+    // Game audio to the ESP32: one sample per link frame, taken at the
+    // start of the frame. The core's own audio filter (a low-pass at the
+    // codec rate) already removes what could fold back, so no averaging.
     // ------------------------------------------------------------------
-    wire take_game = (sub == 3'd0) && (slot == 5'd0 || slot == 5'd11 || slot == 5'd21);
-
-    reg signed [18:0] acc_l, acc_r;     // a + 2b + c, |sum| <= 131072
     reg        [31:0] tx_word;          // {left, right} sent during the next frame
     reg        [31:0] tx_sr;
     reg        [31:0] echo_word;        // last word received (test mode echo)
 
-    wire signed [18:0] gl = {{3{game_l[15]}}, game_l};
-    wire signed [18:0] gr = {{3{game_r[15]}}, game_r};
-
     always @(posedge clk or negedge reset_n) begin
-        if (!reset_n) begin
-            acc_l   <= 19'sd0;
-            acc_r   <= 19'sd0;
+        if (!reset_n)
             tx_word <= 32'd0;
-        end else if (take_game) begin
-            if (slot == 5'd0) begin
-                // First sample of a new frame: close the previous sum.
-                if (test && !enable)
-                    tx_word <= {16'h8421, 16'h0F35};
-                else if (test)
-                    tx_word <= echo_word;
-                else
-                    tx_word <= {acc_l[17:2], acc_r[17:2]};
-                acc_l   <= gl;
-                acc_r   <= gr;
-            end else if (slot == 5'd11) begin
-                acc_l   <= acc_l + {gl[17:0], 1'b0};
-                acc_r   <= acc_r + {gr[17:0], 1'b0};
-            end else begin
-                acc_l   <= acc_l + gl;
-                acc_r   <= acc_r + gr;
-            end
+        else if (sub == 3'd0 && slot == 5'd0) begin
+            if (test && !enable)
+                tx_word <= {16'h8421, 16'h0F35};
+            else if (test)
+                tx_word <= echo_word;
+            else
+                tx_word <= {game_l, game_r};
         end
     end
 
