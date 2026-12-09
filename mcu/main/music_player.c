@@ -406,7 +406,11 @@ static bool WriteOut(const int16_t *pSamples, size_t Frames)
 static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 {
     FILE *pFile = fopen(pPath, "rb");
-    if (pFile == NULL) return kEnd_Error;
+    if (pFile == NULL)
+    {
+        printf("MUSIC cannot open file, errno=%d\n", errno);
+        return kEnd_Error;
+    }
     SkipId3v2(pFile);
     mp3dec_init(&pB->Decoder);
 
@@ -466,6 +470,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 
         if ((uint32_t)Info.hz != Rate)
         {
+            printf("MUSIC format %d Hz, %d ch, %d kbps\n", Info.hz, Info.channels, Info.bitrate_kbps);
             Rate = (uint32_t)Info.hz;
             Resampler_Init(&Resampler, Rate, kAudioOut_SampleRate);
         }
@@ -512,14 +517,20 @@ static void PlayerMain(void *pArg)
     sdmmc_card_t *pCard = NULL;
     bool Mounted = false;
 
+    printf("MUSIC start: free=%u largest=%u need=%u+%u\n",
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
+           (unsigned)sizeof(Buffers_t), 12u * 1024u);
     if (pB == NULL || AudioOut_EnsureBuffer() != ESP_OK)
     {
+        printf("MUSIC out of memory (decoder %s)\n", pB == NULL ? "failed" : "ok, audio buffer failed");
         ESP_LOGE(TAG, "no memory for decoder (%u bytes)", (unsigned)sizeof(Buffers_t));
         UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
         goto Exit;
     }
     if (SDCard_Mount(&pCard) != ESP_OK)
     {
+        printf("MUSIC SD mount failed\n");
         UpdateStatus(kMusic_Stopped, "NO SD CARD");
         goto Exit;
     }
@@ -556,8 +567,11 @@ Start:
         ++Status.Generation;
         xSemaphoreGive(Lock);
 
+        printf("MUSIC playing %s\n", Path);
         AudioOut_SetActive(true);
         const TrackEnd_t End = PlayFile(pB, Path);
+        printf("MUSIC track ended: %d (0=done 1=next 2=prev 3=stop 4=load 5=error) underruns=%lu\n",
+               End, (unsigned long)AudioOut_GetUnderruns());
 
         if (End == kEnd_Stop)
         {

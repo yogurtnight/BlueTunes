@@ -5,6 +5,7 @@
 #include "freertos/ringbuf.h"
 #include "nvs.h"
 
+#include <stdio.h>
 #include <string.h>
 
 static const char *TAG = "AudioOut";
@@ -105,6 +106,13 @@ static void ApplyVolume(int16_t *pSamples, size_t Count)
 
 void AudioOut_Read(int16_t *pSamples, size_t Bytes)
 {
+    static bool Announced;
+    if (!Announced)
+    {
+        // First request from the Bluetooth stack: proves the stream is running.
+        Announced = true;
+        printf("AUDIO first pull from Bluetooth: %u bytes\n", (unsigned)Bytes);
+    }
     uint8_t *pOut = (uint8_t *)pSamples;
     size_t Filled = 0;
 

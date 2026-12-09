@@ -426,6 +426,7 @@ static void A2dpCallback(esp_a2d_cb_event_t Event, esp_a2d_cb_param_t *pParam)
             // Compare against STARTED only: the name of the "suspended" state
             // changed between ESP-IDF 5.x releases.
             const bool Started = pParam->audio_stat.state == ESP_A2D_AUDIO_STATE_STARTED;
+            printf("BT audio state=%d (%s)\n", pParam->audio_stat.state, Started ? "streaming" : "not streaming");
             portENTER_CRITICAL(&StateLock);
             Status.Streaming = Started;
             Touch();
@@ -434,6 +435,7 @@ static void A2dpCallback(esp_a2d_cb_event_t Event, esp_a2d_cb_param_t *pParam)
         }
 
         case ESP_A2D_MEDIA_CTRL_ACK_EVT:
+            printf("BT media ctrl cmd=%d status=%d\n", pParam->media_ctrl_stat.cmd, pParam->media_ctrl_stat.status);
             if (pParam->media_ctrl_stat.cmd == ESP_A2D_MEDIA_CTRL_CHECK_SRC_RDY &&
                 pParam->media_ctrl_stat.status == ESP_A2D_MEDIA_CTRL_ACK_SUCCESS)
             {
@@ -820,6 +822,7 @@ static void HandleMessage(const Msg_t *pMsg)
         }
 
         case kMsg_EvtSourceReady:
+            printf("BT source ready (stream=%d)\n", Stream);
             if (Stream == kStream_Starting && GetLink() == kBtLink_Connected)
             {
                 esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_START);
@@ -854,13 +857,17 @@ static void Periodic(void)
                 {
                     Stream = kStream_Starting;
                     StreamStateSince = Now;
+                    printf("BT starting stream\n");
                     esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_CHECK_SRC_RDY);
                 }
                 break;
             case kStream_Starting:
                 if (Streaming) Stream = kStream_Started;
                 else if (Now - StreamStateSince > pdMS_TO_TICKS(kStreamStartTimeout_ms))
+                {
+                    printf("BT stream start timed out, retrying\n");
                     Stream = kStream_Stopped;    // retry on the next tick
+                }
                 break;
             case kStream_Started:
                 if (!Streaming) Stream = kStream_Stopped;
