@@ -74,10 +74,16 @@ static void MakeDisplayName(const char *pName, bool Directory, char Output[64])
         char *pDot = strrchr(Raw, '.');
         if (pDot != NULL) *pDot = '\0';
     }
-    char Clean[64];
-    OSD_MenuText(Raw, Clean, Directory ? sizeof(Clean) - 2 : sizeof(Clean));
-    if (Directory) snprintf(Output, 64, "[%s]", Clean);
-    else snprintf(Output, 64, "%s", Clean);
+    if (Directory)
+    {
+        char Clean[62];                     // room for the brackets in 64
+        OSD_MenuText(Raw, Clean, sizeof(Clean));
+        snprintf(Output, 64, "[%s]", Clean);
+    }
+    else
+    {
+        OSD_MenuText(Raw, Output, 64);
+    }
 }
 
 static void SetCatalogResult(esp_err_t Result, size_t Count, size_t Selected)
