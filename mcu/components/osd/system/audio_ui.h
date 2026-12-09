@@ -86,6 +86,11 @@ typedef struct AudioUIBackend {
     uint32_t (*GetMinFreeHeap)(void);       // lowest since boot
     uint32_t (*GetLargestFreeBlock)(void);  // biggest single allocation possible
 
+    // GAME SOUND: game audio to the headphones (speaker muted) or the speaker
+    bool (*GetGameToHeadphones)(void);
+    void (*SetGameToHeadphones)(bool On);
+    bool (*IsSpeakerLinkAvailable)(void);   // FPGA with the audio link (18.39+)
+
     // AGGRESSIVE: take the headphones whenever Bluetooth is on
     bool (*GetAggressive)(void);
     void (*SetAggressive)(bool On);

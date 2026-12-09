@@ -137,14 +137,90 @@ Put a few MP3s in a folder called `MUSIC` at the top of the SD card (subfolders 
 
 ## Known limits / things to tune
 
-- **RAM is tight.** The screen buffer and LVGL memory were moved from static RAM to the heap so the Bluetooth reservation fits. Turning on Bluetooth in the build reserves some RAM for the radio even while it's off (the BLE part is given back at boot). The player needs ~50 KB while playing. If something runs out, the knobs are: `kBufferBytes` in `audio_out.c` (24 KB), `kInBufBytes` in `music_player.c`, and `CONFIG_BTDM_CTRL_BR_EDR_MAX_ACL_CONN` (already 1).
+- **RAM is tight.** The screen buffer and LVGL memory were moved from static RAM to the heap so the Bluetooth reservation fits. Turning on Bluetooth in the build reserves some RAM for the radio even while it's off (the BLE part is given back at boot). The player needs ~50 KB while playing. If something runs out, the knobs are: `kBufferBytes` in `audio_out.c` (24 KB), `kInBufBytes` in `music_player.c`, (`CONFIG_BTDM_CTRL_BR_EDR_MAX_ACL_CONN` must stay 2: with 1, every outgoing connect fails).
 - **Bluetooth lag** is ~150–250 ms. That's fine for music, but noticeable for game audio in Part 2.
 - Only one pair of headphones is remembered.
 - The menu font is ASCII-only; other characters show as `?`.
 
-## Part 2 (needs the Gowin FPGA tools)
+# Part 2: speaker music and game sound in the headphones
 
-The FPGA sends game audio straight to the speaker DAC (`rtl/BSP/aud_system_top.v`). The ESP32 never sees it. There are four FPGA↔ESP32 pins labelled I2S in `board.h` / `evt1_x2.cst` (GPIO 25, 26, 27 are unused inputs on the FPGA side; GPIO 33 carries a "menu closed" flag nothing on the ESP32 reads). The plan:
+> **Status: written and checked on a PC, never built or run.** The FPGA part has never been through Gowin's compiler; its logic was checked cycle by cycle in a model, including the ESP32 sampling up to 3 clocks late. The ESP32 part passes a type check, and its mixer and the 43.7 kHz conversion pass PC tests.
 
-1. FPGA: add an I2S link at ~43.7 kHz (the core's 131 kHz rate divided by 3) with game audio → ESP32, and ESP32 → FPGA for MP3 playback through the speaker, mixed in `aud_system_top`.
-2. ESP32: mix game audio into `audio_out`, resample to 44.1 kHz (the resampler is already tested at this rate), and mute the speaker while headphones are connected using the existing software-mute bit.
+## What it adds
+
+- **Music through the speaker and wired headphones** when no Bluetooth headphones are in use (Bluetooth off, or nothing paired). With Bluetooth on and headphones saved, songs still wait for the headphones, as in Part 1.
+- **Game sound in the Bluetooth headphones.** AUDIO → **GAME SOUND**: `HEADPHONES` (default) sends it to the headphones and mutes the speaker while they're connected; `SPEAKER` keeps it on the speaker. Expect ~150–250 ms of lag, which is Bluetooth itself.
+- **Volume:** the wheel is the master volume for everything, speaker or headphones. **MUSIC VOL** (was VOLUME) sets how loud music is next to the game.
+- With the stock 18.38 FPGA everything from Part 1 still works, and GAME SOUND says it needs the FPGA update.
+
+## How it works
+
+The FPGA becomes the clock master of the four spare "I2S" pins to the ESP32, running at 43,690.67 Hz, which is exactly a third of the speaker chip's rate:
+
+- **FPGA → ESP32:** game sound, before the volume and mute. The ESP32 converts it to 44.1 kHz and mixes it with music for Bluetooth.
+- **ESP32 → FPGA:** music. The FPGA steps it up to the speaker rate and mixes it with the game, clipping instead of wrapping around if the sum is too loud.
+
+Two unused bits of the control word the ESP32 already sends turn the link on (bit 15) and into test mode (bit 8). The stock ESP32 firmware leaves both at 0, so the new FPGA behaves like 18.38 with it. The FPGA reports version **18.39**.
+
+| File | What |
+|---|---|
+| `fpga/esp32t/src/rtl/BSP/esp_audio_link.v` | New: the link (I2S master, averaging, interpolation, test mode) |
+| `fpga/esp32t/src/rtl/BSP/aud_system_top.v` | Mixes music in, with clipping |
+| `fpga/esp32t/src/top.v` | The pins become the link; `I2S_BCLK` no longer carries the unused "menu closed" flag |
+| `fpga/esp32t/src/board/evt1_x2/evt1_x2.cst` | Pin settings; the music input is pulled down |
+| `fpga/esp32t/src/rtl/BSP/system_monitor.sv` | Version 18.39 |
+| `fpga/esp32t/build.tcl`, `evt1_x2.gprj` | Add the new file |
+| `fpga/esp32t/sim/esp_audio_link_tb.sv` | Testbench (Icarus Verilog), optional |
+| `mcu/main/fpga_audio.c/.h` | New: the ESP32 side of the link and `audio linktest` |
+| `mcu/main/audio_out.c/.h` | Music to the speaker or to Bluetooth; game + music mixer for Bluetooth |
+| `mcu/main/audio_backend.c/.h` | Picks speaker or Bluetooth, mutes the speaker, `audio` console command |
+| `mcu/main/music_player.c` | Converts to whichever rate the output uses |
+| `mcu/main/fpga_tx.c`, `fpga_rx.c` | Control-word bits; FPGA version hook |
+| `mcu/components/osd/system/audio_ui.c/.h` | GAME SOUND row, MUSIC VOL |
+
+## P1. Build the FPGA
+
+1. Install **Gowin EDA Standard** (the Education edition can't build for this chip) and point it at your license file.
+2. In `fpga\esp32t\build_evt1_x2.bat`, change the first line to where your `gw_sh.exe` is (e.g. `C:\Gowin\Gowin_V1.9.xx_x64\IDE\bin\gw_sh.exe`).
+3. In a command prompt in `fpga\esp32t`, run `build_evt1_x2.bat`. The bitstream (`evt1_x2_v07.fs`) lands in `build\`.
+4. This is the module's first compile, so errors are possible. Send me the error lines. Also send any **timing** warnings for `gClk`.
+
+## P2. Load it temporarily
+
+Load the `.fs` into the FPGA's **SRAM**, not its flash. Use the same openFPGALoader setup ChroMagician uses (`--cable gwu2x`), **without** `-f`/`--write-flash`:
+
+```
+openFPGALoader --cable gwu2x build\evt1_x2_v07.fs
+```
+
+This lasts until the Chromatic is switched off. Turning it off and on goes back to the installed 18.38, so a bad build can't brick anything. Installing it permanently comes after it passes the tests.
+
+## P3. Flash the ESP32
+
+`sdkconfig.defaults` didn't change, so the usual is enough:
+
+```
+cd C:\cm\ChroMagic-audio-part1\mcu
+idf.py build
+idf.py -p COM4 flash monitor
+```
+
+## P4. Test, in this order
+
+Load the FPGA (P2) after the ESP32 has booted, then **open the menu once**. That's when the FPGA reports its version. The console should print `AUDIO FPGA 18.39: speaker link available`.
+
+1. [ ] `audio status`: the link is available.
+2. [ ] `audio linktest`: it ends with `PASSED`, and the format it found is saved. If it fails, send me the whole output. It tries all four ESP32 data formats in both directions.
+3. [ ] Bluetooth off, play a song: it comes out of the speaker. Try wired headphones too. The wheel changes the volume.
+4. [ ] Play a game with music on the speaker. Both are heard. MUSIC VOL changes the music only.
+5. [ ] Bluetooth on, AirPods connected, GAME SOUND = HEADPHONES. Game sound is in the AirPods and the speaker is silent.
+6. [ ] Music and game together in the AirPods. The wheel changes the AirPods volume.
+7. [ ] GAME SOUND = SPEAKER: the game is on the speaker and music is in the AirPods.
+8. [ ] AirPods into the case while gaming: the speaker comes back within about a second, and music pauses.
+9. [ ] Power off and on (back to FPGA 18.38): Part 1 still works, and GAME SOUND says it needs the update.
+10. [ ] Battery: an hour of gaming with game sound in the AirPods, compared with Part 1. Game sound keeps Bluetooth streaming the whole time.
+
+| Command | Does |
+|---|---|
+| `audio status` | Link available, where music is going, whether each direction of the link is running, speaker muted, GAME SOUND setting |
+| `audio linktest` | Checks the link both ways and saves the data format that works |

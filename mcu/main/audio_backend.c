@@ -3,13 +3,37 @@
 #include "audio_out.h"
 #include "audio_ui.h"
 #include "bt_audio.h"
+#include "fpga_audio.h"
+#include "fpga_tx.h"
 #include "music_player.h"
 
+#include "esp_console.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_timer.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/timers.h"
+#include "nvs.h"
 
 #include <assert.h>
 #include <stdio.h>
+#include <string.h>
+
+enum {
+    kRoute_ms = 250,
+    kTxIdleStop_ms = 3000,      // speaker link stays up briefly after music stops
+    kWaitForHeadphones_ms = 50000,
+};
+
+static const char *const kNvsNamespace = "cm_audio";
+static const char *const kNvsKeyGameToHeadphones = "game_bt";
+
+static volatile bool GameToHeadphones = true;   // AUDIO > GAME SOUND
+static volatile bool SpeakerMuted;              // game sound is on the headphones
+static volatile bool WaitForHeadphones;         // a song was picked to connect them
+static int64_t WaitSince;
+static int64_t MusicStoppedSince;
+static TimerHandle_t RouteTimer;
 
 static const char *TAG = "AudioBackend";
 
@@ -74,35 +98,134 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
     }
 }
 
-// Picking a song when the headphones aren't connected: turn Bluetooth on if
-// needed and connect the saved headphones; the player starts as soon as
-// they're ready. This is an explicit request, so like CONNECT it may take the
-// headphones from another device.
+// Picking a song when the headphones aren't connected:
+//  - Bluetooth on (or no speaker link) and headphones saved: connect them and
+//    start as soon as they're ready. An explicit request, so like CONNECT it
+//    may take them from another device.
+//  - otherwise: play through the speaker / headphone jack.
 static esp_err_t PlayIndex(size_t Index)
 {
+    WaitForHeadphones = false;
     if (!BtAudio_IsReady())
     {
         BtAudioStatus_t S;
         BtAudio_GetStatus(&S);
-        if (!S.HasSaved)
+        const bool BtOn = S.Power == kBtPower_On || S.Power == kBtPower_Starting;
+        const bool Speaker = FpgaAudio_IsAvailable();
+        if (S.HasSaved && (BtOn || !Speaker))
+        {
+            if (!BtOn) BtAudio_SetEnabled(true);
+            if (S.Link != kBtLink_Connecting) BtAudio_ConnectSaved();   // queued after the enable
+            WaitForHeadphones = true;
+            WaitSince = esp_timer_get_time();
+        }
+        else if (!Speaker)
         {
             MusicPlayer_SetMessage("PAIR HEADPHONES FIRST");
             return ESP_ERR_INVALID_STATE;
         }
-        if (S.Power == kBtPower_Off || S.Power == kBtPower_Stopping) BtAudio_SetEnabled(true);
-        if (S.Link != kBtLink_Connecting) BtAudio_ConnectSaved();   // queued after the enable
     }
     return MusicPlayer_PlayIndex(Index);
+}
+
+// Whether the player has somewhere to send music right now.
+static bool OutputReady(void)
+{
+    if (BtAudio_IsReady()) return true;
+    if (WaitForHeadphones) return false;        // the player waits for them
+    return FpgaAudio_IsAvailable();
+}
+
+// Whether the Bluetooth stream should run.
+static bool BtDemand(void)
+{
+    return AudioOut_IsActive() || (FpgaAudio_RxRunning() && AudioOut_GameActive());
+}
+
+uint16_t AudioBackend_SysCtlBits(void)
+{
+    return (uint16_t)(FpgaAudio_SysCtlBits() | (SpeakerMuted ? 1u : 0u));
+}
+
+// Decides where sound goes; runs every kRoute_ms (timer task).
+static void Route(TimerHandle_t Timer)
+{
+    (void)Timer;
+    const bool Headphones = BtAudio_IsReady();
+    const bool Link = FpgaAudio_IsAvailable();
+    const int64_t Now = esp_timer_get_time();
+
+    if (WaitForHeadphones && (Headphones || Now - WaitSince > (int64_t)kWaitForHeadphones_ms * 1000))
+        WaitForHeadphones = false;
+
+    MusicStatus_t M;
+    MusicPlayer_GetStatus(&M);
+
+    // Music: headphones if connected, else the speaker link.
+    const AudioSink_t Want = Headphones ? kAudioSink_Bluetooth : Link ? kAudioSink_Fpga : kAudioSink_None;
+    const AudioSink_t Was = AudioOut_GetSink();
+    if (Want != Was)
+    {
+        // Headphones went away mid-song: pause, like a phone does, instead
+        // of suddenly playing out loud.
+        if (Was == kAudioSink_Bluetooth && M.State == kMusic_Playing) MusicPlayer_Pause();
+        AudioOut_SetSink(Want);
+    }
+
+    // The speaker link runs while music is playing or paused (it is started
+    // on demand by the first write), and stops a little after it stops.
+    if (M.State != kMusic_Stopped) MusicStoppedSince = 0;
+    else if (MusicStoppedSince == 0) MusicStoppedSince = Now;
+    const bool TxStale = Want != kAudioSink_Fpga ||
+                         (MusicStoppedSince != 0 && Now - MusicStoppedSince > (int64_t)kTxIdleStop_ms * 1000);
+    if (FpgaAudio_TxRunning() && TxStale) FpgaAudio_StopTx();
+
+    // Game sound: to the headphones (speaker muted) when chosen.
+    const bool Game = Headphones && Link && GameToHeadphones;
+    if (Game && !FpgaAudio_RxRunning())
+    {
+        if (AudioOut_StartGame() == ESP_OK) (void)FpgaAudio_StartRx(AudioOut_WriteGame);
+    }
+    else if (!Game && FpgaAudio_RxRunning())
+    {
+        FpgaAudio_StopRx();
+        AudioOut_StopGame();
+    }
+    const bool Mute = Game && FpgaAudio_RxRunning();
+    if (Mute != SpeakerMuted)
+    {
+        SpeakerMuted = Mute;
+        FPGA_Tx_SendSysCtl();
+    }
+}
+
+static bool GetGameToHeadphones(void) { return GameToHeadphones; }
+
+static void SetGameToHeadphones(bool On)
+{
+    GameToHeadphones = On;
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
+    {
+        (void)nvs_set_u8(Handle, kNvsKeyGameToHeadphones, On ? 1 : 0);
+        (void)nvs_commit(Handle);
+        nvs_close(Handle);
+    }
+}
+
+void AudioBackend_OnFpgaVersion(uint8_t Major, uint8_t Minor)
+{
+    FpgaAudio_SetFpgaVersion(Major, Minor);
 }
 
 static uint32_t FreeHeap(void)    { return (uint32_t)heap_caps_get_free_size(MALLOC_CAP_8BIT); }
 static uint32_t MinFreeHeap(void) { return (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT); }
 static uint32_t LargestBlock(void) { return (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT); }
 
+// Menu level: music relative to the game (the wheel is the master volume).
 static void SetVolume(uint8_t Volume)
 {
     AudioOut_SetVolume(Volume);
-    BtAudio_SetHeadphoneVolume(Volume);
 }
 
 // Called by the Bluetooth stack for every block of audio it sends.
@@ -114,18 +237,17 @@ static void PullPcm(int16_t *pSamples, size_t Bytes)
 
 void AudioBackend_OnVolumeWheel(uint8_t Percent)
 {
-    // The wheel is read continuously and jitters by a step now and then, so
-    // only react to real movement. The first reading just sets the baseline:
-    // the volume chosen in the menu stays until the wheel is turned.
+    // The wheel is the master volume: the codec follows it by itself (speaker
+    // and headphone jack); here it sets the Bluetooth headphones' volume.
+    // It is read continuously and jitters by a step now and then, so only
+    // real movement counts after the first reading.
     static int Baseline = -1;
     if (Percent > 100) Percent = 100;
-    if (Baseline < 0) { Baseline = Percent; return; }
-    if (Percent > Baseline - 3 && Percent < Baseline + 3) return;
+    if (Baseline >= 0 && Percent > Baseline - 3 && Percent < Baseline + 3) return;
     Baseline = Percent;
     const uint8_t Level = (uint8_t)((Percent * kAudioOut_MaxVolume + 50) / 100);
-    if (Level == AudioOut_GetVolume()) return;
     if (AudioOut_IsVerbose()) printf("AUDIO volume wheel %u%% -> level %u\n", (unsigned)Percent, (unsigned)Level);
-    AudioOut_SetVolumeUnsaved(Level);
+    AudioOut_SetMasterLevel(Level);
     BtAudio_SetHeadphoneVolume(Level);
 }
 static uint8_t GetVolume(void)        { return AudioOut_GetVolume(); }
@@ -134,10 +256,19 @@ esp_err_t AudioBackend_Init(void)
 {
     esp_err_t Err;
     if ((Err = AudioOut_Init()) != ESP_OK) goto Fail;
-    // Part 1: Bluetooth is the only output, so playback needs headphones.
-    if ((Err = MusicPlayer_Init(BtAudio_IsReady)) != ESP_OK) goto Fail;
-    if ((Err = BtAudio_Init(PullPcm, AudioOut_IsActive, OnRemoteCommand)) != ESP_OK) goto Fail;
-    BtAudio_SetHeadphoneVolume(AudioOut_GetVolume());
+    if ((Err = MusicPlayer_Init(OutputReady)) != ESP_OK) goto Fail;
+    if ((Err = BtAudio_Init(PullPcm, BtDemand, OnRemoteCommand)) != ESP_OK) goto Fail;
+    {
+        nvs_handle_t Handle;
+        if (nvs_open(kNvsNamespace, NVS_READONLY, &Handle) == ESP_OK)
+        {
+            uint8_t v;
+            if (nvs_get_u8(Handle, kNvsKeyGameToHeadphones, &v) == ESP_OK) GameToHeadphones = v != 0;
+            nvs_close(Handle);
+        }
+    }
+    RouteTimer = xTimerCreate("audio_route", pdMS_TO_TICKS(kRoute_ms), pdTRUE, NULL, Route);
+    if (RouteTimer == NULL || xTimerStart(RouteTimer, 0) != pdPASS) { Err = ESP_ERR_NO_MEM; goto Fail; }
 
     static const AudioUIBackend_t Backend = {
         .GetBtStatus = GetBtStatus,
@@ -167,6 +298,10 @@ esp_err_t AudioBackend_Init(void)
         .GetMinFreeHeap = MinFreeHeap,
         .GetLargestFreeBlock = LargestBlock,
 
+        .GetGameToHeadphones = GetGameToHeadphones,
+        .SetGameToHeadphones = SetGameToHeadphones,
+        .IsSpeakerLinkAvailable = FpgaAudio_IsAvailable,
+
         .GetAggressive = BtAudio_GetAggressive,
         .SetAggressive = BtAudio_SetAggressive,
 
@@ -182,9 +317,48 @@ Fail:
     return Err;
 }
 
+// Console: "audio status" / "audio linktest"
+static int AudioCommand(int argc, char **argv)
+{
+    const char *pVerb = argc > 1 ? argv[1] : "status";
+    if (strcmp(pVerb, "linktest") == 0)
+    {
+        MusicPlayer_Stop();
+        if (RouteTimer != NULL) xTimerStop(RouteTimer, portMAX_DELAY);
+        FpgaAudio_StopRx();
+        AudioOut_StopGame();
+        const int Result = FpgaAudio_RunLinkTest();
+        if (RouteTimer != NULL) xTimerStart(RouteTimer, portMAX_DELAY);
+        return Result;
+    }
+    if (strcmp(pVerb, "status") != 0)
+    {
+        printf("usage: audio status|linktest\n");
+        return 1;
+    }
+    static const char *const Sinks[] = { "none", "bluetooth", "speaker" };
+    printf("{\"link\":%s,\"output\":\"%s\",\"speaker_tx\":%s,\"game_rx\":%s,\"speaker_muted\":%s,"
+           "\"game_sound\":\"%s\",\"music_vol\":%u}\n",
+           FpgaAudio_IsAvailable() ? "true" : "false", Sinks[AudioOut_GetSink()],
+           FpgaAudio_TxRunning() ? "true" : "false", FpgaAudio_RxRunning() ? "true" : "false",
+           SpeakerMuted ? "true" : "false", GameToHeadphones ? "headphones" : "speaker",
+           (unsigned)AudioOut_GetVolume());
+    return 0;
+}
+
 esp_err_t AudioBackend_RegisterConsoleCommands(void)
 {
     esp_err_t Err = BtAudio_RegisterConsoleCommand();
     if (Err == ESP_OK) Err = MusicPlayer_RegisterConsoleCommand();
+    if (Err == ESP_OK)
+    {
+        const esp_console_cmd_t Command = {
+            .command = "audio",
+            .help = "Audio routing: status, or linktest (checks the FPGA audio link)",
+            .hint = NULL,
+            .func = AudioCommand,
+        };
+        Err = esp_console_cmd_register(&Command);
+    }
     return Err;
 }

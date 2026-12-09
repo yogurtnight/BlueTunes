@@ -1,4 +1,5 @@
 #include "fpga_tx.h"
+#include "audio_backend.h"
 
 #include "battery.h"
 #include "brightness.h"
@@ -129,7 +130,8 @@ void FPGA_TxTask(void *arg)
             const uint16_t EnableScreenTransitionFix  = (uint16_t)(ScreenTransitCtl_GetState() == kScreenTransitCtlState_On);
             const uint16_t LowBattIconControl = (uint16_t)(LowBattIconCtl_GetState());
 
-            const uint16_t Payload = ( (frame_blending << 1) | (color_correct << 2) | ismuted | (playernum << 4) | (EnableScreenTransitionFix << 12) | (IgnoreDiagonalInputs << 11) | (LowBattIconControl << 13));
+            const uint16_t Payload = ( (frame_blending << 1) | (color_correct << 2) | ismuted | (playernum << 4) | (EnableScreenTransitionFix << 12) | (IgnoreDiagonalInputs << 11) | (LowBattIconControl << 13))
+                                     | AudioBackend_SysCtlBits();   // speaker mute for Bluetooth, audio link bits
             const size_t Size = SetupTxBuffer(TxBuffer, kTxCmd_SysCtrl, sizeof(Payload), (void*)&Payload);
             (void) uart_write_bytes(UART_NUM_1, TxBuffer, Size);
         }

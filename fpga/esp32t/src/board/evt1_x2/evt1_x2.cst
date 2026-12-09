@@ -275,3 +275,10 @@ GRP_LOC usb_uvc_fifo_read_timing R[18:28]C[15:27];
 
 GROUP psram_reset_release = { "memrst_fclk_sync_*_s0" };
 GRP_LOC psram_reset_release R[25:28]C[69:89];
+
+// Audio link with the ESP32 (esp_audio_link.v). The music input is pulled
+// down so it reads silence while the ESP32 doesn't drive it.
+IO_PORT "I2S_BCLK" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "I2S_WS" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "I2S_DIN" IO_TYPE=LVCMOS33 DRIVE=8;
+IO_PORT "I2S_DOUT" IO_TYPE=LVCMOS33 PULL_MODE=DOWN;

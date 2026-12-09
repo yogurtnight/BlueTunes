@@ -44,10 +44,11 @@ module top #(parameter ISSIMU=0)
 
     output reg          ESP32_IO0,
 
-    output              I2S_BCLK,       // D16 IO33
-    input               I2S_WS,         // D15 IO25 CC
-    input               I2S_DIN,        // D14 IO26
-    input               I2S_DOUT,       // D13 IO27
+    // Audio link with the ESP32 (esp_audio_link): FPGA is the I2S master.
+    output              I2S_BCLK,       // D16 IO33  bit clock
+    output              I2S_WS,         // D15 IO25  word select
+    output              I2S_DIN,        // D14 IO26  game audio to the ESP32
+    input               I2S_DOUT,       // D13 IO27  music from the ESP32
     input               ESP32_MCU_D12,  // D12 IO9
     output              ESP32_MCU_D11,  // D11 IO10 CC
     input               QSPI_CS,        // CS D10 IO5 CC
@@ -413,12 +414,34 @@ module top #(parameter ISSIMU=0)
     wire [7:0]  volume;
     wire        hHeadphones;
 
+    // Music from the ESP32 is mixed in only while the ESP32 sets
+    // system_control[15] (it does so once its side of the link is running).
+    // system_control[8] puts the link in test mode (esp_audio_link.v); both
+    // bits were unused before and the stock ESP32 firmware leaves them 0.
+    wire [15:0] esp_music_l, esp_music_r;
+    esp_audio_link u_esp_audio_link (
+        .clk(gClk),
+        .reset_n(lock_o),
+        .enable(system_control[15]),
+        .test(system_control[8]),
+        .game_l(left),
+        .game_r(right),
+        .music_l(esp_music_l),
+        .music_r(esp_music_r),
+        .bclk(I2S_BCLK),
+        .ws(I2S_WS),
+        .sd_to_esp(I2S_DIN),
+        .sd_from_esp(I2S_DOUT)
+    );
+
     aud_system_top u_aud_system_top(
         .gClk(gClk),
         .hClk(hClk),
         .reset_n(lock_o),
         .left(left),
         .right(right),
+        .music_l(esp_music_l),
+        .music_r(esp_music_r),
         .AUD_BCLK(AUD_BCLK),
         .AUD_DIN(AUD_DIN),
         .AUD_DOUT(),
@@ -1478,6 +1501,7 @@ module top #(parameter ISSIMU=0)
         .RX_DATA_VAL(uart_rx_val)//output
     );
 
-    assign I2S_BCLK = menuDisabled;
+    // I2S_BCLK used to carry menuDisabled, which the ESP32 firmware never
+    // read; the pin is the audio link's bit clock now (esp_audio_link).
 
 endmodule

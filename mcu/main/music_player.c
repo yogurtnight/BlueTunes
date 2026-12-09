@@ -514,6 +514,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 
     Resampler_t Resampler = {0};
     uint32_t Rate = 0;
+    uint32_t OutRate = 0;       // the output's rate (44.1 kHz Bluetooth, 43.69 kHz FPGA)
     uint64_t DecodedFrames = 0;
     uint32_t ShownSeconds = 0;
     size_t Avail = 0, Pos = 0;
@@ -572,11 +573,13 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         Pos += (size_t)Info.frame_bytes;
         if (Samples <= 0 || Info.hz <= 0) continue;     // skipped non-audio data
 
-        if ((uint32_t)Info.hz != Rate)
+        if ((uint32_t)Info.hz != Rate || AudioOut_GetRate() != OutRate)
         {
-            printf("MUSIC format %d Hz, %d ch, %d kbps\n", Info.hz, Info.channels, Info.bitrate_kbps);
+            if ((uint32_t)Info.hz != Rate)
+                printf("MUSIC format %d Hz, %d ch, %d kbps\n", Info.hz, Info.channels, Info.bitrate_kbps);
             Rate = (uint32_t)Info.hz;
-            Resampler_Init(&Resampler, Rate, kAudioOut_SampleRate);
+            OutRate = AudioOut_GetRate();
+            Resampler_Init(&Resampler, Rate, OutRate);
         }
         if (Info.channels == 1)
         {

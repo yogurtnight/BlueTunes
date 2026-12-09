@@ -1,0 +1,467 @@
+#include "fpga_audio.h"
+
+#include "board.h"
+#include "fpga_tx.h"
+#include "pwrmgr.h"
+#include "resampler.h"
+
+#include "driver/gpio.h"
+#include "driver/i2s_std.h"
+#include "esp_heap_caps.h"
+#include "esp_log.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "nvs.h"
+
+#include <stdio.h>
+#include <string.h>
+
+static const char *TAG = "FpgaAudio";
+
+// TX (music out) and RX (game audio in) use separate I2S controllers so each
+// can have its own settings; both follow the FPGA's BCLK and WS.
+#define TX_PORT I2S_NUM_0
+#define RX_PORT I2S_NUM_1
+
+enum {
+    kMinMajor = 18,
+    kMinMinor = 39,
+
+    // Format bits (saved by the link test): which ESP32 I2S options make the
+    // data line up with the FPGA, and whether left/right come out swapped.
+    kFmt_BitShift = 1 << 0,     // Philips (1-bit delay) vs MSB-aligned
+    kFmt_MsbRight = 1 << 1,     // ESP32 16-bit stereo word order option
+    kFmt_Swap     = 1 << 2,     // swap left/right in software
+    kFmt_Default  = kFmt_BitShift | kFmt_MsbRight,   // ESP-IDF's Philips default
+
+    kTxDescs = 4,
+    kTxFramesPerDesc = 240,     // 4 x 5.5 ms
+    kRxDescs = 3,
+    kRxFramesPerDesc = 128,     // 3 x 2.9 ms
+    kRxChunkFrames = 128,
+    kRxOutFrames = 136,         // >= 128 * 44100 / 43691 + 2
+    kRxTaskStack = 2560,
+    kRxTaskPriority = 6,
+    kRxTaskCore = 1,
+};
+
+static const char *const kNvsNamespace = "cm_audio";
+static const char *const kNvsKeyFormat = "link_fmt";    // low nibble RX, high nibble TX
+
+static volatile bool Available;
+static uint8_t RxFormat = kFmt_Default;
+static uint8_t TxFormat = kFmt_Default;
+static bool FormatLoaded;
+
+static i2s_chan_handle_t TxChan;
+static i2s_chan_handle_t RxChan;
+static volatile bool TxOn;
+static volatile bool TestMode;
+static bool SleepInhibited;
+
+static TaskHandle_t RxTask;
+static volatile bool RxStop;
+static FpgaGameSink_t GameSink;
+
+// ---------------------------------------------------------------------------
+static void LoadFormat(void)
+{
+    if (FormatLoaded) return;
+    FormatLoaded = true;
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READONLY, &Handle) != ESP_OK) return;
+    uint8_t Saved;
+    if (nvs_get_u8(Handle, kNvsKeyFormat, &Saved) == ESP_OK)
+    {
+        RxFormat = Saved & 0x0F;
+        TxFormat = Saved >> 4;
+    }
+    nvs_close(Handle);
+}
+
+static void SaveFormat(void)
+{
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
+    (void)nvs_set_u8(Handle, kNvsKeyFormat, (uint8_t)((TxFormat << 4) | (RxFormat & 0x0F)));
+    (void)nvs_commit(Handle);
+    nvs_close(Handle);
+}
+
+static void SysCtlChanged(void)
+{
+    FPGA_Tx_SendSysCtl();
+}
+
+uint16_t FpgaAudio_SysCtlBits(void)
+{
+    return (uint16_t)((TxOn ? (1u << 15) : 0u) | (TestMode ? (1u << 8) : 0u));
+}
+
+void FpgaAudio_SetFpgaVersion(uint8_t Major, uint8_t Minor)
+{
+    const bool Now = Major > kMinMajor || (Major == kMinMajor && Minor >= kMinMinor);
+    if (Now == Available) return;
+    printf("AUDIO FPGA %u.%u: speaker link %s\n", Major, Minor, Now ? "available" : "not available");
+    Available = Now;
+    // A freshly loaded FPGA starts with its control word cleared: send it again.
+    SysCtlChanged();
+}
+
+bool FpgaAudio_IsAvailable(void) { return Available; }
+bool FpgaAudio_TxRunning(void)   { return TxChan != NULL; }
+bool FpgaAudio_RxRunning(void)   { return RxChan != NULL; }
+
+static void SwapHalves(int16_t *p, size_t Frames)
+{
+    for (size_t k = 0; k < Frames; ++k)
+    {
+        const int16_t t = p[2 * k];
+        p[2 * k] = p[2 * k + 1];
+        p[2 * k + 1] = t;
+    }
+}
+
+static esp_err_t OpenChannel(i2s_port_t Port, bool Tx, uint8_t Format, int Descs, int FramesPerDesc,
+                             i2s_chan_handle_t *pChan)
+{
+    i2s_chan_config_t ChanCfg = I2S_CHANNEL_DEFAULT_CONFIG(Port, I2S_ROLE_SLAVE);
+    ChanCfg.dma_desc_num = Descs;
+    ChanCfg.dma_frame_num = FramesPerDesc;
+    ChanCfg.auto_clear = true;      // TX sends silence if we fall behind
+
+    esp_err_t Err = i2s_new_channel(&ChanCfg, Tx ? pChan : NULL, Tx ? NULL : pChan);
+    if (Err != ESP_OK) return Err;
+
+    i2s_std_config_t Std = {
+        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(FPGA_AUDIO_RATE),
+        .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO),
+        .gpio_cfg = {
+            .mclk = I2S_GPIO_UNUSED,
+            .bclk = PIN_NUM_I2S_BCLK,
+            .ws = PIN_NUM_I2S_WS,
+            .dout = Tx ? PIN_NUM_I2S_DOUT : I2S_GPIO_UNUSED,
+            .din = Tx ? I2S_GPIO_UNUSED : PIN_NUM_I2S_DIN,
+            .invert_flags = { .mclk_inv = false, .bclk_inv = false, .ws_inv = false },
+        },
+    };
+    // A slave's internal clock must be well above BCLK (1.4 MHz).
+    Std.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_512;
+    Std.slot_cfg.bit_shift = (Format & kFmt_BitShift) != 0;
+    Std.slot_cfg.msb_right = (Format & kFmt_MsbRight) != 0;
+
+    Err = i2s_channel_init_std_mode(*pChan, &Std);
+    if (Err == ESP_OK) Err = i2s_channel_enable(*pChan);
+    if (Err != ESP_OK)
+    {
+        (void)i2s_del_channel(*pChan);
+        *pChan = NULL;
+    }
+    return Err;
+}
+
+static void CloseChannel(i2s_chan_handle_t *pChan)
+{
+    if (*pChan == NULL) return;
+    (void)i2s_channel_disable(*pChan);
+    (void)i2s_del_channel(*pChan);
+    *pChan = NULL;
+}
+
+// ---------------------------------------------------------------------------
+// TX: music to the FPGA
+// ---------------------------------------------------------------------------
+esp_err_t FpgaAudio_StartTx(void)
+{
+    if (!Available) return ESP_ERR_NOT_SUPPORTED;
+    if (TxChan != NULL) return ESP_OK;
+    LoadFormat();
+    const esp_err_t Err = OpenChannel(TX_PORT, true, TxFormat, kTxDescs, kTxFramesPerDesc, &TxChan);
+    if (Err != ESP_OK)
+    {
+        printf("AUDIO speaker link start failed: %s\n", esp_err_to_name(Err));
+        return Err;
+    }
+    // Music plays with the menu closed; light sleep would stop the link.
+    if (!SleepInhibited)
+    {
+        PwrMgr_InhibitSleep();
+        SleepInhibited = true;
+    }
+    TxOn = true;
+    SysCtlChanged();
+    return ESP_OK;
+}
+
+static void ReopenRxIfRunning(void);
+
+void FpgaAudio_StopTx(void)
+{
+    if (TxChan == NULL) return;
+    TxOn = false;
+    SysCtlChanged();
+    CloseChannel(&TxChan);
+    if (SleepInhibited)
+    {
+        PwrMgr_AllowSleep();
+        SleepInhibited = false;
+    }
+    // Both channels listen to the same clock pins. In case removing one
+    // channel resets those pins, set the other one up again.
+    ReopenRxIfRunning();
+}
+
+size_t FpgaAudio_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms)
+{
+    if (TxChan == NULL || pSamples == NULL) return 0;
+    Bytes &= ~(size_t)3;
+    if (!(TxFormat & kFmt_Swap))
+    {
+        size_t Written = 0;
+        (void)i2s_channel_write(TxChan, pSamples, Bytes, &Written, Timeout_ms);
+        return Written & ~(size_t)3;
+    }
+    // Swap left/right through a small buffer.
+    int16_t Chunk[2 * 64];
+    size_t Done = 0;
+    while (Done < Bytes)
+    {
+        size_t n = Bytes - Done;
+        if (n > sizeof(Chunk)) n = sizeof(Chunk);
+        memcpy(Chunk, (const uint8_t *)pSamples + Done, n);
+        SwapHalves(Chunk, n / 4);
+        size_t Written = 0;
+        (void)i2s_channel_write(TxChan, Chunk, n, &Written, Timeout_ms);
+        Done += Written;
+        if (Written < n) break;
+    }
+    return Done & ~(size_t)3;
+}
+
+// ---------------------------------------------------------------------------
+// RX: game audio from the FPGA, for Bluetooth
+// ---------------------------------------------------------------------------
+static void RxMain(void *pArg)
+{
+    (void)pArg;
+    int16_t In[2 * kRxChunkFrames];
+    int16_t Out[2 * kRxOutFrames];
+    Resampler_t Resampler;
+    Resampler_Init(&Resampler, FPGA_AUDIO_RATE, 44100);
+    while (!RxStop)
+    {
+        size_t Got = 0;
+        if (i2s_channel_read(RxChan, In, sizeof(In), &Got, 100) != ESP_OK || Got < 4) continue;
+        const size_t Frames = Got / 4;
+        if (RxFormat & kFmt_Swap) SwapHalves(In, Frames);
+        const size_t Produced = Resampler_Process(&Resampler, In, Frames, Out, kRxOutFrames);
+        if (GameSink != NULL && Produced > 0) GameSink(Out, Produced);
+    }
+    RxTask = NULL;
+    vTaskDelete(NULL);
+}
+
+esp_err_t FpgaAudio_StartRx(FpgaGameSink_t Sink)
+{
+    if (!Available) return ESP_ERR_NOT_SUPPORTED;
+    if (RxChan != NULL) return ESP_OK;
+    LoadFormat();
+    esp_err_t Err = OpenChannel(RX_PORT, false, RxFormat, kRxDescs, kRxFramesPerDesc, &RxChan);
+    if (Err != ESP_OK)
+    {
+        printf("AUDIO game audio link start failed: %s\n", esp_err_to_name(Err));
+        return Err;
+    }
+    GameSink = Sink;
+    RxStop = false;
+    if (xTaskCreatePinnedToCore(RxMain, "game_rx", kRxTaskStack, NULL, kRxTaskPriority, &RxTask, kRxTaskCore) != pdPASS)
+    {
+        RxTask = NULL;
+        CloseChannel(&RxChan);
+        return ESP_ERR_NO_MEM;
+    }
+    return ESP_OK;
+}
+
+static void StopRxOnly(void)
+{
+    if (RxChan == NULL) return;
+    RxStop = true;
+    for (int k = 0; k < 30 && RxTask != NULL; ++k) vTaskDelay(pdMS_TO_TICKS(10));
+    CloseChannel(&RxChan);
+}
+
+static void ReopenRxIfRunning(void)
+{
+    if (RxChan == NULL) return;
+    const FpgaGameSink_t Sink = GameSink;
+    StopRxOnly();
+    (void)FpgaAudio_StartRx(Sink);
+}
+
+void FpgaAudio_StopRx(void)
+{
+    if (RxChan == NULL) return;
+    StopRxOnly();
+    // Same as in FpgaAudio_StopTx: set the music channel up again.
+    if (TxChan != NULL)
+    {
+        CloseChannel(&TxChan);
+        (void)OpenChannel(TX_PORT, true, TxFormat, kTxDescs, kTxFramesPerDesc, &TxChan);
+        if (TxChan == NULL)
+        {
+            TxOn = false;
+            SysCtlChanged();
+            if (SleepInhibited)
+            {
+                PwrMgr_AllowSleep();
+                SleepInhibited = false;
+            }
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Link test ("audio linktest")
+// ---------------------------------------------------------------------------
+static const char *FormatName(uint8_t Fmt)
+{
+    static char Name[48];
+    snprintf(Name, sizeof(Name), "%s%s%s", (Fmt & kFmt_BitShift) ? "philips" : "msb",
+             (Fmt & kFmt_MsbRight) ? "" : "+msb_left", (Fmt & kFmt_Swap) ? "+swap" : "");
+    return Name;
+}
+
+// Reads frames and reports which interpretation (as sent / swapped) gives
+// Want for every frame. Returns 0 none, 1 as sent, 2 swapped.
+// Sends one constant word continuously while reading the echo back, so the
+// sending side never runs dry (it would send silence) during the check.
+// Returns 1 if every frame read matched, 2 if all matched with left/right
+// swapped, 0 for wrong data, -1 for no data.
+static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR)
+{
+    int16_t Word[2 * 64];
+    int16_t Buf[2 * 64];
+    for (int k = 0; k < 64; ++k) { Word[2 * k] = WantL; Word[2 * k + 1] = WantR; }
+    size_t Written = 0;
+    for (int k = 0; k < kTxDescs * kTxFramesPerDesc / 64 + 1; ++k)
+        (void)i2s_channel_write(Tx, Word, sizeof(Word), &Written, 200);
+    int Direct = 0, Swapped = 0, Total = 0;
+    for (int Round = 0; Round < 32; ++Round)
+    {
+        (void)i2s_channel_write(Tx, Word, sizeof(Word), &Written, 200);
+        size_t Got = 0;
+        if (i2s_channel_read(Rx, Buf, sizeof(Buf), &Got, 200) != ESP_OK) continue;
+        // Skip what the receive buffers held from before the echo started.
+        if (Round < (kRxDescs * kRxFramesPerDesc) / 64 + 4) continue;
+        for (size_t k = 0; k < Got / 4; ++k, ++Total)
+        {
+            if (Buf[2 * k] == WantL && Buf[2 * k + 1] == WantR) ++Direct;
+            if (Buf[2 * k] == WantR && Buf[2 * k + 1] == WantL) ++Swapped;
+        }
+    }
+    if (Total == 0) return -1;
+    if (Direct == Total) return 1;
+    if (Swapped == Total) return 2;
+    return 0;
+}
+
+static int ReadMatches(i2s_chan_handle_t Chan, int16_t WantL, int16_t WantR)
+{
+    int16_t Buf[2 * 64];
+    int Direct = 0, Swapped = 0, Total = 0;
+    for (int Round = 0; Round < 20; ++Round)
+    {
+        size_t Got = 0;
+        if (i2s_channel_read(Chan, Buf, sizeof(Buf), &Got, 200) != ESP_OK) continue;
+        if (Round < 4) continue;    // let the DMA fill with fresh data
+        for (size_t k = 0; k < Got / 4; ++k, ++Total)
+        {
+            if (Buf[2 * k] == WantL && Buf[2 * k + 1] == WantR) ++Direct;
+            if (Buf[2 * k] == WantR && Buf[2 * k + 1] == WantL) ++Swapped;
+        }
+    }
+    if (Total == 0) return -1;      // no data at all: no clock from the FPGA?
+    if (Direct == Total) return 1;
+    if (Swapped == Total) return 2;
+    return 0;
+}
+
+int FpgaAudio_RunLinkTest(void)
+{
+    if (!Available)
+    {
+        printf("linktest: the FPGA doesn't have the audio link (needs FPGA 18.39 or newer)\n");
+        return 1;
+    }
+    FpgaAudio_StopTx();
+    FpgaAudio_StopRx();
+    LoadFormat();
+
+    // 1) FPGA -> ESP32: fixed pattern 8421 / 0F35.
+    TestMode = true;
+    TxOn = false;
+    SysCtlChanged();
+    vTaskDelay(pdMS_TO_TICKS(100));
+    int FoundRx = -1;
+    const uint8_t Bases[4] = { kFmt_BitShift | kFmt_MsbRight, kFmt_BitShift, kFmt_MsbRight, 0 };
+    for (int b = 0; b < 4 && FoundRx < 0; ++b)
+    {
+        i2s_chan_handle_t Chan = NULL;
+        if (OpenChannel(RX_PORT, false, Bases[b], kRxDescs, kRxFramesPerDesc, &Chan) != ESP_OK) continue;
+        const int r = ReadMatches(Chan, (int16_t)0x8421, (int16_t)0x0F35);
+        CloseChannel(&Chan);
+        printf("linktest: FPGA->ESP32 with %s: %s\n", FormatName(Bases[b]),
+               r < 0 ? "NO DATA (no clock from the FPGA?)" : r == 1 ? "OK" : r == 2 ? "OK, left/right swapped" : "wrong data");
+        if (r < 0) { TestMode = false; SysCtlChanged(); return 1; }
+        if (r > 0) FoundRx = Bases[b] | (r == 2 ? kFmt_Swap : 0);
+    }
+    if (FoundRx < 0)
+    {
+        printf("linktest: FAILED, no setting reads the FPGA's test pattern\n");
+        TestMode = false;
+        SysCtlChanged();
+        return 1;
+    }
+
+    // 2) ESP32 -> FPGA -> ESP32: the FPGA echoes what it receives.
+    int FoundTx = -1;
+    TxOn = true;            // enable + test = echo
+    SysCtlChanged();
+    vTaskDelay(pdMS_TO_TICKS(100));
+    for (int b = 0; b < 4 && FoundTx < 0; ++b)
+    {
+        // Both channels are set up fresh for every try, receive side last,
+        // so removing a channel can't leave the shared clock pins unset.
+        i2s_chan_handle_t Tx = NULL, Rx = NULL;
+        if (OpenChannel(TX_PORT, true, Bases[b], kTxDescs, kTxFramesPerDesc, &Tx) != ESP_OK) continue;
+        if (OpenChannel(RX_PORT, false, (uint8_t)FoundRx, kRxDescs, kRxFramesPerDesc, &Rx) != ESP_OK)
+        {
+            CloseChannel(&Tx);
+            continue;
+        }
+        int r = EchoMatches(Tx, Rx, (int16_t)0x1357, (int16_t)0xC0DE);
+        CloseChannel(&Rx);
+        CloseChannel(&Tx);
+        // The read side's own swap was already found in step 1.
+        if (r > 0 && (FoundRx & kFmt_Swap)) r = (r == 1) ? 2 : 1;
+        printf("linktest: ESP32->FPGA with %s: %s\n", FormatName(Bases[b]),
+               r == 1 ? "OK" : r == 2 ? "OK, left/right swapped" : r < 0 ? "no data" : "wrong data");
+        if (r > 0) FoundTx = Bases[b] | (r == 2 ? kFmt_Swap : 0);
+    }
+    TxOn = false;
+    TestMode = false;
+    SysCtlChanged();
+
+    if (FoundTx < 0)
+    {
+        printf("linktest: FAILED, no setting gets music to the FPGA intact\n");
+        return 1;
+    }
+    RxFormat = (uint8_t)FoundRx;
+    TxFormat = (uint8_t)FoundTx;
+    SaveFormat();
+    printf("linktest: PASSED (in: %s, ", FormatName(RxFormat));
+    printf("out: %s), saved\n", FormatName(TxFormat));
+    return 0;
+}

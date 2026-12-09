@@ -34,6 +34,7 @@ typedef enum {
     kRow_PlayPause,
     kRow_Next,
     kRow_Volume,
+    kRow_GameSound,
     kRow_Aggressive,
     kRow_Forget,
     kRow_Memory,
@@ -47,7 +48,8 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_Music]      = "MUSIC",
     [kRow_PlayPause]  = "PLAY/PAUSE",
     [kRow_Next]       = "NEXT TRACK",
-    [kRow_Volume]     = "VOLUME",
+    [kRow_Volume]     = "MUSIC VOL",
+    [kRow_GameSound]  = "GAME SOUND",
     [kRow_Aggressive] = "AGGRESSIVE",
     [kRow_Forget]     = "FORGET",
     [kRow_Memory]     = "FREE RAM",
@@ -298,6 +300,13 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
             else snprintf(pValue, ValueSize, "%u/%u", V, Ctx.B.MaxVolume);
             break;
         }
+        case kRow_GameSound:
+            if (Ctx.B.IsSpeakerLinkAvailable == NULL || !Ctx.B.IsSpeakerLinkAvailable())
+                snprintf(pValue, ValueSize, "%s", "SPEAKER");
+            else
+                snprintf(pValue, ValueSize, "%s",
+                         Ctx.B.GetGameToHeadphones != NULL && Ctx.B.GetGameToHeadphones() ? "HEADPHONES" : "SPEAKER");
+            break;
         case kRow_Aggressive:
             snprintf(pValue, ValueSize, "%s",
                      Ctx.B.GetAggressive != NULL && Ctx.B.GetAggressive() ? "ON" : "OFF");
@@ -344,6 +353,19 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             SetHint("A: DISCONNECT");
             return;
         }
+    }
+    if (Ctx.RootSelected == kRow_GameSound)
+    {
+        if (Ctx.B.IsSpeakerLinkAvailable == NULL || !Ctx.B.IsSpeakerLinkAvailable())
+            SetHint("NEEDS THE AUDIO FPGA UPDATE (18.39)");
+        else
+            SetHint("WHERE GAME SOUND GOES WHILE HEADPHONES ARE CONNECTED");
+        return;
+    }
+    if (Ctx.RootSelected == kRow_Volume && !Ctx.EditingVolume)
+    {
+        SetHint("MUSIC LEVEL NEXT TO THE GAME. WHEEL = MASTER VOLUME");
+        return;
     }
     if (Ctx.RootSelected == kRow_Aggressive && Ctx.B.GetAggressive != NULL)
     {
@@ -467,6 +489,12 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
 
         case kRow_Volume:
             Ctx.EditingVolume = true;
+            break;
+
+        case kRow_GameSound:
+            if (Ctx.B.IsSpeakerLinkAvailable != NULL && Ctx.B.IsSpeakerLinkAvailable() &&
+                Ctx.B.GetGameToHeadphones != NULL && Ctx.B.SetGameToHeadphones != NULL)
+                Ctx.B.SetGameToHeadphones(!Ctx.B.GetGameToHeadphones());
             break;
 
         case kRow_Aggressive:

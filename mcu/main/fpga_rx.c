@@ -466,6 +466,7 @@ static void ProcessMessage(const RxMsg_t *const pMsg)
             const uint8_t fpga_version_minor = (uint8_t)((rxdata >> 6) & 0x3F);
             const uint8_t fpga_version_major = (uint8_t)((rxdata >> 0) & 0x3F);
             Firmware_SetFPGAVersion(fpga_version_major, fpga_version_minor, fpga_debug);
+            AudioBackend_OnFpgaVersion(fpga_version_major, fpga_version_minor);
             break;
         }
         case kRxCmd_StatusExtended:

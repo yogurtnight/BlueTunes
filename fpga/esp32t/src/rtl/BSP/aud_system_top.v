@@ -6,6 +6,8 @@ module aud_system_top(
     input               reset_n,
     input   [15:0]      left,
     input   [15:0]      right,
+    input   [15:0]      music_l,        // from the ESP32 (esp_audio_link), 0 when unused
+    input   [15:0]      music_r,
     input               software_mute,
 
     output  [7:0]       volume,
@@ -35,8 +37,15 @@ module aud_system_top(
 
     wire mute = (software_mute | volume > 8'h76);
 
-    wire [15:0] left_m =  mute ? 16'd0 : -left;
-    wire [15:0] right_m = mute ? 16'd0 : -right;
+    // Game sound plus music from the ESP32, saturating at full scale instead
+    // of wrapping around (signed 16-bit).
+    wire [16:0] sum_l = {left[15], left} + {music_l[15], music_l};
+    wire [16:0] sum_r = {right[15], right} + {music_r[15], music_r};
+    wire [15:0] mix_l = (sum_l[16] != sum_l[15]) ? {sum_l[16], {15{~sum_l[16]}}} : sum_l[15:0];
+    wire [15:0] mix_r = (sum_r[16] != sum_r[15]) ? {sum_r[16], {15{~sum_r[16]}}} : sum_r[15:0];
+
+    wire [15:0] left_m =  mute ? 16'd0 : -mix_l;
+    wire [15:0] right_m = mute ? 16'd0 : -mix_r;
 
     reg [16:0] gMonoSpeaker;
     always @(posedge gClk)

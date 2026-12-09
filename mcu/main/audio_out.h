@@ -1,8 +1,11 @@
 #pragma once
 
-// The PCM buffer between audio producers (the MP3 player now; game audio in
-// part 2) and the Bluetooth output. Everything in here is 44.1 kHz, 16-bit,
-// interleaved stereo.
+// Routes music to the current output and mixes game audio for Bluetooth.
+//   Bluetooth headphones: music (44.1 kHz) + game audio from the FPGA, pulled
+//                         by the Bluetooth stack through AudioOut_Read().
+//   FPGA (speaker / wired headphones): music at the FPGA link rate; the FPGA
+//                         mixes it with the game sound.
+// 16-bit interleaved stereo throughout.
 
 #include "esp_err.h"
 
@@ -16,7 +19,18 @@ enum {
     kAudioOut_MaxVolume = 16,
 };
 
+typedef enum {
+    kAudioSink_None,
+    kAudioSink_Bluetooth,
+    kAudioSink_Fpga,
+} AudioSink_t;
+
 esp_err_t AudioOut_Init(void);
+
+// Set by the audio backend. Producers write at AudioOut_GetRate().
+void AudioOut_SetSink(AudioSink_t Sink);
+AudioSink_t AudioOut_GetSink(void);
+uint32_t AudioOut_GetRate(void);
 
 // Allocates the PCM buffer if it doesn't exist yet. Producers call this
 // before their first write.
@@ -39,13 +53,21 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes);
 void AudioOut_SetActive(bool Active);
 bool AudioOut_IsActive(void);
 
+// Music level (AUDIO > MUSIC VOL): music relative to the game, 0..16, saved.
 uint8_t AudioOut_GetVolume(void);
-void AudioOut_SetVolume(uint8_t Volume);       // 0..kAudioOut_MaxVolume, saved
-void AudioOut_SetVolumeUnsaved(uint8_t Volume); // same, without writing flash (volume wheel)
+void AudioOut_SetVolume(uint8_t Volume);
 
-// When the headphones apply the volume themselves, send audio at full level
-// instead of scaling it down here.
+// Master level from the volume wheel, applied to the Bluetooth mix only when
+// enabled (headphones that can't set their own volume).
+void AudioOut_SetMasterLevel(uint8_t Level);
 void AudioOut_SetSoftwareVolume(bool Enabled);
+
+// Game audio from the FPGA, for Bluetooth headphones (44.1 kHz).
+esp_err_t AudioOut_StartGame(void);
+void AudioOut_StopGame(void);
+void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames);
+// Game audio wasn't silent within the last few seconds.
+bool AudioOut_GameActive(void);
 
 uint32_t AudioOut_GetUnderruns(void);
 
