@@ -51,10 +51,12 @@ enum {
 };
 
 enum {
-    kFPGATxTask_StackDepth = 8*1024,   // [bytes]
-    kFPGARxTask_StackDepth = 8*1024,   // [bytes]
+    // Were 8 KB each. Both tasks only use small local buffers; logging is
+    // compiled out. Trimmed to leave RAM for the Bluetooth audio stack.
+    kFPGATxTask_StackDepth = 5*1024,   // [bytes]
+    kFPGARxTask_StackDepth = 5*1024,   // [bytes]
     kSleepTask_StackDepth  = 4*1024,   // [bytes]
-    kTimerTask_StackDepth  = 8*1024,   // [bytes]
+    kTimerTask_StackDepth  = 6*1024,   // [bytes] LVGL; was 8 KB, strip rendering needs less
 
     kFPGATxTask_Priority = configMAX_PRIORITIES - 10,
     kFPGARxTask_Priority = configMAX_PRIORITIES - 10,
@@ -82,22 +84,41 @@ static lv_disp_t *disp;
 #define PIXELSPERXFER 16*ROWS_PER_XFER_X10
 #define BYTESPERXFER PIXELSPERXFER*2
 
+// The OSD is rendered in horizontal strips instead of one full-screen buffer,
+// saving ~36 KB of RAM for the Bluetooth stack. Every strip is 16 full-width
+// rows = 5 x 1 KB SPI writes at 1 KB-aligned framebuffer addresses, exactly
+// the chunks the old full-frame code sent.
+#define OSD_STRIP_ROWS        16
+#define OSD_STRIP_PIXELS      (160 * OSD_STRIP_ROWS)
+#define OSD_STRIP_BYTES       (OSD_STRIP_PIXELS * 2)
+#define OSD_TX_PER_STRIP      (OSD_STRIP_BYTES / (BYTESPERXFER))
+_Static_assert(OSD_STRIP_BYTES % (BYTESPERXFER) == 0, "strip must be whole 1 KB transfers");
+_Static_assert(144 % OSD_STRIP_ROWS == 0, "strips must tile the screen");
+
+static volatile int PendingDisplayTx;
+
 static void notify_lvgl_flush_ready(spi_transaction_t *pTransaction)
 {
-    static int rownum = 0;
-
     if ((pTransaction->cmd & 0x400) == 0 ||
         pTransaction->addr >= 0x00020000u)
     {
         return;
     }
 
-    rownum = rownum + ROWS_PER_XFER_X10;
-    if(rownum >= 1440)
+    if (--PendingDisplayTx == 0)
     {
-        rownum = 0;
         lv_disp_flush_ready(&disp_drv);
     }
+}
+
+// Make LVGL always redraw whole 16-row strips aligned to the strip grid.
+static void osd_rounder_cb(lv_disp_drv_t *drv, lv_area_t *area)
+{
+    (void)drv;
+    area->x1 = 0;
+    area->x2 = 160 - 1;
+    area->y1 = (area->y1 / OSD_STRIP_ROWS) * OSD_STRIP_ROWS;
+    area->y2 = ((area->y2 / OSD_STRIP_ROWS) + 1) * OSD_STRIP_ROWS - 1;
 }
 
 static void example_lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_color_t *color_map)
@@ -107,8 +128,7 @@ static void example_lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_
         lv_disp_flush_ready(drv);
         return;
     }
-    // copy a buffer's content to a specific area of the display
-    send_lines(spi, 0, drv->draw_buf->buf1);
+    send_lines(spi, area->y1, (uint16_t *)color_map);
 }
 
 static void lvgl_tick(void *arg)
@@ -127,9 +147,8 @@ static void lvglTimerTask(void* param)
     }
 }
 
-// LVGL draw buffer (46 KB). Allocated from the heap at boot instead of being a
-// static array: the ESP32 only allows ~160 KB of static RAM, and enabling
-// Bluetooth reserves part of it for the radio controller.
+// LVGL draw buffer: one 16-row strip (5 KB). A strip goes to the FPGA in well
+// under a millisecond, so a second buffer isn't worth its RAM here.
 static lv_color_t *buffy;
 
 static void send_lines(spi_device_handle_t spi, int ypos, uint16_t *linedata)
@@ -142,36 +161,28 @@ static void send_lines(spi_device_handle_t spi, int ypos, uint16_t *linedata)
         return;
     }
 
-    int x;
-    //Transaction descriptors. Declared static so they're not allocated on the stack; we need this memory even when this
-    //function is finished because the SPI driver needs access to it even while we're already calculating the next line.
-    static spi_transaction_t trans[NUMTRANS];
+    // Descriptors must stay alive until CartBulk_DisplayTransferBegin reaps
+    // them at the start of the next strip.
+    static spi_transaction_t trans[OSD_TX_PER_STRIP];
+    const uint32_t BaseAddr = (uint32_t)ypos * 160u * 2u;
 
-    //In theory, it's better to initialize trans and data only once and hang on to the initialized
-    //variables. We allocate them on the stack, so we need to re-init them each call.
-    for (x=0; x<NUMTRANS; x++) {
+    PendingDisplayTx = OSD_TX_PER_STRIP;
+    for (int x = 0; x < OSD_TX_PER_STRIP; x++) {
         memset(&trans[x], 0, sizeof(spi_transaction_t));
-        trans[x].tx_buffer = &buffy[x*PIXELSPERXFER];//finally send the line datai
-        trans[x].length = BYTESPERXFER * 8;  //Data length, in bits
-        trans[x].flags = SPI_TRANS_MODE_QIO; //undo SPI_TRANS_USE_TXDATA flag
-        trans[x].cmd = 0x400 | 1023;//write
-        trans[x].addr = x*BYTESPERXFER;
+        trans[x].tx_buffer = (const uint8_t *)linedata + x * (BYTESPERXFER);
+        trans[x].length = (BYTESPERXFER) * 8;  //Data length, in bits
+        trans[x].flags = SPI_TRANS_MODE_QIO;
+        trans[x].cmd = 0x400 | 1023;            //write 1 KB
+        trans[x].addr = BaseAddr + x * (BYTESPERXFER);
     }
 
-    //Queue all transactions.
-    for (x=0; x<NUMTRANS; x++) {
-        ret=spi_device_queue_trans(spi, &trans[x], portMAX_DELAY);
-        assert(ret==ESP_OK);
+    for (int x = 0; x < OSD_TX_PER_STRIP; x++) {
+        ret = spi_device_queue_trans(spi, &trans[x], portMAX_DELAY);
+        assert(ret == ESP_OK);
         CartBulk_DisplayTransactionQueued();
     }
 
     CartBulk_DisplayTransferEnd();
-
-    return;
-    //When we are here, the SPI driver is busy (in the background) getting the transactions sent. That happens
-    //mostly using DMA, so the CPU doesn't have much to do here. We're not going to wait for the transaction to
-    //finish because we may as well spend the time calculating the next line. When that is done, we can call
-    //send_line_finish, which will wait for the transfers to be done and check their status.
 }
 
 static void register_update_callbacks(void)
@@ -259,9 +270,9 @@ static esp_console_dev_uart_config_t ReplHWConfig = ESP_CONSOLE_DEV_UART_CONFIG_
 
 void app_main(void)
 {
-    // Grab the display buffer first, while the heap is still unfragmented.
+    // Grab the display strip buffer first, while the heap is unfragmented.
     // MALLOC_CAP_DMA keeps it in internal RAM that the SPI DMA can read.
-    buffy = heap_caps_malloc(sizeof(lv_color_t) * 160 * 144, MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+    buffy = heap_caps_malloc(sizeof(lv_color_t) * OSD_STRIP_PIXELS, MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
     assert(buffy != NULL);
 
     persist_storage_init();
@@ -343,16 +354,17 @@ void app_main(void)
     lv_init();
     // alloc draw buffers used by LVGL
     // it's recommended to choose the size of the draw buffer(s) to be at least 1/10 screen sized
-    lv_color_t *buf1 = buffy;
-    assert(buf1);
-    lv_disp_draw_buf_init(&disp_buf, buf1, NULL, kOSD_NumPixels);
+    lv_disp_draw_buf_init(&disp_buf, buffy, NULL, OSD_STRIP_PIXELS);
 
     ESP_LOGI(TAG, "Register display driver to LVGL");
     lv_disp_drv_init(&disp_drv);
     disp_drv.hor_res = kOSD_Width_px;
     disp_drv.ver_res = kOSD_Height_px;
-    disp_drv.direct_mode = 1;
-    disp_drv.full_refresh = 1;
+    // Partial rendering in strips (was direct_mode + full_refresh with a
+    // full-screen buffer). gfx.c repaints the whole menu while it is open.
+    disp_drv.direct_mode = 0;
+    disp_drv.full_refresh = 0;
+    disp_drv.rounder_cb = osd_rounder_cb;
     disp_drv.flush_cb = example_lvgl_flush_cb;
     disp_drv.draw_buf = &disp_buf;
     disp = lv_disp_drv_register(&disp_drv);

@@ -84,6 +84,7 @@ typedef struct AudioUIBackend {
     int (*GetLibraryErrno)(void);
     uint32_t (*GetFreeHeap)(void);          // bytes free now
     uint32_t (*GetMinFreeHeap)(void);       // lowest since boot
+    uint32_t (*GetLargestFreeBlock)(void);  // biggest single allocation possible
 
     // Volume
     uint8_t (*GetVolume)(void);

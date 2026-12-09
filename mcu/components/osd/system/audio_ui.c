@@ -267,7 +267,7 @@ static const char *HeadphonesText(const AudioUIBtStatus_t *pBt)
         case kAudioUI_LinkConnected:  return "CONNECTED";
         case kAudioUI_LinkConnecting: return "CONNECTING";
         case kAudioUI_LinkScanning:   return "SEARCHING";
-        case kAudioUI_LinkIdle:       return pBt->HasSaved ? "NOT LINKED" : "NONE";
+        case kAudioUI_LinkIdle:       return pBt->HasSaved ? "WAITING" : "NONE";
     }
     return "";
 }
@@ -324,6 +324,26 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
     if (Ctx.ConfirmForget)
     {
         SetHint(pBt->HasSaved ? pBt->SavedName : "NO HEADPHONES SAVED");
+        return;
+    }
+    if (Ctx.RootSelected == kRow_Headphones && pBt->Power == kAudioUI_BtOn && pBt->HasSaved)
+    {
+        if (pBt->Link == kAudioUI_LinkIdle)
+        {
+            SetHint("A: CONNECT NOW (TAKES THEM FROM OTHER DEVICES)");
+            return;
+        }
+        if (pBt->Link == kAudioUI_LinkConnected)
+        {
+            SetHint("A: DISCONNECT");
+            return;
+        }
+    }
+    if (Ctx.RootSelected == kRow_Memory && Ctx.B.GetLargestFreeBlock != NULL)
+    {
+        snprintf(Text, sizeof(Text), "LARGEST FREE BLOCK %luK",
+                 (unsigned long)(Ctx.B.GetLargestFreeBlock() / 1024));
+        SetHint(Text);
         return;
     }
     if (pMusic->State != kAudioUI_MusicStopped)

@@ -38,7 +38,7 @@ enum {
     kReconnectInterval_ms = 8000,
     kDisconnectWait_ms = 1500,
 
-    kTaskStack = 4096,
+    kTaskStack = 3584,
     kTaskPriority = 6,
     kQueueDepth = 8,
     kTick_ms = 200,
@@ -477,9 +477,12 @@ static esp_err_t StackUp(void)
     esp_bt_pin_code_t Pin = {0};
     esp_bt_gap_set_pin(ESP_BT_PIN_TYPE_VARIABLE, 0, Pin);
 
-    // We always connect out to the headphones, so don't listen for incoming
-    // connections or advertise ourselves. That saves radio time.
-    esp_bt_gap_set_scan_mode(ESP_BT_NON_CONNECTABLE, ESP_BT_NON_DISCOVERABLE);
+    // Connectable but invisible: headphones that already know us (paired)
+    // can connect on their own, which AirPods do when taken out of the case
+    // if the Chromatic was the last device they used. Unpaired devices can't
+    // see us. We never page the headphones by ourselves, so we never take
+    // them from a phone that's using them; only an explicit CONNECT does.
+    esp_bt_gap_set_scan_mode(ESP_BT_CONNECTABLE, ESP_BT_NON_DISCOVERABLE);
     return ESP_OK;
 
 Fail4:
@@ -544,10 +547,11 @@ static void DoEnable(void)
     }
     SetPower(kBtPower_On);
     SetLink(kBtLink_Idle);
-    SetMessage("");
+    SetMessage(HasSaved() ? "WAITING FOR HEADPHONES" : "");
     Stream = kStream_Stopped;
     LastActivity = xTaskGetTickCount();
-    ReconnectsLeft = HasSaved() ? kReconnectAttempts : 0;
+    // No automatic outgoing reconnects (see the scan mode in StackUp).
+    ReconnectsLeft = 0;
     NextReconnect = xTaskGetTickCount();
 }
 
@@ -682,6 +686,16 @@ static void HandleMessage(const Msg_t *pMsg)
             break;
 
         case kMsg_EvtConnected:
+            // Only our saved headphones (or ones being paired right now) may
+            // connect. Anything else that finds us gets dropped.
+            if (PendingPairIndex < 0 &&
+                (!HasSaved() || memcmp(pMsg->Addr, SavedAddr, sizeof(esp_bd_addr_t)) != 0))
+            {
+                esp_bd_addr_t Stranger;
+                memcpy(Stranger, pMsg->Addr, sizeof(Stranger));
+                esp_a2d_source_disconnect(Stranger);
+                break;
+            }
             memcpy(PeerAddr, pMsg->Addr, sizeof(esp_bd_addr_t));
             SetLink(kBtLink_Connected);
             Stream = kStream_Stopped;

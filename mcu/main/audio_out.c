@@ -10,9 +10,9 @@
 static const char *TAG = "AudioOut";
 
 enum {
-    // ~140 ms at 44.1 kHz stereo. Enough to ride out an SD card hiccup without
-    // spending much of the ESP32's limited RAM.
-    kBufferBytes = 24 * 1024,
+    // ~70 ms at 44.1 kHz stereo. Small because RAM is very tight with
+    // Bluetooth on; raise it if music stutters and FREE RAM allows.
+    kBufferBytes = 12 * 1024,
     kDefaultVolume = 10,
 };
 

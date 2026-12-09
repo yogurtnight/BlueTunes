@@ -76,6 +76,7 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
 
 static uint32_t FreeHeap(void)    { return (uint32_t)heap_caps_get_free_size(MALLOC_CAP_8BIT); }
 static uint32_t MinFreeHeap(void) { return (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT); }
+static uint32_t LargestBlock(void) { return (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT); }
 
 static void SetVolume(uint8_t Volume) { AudioOut_SetVolume(Volume); }
 static uint8_t GetVolume(void)        { return AudioOut_GetVolume(); }
@@ -114,6 +115,7 @@ esp_err_t AudioBackend_Init(void)
         .GetLibraryErrno = MusicPlayer_LastErrno,
         .GetFreeHeap = FreeHeap,
         .GetMinFreeHeap = MinFreeHeap,
+        .GetLargestFreeBlock = LargestBlock,
 
         .GetVolume = GetVolume,
         .SetVolume = SetVolume,

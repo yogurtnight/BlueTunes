@@ -14,13 +14,29 @@ typedef struct
 
 static TimerCtx_t _Ctx;
 
+// The display now redraws only what changed (see the strip rendering in
+// main.c), but other code can show the menu over a stale FPGA framebuffer.
+// Repaint everything when the menu appears and every so often while it's up.
+// That is still far less work than the old code, which redrew every frame.
+enum { kFullRepaintPeriod_ms = 500 };
+
 static void anim_timer_cb(lv_timer_t *timer)
 {
     TimerCtx_t *timer_ctx = (TimerCtx_t *) timer->user_data;
     lv_obj_t *pScreen = timer_ctx->pScreen;
+    static bool WasVisible;
+    static uint32_t LastRepaint;
 
     OSD_HandleInputs();
     OSD_Draw(pScreen);
+
+    const bool Visible = OSD_IsVisible();
+    if (Visible && (!WasVisible || lv_tick_elaps(LastRepaint) >= kFullRepaintPeriod_ms))
+    {
+        lv_obj_invalidate(lv_scr_act());
+        LastRepaint = lv_tick_get();
+    }
+    WasVisible = Visible;
 }
 
 void Gfx_Start(lv_obj_t *const pScreen)

@@ -27,14 +27,14 @@ enum {
     kMaxEntries = 256,
     kPathSize = 300,
 
-    kInBufBytes = 8 * 1024,
-    kRefillBelow = 4 * 1024,
-    kSliceFrames = 256,                 // resampler input per call
-    kOutFrames = 1600,                  // >= 256 * 44100 / 8000 + 2
+    kInBufBytes = 4 * 1024,             // ~3 max-size MP3 frames
+    kRefillBelow = 2 * 1024,
+    kSliceFrames = 128,                 // resampler input per call
+    kOutFrames = 720,                   // >= 128 * 44100 / 8000 + 2
     kWriteTimeout_ms = 100,
 
     // mp3dec_decode_frame keeps ~16 KB of scratch on the stack.
-    kTaskStack = 24 * 1024,
+    kTaskStack = 21 * 1024,
     kTaskPriority = 5,
     kTaskCore = 1,
 
