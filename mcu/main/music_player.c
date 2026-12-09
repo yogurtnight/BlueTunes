@@ -28,15 +28,15 @@ enum {
     kMaxEntries = 256,
     kPathSize = 300,
 
-    kInBufBytes = 4 * 1024,             // ~3 max-size MP3 frames
-    kRefillBelow = 2 * 1024,
+    kInBufBytes = 3 * 1024,             // 2 max-size MP3 frames
+    kRefillBelow = 1536,
     kSliceFrames = 128,                 // resampler input per call
     kOutFrames = 720,                   // >= 128 * 44100 / 8000 + 2
     kWriteTimeout_ms = 100,
 
     // minimp3's 16 KB scratch space is a separate heap block now (patched at
     // build time), so the task itself needs only a modest stack.
-    kTaskStack = 7 * 1024,
+    kTaskStack = 5 * 1024 + 512,            // decoder scratch is on the heap, see minimp3_impl.c
     kTaskPriority = 5,
     kTaskCore = 1,
 
@@ -556,23 +556,40 @@ static void PlayerMain(void *pArg)
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
            (unsigned)minimp3_scratch_size(), (unsigned)sizeof(mp3dec_t));
-    Buffers_t *pB = AllocBuffers();
+    Buffers_t *pB = NULL;
     sdmmc_card_t *pCard = NULL;
     bool Mounted = false;
-    if (pB == NULL || AudioOut_EnsureBuffer() != ESP_OK)
-    {
-        printf("MUSIC out of memory (decoder %s)\n", pB == NULL ? "failed" : "ok, audio buffer failed");
-        ESP_LOGE(TAG, "no memory for decoder (%u bytes)", (unsigned)sizeof(Buffers_t));
-        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
-        goto Exit;
-    }
+
+    // Mount the card first: its driver makes many small allocations, some of
+    // which must be DMA-capable, and it needs them before the decoder's big
+    // blocks take the space.
     if (SDCard_Mount(&pCard) != ESP_OK)
     {
-        printf("MUSIC SD mount failed\n");
+        printf("MUSIC SD mount failed: free=%u largest=%u dma=%u\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
         UpdateStatus(kMusic_Stopped, "NO SD CARD");
         goto Exit;
     }
     Mounted = true;
+    printf("MUSIC SD mounted: free=%u largest=%u\n",
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+
+    pB = AllocBuffers();
+    if (pB == NULL || AudioOut_EnsureBuffer() != ESP_OK)
+    {
+        printf("MUSIC out of memory (decoder %s): free=%u largest=%u\n",
+               pB == NULL ? "failed" : "ok, audio buffer failed",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
+        goto Exit;
+    }
+    printf("MUSIC buffers ready: free=%u largest=%u\n",
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 
     size_t Track = 0;
     size_t Errors = 0;
@@ -674,7 +691,8 @@ Exit:
 
     if (Mounted) (void)SDCard_Unmount(pCard);
     FreeBuffers(pB);
-    printf("MUSIC stopped: free=%u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT));
+    printf("MUSIC stopped: free=%u stack left=%u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+           (unsigned)uxTaskGetStackHighWaterMark(NULL));
     vTaskDelete(NULL);
 }
 

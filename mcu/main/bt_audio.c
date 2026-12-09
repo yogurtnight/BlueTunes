@@ -411,6 +411,15 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
             }
             break;
 
+        case ESP_BT_GAP_ACL_CONN_CMPL_STAT_EVT:
+        {
+            unsigned Stat = (unsigned)pParam->acl_conn_cmpl_stat.stat;
+            if (Stat >= 0x100) Stat -= 0x100;
+            printf("BT link up %02X:%02X:%02X status=0x%02X\n", pParam->acl_conn_cmpl_stat.bda[3],
+                   pParam->acl_conn_cmpl_stat.bda[4], pParam->acl_conn_cmpl_stat.bda[5], Stat);
+            break;
+        }
+
         case ESP_BT_GAP_ACL_DISCONN_CMPL_STAT_EVT:
         {
             // ESP-IDF reports HCI reasons as 0x100 + the HCI code.
