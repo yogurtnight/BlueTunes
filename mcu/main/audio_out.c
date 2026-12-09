@@ -47,6 +47,10 @@ static volatile bool Active;
 static volatile uint8_t Volume = kDefaultVolume;
 static volatile uint32_t Underruns;
 static volatile bool SoftwareVolume = true;
+static volatile bool Verbose;
+
+void AudioOut_SetVerbose(bool On) { Verbose = On; }
+bool AudioOut_IsVerbose(void)     { return Verbose; }
 
 esp_err_t AudioOut_EnsureBuffer(void)
 {
@@ -76,7 +80,7 @@ esp_err_t AudioOut_EnsureBuffer(void)
         ESP_LOGE(TAG, "no memory for audio buffer");
         return ESP_ERR_NO_MEM;
     }
-    printf("AUDIO buffer: %lu ms in %s\n", (unsigned long)(Frames * 1000u / kAudioOut_SampleRate),
+    if (Verbose) printf("AUDIO buffer: %lu ms in %s\n", (unsigned long)(Frames * 1000u / kAudioOut_SampleRate),
            InIram ? "IRAM" : "RAM");
     portENTER_CRITICAL(&RingLock);
     RingMask = Frames - 1;
@@ -164,7 +168,7 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     {
         // First request from the Bluetooth stack: proves the stream is running.
         Announced = true;
-        printf("AUDIO first pull from Bluetooth: %u bytes\n", (unsigned)Bytes);
+        if (Verbose) printf("AUDIO first pull from Bluetooth: %u bytes\n", (unsigned)Bytes);
     }
     size_t Filled = 0;
     volatile uint32_t *const pRing = Ring;
@@ -209,7 +213,7 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     if (PulledBytes >= 3u * 44100u * 4u)
     {
         const int64_t Now = esp_timer_get_time();
-        printf("AUDIO level: peak=%d of 32767, volume=%u%s, filled=%lu%%, short=%lu, underruns=%lu, "
+        if (Verbose) printf("AUDIO level: peak=%d of 32767, volume=%u%s, filled=%lu%%, short=%lu, underruns=%lu, "
                "3000 ms of audio sent in %lu ms, free=%u largest=%u\n", Peak,
                (unsigned)Volume, SoftwareVolume ? "" : " (set on headphones)",
                (unsigned long)((uint64_t)GotBytes * 100u / PulledBytes), (unsigned long)ShortPulls,

@@ -58,4 +58,7 @@ void MusicPlayer_Stop(void);
 
 void MusicPlayer_GetStatus(MusicStatus_t *pStatus);
 
+// Shows a message in the music status line (e.g. why a song didn't start).
+void MusicPlayer_SetMessage(const char *pMessage);
+
 esp_err_t MusicPlayer_RegisterConsoleCommand(void);

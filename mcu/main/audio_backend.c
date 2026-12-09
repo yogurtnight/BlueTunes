@@ -74,6 +74,27 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
     }
 }
 
+// Picking a song when the headphones aren't connected: turn Bluetooth on if
+// needed and connect the saved headphones; the player starts as soon as
+// they're ready. This is an explicit request, so like CONNECT it may take the
+// headphones from another device.
+static esp_err_t PlayIndex(size_t Index)
+{
+    if (!BtAudio_IsReady())
+    {
+        BtAudioStatus_t S;
+        BtAudio_GetStatus(&S);
+        if (!S.HasSaved)
+        {
+            MusicPlayer_SetMessage("PAIR HEADPHONES FIRST");
+            return ESP_ERR_INVALID_STATE;
+        }
+        if (S.Power == kBtPower_Off || S.Power == kBtPower_Stopping) BtAudio_SetEnabled(true);
+        if (S.Link != kBtLink_Connecting) BtAudio_ConnectSaved();   // queued after the enable
+    }
+    return MusicPlayer_PlayIndex(Index);
+}
+
 static uint32_t FreeHeap(void)    { return (uint32_t)heap_caps_get_free_size(MALLOC_CAP_8BIT); }
 static uint32_t MinFreeHeap(void) { return (uint32_t)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT); }
 static uint32_t LargestBlock(void) { return (uint32_t)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT); }
@@ -103,7 +124,7 @@ void AudioBackend_OnVolumeWheel(uint8_t Percent)
     Baseline = Percent;
     const uint8_t Level = (uint8_t)((Percent * kAudioOut_MaxVolume + 50) / 100);
     if (Level == AudioOut_GetVolume()) return;
-    printf("AUDIO volume wheel %u%% -> level %u\n", (unsigned)Percent, (unsigned)Level);
+    if (AudioOut_IsVerbose()) printf("AUDIO volume wheel %u%% -> level %u\n", (unsigned)Percent, (unsigned)Level);
     AudioOut_SetVolumeUnsaved(Level);
     BtAudio_SetHeadphoneVolume(Level);
 }
@@ -136,7 +157,7 @@ esp_err_t AudioBackend_Init(void)
         .Parent = MusicPlayer_Parent,
         .AtRoot = MusicPlayer_AtRoot,
         .CloseLibrary = MusicPlayer_CloseCatalog,
-        .PlayIndex = MusicPlayer_PlayIndex,
+        .PlayIndex = PlayIndex,
         .TogglePause = MusicPlayer_TogglePause,
         .Next = MusicPlayer_Next,
         .Stop = MusicPlayer_Stop,
@@ -145,6 +166,9 @@ esp_err_t AudioBackend_Init(void)
         .GetFreeHeap = FreeHeap,
         .GetMinFreeHeap = MinFreeHeap,
         .GetLargestFreeBlock = LargestBlock,
+
+        .GetAggressive = BtAudio_GetAggressive,
+        .SetAggressive = BtAudio_SetAggressive,
 
         .GetVolume = GetVolume,
         .SetVolume = SetVolume,

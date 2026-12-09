@@ -82,6 +82,13 @@ bool BtAudio_GetFoundName(uint8_t Index, char Name[kBtAudio_NameLength]);
 // True once the headphones are connected and can take audio.
 bool BtAudio_IsReady(void);
 
+// AGGRESSIVE (default on, saved): while Bluetooth is on, connect the saved
+// headphones even if another device is using them, when Bluetooth turns on
+// and again if another device takes them. Off: only reconnect when the
+// Chromatic was the last device they used.
+void BtAudio_SetAggressive(bool On);
+bool BtAudio_GetAggressive(void);
+
 // Headphone volume, 0..16. Headphones that support remote volume (AVRCP
 // absolute volume; AirPods do) get their own volume set to this, so the audio
 // itself can be sent at full level. Safe to call any time; remembered and

@@ -46,6 +46,9 @@ enum {
     // Stop (and free the player's ~50 KB of RAM) after sitting paused with no
     // headphones connected for this long. Bluetooth itself turns off sooner.
     kStopWhenNoOutput_ms = 5 * 60 * 1000,
+    // A song picked while the headphones weren't connected waits this long
+    // for them (Bluetooth is turned on and asked to connect meanwhile).
+    kConnectWait_ms = 45 * 1000,
 };
 
 // Commands to the player task (bit flags)
@@ -86,6 +89,8 @@ static size_t PlaylistCount;
 static size_t StartTrack;
 static MusicStatus_t Status;
 static TaskHandle_t PlayerTask;
+static volatile bool WaitingToStart;    // picked before the headphones were connected
+static const char *StopMessage = "";   // why playback stopped by itself (player task only)
 
 static portMUX_TYPE CmdLock = portMUX_INITIALIZER_UNLOCKED;
 static uint32_t PendingCmd;
@@ -365,6 +370,37 @@ static uint32_t WaitWhilePaused(const char *pReason)
     return 0;
 }
 
+// A song was picked while the headphones weren't connected (the backend is
+// connecting them): start by itself as soon as they're ready.
+static uint32_t WaitForHeadphones(void)
+{
+    AudioOut_SetActive(false);
+    UpdateStatus(kMusic_Paused, "CONNECTING HEADPHONES");
+    const TickType_t Since = xTaskGetTickCount();
+    for (;;)
+    {
+        (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(250));
+        const uint32_t Cmd = FetchCommands();
+        if (Cmd & kCmd_Skip) return Cmd & kCmd_Skip;
+        if (Cmd & kCmd_Pause)
+        {
+            WaitingToStart = false;
+            return WaitWhilePaused("");
+        }
+        if (OutputReady == NULL || OutputReady()) break;
+        if (xTaskGetTickCount() - Since > pdMS_TO_TICKS(kConnectWait_ms))
+        {
+            WaitingToStart = false;
+            StopMessage = "HEADPHONES DIDN'T CONNECT";
+            return kCmd_Stop;
+        }
+    }
+    WaitingToStart = false;
+    AudioOut_SetActive(true);
+    UpdateStatus(kMusic_Playing, "");
+    return 0;
+}
+
 static TrackEnd_t CommandToEnd(uint32_t Cmd)
 {
     if (Cmd & kCmd_Stop) return kEnd_Stop;
@@ -410,7 +446,8 @@ static Buffers_t *AllocBuffers(void)
     }
     uint32_t Dram, Iram;
     Mp3Decoder_Usage(pB->pDec, &Dram, &Iram);
-    printf("MUSIC decoder: %lu bytes in RAM, %lu in IRAM\n", (unsigned long)Dram, (unsigned long)Iram);
+    if (AudioOut_IsVerbose())
+        printf("MUSIC decoder: %lu bytes in RAM, %lu in IRAM\n", (unsigned long)Dram, (unsigned long)Iram);
     return pB;
 }
 
@@ -451,6 +488,11 @@ typedef struct {
 static void ReportSpeed(Speed_t *pS, uint32_t Rate)
 {
     if (Rate == 0 || pS->Frames < 3u * Rate) return;
+    if (!AudioOut_IsVerbose())
+    {
+        memset(pS, 0, sizeof(*pS));
+        return;
+    }
     const int64_t AudioUs = (int64_t)(pS->Frames * 1000000u / Rate);
     printf("MUSIC speed: read=%d%% decode=%d%% waiting=%d%% (slowest read %d ms)\n",
            (int)(pS->ReadUs * 100 / AudioUs), (int)(pS->DecodeUs * 100 / AudioUs),
@@ -490,7 +532,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         if (OutputReady != NULL && !OutputReady())
         {
             AudioOut_Flush();
-            const uint32_t Skip = WaitWhilePaused("HEADPHONES DISCONNECTED");
+            const uint32_t Skip = WaitingToStart ? WaitForHeadphones() : WaitWhilePaused("HEADPHONES DISCONNECTED");
             if (Skip) { End = CommandToEnd(Skip); break; }
         }
 
@@ -579,14 +621,46 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 static void PlayerMain(void *pArg)
 {
     (void)pArg;
-    printf("MUSIC start: free=%u largest=%u iram free=%u\n",
-           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
-           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
-           (unsigned)heap_caps_get_free_size(MALLOC_CAP_EXEC));
     Buffers_t *pB = NULL;
     sdmmc_card_t *pCard = NULL;
     bool Mounted = false;
     bool Ready = false;     // card, decoder and audio buffer all in place
+
+    // Picked while the headphones weren't connected: wait for them before
+    // taking any memory (Bluetooth needs it to start up and connect).
+    if (WaitingToStart && OutputReady != NULL && !OutputReady())
+    {
+        printf("MUSIC waiting for headphones\n");
+        UpdateStatus(kMusic_Paused, "CONNECTING HEADPHONES");
+        const TickType_t Since = xTaskGetTickCount();
+        const char *pGiveUp = NULL;
+        while (!OutputReady())
+        {
+            (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(250));
+            bool Stop = false;
+            portENTER_CRITICAL(&CmdLock);
+            if (PendingCmd & kCmd_Stop) { PendingCmd = 0; Stop = true; }
+            portEXIT_CRITICAL(&CmdLock);
+            if (Stop) { pGiveUp = ""; break; }
+            if (xTaskGetTickCount() - Since > pdMS_TO_TICKS(kConnectWait_ms))
+            {
+                pGiveUp = "HEADPHONES DIDN'T CONNECT";
+                break;
+            }
+        }
+        WaitingToStart = false;
+        if (pGiveUp != NULL)
+        {
+            printf("MUSIC gave up waiting for headphones\n");
+            UpdateStatus(kMusic_Stopped, pGiveUp);
+            goto Exit;
+        }
+    }
+    WaitingToStart = false;
+
+    if (AudioOut_IsVerbose())
+        printf("MUSIC start: free=%u largest=%u\n", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 
     // Mount the card first: its driver makes many small allocations, some of
     // which must be DMA-capable, and it needs them before the decoder's big
@@ -601,7 +675,7 @@ static void PlayerMain(void *pArg)
         goto Exit;
     }
     Mounted = true;
-    printf("MUSIC SD mounted: free=%u largest=%u\n",
+    if (AudioOut_IsVerbose()) printf("MUSIC SD mounted: free=%u largest=%u\n",
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 
@@ -626,7 +700,7 @@ static void PlayerMain(void *pArg)
         goto Exit;
     }
     Ready = true;
-    printf("MUSIC buffers ready: free=%u largest=%u\n",
+    if (AudioOut_IsVerbose()) printf("MUSIC buffers ready: free=%u largest=%u\n",
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 
@@ -669,7 +743,8 @@ Start:
 
         if (End == kEnd_Stop)
         {
-            UpdateStatus(kMusic_Stopped, "");
+            UpdateStatus(kMusic_Stopped, StopMessage);
+            StopMessage = "";
             break;
         }
         if (End == kEnd_Next || End == kEnd_Prev || End == kEnd_Load) AudioOut_Flush();
@@ -757,11 +832,9 @@ static void FreePlaylist(void)
 esp_err_t MusicPlayer_PlayIndex(size_t Index)
 {
     if (Index >= CatalogCount || Catalog[Index].Directory) return ESP_ERR_INVALID_ARG;
-    if (OutputReady != NULL && !OutputReady())
-    {
-        UpdateStatus(Status.State, "CONNECT HEADPHONES FIRST");
-        return ESP_ERR_INVALID_STATE;
-    }
+    // Not connected yet: the player waits for the headphones (see PlayerMain)
+    // while the audio backend turns Bluetooth on and connects them.
+    const bool NotConnected = OutputReady != NULL && !OutputReady();
 
     // Copy this folder's files into a new playlist.
     size_t Files = 0;
@@ -792,6 +865,12 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index)
     StartTrack = Start;
     snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", CatalogDir);
     Status.Message[0] = '\0';
+    if (NotConnected)
+    {
+        WaitingToStart = true;
+        snprintf(Status.Message, sizeof(Status.Message), "%s", "CONNECTING HEADPHONES");
+        ++Status.Generation;
+    }
 
     // Flag the load while still holding Lock (see the exit path in PlayerMain).
     portENTER_CRITICAL(&CmdLock);
@@ -819,6 +898,15 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index)
         return ESP_ERR_NO_MEM;
     }
     return ESP_OK;
+}
+
+void MusicPlayer_SetMessage(const char *pMessage)
+{
+    if (Lock == NULL) return;
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    snprintf(Status.Message, sizeof(Status.Message), "%s", pMessage != NULL ? pMessage : "");
+    ++Status.Generation;
+    xSemaphoreGive(Lock);
 }
 
 void MusicPlayer_GetStatus(MusicStatus_t *pStatus)
@@ -878,6 +966,12 @@ static int MusicCommand(int argc, char **argv)
     else if (strcmp(pVerb, "prev") == 0) MusicPlayer_Previous();
     else if (strcmp(pVerb, "stop") == 0) MusicPlayer_Stop();
     else if (strcmp(pVerb, "vol") == 0 && argc > 2) AudioOut_SetVolume((uint8_t)Arg);
+    else if (strcmp(pVerb, "debug") == 0 && argc > 2)
+    {
+        AudioOut_SetVerbose(strcmp(argv[2], "on") == 0);
+        printf("music debug %s\n", AudioOut_IsVerbose() ? "on" : "off");
+        return 0;
+    }
     else if (strcmp(pVerb, "mem") == 0)
     {
         // Measures what mounting the SD card costs, without playing anything.
@@ -896,7 +990,7 @@ static int MusicCommand(int argc, char **argv)
     }
     else if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|status|mem\n");
+        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|status|mem|debug on|off\n");
         return 1;
     }
 

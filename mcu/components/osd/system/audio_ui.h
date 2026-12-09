@@ -86,6 +86,10 @@ typedef struct AudioUIBackend {
     uint32_t (*GetMinFreeHeap)(void);       // lowest since boot
     uint32_t (*GetLargestFreeBlock)(void);  // biggest single allocation possible
 
+    // AGGRESSIVE: take the headphones whenever Bluetooth is on
+    bool (*GetAggressive)(void);
+    void (*SetAggressive)(bool On);
+
     // Volume
     uint8_t (*GetVolume)(void);
     void (*SetVolume)(uint8_t Volume);

@@ -34,6 +34,7 @@ typedef enum {
     kRow_PlayPause,
     kRow_Next,
     kRow_Volume,
+    kRow_Aggressive,
     kRow_Forget,
     kRow_Memory,
     kNumRows,
@@ -47,6 +48,7 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_PlayPause]  = "PLAY/PAUSE",
     [kRow_Next]       = "NEXT TRACK",
     [kRow_Volume]     = "VOLUME",
+    [kRow_Aggressive] = "AGGRESSIVE",
     [kRow_Forget]     = "FORGET",
     [kRow_Memory]     = "FREE RAM",
 };
@@ -296,6 +298,10 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
             else snprintf(pValue, ValueSize, "%u/%u", V, Ctx.B.MaxVolume);
             break;
         }
+        case kRow_Aggressive:
+            snprintf(pValue, ValueSize, "%s",
+                     Ctx.B.GetAggressive != NULL && Ctx.B.GetAggressive() ? "ON" : "OFF");
+            break;
         case kRow_Forget:
             snprintf(pValue, ValueSize, "%s", Ctx.ConfirmForget ? "PRESS A AGAIN" : "");
             break;
@@ -338,6 +344,12 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             SetHint("A: DISCONNECT");
             return;
         }
+    }
+    if (Ctx.RootSelected == kRow_Aggressive && Ctx.B.GetAggressive != NULL)
+    {
+        SetHint(Ctx.B.GetAggressive() ? "ON: BT ON = TAKE HEADPHONES FROM OTHER DEVICES"
+                                       : "OFF: RECONNECT ONLY IF CHROMATIC WAS LAST USED");
+        return;
     }
     if (Ctx.RootSelected == kRow_Memory && Ctx.B.GetLargestFreeBlock != NULL)
     {
@@ -455,6 +467,11 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
 
         case kRow_Volume:
             Ctx.EditingVolume = true;
+            break;
+
+        case kRow_Aggressive:
+            if (Ctx.B.GetAggressive != NULL && Ctx.B.SetAggressive != NULL)
+                Ctx.B.SetAggressive(!Ctx.B.GetAggressive());
             break;
 
         case kRow_Forget:

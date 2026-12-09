@@ -64,6 +64,7 @@ static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyAddr = "bt_addr";
 static const char *const kNvsKeyName = "bt_name";
 static const char *const kNvsKeyLast = "bt_last";
+static const char *const kNvsKeyAggressive = "bt_aggr";
 
 // ---------------------------------------------------------------------------
 // State
@@ -83,6 +84,7 @@ typedef enum {
     kMsg_EvtScanDone,
     kMsg_EvtLinkLost,
     kMsg_SetVolume,
+    kMsg_SetAggressive,
     kMsg_EvtRemoteControl,      // AVRCP link up (Index 1) or down (0)
     kMsg_EvtRemoteCaps,
     kMsg_EvtPeerVolume,         // Index = volume the headphones report, 0..127
@@ -144,12 +146,20 @@ enum {
     kTl_SetVolume = 3,
     kVolumeLevels = 16,         // matches kAudioOut_MaxVolume
     kVolumeGap_ms = 300,
+    // AGGRESSIVE on: keep calling the saved headphones (taking them from any
+    // other device) for about 2 minutes after Bluetooth turns on or after
+    // another device takes them. Not forever, so the radio can still switch
+    // itself off when they really aren't around.
+    kAggressiveAttempts = 8,
+    kAggressiveInterval_ms = 15000,
+    kTakeBackDelay_ms = 5000,
     kSignalCheck_ms = 5000,
 };
 static volatile bool RemoteVolume;          // headphones handle volume
 static volatile uint8_t WantedLevel = 10;   // 0..kVolumeLevels
 static volatile uint16_t PeerEventBits;     // events the headphones can notify
 static int SentLevel = -1;                  // last level sent to the headphones
+static volatile bool Aggressive = true;     // AUDIO > AGGRESSIVE, saved in NVS
 static TickType_t LastVolumeSend;
 static TickType_t LastSignalCheck;
 static uint32_t ReconnectGap_ms = kReconnectInterval_ms;
@@ -260,6 +270,8 @@ static void LoadSaved(void)
     }
     uint8_t Last = 0;
     if (nvs_get_u8(Handle, kNvsKeyLast, &Last) == ESP_OK) WasLastDevice = Last != 0;
+    uint8_t Aggr = 1;
+    if (nvs_get_u8(Handle, kNvsKeyAggressive, &Aggr) == ESP_OK) Aggressive = Aggr != 0;
     nvs_close(Handle);
 }
 
@@ -741,8 +753,16 @@ static void DoEnable(void)
     // otherwise just wait for them to come to us (see the scan mode).
     LocalDisconnect = false;
     AutoConnecting = false;
-    ReconnectsLeft = (HasSaved() && WasLastDevice) ? kReconnectAttempts : 0;
-    ReconnectGap_ms = kReconnectInterval_ms;
+    if (HasSaved() && Aggressive)
+    {
+        ReconnectsLeft = kAggressiveAttempts;
+        ReconnectGap_ms = kAggressiveInterval_ms;
+    }
+    else
+    {
+        ReconnectsLeft = (HasSaved() && WasLastDevice) ? kReconnectAttempts : 0;
+        ReconnectGap_ms = kReconnectInterval_ms;
+    }
     // Give the freshly started stack a moment before the first call: an
     // immediate attempt failed within 50 ms every time.
     NextReconnect = xTaskGetTickCount() + pdMS_TO_TICKS(1500);
@@ -989,6 +1009,16 @@ static void HandleMessage(const Msg_t *pMsg)
             break;
         }
 
+        case kMsg_SetAggressive:
+            if (Aggressive && HasSaved() && GetLink() == kBtLink_Idle)
+            {
+                // Switched on while not connected: go get them now.
+                ReconnectsLeft = kAggressiveAttempts;
+                ReconnectGap_ms = kAggressiveInterval_ms;
+                NextReconnect = xTaskGetTickCount();
+            }
+            break;
+
         case kMsg_SetVolume:
             WantedLevel = pMsg->Index;
             SendHeadphoneVolume();
@@ -1137,6 +1167,15 @@ static void Periodic(void)
             printf("BT headphones left (another device or the case)\n");
             SetLastDevice(false);
             ReconnectsLeft = 0;
+            if (Aggressive && HasSaved())
+            {
+                // Bluetooth is on here, so they're wanted here: take them back.
+                printf("BT aggressive: taking them back\n");
+                ReconnectsLeft = kAggressiveAttempts;
+                ReconnectGap_ms = kAggressiveInterval_ms;
+                NextReconnect = Now + pdMS_TO_TICKS(kTakeBackDelay_ms);
+                SetMessage("RECONNECTING");
+            }
         }
     }
 
@@ -1292,6 +1331,24 @@ static int BtCommand(int argc, char **argv)
     }
     printf("]}\n");
     return 0;
+}
+
+void BtAudio_SetAggressive(bool On)
+{
+    Aggressive = On;
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
+    {
+        (void)nvs_set_u8(Handle, kNvsKeyAggressive, On ? 1 : 0);
+        (void)nvs_commit(Handle);
+        nvs_close(Handle);
+    }
+    Post(kMsg_SetAggressive, 0, NULL);
+}
+
+bool BtAudio_GetAggressive(void)
+{
+    return Aggressive;
 }
 
 void BtAudio_SetHeadphoneVolume(uint8_t Level)
