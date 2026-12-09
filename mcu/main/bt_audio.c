@@ -591,7 +591,11 @@ static void AvrcCtCallback(esp_avrc_ct_cb_event_t Event, esp_avrc_ct_cb_param_t 
 static uint8_t LevelToAbsolute(uint8_t Level)
 {
     if (Level > kVolumeLevels) Level = kVolumeLevels;
-    return (uint8_t)((Level * 127u + kVolumeLevels / 2) / kVolumeLevels);
+    // Never 0: AirPods treat volume 0 as "muted" and can stay silent after
+    // the volume is raised again (until they reconnect). 1/127 is as good as
+    // silent anyway.
+    const uint8_t Absolute = (uint8_t)((Level * 127u + kVolumeLevels / 2) / kVolumeLevels);
+    return Absolute > 0 ? Absolute : 1;
 }
 
 static void SendHeadphoneVolume(void)
