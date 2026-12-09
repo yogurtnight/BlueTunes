@@ -35,7 +35,7 @@ static volatile bool GameToHeadphones = true;   // AUDIO > GAME SOUND
 static volatile bool MuteGameSetting = true;    // AUDIO > MUTE GAME (while music plays)
 static volatile bool GameMutedForMusic;
 static volatile bool GameStopRequested;         // MUSIC MODE open or locked (audio_ui)
-static uint16_t SentGameControl;
+static uint16_t SentGameControl = 0xFFFF;   // not a real value: the first check always sends
 static volatile bool SpeakerMuted;              // game sound is on the headphones
 static volatile bool WaitForHeadphones;         // a song was picked to connect them
 static int64_t WaitSince;
@@ -265,11 +265,13 @@ static void Route(TimerHandle_t Timer)
 
     // Audio mod FPGA packet 0x11: it can mute just the game inside the FPGA,
     // so MUTE GAME also works when the music plays on the speaker (where
-    // music and game are mixed in the FPGA); and it pauses the game while
-    // MUSIC MODE is open or locked. FPGAs without it ignore the packet.
+    // music and game are mixed in the FPGA). FPGAs without it ignore the packet.
+    // The pause bit (kGameCtl_Stop) is never sent: pausing the core breaks
+    // the screen. It is sent as 0 at start, which also clears a pause left
+    // over from an earlier firmware (the FPGA keeps it until power-off).
     uint16_t Control = 0;
     if (MuteGameSetting && M.State == kMusic_Playing && Want != kAudioSink_None) Control |= kGameCtl_Mute;
-    if (GameStopRequested) Control |= kGameCtl_Stop;
+    (void)GameStopRequested;
     if (Control != SentGameControl)
     {
         SentGameControl = Control;

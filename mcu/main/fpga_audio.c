@@ -375,8 +375,12 @@ static const char *FormatName(uint8_t Fmt)
 // sending side never runs dry (it would send silence) during the check.
 // Returns 1 if every frame read matched, 2 if all matched with left/right
 // swapped, 0 for wrong data, -1 for no data.
+static uint16_t EchoSeen[8];     // first frames read back, printed when the check fails
+static int EchoSeenCount;
+
 static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR)
 {
+    EchoSeenCount = 0;
     int16_t Word[2 * 64];
     int16_t Buf[2 * 64];
     for (int k = 0; k < 64; ++k) { Word[2 * k] = WantL; Word[2 * k + 1] = WantR; }
@@ -395,9 +399,20 @@ static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL
         {
             if (Buf[2 * k] == WantL && Buf[2 * k + 1] == WantR) ++Direct;
             if (Buf[2 * k] == WantR && Buf[2 * k + 1] == WantL) ++Swapped;
+            if (EchoSeenCount < 8 && (Total % 97) == 0)
+            {
+                EchoSeen[EchoSeenCount++] = (uint16_t)Buf[2 * k];
+                EchoSeen[EchoSeenCount++] = (uint16_t)Buf[2 * k + 1];
+            }
         }
     }
     if (Total == 0) return -1;
+    if (Direct != Total && Swapped != Total)
+    {
+        printf("linktest:   sent 1357 C0DE, got back %d of %d right, %d swapped; samples:", Direct, Total, Swapped);
+        for (int k = 0; k < EchoSeenCount; k += 2) printf(" %04X %04X,", EchoSeen[k], EchoSeen[k + 1]);
+        printf("\n");
+    }
     if (Direct == Total) return 1;
     if (Swapped == Total) return 2;
     return 0;
