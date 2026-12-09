@@ -34,7 +34,7 @@ enum {
 
     kStreamStartTimeout_ms = 4000,
     kScanDuration_units = 8,            // x 1.28 s
-    kReconnectAttempts = 4,
+    kReconnectAttempts = 2,     // only when we were the headphones' last device
     kReconnectInterval_ms = 8000,
     kDisconnectWait_ms = 1500,
 
@@ -47,6 +47,7 @@ enum {
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyAddr = "bt_addr";
 static const char *const kNvsKeyName = "bt_name";
+static const char *const kNvsKeyLast = "bt_last";
 
 // ---------------------------------------------------------------------------
 // State
@@ -99,6 +100,14 @@ static BtRemoteHandler_t RemoteHandler;
 // Owned by the manager task only
 static bool ControllerMemReleased;
 static bool SleepInhibited;
+// "We were the last device the headphones used." Set when they connect to us;
+// kept if the link ends on our side (Bluetooth off, auto-off, power off);
+// cleared if they leave on their side (another device took them, case closed)
+// or the user disconnects. Saved in NVS. Only when it's set do we reach out to
+// the headphones on our own when Bluetooth turns on.
+static bool WasLastDevice;
+static bool LocalDisconnect;    // the next disconnect was requested by us
+static bool AutoConnecting;     // current connect attempt is an automatic one
 static StreamState_t Stream;
 static TickType_t StreamStateSince;
 static TickType_t LastActivity;
@@ -206,6 +215,19 @@ static void LoadSaved(void)
         Touch();
         portEXIT_CRITICAL(&StateLock);
     }
+    uint8_t Last = 0;
+    if (nvs_get_u8(Handle, kNvsKeyLast, &Last) == ESP_OK) WasLastDevice = Last != 0;
+    nvs_close(Handle);
+}
+
+static void SetLastDevice(bool Last)
+{
+    if (WasLastDevice == Last) return;
+    WasLastDevice = Last;
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
+    (void)nvs_set_u8(Handle, kNvsKeyLast, Last ? 1 : 0);
+    (void)nvs_commit(Handle);
     nvs_close(Handle);
 }
 
@@ -550,8 +572,11 @@ static void DoEnable(void)
     SetMessage(HasSaved() ? "WAITING FOR HEADPHONES" : "");
     Stream = kStream_Stopped;
     LastActivity = xTaskGetTickCount();
-    // No automatic outgoing reconnects (see the scan mode in StackUp).
-    ReconnectsLeft = 0;
+    // Reach out to the headphones only if we were the last device they used;
+    // otherwise just wait for them to come to us (see the scan mode).
+    LocalDisconnect = false;
+    AutoConnecting = false;
+    ReconnectsLeft = (HasSaved() && WasLastDevice) ? kReconnectAttempts : 0;
     NextReconnect = xTaskGetTickCount();
 }
 
@@ -564,6 +589,8 @@ static void DoDisable(const char *pReason)
     if (Link == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
     if (Link == kBtLink_Connected || Link == kBtLink_Connecting)
     {
+        // Turning Bluetooth off keeps "last device" as it is.
+        LocalDisconnect = true;
         esp_a2d_source_disconnect(PeerAddr);
         const TickType_t Start = xTaskGetTickCount();
         while (GetLink() != kBtLink_Idle &&
@@ -619,6 +646,8 @@ static void HandleMessage(const Msg_t *pMsg)
         case kMsg_Scan:
             if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
             {
+                LocalDisconnect = true;
+                SetLastDevice(false);
                 esp_a2d_source_disconnect(PeerAddr);
             }
             ReconnectsLeft = 0;
@@ -662,6 +691,7 @@ static void HandleMessage(const Msg_t *pMsg)
             if (HasSaved() && GetLink() == kBtLink_Idle)
             {
                 ReconnectsLeft = 0;
+                AutoConnecting = false;
                 StartConnect(SavedAddr);
             }
             break;
@@ -670,14 +700,19 @@ static void HandleMessage(const Msg_t *pMsg)
             ReconnectsLeft = 0;
             if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
             {
+                // The user let them go: don't grab them next time.
+                LocalDisconnect = true;
+                SetLastDevice(false);
                 esp_a2d_source_disconnect(PeerAddr);
             }
             break;
 
         case kMsg_Forget:
             ReconnectsLeft = 0;
+            SetLastDevice(false);
             if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
             {
+                LocalDisconnect = true;
                 esp_a2d_source_disconnect(PeerAddr);
             }
             if (HasSaved()) esp_bt_gap_remove_bond_device(SavedAddr);
@@ -700,6 +735,9 @@ static void HandleMessage(const Msg_t *pMsg)
             SetLink(kBtLink_Connected);
             Stream = kStream_Stopped;
             ReconnectsLeft = 0;
+            AutoConnecting = false;
+            LocalDisconnect = false;
+            SetLastDevice(true);
             LastActivity = xTaskGetTickCount();
             if (PendingPairIndex >= 0)
             {
@@ -724,13 +762,19 @@ static void HandleMessage(const Msg_t *pMsg)
             portEXIT_CRITICAL(&StateLock);
             if (Previous == kBtLink_Connecting)
             {
-                SetMessage(PendingPairIndex >= 0 ? "COULD NOT PAIR" : "HEADPHONES NOT FOUND");
+                SetMessage(PendingPairIndex >= 0 ? "COULD NOT PAIR" :
+                           AutoConnecting ? "WAITING FOR HEADPHONES" : "HEADPHONES NOT FOUND");
                 PendingPairIndex = -1;
             }
             else if (Previous == kBtLink_Connected)
             {
-                SetMessage("DISCONNECTED");
+                // They left on their side (another device took them, or the
+                // case closed): we're no longer their last device.
+                if (!LocalDisconnect) SetLastDevice(false);
+                SetMessage(LocalDisconnect ? "DISCONNECTED" : "HEADPHONES LEFT");
             }
+            LocalDisconnect = false;
+            AutoConnecting = false;
             NextReconnect = xTaskGetTickCount() + pdMS_TO_TICKS(kReconnectInterval_ms);
             LastActivity = xTaskGetTickCount();
             break;
@@ -802,6 +846,7 @@ static void Periodic(void)
     {
         --ReconnectsLeft;
         NextReconnect = Now + pdMS_TO_TICKS(kReconnectInterval_ms);
+        AutoConnecting = true;
         StartConnect(SavedAddr);
     }
 
