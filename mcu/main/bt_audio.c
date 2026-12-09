@@ -24,9 +24,14 @@ static const char *TAG = "BtAudio";
 // Tunables
 // ---------------------------------------------------------------------------
 enum {
-    // Turn the radio off after this long with nothing playing and nothing
-    // being set up. This is the main protection against battery drain.
+    // Turn the radio off after this long with no headphones connected and
+    // nothing being set up. This is the main protection against battery drain.
     kAutoOff_ms = 3 * 60 * 1000,
+
+    // With headphones connected, keep them for this long with nothing playing
+    // before turning the radio off. Dropping them sooner hands them to the
+    // phone (which grabs them right away) in the middle of a play session.
+    kConnectedIdleOff_ms = 15 * 60 * 1000,
 
     // Suspend the A2DP stream after this long with nothing to play. AirPods
     // go quiet and the ESP32 stops encoding silence. Resuming takes ~1 s.
@@ -36,6 +41,21 @@ enum {
     kScanDuration_units = 8,            // x 1.28 s
     kReconnectAttempts = 2,     // only when we were the headphones' last device
     kReconnectInterval_ms = 8000,
+
+    // After the link drops because the headphones went out of range (not
+    // because they chose to leave), keep calling them for a while so they
+    // come back on their own when you walk back.
+    kLinkLossAttempts = 12,
+    kLinkLossInterval_ms = 10000,
+
+    // How long to wait after a disconnect for the reason to arrive before
+    // deciding whether the headphones left us or just went out of range.
+    kLeaveDecision_ms = 2000,
+
+    // Paging (calling the headphones) timeout, units of 0.625 ms. Default is
+    // 5.12 s; AirPods answer well within this, and shorter means less radio
+    // time per attempt.
+    kPageTimeout = 0x1400,      // 3.2 s
     kDisconnectWait_ms = 1500,
 
     kTaskStack = 3584,
@@ -65,6 +85,7 @@ typedef enum {
     kMsg_EvtDisconnected,
     kMsg_EvtSourceReady,
     kMsg_EvtScanDone,
+    kMsg_EvtLinkLost,
 } MsgType_t;
 
 typedef struct {
@@ -114,6 +135,11 @@ static TickType_t LastActivity;
 static TickType_t LastDemand;
 static TickType_t NextReconnect;
 static int ReconnectsLeft;
+static uint32_t ReconnectGap_ms = kReconnectInterval_ms;
+static bool LeavePending;       // headphones disconnected on their side; reason not settled yet
+static TickType_t LeftAt;
+static bool LinkLostSeen;       // the radio link timed out (out of range)
+static TickType_t LinkLostAt;
 
 // ---------------------------------------------------------------------------
 // Small helpers
@@ -383,6 +409,22 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
             }
             break;
 
+        case ESP_BT_GAP_ACL_DISCONN_CMPL_STAT_EVT:
+        {
+            // ESP-IDF reports HCI reasons as 0x100 + the HCI code.
+            unsigned Reason = (unsigned)pParam->acl_disconn_cmpl_stat.reason;
+            if (Reason >= 0x100) Reason -= 0x100;
+            printf("BT link down %02X:%02X:%02X reason=0x%02X\n", pParam->acl_disconn_cmpl_stat.bda[3],
+                   pParam->acl_disconn_cmpl_stat.bda[4], pParam->acl_disconn_cmpl_stat.bda[5], Reason);
+            // 0x08 connection timeout, 0x22 LMP response timeout: the radio
+            // link was lost (out of range), the headphones didn't choose to go.
+            if (Reason == 0x08 || Reason == 0x22)
+            {
+                Post(kMsg_EvtLinkLost, (uint8_t)Reason, pParam->acl_disconn_cmpl_stat.bda);
+            }
+            break;
+        }
+
         case ESP_BT_GAP_PIN_REQ_EVT:
         {
             // Legacy (pre-2.1) headsets. Most use 0000.
@@ -520,11 +562,14 @@ static esp_err_t StackUp(void)
     esp_bt_pin_code_t Pin = {0};
     esp_bt_gap_set_pin(ESP_BT_PIN_TYPE_VARIABLE, 0, Pin);
 
+    esp_bt_gap_set_page_timeout(kPageTimeout);
+
     // Connectable but invisible: headphones that already know us (paired)
     // can connect on their own, which AirPods do when taken out of the case
     // if the Chromatic was the last device they used. Unpaired devices can't
-    // see us. We never page the headphones by ourselves, so we never take
-    // them from a phone that's using them; only an explicit CONNECT does.
+    // see us. We call the headphones ourselves only when we were the last
+    // device they used (Bluetooth just turned on, or they went out of range),
+    // or when you press CONNECT.
     UpdateScanMode(false);
     return ESP_OK;
 
@@ -600,13 +645,21 @@ static void DoEnable(void)
     LocalDisconnect = false;
     AutoConnecting = false;
     ReconnectsLeft = (HasSaved() && WasLastDevice) ? kReconnectAttempts : 0;
+    ReconnectGap_ms = kReconnectInterval_ms;
     NextReconnect = xTaskGetTickCount();
+    LeavePending = false;
+    LinkLostSeen = false;
 }
 
 static void DoDisable(const char *pReason)
 {
     if (GetPower() != kBtPower_On) return;
     SetPower(kBtPower_Stopping);
+
+    // Headphones that just left on their side and weren't merely out of
+    // range: we're no longer their last device.
+    if (LeavePending && !LinkLostSeen) SetLastDevice(false);
+    LeavePending = false;
 
     const BtLink_t Link = GetLink();
     if (Link == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
@@ -765,6 +818,8 @@ static void HandleMessage(const Msg_t *pMsg)
             ReconnectsLeft = 0;
             AutoConnecting = false;
             LocalDisconnect = false;
+            LeavePending = false;
+            LinkLostSeen = false;
             SetLastDevice(true);
             LastActivity = xTaskGetTickCount();
             if (PendingPairIndex >= 0)
@@ -809,10 +864,21 @@ static void HandleMessage(const Msg_t *pMsg)
             }
             else if (Previous == kBtLink_Connected)
             {
-                // They left on their side (another device took them, or the
-                // case closed): we're no longer their last device.
-                if (!LocalDisconnect) SetLastDevice(false);
-                SetMessage(LocalDisconnect ? "DISCONNECTED" : "HEADPHONES LEFT");
+                if (LocalDisconnect)
+                {
+                    SetMessage("DISCONNECTED");
+                }
+                else
+                {
+                    // They went on their side. Either they chose to (another
+                    // device took them, the case closed) or they went out of
+                    // range. The link-down reason tells which, and it can
+                    // arrive just before or just after this, so decide a
+                    // moment later (see Periodic).
+                    LeavePending = true;
+                    LeftAt = xTaskGetTickCount();
+                    SetMessage("HEADPHONES LEFT");
+                }
             }
             LocalDisconnect = false;
             AutoConnecting = false;
@@ -820,6 +886,14 @@ static void HandleMessage(const Msg_t *pMsg)
             LastActivity = xTaskGetTickCount();
             break;
         }
+
+        case kMsg_EvtLinkLost:
+            if (HasSaved() && memcmp(pMsg->Addr, SavedAddr, sizeof(esp_bd_addr_t)) == 0)
+            {
+                LinkLostSeen = true;
+                LinkLostAt = xTaskGetTickCount();
+            }
+            break;
 
         case kMsg_EvtSourceReady:
             printf("BT source ready (stream=%d)\n", Stream);
@@ -885,25 +959,53 @@ static void Periodic(void)
         }
     }
 
+    // Settle why the headphones went.
+    if (LeavePending && Now - LeftAt > pdMS_TO_TICKS(kLeaveDecision_ms))
+    {
+        LeavePending = false;
+        const bool OutOfRange = LinkLostSeen &&
+            (TickType_t)(LinkLostAt > LeftAt ? LinkLostAt - LeftAt : LeftAt - LinkLostAt) <
+                pdMS_TO_TICKS(kLeaveDecision_ms + 1000);
+        LinkLostSeen = false;
+        if (OutOfRange)
+        {
+            // Still ours: call them back for a while.
+            printf("BT headphones out of range, will keep calling them\n");
+            SetLastDevice(true);
+            ReconnectsLeft = kLinkLossAttempts;
+            ReconnectGap_ms = kLinkLossInterval_ms;
+            NextReconnect = Now + pdMS_TO_TICKS(3000);
+            SetMessage("OUT OF RANGE");
+        }
+        else
+        {
+            printf("BT headphones left (another device or the case)\n");
+            SetLastDevice(false);
+            ReconnectsLeft = 0;
+        }
+    }
+
     // Auto-reconnect to the saved headphones for a little while after
     // Bluetooth is turned on or the link drops.
     if (Link == kBtLink_Idle && ReconnectsLeft > 0 && HasSaved() &&
         (int32_t)(Now - NextReconnect) >= 0)
     {
         --ReconnectsLeft;
-        NextReconnect = Now + pdMS_TO_TICKS(kReconnectInterval_ms);
+        NextReconnect = Now + pdMS_TO_TICKS(ReconnectGap_ms);
         AutoConnecting = true;
         StartConnect(SavedAddr);
     }
 
-    // Idle auto-off.
-    if (Demand || Link == kBtLink_Scanning || Link == kBtLink_Connecting || ReconnectsLeft > 0)
+    // Idle auto-off. Connected headphones are kept much longer than an empty
+    // radio, so a pause in the music doesn't hand them to your phone.
+    if (Demand || Link == kBtLink_Scanning || Link == kBtLink_Connecting || ReconnectsLeft > 0 || LeavePending)
     {
         LastActivity = Now;
     }
-    if (Now - LastActivity > pdMS_TO_TICKS(kAutoOff_ms))
+    const bool Connected = Link == kBtLink_Connected;
+    if (Now - LastActivity > pdMS_TO_TICKS(Connected ? kConnectedIdleOff_ms : kAutoOff_ms))
     {
-        DoDisable("BT OFF: IDLE");
+        DoDisable(Connected ? "BT OFF: NOTHING PLAYED" : "BT OFF: IDLE");
     }
 }
 
