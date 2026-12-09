@@ -15,10 +15,9 @@
 // WS changes one bit slot before the MSB of each channel. Data changes on the
 // falling edge of BCLK and is sampled on the rising edge.
 //
-// Music from the ESP32 is stepped up to the codec rate with linear
-// interpolation (three steps per link frame). Game audio sent to the ESP32 is
-// the average of three samples per link frame. Both divide by 3 with shifts
-// and adds (x * 341 / 1024) instead of multipliers, to keep the design small.
+// Music from the ESP32 is held for three codec frames per sample. Game audio
+// sent to the ESP32 is three samples per link frame weighted 1/4, 1/2, 1/4.
+// Both are as small as possible: the FPGA is nearly full.
 //
 // All samples are signed 16-bit.
 //
@@ -76,38 +75,25 @@ module esp_audio_link (
     end
 
     // ------------------------------------------------------------------
-    // Game audio to the ESP32: average of three samples, one per codec frame
-    // period (taken at sub 0 of slots 0, 11 and 21, roughly 64 gClk apart).
+    // Game audio to the ESP32: three samples per link frame (taken at sub 0
+    // of slots 0, 11 and 21, roughly 64 gClk apart), weighted 1/4, 1/2, 1/4.
+    // That filters what would otherwise fold back as noise, and needs only
+    // two adders and a shift.
     // ------------------------------------------------------------------
     wire take_game = (sub == 3'd0) && (slot == 5'd0 || slot == 5'd11 || slot == 5'd21);
 
-    reg signed [17:0] acc_l, acc_r;     // sum of three 16-bit samples (|sum| <= 98304)
+    reg signed [18:0] acc_l, acc_r;     // a + 2b + c, |sum| <= 131072
     reg        [31:0] tx_word;          // {left, right} sent during the next frame
     reg        [31:0] tx_sr;
     reg        [31:0] echo_word;        // last word received (test mode echo)
 
-    // Divide by 3 without a multiplier: x * 341 / 1024 (= x / 3.0029), built
-    // from four additions and rounded down. One unit per channel, shared:
-    // at sub 0 of slot 0 it averages the game samples, at the other times
-    // it gives a third of the music step (see the interpolation below).
-    function signed [17:0] div3(input signed [17:0] x);
-        reg signed [28:0] e, p;
-        begin
-            e = x;
-            p = (e <<< 8) + (e <<< 6) + (e <<< 4) + (e <<< 2) + e + 29'sd512;
-            div3 = p[27:10];
-        end
-    endfunction
-
-    wire               avg_time = (sub == 3'd0) && (slot == 5'd0);
-    wire signed [17:0] d_l, d_r;            // music step, from below
-    wire signed [17:0] q_l = div3(avg_time ? acc_l : d_l);
-    wire signed [17:0] q_r = div3(avg_time ? acc_r : d_r);
+    wire signed [18:0] gl = {{3{game_l[15]}}, game_l};
+    wire signed [18:0] gr = {{3{game_r[15]}}, game_r};
 
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
-            acc_l   <= 18'sd0;
-            acc_r   <= 18'sd0;
+            acc_l   <= 19'sd0;
+            acc_r   <= 19'sd0;
             tx_word <= 32'd0;
         end else if (take_game) begin
             if (slot == 5'd0) begin
@@ -117,12 +103,15 @@ module esp_audio_link (
                 else if (test)
                     tx_word <= echo_word;
                 else
-                    tx_word <= {q_l[15:0], q_r[15:0]};
-                acc_l   <= {{2{game_l[15]}}, game_l};
-                acc_r   <= {{2{game_r[15]}}, game_r};
+                    tx_word <= {acc_l[17:2], acc_r[17:2]};
+                acc_l   <= gl;
+                acc_r   <= gr;
+            end else if (slot == 5'd11) begin
+                acc_l   <= acc_l + {gl[17:0], 1'b0};
+                acc_r   <= acc_r + {gr[17:0], 1'b0};
             end else begin
-                acc_l   <= acc_l + {{2{game_l[15]}}, game_l};
-                acc_r   <= acc_r + {{2{game_r[15]}}, game_r};
+                acc_l   <= acc_l + gl;
+                acc_r   <= acc_r + gr;
             end
         end
     end
@@ -171,48 +160,21 @@ module esp_audio_link (
     end
 
     // ------------------------------------------------------------------
-    // Linear interpolation to the codec rate: three steps per frame, about
-    // 64 gClk apart (end of slots 0, 10 and 21).
+    // Music to the codec: each sample is held for its three codec frames.
+    // (The repeats sit above 23 kHz, where nothing hears them; interpolating
+    // would cost logic this nearly full FPGA doesn't have.)
     // ------------------------------------------------------------------
-    reg signed [15:0] base_l, base_r;       // previous sample
-    wire signed [15:0] new_l = rx_word[31:16];
-    wire signed [15:0] new_r = rx_word[15:0];
-
-    wire step0 = slot_end && (slot == 5'd0);
-    wire step1 = slot_end && (slot == 5'd10);
-    wire step2 = slot_end && (slot == 5'd21);
-
-    reg signed [15:0] cur_l, cur_r;         // sample being interpolated towards
-    assign d_l = {{2{cur_l[15]}}, cur_l} - {{2{base_l[15]}}, base_l};
-    assign d_r = {{2{cur_r[15]}}, cur_r} - {{2{base_r[15]}}, base_r};
-    // base + third and base + 2 * third: the true results lie between base
-    // and cur, so 16-bit wrap-around arithmetic gives them exactly.
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n) begin
-            base_l  <= 16'sd0;  base_r  <= 16'sd0;
-            cur_l   <= 16'sd0;  cur_r   <= 16'sd0;
-            music_l <= 16'd0;   music_r <= 16'd0;
+            music_l <= 16'd0;
+            music_r <= 16'd0;
         end else if (!enable || test) begin
-            base_l  <= 16'sd0;  base_r  <= 16'sd0;
-            cur_l   <= 16'sd0;  cur_r   <= 16'sd0;
-            music_l <= 16'd0;   music_r <= 16'd0;
-        end else if (step0) begin
-            // New sample arrived: interpolate from the last one towards it.
-            base_l  <= cur_l;
-            base_r  <= cur_r;
-            cur_l   <= new_l;
-            cur_r   <= new_r;
-            music_l <= cur_l;
-            music_r <= cur_r;
-        end else if (step1) begin
-            // base now holds the previous sample and cur the new one.
-            music_l <= base_l + q_l[15:0];
-            music_r <= base_r + q_r[15:0];
-        end else if (step2) begin
-            music_l <= base_l + {q_l[14:0], 1'b0};
-            music_r <= base_r + {q_r[14:0], 1'b0};
+            music_l <= 16'd0;
+            music_r <= 16'd0;
+        end else if (slot_end && slot == 5'd0) begin
+            music_l <= rx_word[31:16];
+            music_r <= rx_word[15:0];
         end
     end
-
 
 endmodule
