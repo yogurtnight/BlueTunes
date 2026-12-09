@@ -376,22 +376,19 @@ static TrackEnd_t CommandToEnd(uint32_t Cmd)
 // Allocated as separate blocks: with Bluetooth on, free RAM is fragmented
 // into pieces too small for one big allocation.
 typedef struct {
-    mp3dec_t *pDecoderState;
+    Mp3Decoder_t *pDec;
     uint8_t *In;
     int16_t *Pcm;
     int16_t *Out;
-    void *pScratch;
 } Buffers_t;
 
 static void FreeBuffers(Buffers_t *pB)
 {
     if (pB == NULL) return;
-    minimp3_set_scratch(NULL);
-    free(pB->pScratch);
+    Mp3Decoder_Destroy(pB->pDec);
     free(pB->Out);
     free(pB->Pcm);
     free(pB->In);
-    free(pB->pDecoderState);
     free(pB);
 }
 
@@ -400,20 +397,20 @@ static Buffers_t *AllocBuffers(void)
     Buffers_t *pB = calloc(1, sizeof(Buffers_t));
     if (pB == NULL) return NULL;
     // Biggest first, while the most room is left.
-    pB->pScratch = heap_caps_malloc(minimp3_scratch_size(), MALLOC_CAP_8BIT);
-    pB->pDecoderState = heap_caps_malloc(sizeof(mp3dec_t), MALLOC_CAP_8BIT);
+    pB->pDec = Mp3Decoder_Create();
     pB->Pcm = heap_caps_malloc(MINIMP3_MAX_SAMPLES_PER_FRAME * sizeof(int16_t), MALLOC_CAP_8BIT);
     pB->In = heap_caps_malloc(kInBufBytes, MALLOC_CAP_8BIT);
     pB->Out = heap_caps_malloc(kOutFrames * 2 * sizeof(int16_t), MALLOC_CAP_8BIT);
-    if (pB->pScratch == NULL || pB->pDecoderState == NULL || pB->Pcm == NULL ||
-        pB->In == NULL || pB->Out == NULL)
+    if (pB->pDec == NULL || pB->Pcm == NULL || pB->In == NULL || pB->Out == NULL)
     {
-        printf("MUSIC alloc failed: scratch=%p state=%p pcm=%p in=%p out=%p\n",
-               pB->pScratch, (void *)pB->pDecoderState, (void *)pB->Pcm, (void *)pB->In, (void *)pB->Out);
+        printf("MUSIC alloc failed: decoder=%p pcm=%p in=%p out=%p\n",
+               (void *)pB->pDec, (void *)pB->Pcm, (void *)pB->In, (void *)pB->Out);
         FreeBuffers(pB);
         return NULL;
     }
-    minimp3_set_scratch(pB->pScratch);
+    uint32_t Dram, Iram;
+    Mp3Decoder_Usage(pB->pDec, &Dram, &Iram);
+    printf("MUSIC decoder: %lu bytes in RAM, %lu in IRAM\n", (unsigned long)Dram, (unsigned long)Iram);
     return pB;
 }
 
@@ -471,7 +468,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         return kEnd_Error;
     }
     SkipId3v2(pFile);
-    mp3dec_init(pB->pDecoderState);
+    Mp3Decoder_Reset(pB->pDec);
 
     Resampler_t Resampler = {0};
     uint32_t Rate = 0;
@@ -520,7 +517,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 
         mp3dec_frame_info_t Info;
         const int64_t DecodeStart = esp_timer_get_time();
-        const int Samples = mp3dec_decode_frame(pB->pDecoderState, pB->In + Pos, (int)(Avail - Pos), pB->Pcm, &Info);
+        const int Samples = Mp3Decoder_Decode(pB->pDec, pB->In + Pos, (int)(Avail - Pos), pB->Pcm, &Info);
         Speed.DecodeUs += esp_timer_get_time() - DecodeStart;
         if (Info.frame_bytes == 0)
         {
@@ -582,10 +579,10 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 static void PlayerMain(void *pArg)
 {
     (void)pArg;
-    printf("MUSIC start: free=%u largest=%u scratch=%u state=%u\n",
+    printf("MUSIC start: free=%u largest=%u iram free=%u\n",
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
-           (unsigned)minimp3_scratch_size(), (unsigned)sizeof(mp3dec_t));
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_EXEC));
     Buffers_t *pB = NULL;
     sdmmc_card_t *pCard = NULL;
     bool Mounted = false;

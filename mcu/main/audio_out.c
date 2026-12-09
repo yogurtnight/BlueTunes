@@ -1,5 +1,6 @@
 #include "audio_out.h"
 
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
@@ -14,7 +15,7 @@ static const char *TAG = "AudioOut";
 enum {
     // ~46 ms at 44.1 kHz stereo. Small because RAM is very tight with
     // Bluetooth on; raise it if music stutters and FREE RAM allows.
-    kBufferBytes = 8 * 1024,           // ~46 ms at 44.1 kHz stereo
+    kBufferBytes = 6 * 1024,           // ~35 ms at 44.1 kHz stereo
     kDefaultVolume = 10,
 };
 
@@ -161,10 +162,12 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     {
         const int64_t Now = esp_timer_get_time();
         printf("AUDIO level: peak=%d of 32767, volume=%u%s, filled=%lu%%, short=%lu, underruns=%lu, "
-               "3000 ms of audio sent in %lu ms\n", Peak,
+               "3000 ms of audio sent in %lu ms, free=%u largest=%u\n", Peak,
                (unsigned)Volume, SoftwareVolume ? "" : " (set on headphones)",
                (unsigned long)((uint64_t)GotBytes * 100u / PulledBytes), (unsigned long)ShortPulls,
-               (unsigned long)Underruns, (unsigned long)((Now - WindowStart) / 1000));
+               (unsigned long)Underruns, (unsigned long)((Now - WindowStart) / 1000),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
         WindowStart = Now;
         Peak = 0;
         PulledBytes = 0;

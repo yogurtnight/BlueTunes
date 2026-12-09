@@ -1,10 +1,15 @@
 // Builds the minimp3 decoder once for the whole firmware, from a copy of
-// minimp3.h patched at build time (see CMakeLists.txt) so that its ~16 KB
-// per-frame scratch space lives in a separately allocated buffer instead of
-// on the calling task's stack.
+// minimp3.h patched at build time (see CMakeLists.txt):
+//  - the per-frame scratch struct is reached through g_minimp3_scratch
+//    instead of living on the calling task's stack (~16 KB);
+//  - its big float arrays (grbuf, syn) and the decoder state's float arrays
+//    (mdct_overlap, qmf_state) become pointers, so they can be placed in IRAM.
 // MINIMP3_ONLY_MP3: skip MP1/MP2 support (smaller).
 // MINIMP3_NO_SIMD: the ESP32 has no SSE/NEON.
-#include "minimp3_scratch.h"
+#include <stdbool.h>
+#include <stdlib.h>
+#include <string.h>
+#include "esp_heap_caps.h"
 
 void *g_minimp3_scratch;
 
@@ -12,13 +17,89 @@ void *g_minimp3_scratch;
 #define MINIMP3_ONLY_MP3
 #define MINIMP3_NO_SIMD
 #include "minimp3_patched.h"
+#include "minimp3_scratch.h"    // its #include "minimp3.h" is skipped: same include guard
 
-size_t minimp3_scratch_size(void)
+enum {
+    kOverlapFloats = 2 * 9 * 32,
+    kQmfFloats = 15 * 2 * 32,
+    kGrbufFloats = 2 * 576,
+    kSynFloats = (18 + 15) * 2 * 32,
+    kArrays = 4,
+};
+
+struct Mp3Decoder {
+    mp3dec_t State;
+    mp3dec_scratch_t Scratch;
+    float *pArray[kArrays];
+    bool InIram[kArrays];
+};
+
+static float *AllocFloats(size_t Count, bool *pInIram)
 {
-    return sizeof(mp3dec_scratch_t);
+    // Instruction RAM only allows 32-bit accesses, which is all float arrays get.
+    float *p = heap_caps_malloc(Count * sizeof(float), MALLOC_CAP_EXEC | MALLOC_CAP_32BIT);
+    *pInIram = p != NULL;
+    if (p == NULL) p = heap_caps_malloc(Count * sizeof(float), MALLOC_CAP_8BIT);
+    return p;
 }
 
-void minimp3_set_scratch(void *pScratch)
+static const size_t kCounts[kArrays] = { kSynFloats, kGrbufFloats, kQmfFloats, kOverlapFloats };
+
+Mp3Decoder_t *Mp3Decoder_Create(void)
 {
-    g_minimp3_scratch = pScratch;
+    Mp3Decoder_t *pDec = heap_caps_calloc(1, sizeof(Mp3Decoder_t), MALLOC_CAP_8BIT);
+    if (pDec == NULL) return NULL;
+    // Biggest first, so they get the IRAM if it can't hold them all.
+    for (int k = 0; k < kArrays; ++k)
+    {
+        pDec->pArray[k] = AllocFloats(kCounts[k], &pDec->InIram[k]);
+        if (pDec->pArray[k] == NULL)
+        {
+            Mp3Decoder_Destroy(pDec);
+            return NULL;
+        }
+    }
+    pDec->Scratch.syn = (float (*)[2 * 32])pDec->pArray[0];
+    pDec->Scratch.grbuf = (float (*)[576])pDec->pArray[1];
+    pDec->State.qmf_state = pDec->pArray[2];
+    pDec->State.mdct_overlap = (float (*)[9 * 32])pDec->pArray[3];
+    Mp3Decoder_Reset(pDec);
+    return pDec;
+}
+
+void Mp3Decoder_Destroy(Mp3Decoder_t *pDec)
+{
+    if (pDec == NULL) return;
+    if (g_minimp3_scratch == &pDec->Scratch) g_minimp3_scratch = NULL;
+    for (int k = 0; k < kArrays; ++k) free(pDec->pArray[k]);
+    free(pDec);
+}
+
+void Mp3Decoder_Reset(Mp3Decoder_t *pDec)
+{
+    mp3dec_init(&pDec->State);
+    // Word-by-word zeroing (IRAM-safe): no history from the previous file.
+    for (int k = 2; k < kArrays; ++k)
+    {
+        for (size_t i = 0; i < kCounts[k]; ++i) pDec->pArray[k][i] = 0.0f;
+    }
+}
+
+int Mp3Decoder_Decode(Mp3Decoder_t *pDec, const uint8_t *pMp3, int Bytes, int16_t *pPcm,
+                      mp3dec_frame_info_t *pInfo)
+{
+    g_minimp3_scratch = &pDec->Scratch;
+    return mp3dec_decode_frame(&pDec->State, pMp3, Bytes, pPcm, pInfo);
+}
+
+void Mp3Decoder_Usage(const Mp3Decoder_t *pDec, uint32_t *pDram, uint32_t *pIram)
+{
+    uint32_t Dram = sizeof(Mp3Decoder_t), Iram = 0;
+    for (int k = 0; k < kArrays; ++k)
+    {
+        if (pDec->InIram[k]) Iram += kCounts[k] * sizeof(float);
+        else Dram += kCounts[k] * sizeof(float);
+    }
+    *pDram = Dram;
+    *pIram = Iram;
 }
