@@ -65,6 +65,8 @@ void AudioOut_SetSoftwareVolume(bool Enabled);
 // Game audio from the FPGA, for Bluetooth headphones (44.1 kHz).
 esp_err_t AudioOut_StartGame(void);
 void AudioOut_StopGame(void);
+// Frees the game buffer (game link must be stopped); StartGame makes it again.
+void AudioOut_FreeGame(void);
 void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames);
 // Game audio wasn't silent within the last few seconds.
 bool AudioOut_GameActive(void);

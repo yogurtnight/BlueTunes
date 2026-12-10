@@ -406,6 +406,22 @@ void AudioOut_StopGame(void)
     GamePrimed = false;
 }
 
+// Gives the game buffer's memory back (the music player needs it to start
+// while Bluetooth is on). Call with the game link stopped. A reader that took
+// the pointer just before it is cleared gets 50 ms to finish with it.
+void AudioOut_FreeGame(void)
+{
+    portENTER_CRITICAL(&Game.Lock);
+    uint32_t *pOld = (uint32_t *)Game.p;
+    Game.p = NULL;
+    Game.Head = Game.Tail = 0;
+    portEXIT_CRITICAL(&Game.Lock);
+    GamePrimed = false;
+    if (pOld == NULL) return;
+    vTaskDelay(pdMS_TO_TICKS(50));
+    free(pOld);
+}
+
 void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames)
 {
     int Peak = 0;

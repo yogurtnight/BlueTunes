@@ -38,6 +38,11 @@ typedef bool (*MusicOutputReadyFn_t)(void);
 
 esp_err_t MusicPlayer_Init(MusicOutputReadyFn_t OutputReady);
 
+// Called on the player task just before it allocates its decoder buffers, so
+// the audio backend can free memory it can do without while music plays.
+typedef void (*MusicMemoryHook_t)(void);
+void MusicPlayer_SetMemoryHook(MusicMemoryHook_t Hook);
+
 // Folder browsing for the menu. NameAt returns the raw file/folder name.
 esp_err_t MusicPlayer_OpenCatalog(size_t *pCount);
 const char *MusicPlayer_NameAt(size_t Index);

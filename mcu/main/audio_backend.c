@@ -14,6 +14,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "freertos/timers.h"
 #include "nvs.h"
 
@@ -36,6 +37,13 @@ static volatile bool GameToHeadphones = true;   // AUDIO > GAME SOUND
 static volatile bool MuteGameSetting = true;    // AUDIO > MUTE GAME (while music plays)
 static volatile bool GameMutedForMusic;
 static volatile bool GameStopRequested;         // MUSIC MODE open or locked (audio_ui)
+// Bluetooth game sound is switched off (and its buffer freed) while music
+// starts and plays with MUTE GAME on: the game is silent then anyway, and with
+// Bluetooth on there isn't memory for both. Back when music pauses or stops.
+static volatile bool GameParked;
+static volatile int64_t GameParkedAt;
+static int64_t GameRetryAt;                     // after a failed game start
+enum { kGameParkGrace_ms = 4000, kGameRetry_ms = 5000 };
 static uint16_t SentGameControl = 0xFFFF;   // not a real value: the first check always sends
 static volatile bool SpeakerMuted;              // game sound is on the headphones
 static volatile bool WaitForHeadphones;         // a song was picked to connect them
@@ -236,16 +244,31 @@ static void Route(TimerHandle_t Timer)
     if (FpgaAudio_TxRunning() && TxStale) FpgaAudio_StopTx();
 
     // Game sound: to the headphones (speaker muted) when chosen.
-    const bool Game = Headphones && Link && GameToHeadphones;
-    if (Game && !FpgaAudio_RxRunning())
+    if (GameParked && (!MuteGameSetting || !Headphones ||
+                       ((M.State == kMusic_Paused || M.State == kMusic_Stopped) &&
+                        Now - GameParkedAt > (int64_t)kGameParkGrace_ms * 1000)))
     {
-        if (AudioOut_StartGame() == ESP_OK) (void)FpgaAudio_StartRx(AudioOut_WriteGame);
+        GameParked = false;
+        printf("AUDIO game sound back on\n");
+    }
+    const bool Game = Headphones && Link && GameToHeadphones && !GameParked;
+    if (Game && !FpgaAudio_RxRunning() && Now >= GameRetryAt)
+    {
+        esp_err_t GameErr = AudioOut_StartGame();
+        if (GameErr == ESP_OK) GameErr = FpgaAudio_StartRx(AudioOut_WriteGame);
+        if (GameErr != ESP_OK)
+        {
+            printf("AUDIO game sound can't start (%s), trying again in %d s\n", esp_err_to_name(GameErr),
+                   kGameRetry_ms / 1000);
+            GameRetryAt = Now + (int64_t)kGameRetry_ms * 1000;
+        }
     }
     else if (!Game && FpgaAudio_RxRunning())
     {
         FpgaAudio_StopRx();
         AudioOut_StopGame();
     }
+    if (GameParked && !FpgaAudio_RxRunning()) AudioOut_FreeGame();
     // MUTE GAME: silence the game while music plays; it comes back as soon as
     // the music is paused or stopped. Headphones: muted here and on the
     // speaker. Speaker: needs the FPGA's packet 0x11 (below), since music and
@@ -257,7 +280,8 @@ static void Route(TimerHandle_t Timer)
         AudioOut_SetGameMuted(MuteGame);
     }
 
-    const bool Mute = (Game && FpgaAudio_RxRunning()) || MuteGame;
+    const bool Mute = (Game && FpgaAudio_RxRunning()) || MuteGame ||
+                      (GameParked && Headphones && GameToHeadphones);
     if (Mute != SpeakerMuted)
     {
         SpeakerMuted = Mute;
@@ -352,6 +376,19 @@ void AudioBackend_OnVolumeWheel(uint8_t Percent)
 }
 static uint8_t GetVolume(void)        { return AudioOut_GetVolume(); }
 
+// Music player, before it allocates its buffers (player task): with MUTE GAME
+// on and game sound going to the headphones, park the game sound and wait
+// for the routing timer to stop it and free its buffer.
+static void MakeRoomForMusic(void)
+{
+    if (!MuteGameSetting || !FpgaAudio_RxRunning()) return;
+    GameParkedAt = esp_timer_get_time();
+    GameParked = true;
+    printf("AUDIO game sound off while music starts (MUTE GAME is on)\n");
+    for (int k = 0; k < 30 && FpgaAudio_RxRunning(); ++k) vTaskDelay(pdMS_TO_TICKS(50));
+    vTaskDelay(pdMS_TO_TICKS(100));     // the buffer is freed right after
+}
+
 esp_err_t AudioBackend_Init(void)
 {
     esp_err_t Err;
@@ -360,6 +397,7 @@ esp_err_t AudioBackend_Init(void)
     // control, so music always plays at full level.
     if (AudioOut_GetVolume() != kAudioOut_MaxVolume) AudioOut_SetVolume(kAudioOut_MaxVolume);
     if ((Err = MusicPlayer_Init(OutputReady)) != ESP_OK) goto Fail;
+    MusicPlayer_SetMemoryHook(MakeRoomForMusic);
     if ((Err = BtAudio_Init(PullPcm, BtDemand, OnRemoteCommand)) != ESP_OK) goto Fail;
     {
         nvs_handle_t Handle;

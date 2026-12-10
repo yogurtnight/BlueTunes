@@ -474,6 +474,13 @@ static void FreeBuffers(Buffers_t *pB)
     free(pB);
 }
 
+static MusicMemoryHook_t MemoryHook;
+
+void MusicPlayer_SetMemoryHook(MusicMemoryHook_t Hook)
+{
+    MemoryHook = Hook;
+}
+
 static Buffers_t *AllocBuffers(void)
 {
     Buffers_t *pB = calloc(1, sizeof(Buffers_t));
@@ -829,6 +836,7 @@ static void PlayerMain(void *pArg)
            (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 
+    if (MemoryHook != NULL) MemoryHook();
     pB = AllocBuffers();
     if (pB == NULL)
     {
