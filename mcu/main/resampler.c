@@ -17,7 +17,9 @@ size_t Resampler_MaxOutput(const Resampler_t *pR, size_t InFrames)
 
 static inline int16_t Lerp(int32_t A, int32_t B, uint32_t Frac16)
 {
-    return (int16_t)(A + (((B - A) * (int32_t)Frac16) >> 16));
+    // 15-bit fraction: (B - A) can be up to +-65535, and times a 16-bit
+    // fraction that overflows 32 bits (a click on loud, sharp sounds).
+    return (int16_t)(A + (((B - A) * (int32_t)(Frac16 >> 1)) >> 15));
 }
 
 size_t Resampler_Process(Resampler_t *pR, const int16_t *pIn, size_t InFrames,

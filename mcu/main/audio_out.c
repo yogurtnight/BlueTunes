@@ -278,8 +278,14 @@ static void SpkFeeder(void *pArg)
         // The ESP32's I2S sometimes sends a frame of all zeros in place of a
         // sample. The audio FPGA ignores frames whose first sample is exactly
         // 0 (it keeps playing the previous one), so music never sends a 0.
+        // The FPGA also negates every sample on the way to the codec, and
+        // -(-32768) wraps to -32768: a full-scale click wherever a loud
+        // (clipped) song touches the bottom. Keep music at -32767 or above.
         for (uint32_t i = 0; i < 2 * n; ++i)
+        {
             if (Chunk[i] == 0) Chunk[i] = 1;
+            else if (Chunk[i] == INT16_MIN) Chunk[i] = INT16_MIN + 1;
+        }
         // Blocks while the DMA is full: this is what paces the feeder.
         size_t Sent = 0;
         while (Sent < n * 4u)
