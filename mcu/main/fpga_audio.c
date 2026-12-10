@@ -17,7 +17,7 @@
 #include <stdio.h>
 #include <string.h>
 
-static const char *TAG = "FpgaAudio";
+static const char *TAG __attribute__((unused)) = "FpgaAudio";
 
 // TX (music out) and RX (game audio in) use separate I2S controllers so each
 // can have its own settings; both follow the FPGA's BCLK and WS.
@@ -48,6 +48,25 @@ enum {
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyFormat = "link_fmt";    // low nibble RX, high nibble TX
+static const char *const kNvsKeyClock = "link_clk";     // index into kClocks
+
+// The ESP32's I2S block follows the FPGA's BCLK, but it still runs its own
+// internal clock, derived from the "sample rate" given to ESP-IDF (8 x BCLK in
+// slave mode). At the real rate that clock comes from a fractional divider of
+// 160 MHz, and the link test found a whole frame of zeros reaching the FPGA
+// about every 56 frames. These are the alternatives the link test tries; the
+// rate here only sets that internal clock, the real rate is the FPGA's.
+typedef struct { uint32_t Rate; i2s_clock_src_t Source; const char *pName; } LinkClock_t;
+static const LinkClock_t kClocks[] = {
+    { FPGA_AUDIO_RATE, I2S_CLK_SRC_DEFAULT, "160 MHz / 14.3 (original)" },
+    { 44643,           I2S_CLK_SRC_DEFAULT, "160 MHz / 14" },
+    { 78125,           I2S_CLK_SRC_DEFAULT, "160 MHz / 8" },
+    { 156250,          I2S_CLK_SRC_DEFAULT, "160 MHz / 4" },
+    { FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL,    "APLL, exact" },
+    { 2 * FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL, "APLL, double" },
+};
+enum { kClockCount = sizeof(kClocks) / sizeof(kClocks[0]) };
+static uint8_t ClockIndex;
 
 static volatile bool Available;
 static uint8_t RxFormat = kFmt_Default;
@@ -99,6 +118,7 @@ static void LoadFormat(void)
         RxFormat = Saved & 0x0F;
         TxFormat = Saved >> 4;
     }
+    if (nvs_get_u8(Handle, kNvsKeyClock, &Saved) == ESP_OK && Saved < kClockCount) ClockIndex = Saved;
     nvs_close(Handle);
 }
 
@@ -107,6 +127,7 @@ static void SaveFormat(void)
     nvs_handle_t Handle;
     if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
     (void)nvs_set_u8(Handle, kNvsKeyFormat, (uint8_t)((TxFormat << 4) | (RxFormat & 0x0F)));
+    (void)nvs_set_u8(Handle, kNvsKeyClock, ClockIndex);
     (void)nvs_commit(Handle);
     nvs_close(Handle);
 }
@@ -157,7 +178,7 @@ static esp_err_t OpenChannel(i2s_port_t Port, bool Tx, uint8_t Format, int Descs
     if (Err != ESP_OK) return Err;
 
     i2s_std_config_t Std = {
-        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(FPGA_AUDIO_RATE),
+        .clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(kClocks[ClockIndex].Rate),
         .slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_STEREO),
         .gpio_cfg = {
             .mclk = I2S_GPIO_UNUSED,
@@ -170,6 +191,7 @@ static esp_err_t OpenChannel(i2s_port_t Port, bool Tx, uint8_t Format, int Descs
     };
     // A slave's internal clock must be well above BCLK (1.4 MHz).
     Std.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_512;
+    Std.clk_cfg.clk_src = kClocks[ClockIndex].Source;
     Std.slot_cfg.bit_shift = (Format & kFmt_BitShift) != 0;
     Std.slot_cfg.msb_right = (Format & kFmt_MsbRight) != 0;
 
@@ -378,9 +400,14 @@ static const char *FormatName(uint8_t Fmt)
 // Where the bad frames were in the last check (printed when it fails).
 typedef struct { int Start, Length; uint16_t L, R; } BadRun_t;
 static BadRun_t BadRuns[8];
-static int BadRunCount, BadFrames;
+static int BadRunCount, BadFrames, ZeroFrames;
 
-static int EchoMatchesFor(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR, int Rounds)
+// Returns 1 if every frame matched as sent and 2 if every frame matched with
+// left/right swapped, ignoring frames of all zeros (counted in ZeroFrames);
+// 0 for wrong data, -1 for no data. BadFrames counts every frame that wasn't
+// right, zeros included.
+static int EchoMatchesFor(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR, int Rounds,
+                          bool Verbose)
 {
     int16_t Word[2 * 64];
     int16_t Buf[2 * 64];
@@ -392,6 +419,7 @@ static int EchoMatchesFor(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t Wa
     bool InRun = false, RunRecorded = false;
     BadRunCount = 0;
     BadFrames = 0;
+    ZeroFrames = 0;
     for (int Round = 0; Round < Rounds; ++Round)
     {
         (void)i2s_channel_write(Tx, Word, sizeof(Word), &Written, 200);
@@ -408,6 +436,7 @@ static int EchoMatchesFor(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t Wa
             if (!D && !S)
             {
                 ++BadFrames;
+                if (Buf[2 * k] == 0 && Buf[2 * k + 1] == 0) ++ZeroFrames;
                 if (InRun)
                 {
                     if (RunRecorded) ++BadRuns[BadRunCount - 1].Length;
@@ -424,21 +453,22 @@ static int EchoMatchesFor(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t Wa
         }
     }
     if (Total == 0) return -1;
-    if (Direct != Total && Swapped != Total)
+    if (Verbose && BadFrames != 0)
     {
-        printf("linktest:   %d of %d frames right, %d swapped, %d bad\n", Direct, Total, Swapped, BadFrames);
-        for (int k = 0; k < BadRunCount; ++k)
+        printf("linktest:   %d of %d frames right (%d of the bad ones all zeros)\n", Total - BadFrames, Total,
+               ZeroFrames);
+        for (int k = 0; k < BadRunCount && k < 3; ++k)
             printf("linktest:     bad from frame %d for %d frames, first %04X %04X\n",
                    BadRuns[k].Start, BadRuns[k].Length, BadRuns[k].L, BadRuns[k].R);
     }
-    if (Direct == Total) return 1;
-    if (Swapped == Total) return 2;
+    if (Direct + ZeroFrames == Total && Direct > Total / 2) return 1;
+    if (Swapped + ZeroFrames == Total && Swapped > Total / 2) return 2;
     return 0;
 }
 
 static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR)
 {
-    return EchoMatchesFor(Tx, Rx, WantL, WantR, 32);
+    return EchoMatchesFor(Tx, Rx, WantL, WantR, 32, false);
 }
 
 static int ReadMatches(i2s_chan_handle_t Chan, int16_t WantL, int16_t WantR)
@@ -524,28 +554,6 @@ int FpgaAudio_RunLinkTest(void)
                r == 1 ? "OK" : r == 2 ? "OK, left/right swapped" : r < 0 ? "no data" : "wrong data");
         if (r > 0) FoundTx = Bases[b] | (r == 2 ? kFmt_Swap : 0);
     }
-    // Diagnosis: longer runs (about 0.3 s) with the music format in use,
-    // with the sending DMA cut into different block sizes. If the bad
-    // frames follow the block size, the ESP32's sending side causes them.
-    {
-        const int Sizes[3] = { kTxFramesPerDesc, 120, 60 };
-        for (int z = 0; z < 3; ++z)
-        {
-            i2s_chan_handle_t Tx = NULL, Rx = NULL;
-            if (OpenChannel(TX_PORT, true, TxFormat, kTxDescs, Sizes[z], &Tx) != ESP_OK) continue;
-            if (OpenChannel(RX_PORT, false, (uint8_t)FoundRx, kRxDescs, kRxFramesPerDesc, &Rx) != ESP_OK)
-            {
-                CloseChannel(&Tx);
-                continue;
-            }
-            printf("linktest: long run, %s, sending in blocks of %d frames:\n", FormatName(TxFormat), Sizes[z]);
-            const int r = EchoMatchesFor(Tx, Rx, (int16_t)0x1357, (int16_t)0xC0DE, 220);
-            CloseChannel(&Rx);
-            CloseChannel(&Tx);
-            if (r == 1 || r == 2) printf("linktest:   all frames right\n");
-        }
-    }
-
     TxOn = false;
     TestMode = false;
     SysCtlChanged();
@@ -557,8 +565,49 @@ int FpgaAudio_RunLinkTest(void)
     }
     RxFormat = (uint8_t)FoundRx;
     TxFormat = (uint8_t)FoundTx;
+
+    // 3) Find an internal clock with which nothing gets lost: a longer run
+    // (about 0.3 s) with each, keeping the first that is perfect, else the
+    // one with the fewest bad frames.
+    const uint8_t OldClock = ClockIndex;
+    int BestClock = -1, BestBad = 0;
+    TxOn = true;
+    TestMode = true;
+    SysCtlChanged();
+    vTaskDelay(pdMS_TO_TICKS(50));
+    for (int c = 0; c < kClockCount; ++c)
+    {
+        ClockIndex = (uint8_t)c;
+        i2s_chan_handle_t Tx = NULL, Rx = NULL;
+        const esp_err_t Err = OpenChannel(TX_PORT, true, TxFormat, kTxDescs, kTxFramesPerDesc, &Tx);
+        if (Err == ESP_OK && OpenChannel(RX_PORT, false, RxFormat, kRxDescs, kRxFramesPerDesc, &Rx) != ESP_OK)
+            CloseChannel(&Tx);
+        if (Tx == NULL)
+        {
+            printf("linktest: clock %s: can't be used here\n", kClocks[c].pName);
+            continue;
+        }
+        const int r = EchoMatchesFor(Tx, Rx, (int16_t)0x1357, (int16_t)0xC0DE, 220, false);
+        CloseChannel(&Rx);
+        CloseChannel(&Tx);
+        printf("linktest: clock %s: %s", kClocks[c].pName, r <= 0 ? "wrong data" : "");
+        if (r > 0) printf("%d bad frames in 0.3 s (%d all zeros)", BadFrames, ZeroFrames);
+        printf("\n");
+        if (r > 0 && (BestClock < 0 || BadFrames < BestBad))
+        {
+            BestClock = c;
+            BestBad = BadFrames;
+        }
+        if (r > 0 && BadFrames == 0) break;
+    }
+    TxOn = false;
+    TestMode = false;
+    SysCtlChanged();
+
+    ClockIndex = BestClock >= 0 ? (uint8_t)BestClock : OldClock;
     SaveFormat();
-    printf("linktest: PASSED (in: %s, ", FormatName(RxFormat));
-    printf("out: %s), saved\n", FormatName(TxFormat));
-    return 0;
+    printf("linktest: %s (in: %s, ", BestBad == 0 && BestClock >= 0 ? "PASSED" : "NOT PERFECT, using the best",
+           FormatName(RxFormat));
+    printf("out: %s, clock: %s), saved\n", FormatName(TxFormat), kClocks[ClockIndex].pName);
+    return (BestBad == 0 && BestClock >= 0) ? 0 : 1;
 }
