@@ -231,7 +231,7 @@ static esp_err_t StartRom(const char *pName)
 
 // ---------------------------------------------------------------------------
 // "STOP CURRENT GAME": while a game from the SD card runs, the top of the
-// list (in the BACKUPS folder itself) gets an entry that stops it, saving its
+// list (in whatever folder it shows) gets an entry that stops it, saving its
 // battery save and clock first (VirtualCart_Stop). The menu wrappers below
 // shift the real entries down by one while it is shown.
 // ---------------------------------------------------------------------------
@@ -240,7 +240,9 @@ static bool StopRow;
 
 static void UpdateStopRow(size_t *pCount)
 {
-    StopRow = AtRoot() && VirtualCart_IsActive();
+    // In every folder: the list reopens in the folder the game came from.
+    StopRow = VirtualCart_IsActive();
+    printf("ROM_BROWSER game running=%d busy=%d\n", (int)StopRow, (int)VirtualCart_IsBusy());
     if (StopRow) ++*pCount;
 }
 
