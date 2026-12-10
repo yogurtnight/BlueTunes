@@ -147,7 +147,9 @@ bool RomBrowserUI_SetComplete(void)
     if (CloseMenu)
     {
         Context.TrackingLoad = false;
-        Context.State = kRomBrowserSelecting;
+        // Read the list again the next time it is shown: a game started or
+        // stopped adds or removes the STOP CURRENT GAME entry.
+        Context.State = kRomBrowserIdle;
         Context.Progress = 0;
         Context.RenderValid = false;
     }
