@@ -50,7 +50,10 @@ module aud_system_top(
     reg [16:0] gMonoSpeaker;
     always @(posedge gClk)
         if(reset_n)
-            gMonoSpeaker <= left_m + right_m;
+            // Sign-extend both: with plain 16-bit operands the sum was
+            // zero-extended, so whenever left and right had opposite signs
+            // the speaker got a full-scale jump (constant in stereo music).
+            gMonoSpeaker <= {left_m[15], left_m} + {right_m[15], right_m};
 
     always @(posedge gClkHalf or negedge reset_n) begin
         if (~reset_n) begin
