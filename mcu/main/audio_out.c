@@ -256,7 +256,11 @@ static void SpkFeeder(void *pArg)
             if (Fill >= kSpkStartFrames || (Fill > 0 && !Active)) SpkPrimed = true;
             else
             {
-                vTaskDelay(pdMS_TO_TICKS(2));
+                // At least one tick: with CONFIG_FREERTOS_HZ=100,
+                // pdMS_TO_TICKS(2) is 0, and vTaskDelay(0) never lets the
+                // decoder (priority 5, same core) run, so the ring could never
+                // fill.
+                vTaskDelay(1);
                 continue;
             }
         }
