@@ -7,6 +7,7 @@
 
 #include "driver/gpio.h"
 #include "driver/i2s_std.h"
+#include "hal/i2s_ll.h"
 #include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
@@ -48,7 +49,7 @@ enum {
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyFormat = "link_fmt";    // low nibble RX, high nibble TX
-static const char *const kNvsKeyClock = "link_clk2";     // index into kClocks
+static const char *const kNvsKeyClock = "link_clk3";     // index into kClocks
 
 // The ESP32's I2S block follows the FPGA's BCLK, but it still runs its own
 // internal clock, derived from the "sample rate" given to ESP-IDF (8 x BCLK in
@@ -56,17 +57,25 @@ static const char *const kNvsKeyClock = "link_clk2";     // index into kClocks
 // 160 MHz, and the link test found a whole frame of zeros reaching the FPGA
 // about every 56 frames. These are the alternatives the link test tries; the
 // rate here only sets that internal clock, the real rate is the FPGA's.
-typedef struct { uint32_t Rate; i2s_clock_src_t Source; const char *pName; } LinkClock_t;
+// TxInv: the music output reads the FPGA's BCLK inverted, so the ESP32 sees
+// WS change half a bit away from its own sampling edge (the FPGA changes WS
+// on BCLK's falling edge; if the ESP32 looks at WS on that same edge, which
+// edge wins depends on wiring delays, and a lost frame boundary would explain
+// a whole frame going missing). TxFmt: format for that case (-1: the one
+// found by the link test).
+// BckDiv: ESP-IDF fixes a slave's internal clock at 8 x BCLK, the bare
+// minimum; with BckDiv the internal clock is Rate/43691 times faster and the
+// divider is set to match, so the ESP32 samples BCLK and WS more finely.
+typedef struct { uint32_t Rate; i2s_clock_src_t Source; bool TxInv; int8_t TxFmt; uint8_t BckDiv; const char *pName; } LinkClock_t;
 static const LinkClock_t kClocks[] = {
-    { FPGA_AUDIO_RATE, I2S_CLK_SRC_DEFAULT, "160 MHz / 14.3 (original)" },
-    { FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL,    "APLL, exact" },
-    { 43582,           I2S_CLK_SRC_APLL,    "APLL -0.25%" },
-    { 43800,           I2S_CLK_SRC_APLL,    "APLL +0.25%" },
-    { 43473,           I2S_CLK_SRC_APLL,    "APLL -0.5%" },
-    { 43909,           I2S_CLK_SRC_APLL,    "APLL +0.5%" },
-    { 43254,           I2S_CLK_SRC_APLL,    "APLL -1%" },
-    { 44128,           I2S_CLK_SRC_APLL,    "APLL +1%" },
-    { 41667,           I2S_CLK_SRC_DEFAULT, "160 MHz / 15 (-4.6%)" },
+    { FPGA_AUDIO_RATE,     I2S_CLK_SRC_DEFAULT, false, -1, 0,  "160 MHz / 14.3 (original)" },
+    { FPGA_AUDIO_RATE,     I2S_CLK_SRC_APLL,    false, -1, 0,  "APLL" },
+    { 2 * FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL,    false, -1, 16, "APLL x2, 16 x BCLK" },
+    { 4 * FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL,    false, -1, 32, "APLL x4, 32 x BCLK" },
+    { FPGA_AUDIO_RATE,     I2S_CLK_SRC_APLL,    true,  kFmt_BitShift | kFmt_MsbRight, 0, "APLL, other edge, philips" },
+    { FPGA_AUDIO_RATE,     I2S_CLK_SRC_APLL,    true,  kFmt_MsbRight, 0, "APLL, other edge, msb" },
+    { 4 * FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL,    true,  kFmt_BitShift | kFmt_MsbRight, 32, "APLL x4, other edge, philips" },
+    { 4 * FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL,    true,  kFmt_MsbRight, 32, "APLL x4, other edge, msb" },
 };
 enum { kClockCount = sizeof(kClocks) / sizeof(kClocks[0]) };
 static uint8_t ClockIndex;
@@ -195,10 +204,21 @@ static esp_err_t OpenChannel(i2s_port_t Port, bool Tx, uint8_t Format, int Descs
     // A slave's internal clock must be well above BCLK (1.4 MHz).
     Std.clk_cfg.mclk_multiple = I2S_MCLK_MULTIPLE_512;
     Std.clk_cfg.clk_src = kClocks[ClockIndex].Source;
+    if (Tx && kClocks[ClockIndex].TxInv)
+    {
+        Std.gpio_cfg.invert_flags.bclk_inv = true;
+        if (kClocks[ClockIndex].TxFmt >= 0) Format = (uint8_t)kClocks[ClockIndex].TxFmt | (Format & kFmt_Swap);
+    }
     Std.slot_cfg.bit_shift = (Format & kFmt_BitShift) != 0;
     Std.slot_cfg.msb_right = (Format & kFmt_MsbRight) != 0;
 
     Err = i2s_channel_init_std_mode(*pChan, &Std);
+    if (Err == ESP_OK && kClocks[ClockIndex].BckDiv != 0)
+    {
+        i2s_dev_t *pHw = I2S_LL_GET_HW(Port);
+        if (Tx) i2s_ll_tx_set_bck_div_num(pHw, kClocks[ClockIndex].BckDiv);
+        else    i2s_ll_rx_set_bck_div_num(pHw, kClocks[ClockIndex].BckDiv);
+    }
     if (Err == ESP_OK) Err = i2s_channel_enable(*pChan);
     if (Err != ESP_OK)
     {
