@@ -271,6 +271,11 @@ static void SpkFeeder(void *pArg)
         const uint32_t Gain = kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume];
         if (Gain < 32767)
             for (uint32_t i = 0; i < 2 * n; ++i) Chunk[i] = Scale(Chunk[i], Gain);
+        // The ESP32's I2S sometimes sends a frame of all zeros in place of a
+        // sample. The audio FPGA ignores frames whose first sample is exactly
+        // 0 (it keeps playing the previous one), so music never sends a 0.
+        for (uint32_t i = 0; i < 2 * n; ++i)
+            if (Chunk[i] == 0) Chunk[i] = 1;
         // Blocks while the DMA is full: this is what paces the feeder.
         size_t Sent = 0;
         while (Sent < n * 4u)

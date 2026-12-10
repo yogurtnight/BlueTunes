@@ -48,7 +48,7 @@ enum {
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyFormat = "link_fmt";    // low nibble RX, high nibble TX
-static const char *const kNvsKeyClock = "link_clk";     // index into kClocks
+static const char *const kNvsKeyClock = "link_clk2";     // index into kClocks
 
 // The ESP32's I2S block follows the FPGA's BCLK, but it still runs its own
 // internal clock, derived from the "sample rate" given to ESP-IDF (8 x BCLK in
@@ -59,11 +59,14 @@ static const char *const kNvsKeyClock = "link_clk";     // index into kClocks
 typedef struct { uint32_t Rate; i2s_clock_src_t Source; const char *pName; } LinkClock_t;
 static const LinkClock_t kClocks[] = {
     { FPGA_AUDIO_RATE, I2S_CLK_SRC_DEFAULT, "160 MHz / 14.3 (original)" },
-    { 44643,           I2S_CLK_SRC_DEFAULT, "160 MHz / 14" },
-    { 78125,           I2S_CLK_SRC_DEFAULT, "160 MHz / 8" },
-    { 156250,          I2S_CLK_SRC_DEFAULT, "160 MHz / 4" },
     { FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL,    "APLL, exact" },
-    { 2 * FPGA_AUDIO_RATE, I2S_CLK_SRC_APLL, "APLL, double" },
+    { 43582,           I2S_CLK_SRC_APLL,    "APLL -0.25%" },
+    { 43800,           I2S_CLK_SRC_APLL,    "APLL +0.25%" },
+    { 43473,           I2S_CLK_SRC_APLL,    "APLL -0.5%" },
+    { 43909,           I2S_CLK_SRC_APLL,    "APLL +0.5%" },
+    { 43254,           I2S_CLK_SRC_APLL,    "APLL -1%" },
+    { 44128,           I2S_CLK_SRC_APLL,    "APLL +1%" },
+    { 41667,           I2S_CLK_SRC_DEFAULT, "160 MHz / 15 (-4.6%)" },
 };
 enum { kClockCount = sizeof(kClocks) / sizeof(kClocks[0]) };
 static uint8_t ClockIndex;

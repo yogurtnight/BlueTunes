@@ -140,7 +140,8 @@ module esp_audio_link (
     end
 
     // ------------------------------------------------------------------
-    // Music to the codec: each sample is held for its three codec frames.
+    // Music to the codec: each sample is held for its three codec frames,
+    // and frames the ESP32 dropped (all zeros) are skipped.
     // (The repeats sit above 23 kHz, where nothing hears them; interpolating
     // would cost logic this nearly full FPGA doesn't have.)
     // ------------------------------------------------------------------
@@ -151,7 +152,10 @@ module esp_audio_link (
         end else if (!enable || test) begin
             music_l <= 16'd0;
             music_r <= 16'd0;
-        end else if (slot_end && slot == 5'd0) begin
+        end else if (slot_end && slot == 5'd0 && rx_word[31:16] != 16'd0) begin
+            // A first sample of exactly 0 means the ESP32's I2S slipped and
+            // sent an empty frame (its music never contains a 0): keep
+            // playing the previous sample instead of a dropout.
             music_l <= rx_word[31:16];
             music_r <= rx_word[15:0];
         end
