@@ -400,8 +400,12 @@ static void MakeRoomForMusic(void)
     GameParkedAt = esp_timer_get_time();
     GameParked = true;
     printf("AUDIO game sound off while music starts (MUTE GAME is on)\n");
-    for (int k = 0; k < 30 && FpgaAudio_RxRunning(); ++k) vTaskDelay(pdMS_TO_TICKS(50));
-    vTaskDelay(pdMS_TO_TICKS(100));     // the buffer is freed right after
+    // Wait until the buffer is really freed: the routing timer runs at low
+    // priority, and the decoder should get that IRAM (else ~23 KB of normal
+    // RAM goes to it, which Bluetooth then misses).
+    for (int k = 0; k < 60 && (FpgaAudio_RxRunning() || AudioOut_GameBufferHeld()); ++k)
+        vTaskDelay(pdMS_TO_TICKS(50));
+    printf("AUDIO game buffer %s\n", AudioOut_GameBufferHeld() ? "still held" : "freed");
 }
 
 esp_err_t AudioBackend_Init(void)

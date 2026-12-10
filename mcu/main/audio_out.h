@@ -67,6 +67,8 @@ esp_err_t AudioOut_StartGame(void);
 void AudioOut_StopGame(void);
 // Frees the game buffer (game link must be stopped); StartGame makes it again.
 void AudioOut_FreeGame(void);
+// True while the game buffer's memory is still taken.
+bool AudioOut_GameBufferHeld(void);
 void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames);
 // Game audio wasn't silent within the last few seconds.
 bool AudioOut_GameActive(void);

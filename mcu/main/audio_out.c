@@ -56,6 +56,7 @@ typedef struct {
 
 static Ring_t Music = { .Lock = portMUX_INITIALIZER_UNLOCKED };
 static Ring_t Game = { .Lock = portMUX_INITIALIZER_UNLOCKED };
+static volatile bool GameBufferHeld;    // until AudioOut_FreeGame has really freed it
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyVolume = "volume";
@@ -397,7 +398,9 @@ void AudioOut_Flush(void)
 esp_err_t AudioOut_StartGame(void)
 {
     GamePrimed = false;
-    return RingCreate(&Game, 4096, 2048, 1024, "game");
+    const esp_err_t Err = RingCreate(&Game, 4096, 2048, 1024, "game");
+    if (Err == ESP_OK) GameBufferHeld = true;
+    return Err;
 }
 
 void AudioOut_StopGame(void)
@@ -420,7 +423,10 @@ void AudioOut_FreeGame(void)
     if (pOld == NULL) return;
     vTaskDelay(pdMS_TO_TICKS(50));
     free(pOld);
+    GameBufferHeld = false;
 }
+
+bool AudioOut_GameBufferHeld(void) { return GameBufferHeld; }
 
 void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames)
 {
