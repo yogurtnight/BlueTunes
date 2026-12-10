@@ -495,6 +495,83 @@ static int ReadMatches(i2s_chan_handle_t Chan, int16_t WantL, int16_t WantR)
     return 0;
 }
 
+// Counting check: sends a counter (left = n, right = n ^ 5A5A, never 0) and
+// checks that the echo counts up by exactly one per frame. A fixed pattern
+// can't show frames that arrive twice, go missing or get mixed up; this can.
+static void RampCheck(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx)
+{
+    int16_t Word[2 * 64];
+    int16_t Buf[2 * 64];
+    uint16_t n = 1;
+    size_t Written = 0;
+    for (int Round = -(kTxDescs * kTxFramesPerDesc / 64 + 1); Round < 300; ++Round)
+    {
+        for (int k = 0; k < 64; ++k)
+        {
+            Word[2 * k] = (int16_t)n;
+            Word[2 * k + 1] = (int16_t)(n ^ 0x5A5A);
+            if (++n == 0) n = 1;
+        }
+        (void)i2s_channel_write(Tx, Word, sizeof(Word), &Written, 200);
+        if (Round < 0) continue;
+        static int Ok, Zero, Repeat, Back, Skip, Jump, Torn, Frames;
+        static int SkipBy[5];
+        static uint16_t Prev, Around[12];
+        static int AroundCount, AroundWanted;
+        static bool HavePrev;
+        if (Round == 0)
+        {
+            Ok = Zero = Repeat = Back = Skip = Jump = Torn = Frames = 0;
+            memset(SkipBy, 0, sizeof(SkipBy));
+            AroundCount = 0;
+            AroundWanted = 0;
+            HavePrev = false;
+        }
+        size_t Got = 0;
+        if (i2s_channel_read(Rx, Buf, sizeof(Buf), &Got, 200) != ESP_OK) continue;
+        if (Round < (kRxDescs * kRxFramesPerDesc) / 64 + 4) continue;
+        for (size_t k = 0; k < Got / 4; ++k)
+        {
+            uint16_t L = (uint16_t)Buf[2 * k], R = (uint16_t)Buf[2 * k + 1];
+            if (RxFormat & kFmt_Swap) { const uint16_t t = L; L = R; R = t; }
+            ++Frames;
+            if (AroundWanted > 0 && AroundCount < 12) { Around[AroundCount++] = L; --AroundWanted; }
+            if (L == 0 && R == 0) { ++Zero; continue; }
+            if ((uint16_t)(L ^ 0x5A5A) != R) { ++Torn; continue; }
+            if (HavePrev)
+            {
+                const uint16_t d = (uint16_t)(L - Prev);
+                bool Odd = true;
+                if (d == 1 || (Prev == 0xFFFF && L == 1)) { ++Ok; Odd = false; }
+                else if (d == 0) ++Repeat;
+                else if (d >= 0x8000) ++Back;
+                else if (d <= 5) { ++Skip; ++SkipBy[d - 1]; }
+                else ++Jump;
+                if (Odd && AroundCount == 0)
+                {
+                    Around[AroundCount++] = Prev;
+                    Around[AroundCount++] = L;
+                    AroundWanted = 6;
+                }
+            }
+            Prev = L;
+            HavePrev = true;
+        }
+        if (Round == 299)
+        {
+            printf("linktest: counting check, %d frames: %d in order, %d all zeros, %d repeated, "
+                   "%d went back, %d skipped ahead (by 2:%d 3:%d 4:%d 5:%d), %d jumped, %d torn\n",
+                   Frames, Ok, Zero, Repeat, Back, Skip, SkipBy[1], SkipBy[2], SkipBy[3], SkipBy[4], Jump, Torn);
+            if (AroundCount > 0)
+            {
+                printf("linktest:   first odd spot (left values):");
+                for (int i = 0; i < AroundCount; ++i) printf(" %04X", Around[i]);
+                printf("\n");
+            }
+        }
+    }
+}
+
 int FpgaAudio_RunLinkTest(void)
 {
     if (!Available)
@@ -603,11 +680,22 @@ int FpgaAudio_RunLinkTest(void)
         }
         if (r > 0 && BadFrames == 0) break;
     }
+    ClockIndex = BestClock >= 0 ? (uint8_t)BestClock : OldClock;
+
+    // 4) Counting check with the chosen settings.
+    {
+        i2s_chan_handle_t Tx = NULL, Rx = NULL;
+        if (OpenChannel(TX_PORT, true, TxFormat, kTxDescs, kTxFramesPerDesc, &Tx) == ESP_OK &&
+            OpenChannel(RX_PORT, false, RxFormat, kRxDescs, kRxFramesPerDesc, &Rx) == ESP_OK)
+            RampCheck(Tx, Rx);
+        CloseChannel(&Rx);
+        CloseChannel(&Tx);
+    }
+
     TxOn = false;
     TestMode = false;
     SysCtlChanged();
 
-    ClockIndex = BestClock >= 0 ? (uint8_t)BestClock : OldClock;
     SaveFormat();
     printf("linktest: %s (in: %s, ", BestBad == 0 && BestClock >= 0 ? "PASSED" : "NOT PERFECT, using the best",
            FormatName(RxFormat));
