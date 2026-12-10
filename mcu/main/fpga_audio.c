@@ -375,12 +375,13 @@ static const char *FormatName(uint8_t Fmt)
 // sending side never runs dry (it would send silence) during the check.
 // Returns 1 if every frame read matched, 2 if all matched with left/right
 // swapped, 0 for wrong data, -1 for no data.
-static uint16_t EchoSeen[8];     // first frames read back, printed when the check fails
-static int EchoSeenCount;
+// Where the bad frames were in the last check (printed when it fails).
+typedef struct { int Start, Length; uint16_t L, R; } BadRun_t;
+static BadRun_t BadRuns[8];
+static int BadRunCount, BadFrames;
 
-static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR)
+static int EchoMatchesFor(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR, int Rounds)
 {
-    EchoSeenCount = 0;
     int16_t Word[2 * 64];
     int16_t Buf[2 * 64];
     for (int k = 0; k < 64; ++k) { Word[2 * k] = WantL; Word[2 * k + 1] = WantR; }
@@ -388,7 +389,10 @@ static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL
     for (int k = 0; k < kTxDescs * kTxFramesPerDesc / 64 + 1; ++k)
         (void)i2s_channel_write(Tx, Word, sizeof(Word), &Written, 200);
     int Direct = 0, Swapped = 0, Total = 0;
-    for (int Round = 0; Round < 32; ++Round)
+    bool InRun = false, RunRecorded = false;
+    BadRunCount = 0;
+    BadFrames = 0;
+    for (int Round = 0; Round < Rounds; ++Round)
     {
         (void)i2s_channel_write(Tx, Word, sizeof(Word), &Written, 200);
         size_t Got = 0;
@@ -397,25 +401,44 @@ static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL
         if (Round < (kRxDescs * kRxFramesPerDesc) / 64 + 4) continue;
         for (size_t k = 0; k < Got / 4; ++k, ++Total)
         {
-            if (Buf[2 * k] == WantL && Buf[2 * k + 1] == WantR) ++Direct;
-            if (Buf[2 * k] == WantR && Buf[2 * k + 1] == WantL) ++Swapped;
-            if (EchoSeenCount < 8 && (Total % 97) == 0)
+            const bool D = Buf[2 * k] == WantL && Buf[2 * k + 1] == WantR;
+            const bool S = Buf[2 * k] == WantR && Buf[2 * k + 1] == WantL;
+            Direct += D;
+            Swapped += S;
+            if (!D && !S)
             {
-                EchoSeen[EchoSeenCount++] = (uint16_t)Buf[2 * k];
-                EchoSeen[EchoSeenCount++] = (uint16_t)Buf[2 * k + 1];
+                ++BadFrames;
+                if (InRun)
+                {
+                    if (RunRecorded) ++BadRuns[BadRunCount - 1].Length;
+                }
+                else
+                {
+                    RunRecorded = BadRunCount < 8;
+                    if (RunRecorded)
+                        BadRuns[BadRunCount++] = (BadRun_t){ Total, 1, (uint16_t)Buf[2 * k], (uint16_t)Buf[2 * k + 1] };
+                }
+                InRun = true;
             }
+            else InRun = false;
         }
     }
     if (Total == 0) return -1;
     if (Direct != Total && Swapped != Total)
     {
-        printf("linktest:   sent 1357 C0DE, got back %d of %d right, %d swapped; samples:", Direct, Total, Swapped);
-        for (int k = 0; k < EchoSeenCount; k += 2) printf(" %04X %04X,", EchoSeen[k], EchoSeen[k + 1]);
-        printf("\n");
+        printf("linktest:   %d of %d frames right, %d swapped, %d bad\n", Direct, Total, Swapped, BadFrames);
+        for (int k = 0; k < BadRunCount; ++k)
+            printf("linktest:     bad from frame %d for %d frames, first %04X %04X\n",
+                   BadRuns[k].Start, BadRuns[k].Length, BadRuns[k].L, BadRuns[k].R);
     }
     if (Direct == Total) return 1;
     if (Swapped == Total) return 2;
     return 0;
+}
+
+static int EchoMatches(i2s_chan_handle_t Tx, i2s_chan_handle_t Rx, int16_t WantL, int16_t WantR)
+{
+    return EchoMatchesFor(Tx, Rx, WantL, WantR, 32);
 }
 
 static int ReadMatches(i2s_chan_handle_t Chan, int16_t WantL, int16_t WantR)
@@ -501,6 +524,28 @@ int FpgaAudio_RunLinkTest(void)
                r == 1 ? "OK" : r == 2 ? "OK, left/right swapped" : r < 0 ? "no data" : "wrong data");
         if (r > 0) FoundTx = Bases[b] | (r == 2 ? kFmt_Swap : 0);
     }
+    // Diagnosis: longer runs (about 0.3 s) with the music format in use,
+    // with the sending DMA cut into different block sizes. If the bad
+    // frames follow the block size, the ESP32's sending side causes them.
+    {
+        const int Sizes[3] = { kTxFramesPerDesc, 120, 60 };
+        for (int z = 0; z < 3; ++z)
+        {
+            i2s_chan_handle_t Tx = NULL, Rx = NULL;
+            if (OpenChannel(TX_PORT, true, TxFormat, kTxDescs, Sizes[z], &Tx) != ESP_OK) continue;
+            if (OpenChannel(RX_PORT, false, (uint8_t)FoundRx, kRxDescs, kRxFramesPerDesc, &Rx) != ESP_OK)
+            {
+                CloseChannel(&Tx);
+                continue;
+            }
+            printf("linktest: long run, %s, sending in blocks of %d frames:\n", FormatName(TxFormat), Sizes[z]);
+            const int r = EchoMatchesFor(Tx, Rx, (int16_t)0x1357, (int16_t)0xC0DE, 220);
+            CloseChannel(&Rx);
+            CloseChannel(&Tx);
+            if (r == 1 || r == 2) printf("linktest:   all frames right\n");
+        }
+    }
+
     TxOn = false;
     TestMode = false;
     SysCtlChanged();
