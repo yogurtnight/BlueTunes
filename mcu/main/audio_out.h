@@ -76,5 +76,9 @@ uint32_t AudioOut_GetUnderruns(void);
 
 // Extra measurements in the log (audio level, decoder speed, volume wheel).
 // Off by default; "music debug on" in the console turns them on.
+// Speaker/wired headphones only: music is lowered by this many dB (saved).
+uint8_t AudioOut_GetSpeakerHeadroom(void);
+void AudioOut_SetSpeakerHeadroom(uint8_t Db);
+
 void AudioOut_SetVerbose(bool Verbose);
 bool AudioOut_IsVerbose(void);

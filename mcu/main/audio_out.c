@@ -1,5 +1,7 @@
 #include "audio_out.h"
 
+#include <math.h>
+
 #include "fpga_audio.h"
 
 #include "esp_heap_caps.h"
@@ -57,6 +59,21 @@ static Ring_t Game = { .Lock = portMUX_INITIALIZER_UNLOCKED };
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyVolume = "volume";
+static const char *const kNvsKeySpkHeadroom = "spk_hr";
+
+// Speaker/wired headphones: the codec's volume wheel goes up to +18 dB of
+// digital gain (enough for the quiet Game Boy sound), so full-scale music
+// clipped hard near the top of the wheel. Music to the FPGA is lowered by
+// this much ("audio headroom <dB>" changes it); 18 dB means it can't clip
+// even at the top of the wheel.
+enum { kSpkHeadroomDefault = 18, kSpkHeadroomMax = 36 };
+static uint8_t SpkHeadroomDb = kSpkHeadroomDefault;
+static uint16_t SpkHeadroomQ15 = 4125;
+
+static uint16_t DbToQ15(uint8_t Db)
+{
+    return (uint16_t)lroundf(32767.0f * powf(10.0f, -(float)Db / 20.0f));
+}
 
 // Volume steps mapped to a roughly perceptual curve (Q15 gain).
 static const uint16_t kGainQ15[kAudioOut_MaxVolume + 1] = {
@@ -208,9 +225,26 @@ esp_err_t AudioOut_Init(void)
         {
             Volume = Saved;
         }
+        if (nvs_get_u8(Handle, kNvsKeySpkHeadroom, &Saved) == ESP_OK && Saved <= kSpkHeadroomMax)
+            SpkHeadroomDb = Saved;
         nvs_close(Handle);
     }
+    SpkHeadroomQ15 = DbToQ15(SpkHeadroomDb);
     return ESP_OK;
+}
+
+uint8_t AudioOut_GetSpeakerHeadroom(void) { return SpkHeadroomDb; }
+
+void AudioOut_SetSpeakerHeadroom(uint8_t Db)
+{
+    if (Db > kSpkHeadroomMax) Db = kSpkHeadroomMax;
+    SpkHeadroomDb = Db;
+    SpkHeadroomQ15 = DbToQ15(Db);
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
+    (void)nvs_set_u8(Handle, kNvsKeySpkHeadroom, Db);
+    (void)nvs_commit(Handle);
+    nvs_close(Handle);
 }
 
 // ---------------------------------------------------------------------------
@@ -272,7 +306,8 @@ static void SpkFeeder(void *pArg)
             if (Active) ++SpkUnderruns;
             continue;
         }
-        const uint32_t Gain = kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume];
+        const uint32_t Gain = ((uint32_t)kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume]
+                               * SpkHeadroomQ15) >> 15;
         if (Gain < 32767)
             for (uint32_t i = 0; i < 2 * n; ++i) Chunk[i] = Scale(Chunk[i], Gain);
         // The ESP32's I2S sometimes sends a frame of all zeros in place of a

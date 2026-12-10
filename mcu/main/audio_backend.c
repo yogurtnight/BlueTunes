@@ -19,6 +19,7 @@
 
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 enum {
@@ -460,9 +461,15 @@ static int AudioCommand(int argc, char **argv)
         if (RouteTimer != NULL) xTimerStart(RouteTimer, portMAX_DELAY);
         return Result;
     }
+    if (strcmp(pVerb, "headroom") == 0)
+    {
+        if (argc > 2) AudioOut_SetSpeakerHeadroom((uint8_t)atoi(argv[2]));
+        printf("speaker music lowered by %u dB (saved)\n", AudioOut_GetSpeakerHeadroom());
+        return 0;
+    }
     if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: audio status|linktest\n");
+        printf("usage: audio status|linktest|headroom [dB]\n");
         return 1;
     }
     static const char *const Sinks[] = { "none", "bluetooth", "speaker" };
@@ -485,7 +492,7 @@ esp_err_t AudioBackend_RegisterConsoleCommands(void)
     {
         const esp_console_cmd_t Command = {
             .command = "audio",
-            .help = "Audio routing: status, or linktest (checks the FPGA audio link)",
+            .help = "Audio routing: status, linktest (checks the FPGA audio link), headroom [dB] (lowers speaker music)",
             .hint = NULL,
             .func = AudioCommand,
         };
