@@ -7,6 +7,9 @@
 #include "sd_card.h"
 #include "virtual_cart.h"
 
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
 #include <dirent.h>
 #include <errno.h>
 #include <stdbool.h>
@@ -226,6 +229,89 @@ static esp_err_t StartRom(const char *pName)
     return VirtualCart_Start(Path);
 }
 
+// ---------------------------------------------------------------------------
+// "STOP CURRENT GAME": while a game from the SD card runs, the top of the
+// list (in the BACKUPS folder itself) gets an entry that stops it, saving its
+// battery save and clock first (VirtualCart_Stop). The menu wrappers below
+// shift the real entries down by one while it is shown.
+// ---------------------------------------------------------------------------
+static const char *const kStopName = "STOP CURRENT GAME";
+static bool StopRow;
+
+static void UpdateStopRow(size_t *pCount)
+{
+    StopRow = AtRoot() && VirtualCart_IsActive();
+    if (StopRow) ++*pCount;
+}
+
+static esp_err_t MenuOpen(size_t *pCount)
+{
+    const esp_err_t Result = OpenCatalog(pCount);
+    if (Result == ESP_OK) UpdateStopRow(pCount);
+    else StopRow = false;
+    return Result;
+}
+
+static const char *MenuNameAt(size_t Index)
+{
+    if (StopRow) { if (Index == 0) return kStopName; --Index; }
+    return NameAt(Index);
+}
+
+static bool MenuIsDirectory(size_t Index)
+{
+    if (StopRow) { if (Index == 0) return false; --Index; }
+    return IsDirectory(Index);
+}
+
+static esp_err_t MenuEnter(size_t Index, size_t *pCount)
+{
+    if (StopRow) { if (Index == 0) return ESP_ERR_INVALID_ARG; --Index; }
+    const esp_err_t Result = EnterDirectory(Index, pCount);
+    StopRow = false;
+    if (Result == ESP_OK) UpdateStopRow(pCount);
+    return Result;
+}
+
+static esp_err_t MenuParent(size_t *pCount, size_t *pSelected)
+{
+    const esp_err_t Result = ParentDirectory(pCount, pSelected);
+    StopRow = false;
+    if (Result == ESP_OK)
+    {
+        UpdateStopRow(pCount);
+        if (StopRow) ++*pSelected;
+    }
+    return Result;
+}
+
+static void StopTask(void *pArg)
+{
+    (void)pArg;
+    const esp_err_t Result = VirtualCart_Stop();
+    printf("ROM_BROWSER_STOP=%s error=%s\n", Result == ESP_OK ? "PASS" : "FAIL", esp_err_to_name(Result));
+    if (Result == ESP_OK)
+    {
+        if (RomBrowserUI_SetComplete()) (void)RomBrowser_CloseMenu();
+    }
+    else
+    {
+        RomBrowserUI_SetError(Result);
+    }
+    vTaskDelete(NULL);
+}
+
+static esp_err_t MenuStart(const char *pName)
+{
+    if (StopRow && pName != NULL && strcmp(pName, kStopName) == 0)
+    {
+        if (!VirtualCart_IsActive()) return ESP_ERR_INVALID_STATE;
+        if (xTaskCreate(StopTask, "cart_stop", 6 * 1024, NULL, 4, NULL) != pdPASS) return ESP_ERR_NO_MEM;
+        return ESP_OK;
+    }
+    return StartRom(pName);
+}
+
 esp_err_t RomBrowser_CloseMenu(void)
 {
     return OSD_IsVisible()
@@ -235,13 +321,13 @@ esp_err_t RomBrowser_CloseMenu(void)
 esp_err_t RomBrowser_Init(void)
 {
     static const RomBrowserDataSource_t Source = {
-        .Open = OpenCatalog,
-        .NameAt = NameAt,
+        .Open = MenuOpen,
+        .NameAt = MenuNameAt,
         .Close = CloseCatalog,
-        .Start = StartRom,
-        .IsDirectory = IsDirectory,
-        .Enter = EnterDirectory,
-        .Parent = ParentDirectory,
+        .Start = MenuStart,
+        .IsDirectory = MenuIsDirectory,
+        .Enter = MenuEnter,
+        .Parent = MenuParent,
         .AtRoot = AtRoot,
     };
     RomBrowserUI_RegisterDataSource(&Source);

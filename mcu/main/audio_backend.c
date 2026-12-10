@@ -43,7 +43,9 @@ static volatile bool GameStopRequested;         // MUSIC MODE open or locked (au
 static volatile bool GameParked;
 static volatile int64_t GameParkedAt;
 static int64_t GameRetryAt;                     // after a failed game start
-enum { kGameParkGrace_ms = 4000, kGameRetry_ms = 5000 };
+enum { kGameParkGrace_ms = 4000, kGameRetry_ms = 5000, kGameUnparkAfter_ms = 1500,
+       kGameMinFree = 20 * 1024 };      // free RAM needed to start game sound while
+                                        // paused music still holds its buffers
 static uint16_t SentGameControl = 0xFFFF;   // not a real value: the first check always sends
 static volatile bool SpeakerMuted;              // game sound is on the headphones
 static volatile bool WaitForHeadphones;         // a song was picked to connect them
@@ -244,14 +246,27 @@ static void Route(TimerHandle_t Timer)
     if (FpgaAudio_TxRunning() && TxStale) FpgaAudio_StopTx();
 
     // Game sound: to the headphones (speaker muted) when chosen.
+    // Back on once the music has been paused or stopped for a moment (not
+    // just between two songs), and only if that leaves Bluetooth enough
+    // memory: with too little, it stops reacting (volume) and breaks up.
+    static int64_t NotPlayingSince;
+    if (M.State == kMusic_Playing) NotPlayingSince = 0;
+    else if (NotPlayingSince == 0) NotPlayingSince = Now;
     if (GameParked && (!MuteGameSetting || !Headphones ||
-                       ((M.State == kMusic_Paused || M.State == kMusic_Stopped) &&
+                       (NotPlayingSince != 0 && Now - NotPlayingSince > (int64_t)kGameUnparkAfter_ms * 1000 &&
                         Now - GameParkedAt > (int64_t)kGameParkGrace_ms * 1000)))
     {
         GameParked = false;
         printf("AUDIO game sound back on\n");
     }
     const bool Game = Headphones && Link && GameToHeadphones && !GameParked;
+    if (Game && !FpgaAudio_RxRunning() && Now >= GameRetryAt && M.State == kMusic_Paused &&
+        heap_caps_get_free_size(MALLOC_CAP_8BIT) < kGameMinFree)
+    {
+        printf("AUDIO game sound waits for memory (free=%u, needs %u)\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT), (unsigned)kGameMinFree);
+        GameRetryAt = Now + (int64_t)kGameRetry_ms * 1000;
+    }
     if (Game && !FpgaAudio_RxRunning() && Now >= GameRetryAt)
     {
         esp_err_t GameErr = AudioOut_StartGame();
