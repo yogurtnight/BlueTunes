@@ -528,8 +528,12 @@ esp_err_t AudioOut_StartGame(void)
 {
     GamePrimed = false;
     TakeLendLock();
-    if (Game.p == NULL && !MusicLent && Music.p != NULL && Music.InIram && !Active)
+    // (Called with the game link stopped.) A small RAM ring left from before
+    // makes way for the IRAM one.
+    if ((Game.p == NULL || !Game.InIram) && !MusicLent && Music.p != NULL && Music.InIram && !Active)
     {
+        uint32_t *pSmall = RingDetach(&Game);
+        if (pSmall != NULL) free(pSmall);
         const uint32_t Mask = Music.Mask;
         uint32_t *pBuffer = RingDetach(&Music);
         if (pBuffer != NULL)
