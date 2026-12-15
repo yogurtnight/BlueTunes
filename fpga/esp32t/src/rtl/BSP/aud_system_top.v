@@ -126,7 +126,10 @@ module aud_system_top(
         .rst(~reset_n),
         .i2c_busy(i2c_busy),
         .enable(tlv320_init_done),
-        .mute(software_mute),
+        // Never power the codec down to mute (that froze the volume wheel's
+        // reading, so with Bluetooth on the wheel did nothing): muting zeroes
+        // the samples instead (mute above).
+        .mute(1'b0),
 
         .volume(volume),
         .gpio(hpgpio),

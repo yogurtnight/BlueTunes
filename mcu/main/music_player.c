@@ -1037,19 +1037,46 @@ static void FreeList(char **ppEntries, size_t Count)
 }
 
 // Lock held.
-static void FreeFolders(Folder_t *pFolders, size_t Count)
+static bool FoldersPacked;     // Folders came from PackFolders (one block)
+
+static void FreeFolders(Folder_t *pFolders, size_t Count, bool Packed)
 {
     if (pFolders == NULL) return;
-    for (size_t k = 0; k < Count; ++k) free(pFolders[k].pPath);
+    // A packed list is one block: its paths live inside it.
+    if (!Packed)
+        for (size_t k = 0; k < Count; ++k) free(pFolders[k].pPath);
     free(pFolders);
+}
+
+// Copies the scanned folders into one block sized to fit: the scan's
+// 256-entry table and one small block per path otherwise stay scattered over
+// RAM while the songs play, which Bluetooth (which needs larger free blocks)
+// suffers from. Returns NULL if there's no room; the original stays valid.
+static Folder_t *PackFolders(const Folder_t *pFolders, size_t Count)
+{
+    size_t Text = 0;
+    for (size_t k = 0; k < Count; ++k) Text += strlen(pFolders[k].pPath) + 1;
+    Folder_t *pPacked = malloc(sizeof(Folder_t) * Count + Text);
+    if (pPacked == NULL) return NULL;
+    char *pText = (char *)(pPacked + Count);
+    for (size_t k = 0; k < Count; ++k)
+    {
+        const size_t n = strlen(pFolders[k].pPath) + 1;
+        memcpy(pText, pFolders[k].pPath, n);
+        pPacked[k].pPath = pText;
+        pPacked[k].Songs = pFolders[k].Songs;
+        pText += n;
+    }
+    return pPacked;
 }
 
 static void FreePlaylist(void)
 {
     if (Playlist != NULL) FreeList(Playlist, PlaylistCount);
     Playlist = NULL;
-    FreeFolders(Folders, FolderCount);
+    FreeFolders(Folders, FolderCount, FoldersPacked);
     Folders = NULL;
+    FoldersPacked = false;
     FolderCount = 0;
     PlaylistCount = 0;
     PlayPos = 0;
@@ -1188,13 +1215,21 @@ esp_err_t MusicPlayer_PlayAll(size_t *pSongs)
     if (Result == ESP_OK && Songs == 0) Result = ESP_ERR_NOT_FOUND;
     if (Result != ESP_OK)
     {
-        FreeFolders(pFolders, Count);
+        FreeFolders(pFolders, Count, false);
         return Result;
+    }
+
+    Folder_t *const pPacked = PackFolders(pFolders, Count);
+    if (pPacked != NULL)
+    {
+        FreeFolders(pFolders, Count, false);
+        pFolders = pPacked;
     }
 
     xSemaphoreTake(Lock, portMAX_DELAY);
     FreePlaylist();
     Folders = pFolders;
+    FoldersPacked = pPacked != NULL;
     FolderCount = Count;
     PlaylistCount = Songs;
     snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", MUSIC_ROOT);
