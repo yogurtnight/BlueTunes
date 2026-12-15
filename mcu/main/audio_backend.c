@@ -311,9 +311,6 @@ static void Route(TimerHandle_t Timer)
     // Audio mod FPGA packet 0x11: it can mute just the game inside the FPGA,
     // so MUTE GAME also works when the music plays on the speaker (where
     // music and game are mixed in the FPGA). FPGAs without it ignore the packet.
-    // The pause bit (kGameCtl_Stop) is never sent: pausing the core breaks
-    // the screen. It is sent as 0 at start, which also clears a pause left
-    // over from an earlier firmware (the FPGA keeps it until power-off).
     // Bit 1 holds the game (boot menu, EXIT GAME) on FPGA 18.40+. Nothing is
     // sent before the FPGA's version is known: an 18.40 FPGA starts with the
     // game held and lets it go at the first packet.
