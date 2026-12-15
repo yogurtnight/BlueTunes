@@ -37,12 +37,12 @@ module aud_system_top(
 
     wire mute = (software_mute | volume > 8'h76);
 
-    // Game sound plus music from the ESP32, saturating at full scale instead
-    // of wrapping around (signed 16-bit).
-    wire [16:0] sum_l = {left[15], left} + {music_l[15], music_l};
-    wire [16:0] sum_r = {right[15], right} + {music_r[15], music_r};
-    wire [15:0] mix_l = (sum_l[16] != sum_l[15]) ? {sum_l[16], {15{~sum_l[16]}}} : sum_l[15:0];
-    wire [15:0] mix_r = (sum_r[16] != sum_r[15]) ? {sum_r[16], {15{~sum_r[16]}}} : sum_r[15:0];
+    // Game sound plus music from the ESP32 (signed 16-bit). No saturation
+    // since 18.40, to fit the game hold: the ESP32 sends music 16-18 dB below
+    // full scale ("audio headroom"), and MUTE GAME silences the game while
+    // music plays, so the sum stays in range.
+    wire [15:0] mix_l = left + music_l;
+    wire [15:0] mix_r = right + music_r;
 
     wire [15:0] left_m =  mute ? 16'd0 : -mix_l;
     wire [15:0] right_m = mute ? 16'd0 : -mix_r;

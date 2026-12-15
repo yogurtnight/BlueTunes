@@ -21,18 +21,14 @@
 //
 // All samples are signed 16-bit.
 //
-// Test mode (for the ESP32's "audio linktest" console command, so its side can
-// be checked and adjusted without rebuilding the FPGA):
-//   test & !enable : the ESP32 receives a fixed pattern, left 16'h8421 and
-//                    right 16'h0F35, instead of game audio (checks its input).
-//   test &  enable : the ESP32 receives back exactly the words it sent
-//                    (checks its output). Music is not mixed in during tests.
+// (18.40: the link test mode is gone, to make room for the game hold; the
+// test input is ignored. Both sides' formats are known: Philips I2S.)
 
 module esp_audio_link (
     input  wire        clk,            // gClk, 8.388608 MHz
     input  wire        reset_n,
     input  wire        enable,         // use music from the ESP32 (else output 0)
-    input  wire        test,           // link test mode (see above)
+    input  wire        test,           // unused since 18.40 (was the link test)
 
     input  wire [15:0] game_l,
     input  wire [15:0] game_r,
@@ -81,19 +77,12 @@ module esp_audio_link (
     // ------------------------------------------------------------------
     reg        [31:0] tx_word;          // {left, right} sent during the next frame
     reg        [31:0] tx_sr;
-    reg        [31:0] echo_word;        // last word received (test mode echo)
 
     always @(posedge clk or negedge reset_n) begin
         if (!reset_n)
             tx_word <= 32'd0;
-        else if (sub == 3'd0 && slot == 5'd0) begin
-            if (test && !enable)
-                tx_word <= {16'h8421, 16'h0F35};
-            else if (test)
-                tx_word <= echo_word;
-            else
-                tx_word <= {game_l, game_r};
-        end
+        else if (sub == 3'd0 && slot == 5'd0)
+            tx_word <= {game_l, game_r};
     end
 
     // Shift out MSB first. Load when entering slot 1 (one slot after WS
@@ -131,14 +120,6 @@ module esp_audio_link (
     // previous frame plus this frame's slot 0 (right channel LSB).
     wire [31:0] rx_word = {rx_sr, rx_s2};
 
-    // Last complete word from the ESP32, for the echo test.
-    always @(posedge clk or negedge reset_n) begin
-        if (!reset_n)
-            echo_word <= 32'd0;
-        else if (slot_end && slot == 5'd0)
-            echo_word <= rx_word;
-    end
-
     // ------------------------------------------------------------------
     // Music to the codec: each sample is held for its three codec frames,
     // and frames the ESP32 dropped (all zeros) are skipped.
@@ -149,7 +130,7 @@ module esp_audio_link (
         if (!reset_n) begin
             music_l <= 16'd0;
             music_r <= 16'd0;
-        end else if (!enable || test) begin
+        end else if (!enable) begin
             music_l <= 16'd0;
             music_r <= 16'd0;
         end else if (slot_end && slot == 5'd0 && rx_word[31:16] != 16'd0) begin
