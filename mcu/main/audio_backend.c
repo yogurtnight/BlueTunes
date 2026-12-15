@@ -49,6 +49,7 @@ enum { kGameParkGrace_ms = 4000, kGameRetry_ms = 5000, kGameUnparkAfter_ms = 150
 static uint16_t SentGameControl = 0xFFFF;   // not a real value: the first check always sends
 static portMUX_TYPE GameControlLock = portMUX_INITIALIZER_UNLOCKED;
 static volatile bool GameMuteBit;
+static volatile bool GameSilenced;          // HOME: the built-in ROM makes no sound
 static volatile bool GameHeld;              // no game running (boot menu, EXIT GAME)
 static volatile int8_t HoldSupport = -1;    // FPGA can hold the game: -1 not known yet, 0 no, 1 yes
 static void SendGameControl(void);
@@ -323,7 +324,7 @@ static void Route(TimerHandle_t Timer)
 static void SendGameControl(void)
 {
     if (HoldSupport < 0) return;            // FPGA version not known yet
-    uint16_t Control = GameMuteBit ? kGameCtl_Mute : 0;
+    uint16_t Control = (GameMuteBit || GameSilenced) ? kGameCtl_Mute : 0;
     if (HoldSupport > 0 && GameHeld) Control |= kGameCtl_Hold;
     portENTER_CRITICAL(&GameControlLock);
     const bool Changed = Control != SentGameControl;
@@ -390,6 +391,12 @@ void AudioBackend_OnFpgaVersion(uint8_t Major, uint8_t Minor)
     HoldSupport = (Major > 18 || (Major == 18 && Minor >= 40)) ? 1 : 0;
     // Right away (not at the next routing check): with the boot menu off this
     // lets the game start as early as possible.
+    SendGameControl();
+}
+
+void AudioBackend_SetGameSilenced(bool Silenced)
+{
+    GameSilenced = Silenced;
     SendGameControl();
 }
 

@@ -1,8 +1,10 @@
 #pragma once
 
-// HOME: what runs when no game does (see home_ui.h). With BOOT MENU on the
-// game is held at power-on and HOME comes up; EXIT GAME (in the SD game list)
-// holds the game at any time. Needs FPGA 18.40+ to hold the game.
+// HOME: what runs when no game does (see home_ui.h): a tiny built-in ROM
+// (written to the SD card as CHROMAGIC/HOME.GB) runs as an SD game, so the
+// menu has a picture to be drawn into. EXIT GAME (in the SD game list) starts
+// it at any time; with BOOT MENU on it starts at power-on, and FPGA 18.40+
+// holds the cartridge until then.
 
 #include "esp_err.h"
 
@@ -12,9 +14,9 @@
 esp_err_t Home_Init(void);
 
 bool Home_IsGameRunning(void);
-// A game runs and the FPGA can hold it (EXIT GAME works for cartridges too).
+// A game runs (cartridge or SD) that EXIT GAME can stop.
 bool Home_CanExitGame(void);
-// Stops the running game (saving an SD game first) and shows HOME.
+// Switches the running game (saving an SD game) to HOME's ROM.
 esp_err_t Home_ExitGame(void);
-// Before an SD game starts: let go of the hold (the load resets the core).
+// Before an SD game starts (it replaces HOME's ROM, or the boot hold).
 void Home_BeforeGameStart(void);

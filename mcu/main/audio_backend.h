@@ -28,6 +28,8 @@ bool AudioBackend_CanHoldGame(void);
 bool AudioBackend_IsGameHeld(void);
 void AudioBackend_SetGameHeld(bool Held);
 void AudioBackend_SetBootHeld(bool Held);
+// Mutes the game everywhere (packet 0x11 bit 0) while HOME's ROM runs.
+void AudioBackend_SetGameSilenced(bool Silenced);
 
 // Bits to OR into the system control word sent to the FPGA: bit 0 mutes the
 // speaker while game sound goes to Bluetooth headphones, bits 8 and 15 run

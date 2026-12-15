@@ -233,10 +233,9 @@ static esp_err_t StartRom(const char *pName)
 // ---------------------------------------------------------------------------
 // "EXIT GAME": while a game runs (SD card or cartridge), the top of the list
 // gets an entry that stops it. An SD game saves its battery save and clock
-// first (VirtualCart_Stop); then, with FPGA 18.40+, the game is held and the
-// HOME screen comes up (home.c). With an older FPGA only an SD game can be
-// stopped, and the cartridge starts again. The menu wrappers below shift the
-// real entries down by one while it is shown.
+// first (switching saves it); then HOME's built-in ROM runs and the HOME
+// screen comes up (home.c). The menu wrappers below shift the real entries
+// down by one while it is shown.
 // ---------------------------------------------------------------------------
 static const char *const kStopName = "EXIT GAME";
 static bool StopRow;
@@ -244,7 +243,7 @@ static bool StopRow;
 static void UpdateStopRow(size_t *pCount)
 {
     // In every folder: the list reopens in the folder the game came from.
-    StopRow = VirtualCart_IsActive() || Home_CanExitGame();
+    StopRow = Home_CanExitGame();
     printf("ROM_BROWSER game running=%d busy=%d\n", (int)StopRow, (int)VirtualCart_IsBusy());
     if (StopRow) ++*pCount;
 }
@@ -290,30 +289,11 @@ static esp_err_t MenuParent(size_t *pCount, size_t *pSelected)
     return Result;
 }
 
-static void StopTask(void *pArg)
-{
-    (void)pArg;
-    const esp_err_t Result = VirtualCart_Stop();
-    printf("ROM_BROWSER_STOP=%s error=%s\n", Result == ESP_OK ? "PASS" : "FAIL", esp_err_to_name(Result));
-    if (Result == ESP_OK)
-    {
-        if (RomBrowserUI_SetComplete()) (void)RomBrowser_CloseMenu();
-    }
-    else
-    {
-        RomBrowserUI_SetError(Result);
-    }
-    vTaskDelete(NULL);
-}
-
 static esp_err_t MenuStart(const char *pName)
 {
     if (StopRow && pName != NULL && strcmp(pName, kStopName) == 0)
     {
-        if (Home_CanExitGame()) return Home_ExitGame();
-        if (!VirtualCart_IsActive()) return ESP_ERR_INVALID_STATE;
-        if (xTaskCreate(StopTask, "cart_stop", 6 * 1024, NULL, 4, NULL) != pdPASS) return ESP_ERR_NO_MEM;
-        return ESP_OK;
+        return Home_ExitGame();
     }
     Home_BeforeGameStart();     // no game was running (HOME): let the core go first
     return StartRom(pName);
