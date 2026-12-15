@@ -269,13 +269,52 @@ esp_err_t Playlists_Refresh(size_t *pCount)
 
 size_t Playlists_Count(void) { return ListCount; }
 
+// Characters a FAT file name can't hold are stored as their full-width
+// twins (UTF-8, 3 bytes each): a playlist called "<3 ROCK?" is the file
+// "＜3 ROCK？.m3u8", and shows as "<3 ROCK?" again.
+static const struct {
+    char Ascii;
+    const char *pWide;
+} kWideSwaps[] = {
+    {'<', "\xEF\xBC\x9C"}, {'>', "\xEF\xBC\x9E"}, {'?', "\xEF\xBC\x9F"}, {':', "\xEF\xBC\x9A"},
+    {'*', "\xEF\xBC\x8A"}, {'|', "\xEF\xBD\x9C"}, {'"', "\xEF\xBC\x82"}, {'/', "\xEF\xBC\x8F"},
+    {'\\', "\xEF\xBC\xBC"},
+};
+
+// Name -> file name (without extension). false: doesn't fit.
+static bool NameToFile(const char *pName, char *pOut, size_t OutSize)
+{
+    size_t n = 0;
+    for (; *pName != '\0'; ++pName)
+    {
+        const char *pPart = NULL;
+        for (size_t k = 0; k < sizeof(kWideSwaps) / sizeof(kWideSwaps[0]); ++k)
+            if (kWideSwaps[k].Ascii == *pName) pPart = kWideSwaps[k].pWide;
+        const size_t Length = pPart != NULL ? strlen(pPart) : 1;
+        if (n + Length + 1 > OutSize) return false;
+        memcpy(pOut + n, pPart != NULL ? pPart : pName, Length);
+        n += Length;
+    }
+    pOut[n] = '\0';
+    return true;
+}
+
 const char *Playlists_NameAt(size_t Index)
 {
     static char Name[kFileNameSize];
     if (Index >= ListCount) return NULL;
-    snprintf(Name, sizeof(Name), "%s", List[Index].File);
-    char *pDot = strrchr(Name, '.');
-    if (pDot != NULL) *pDot = '\0';
+    const char *p = List[Index].File;
+    const char *pDot = strrchr(p, '.');
+    size_t n = 0;
+    while (*p != '\0' && p != pDot && n + 1 < sizeof(Name))
+    {
+        char Ascii = 0;
+        for (size_t k = 0; k < sizeof(kWideSwaps) / sizeof(kWideSwaps[0]); ++k)
+            if (strncmp(p, kWideSwaps[k].pWide, 3) == 0) Ascii = kWideSwaps[k].Ascii;
+        Name[n++] = Ascii != 0 ? Ascii : *p;
+        p += Ascii != 0 ? 3 : 1;
+    }
+    Name[n] = '\0';
     return Name;
 }
 
@@ -335,9 +374,10 @@ esp_err_t Playlists_Delete(size_t Index)
     return Unmount(pCard, Result != ESP_OK ? Result : Reread);
 }
 
+// Any printable ASCII: the ones FAT refuses go in as full-width twins.
 static bool ValidNameChar(char c)
 {
-    return c >= ' ' && c < 0x7F && strchr("\\/:*?\"<>|", c) == NULL;
+    return c >= ' ' && c < 0x7F;
 }
 
 esp_err_t Playlists_Rename(size_t Index, const char *pNewName, size_t *pIndex)
@@ -356,7 +396,11 @@ esp_err_t Playlists_Rename(size_t Index, const char *pNewName, size_t *pIndex)
 
     const char *pExt = strrchr(List[Index].File, '.');
     char NewFile[kFileNameSize];
-    snprintf(NewFile, sizeof(NewFile), "%s%s", Name, pExt != NULL ? pExt : ".m3u8");
+    const char *pNewExt = pExt != NULL ? pExt : ".m3u8";
+    const size_t ExtLength = strlen(pNewExt);
+    if (ExtLength >= sizeof(NewFile) || !NameToFile(Name, NewFile, sizeof(NewFile) - ExtLength))
+        return ESP_ERR_INVALID_SIZE;
+    memcpy(NewFile + strlen(NewFile), pNewExt, ExtLength + 1);
     if (strcmp(NewFile, List[Index].File) == 0)
     {
         if (pIndex != NULL) *pIndex = Index;

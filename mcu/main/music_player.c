@@ -708,16 +708,15 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
     // Tags: what the screen shows. Leaves the file at the audio (embedded
     // album art must not be mistaken for it).
     {
+        // (A song without tags clears the last song's artist and album.)
         static Id3Tags_t Tags;      // player task only
-        if (Id3_Read(pFile, &Tags, true))
-        {
-            xSemaphoreTake(Lock, portMAX_DELAY);
-            if (Tags.Title[0] != '\0') Id3_CopyUtf8(Status.Title, sizeof(Status.Title), Tags.Title);
-            Id3_CopyUtf8(Status.Artist, sizeof(Status.Artist), Tags.Artist);
-            Id3_CopyUtf8(Status.Album, sizeof(Status.Album), Tags.Album);
-            ++Status.Generation;
-            xSemaphoreGive(Lock);
-        }
+        (void)Id3_Read(pFile, &Tags, true);
+        xSemaphoreTake(Lock, portMAX_DELAY);
+        if (Tags.Title[0] != '\0') Id3_CopyUtf8(Status.Title, sizeof(Status.Title), Tags.Title);
+        Id3_CopyUtf8(Status.Artist, sizeof(Status.Artist), Tags.Artist);
+        Id3_CopyUtf8(Status.Album, sizeof(Status.Album), Tags.Album);
+        ++Status.Generation;
+        xSemaphoreGive(Lock);
     }
     Mp3Decoder_Reset(pB->pDec);
 

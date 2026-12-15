@@ -272,10 +272,41 @@ static inline int16_t Scale(int32_t Sample, uint32_t GainQ15)
 
 // Speaker link: music ring -> I2S. Runs from the first music written to the
 // speaker until reboot (it sleeps while the speaker isn't the output).
+// When music stops coming (pause, stop, between songs, an underrun), the
+// FPGA keeps playing the last sample it got (it ignores the I2S's silent
+// frames): a constant offset added to the game, which then distorts
+// (the FPGA mixer no longer saturates). So music ends with a short fade to
+// 1, which the FPGA then holds: silence.
+enum { kSpkFadeFrames = 64 };
+static int16_t SpkLastL = 1, SpkLastR = 1;
+
+static void SpkFadeOut(int16_t *pChunk)
+{
+    if (SpkLastL >= -1 && SpkLastL <= 1 && SpkLastR >= -1 && SpkLastR <= 1) return;
+    for (int i = 0; i < kSpkFadeFrames; ++i)
+    {
+        const int32_t Left = kSpkFadeFrames - 1 - i;      // 63 .. 0
+        int16_t l = (int16_t)((int32_t)SpkLastL * Left / kSpkFadeFrames);
+        int16_t r = (int16_t)((int32_t)SpkLastR * Left / kSpkFadeFrames);
+        pChunk[2 * i] = l != 0 ? l : 1;
+        pChunk[2 * i + 1] = r != 0 ? r : 1;
+    }
+    size_t Sent = 0;
+    while (Sent < kSpkFadeFrames * 4u)
+    {
+        const size_t w = FpgaAudio_Write((const int16_t *)((const uint8_t *)pChunk + Sent),
+                                         kSpkFadeFrames * 4u - Sent, 50);
+        if (w == 0) break;
+        Sent += w;
+    }
+    SpkLastL = SpkLastR = 1;
+}
+
 static void SpkFeeder(void *pArg)
 {
     (void)pArg;
     int16_t Chunk[2 * kSpkChunkFrames];
+    _Static_assert((int)kSpkChunkFrames >= (int)kSpkFadeFrames, "the fade is built in Chunk");
     for (;;)
     {
         if (Sink != kAudioSink_Fpga || !FpgaAudio_TxRunning() || Music.p == NULL)
@@ -302,9 +333,11 @@ static void SpkFeeder(void *pArg)
         const uint32_t n = RingGet(&Music, Chunk, kSpkChunkFrames);
         if (n == 0)
         {
-            // Ran dry: the DMA plays silence until the ring has a cushion again.
+            // Ran dry: fade to silence (see SpkFadeOut); the DMA then plays
+            // silence until the ring has a cushion again.
             SpkPrimed = false;
             if (Active) ++SpkUnderruns;
+            SpkFadeOut(Chunk);
             continue;
         }
         const uint32_t Gain = ((uint32_t)kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume]
@@ -322,6 +355,8 @@ static void SpkFeeder(void *pArg)
             if (Chunk[i] == 0) Chunk[i] = 1;
             else if (Chunk[i] == INT16_MIN) Chunk[i] = INT16_MIN + 1;
         }
+        SpkLastL = Chunk[2 * n - 2];
+        SpkLastR = Chunk[2 * n - 1];
         // Blocks while the DMA is full: this is what paces the feeder.
         size_t Sent = 0;
         while (Sent < n * 4u)

@@ -330,3 +330,10 @@ The flash is a Winbond W25Q32. Power-cycle afterwards. FPGA 18.40 was installed 
 - **Font.** `components/fonts/fusion10.c` is Fusion Pixel 10px (OFL, see `LICENSE-fusion-pixel`), about 25,000 characters: Latin with accents, Greek, Cyrillic, punctuation and symbols, kana, kanji, Hangul and full-width forms. It is built from the BDF by `tools/bdf_to_lvgl.py`. Menu text (settings, hints) stays in the small capitals font.
 - **Host tests.** `tests/host`: `id3_test` checks tags and encodings; `music_ui_test` renders the music screens (set `CHROMATIC_TEST_RENDER_DIR` for PPMs).
 - **Memory.** A folder's list costs 24 bytes per entry plus its names and titles, packed into 2 KB chunks: no allocation per string, and nothing is copied to grow. Albums are sorted by a key (first 8 letters plus a hash), so no album names are stored. Titles are left out (file names shown) when free RAM is under 24 KB. With the menu closed for 3 seconds (playing a game), the song list and the playlist's titles are freed. They are read again, cursor kept, when the menu shows them. Per song change, playback reads the tags with about 1 KB for a moment.
+
+## Stopping music, restarts, playlist names
+
+- **STOP MUSIC** (AUDIO menu row; DOWN in MUSIC MODE) ends the music. Game sound goes back to normal: MUTE GAME lets go, and the speaker link closes 3 s later.
+- **Speaker music fades out** (64 samples down to 1) whenever it stops coming: pause, stop, between songs, an underrun. The FPGA holds the last sample it got (it ignores silent frames), and without the fade that held sample was a constant offset added to the game, which distorted it (the mixer no longer saturates).
+- **Restarts.** The ESP32 prints why it started (`BOOT ESP32 start: …`). The boot menu takes over only after a real power-on. After a crash or software restart the FPGA and the game kept running, so HOME leaves them alone.
+- **Playlist names** can use any printable ASCII, < > ? : / * " included. FAT can't hold those in a file name, so the file uses their full-width twins (＜ ＞ ？ …), and the menu shows the plain ones.

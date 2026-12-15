@@ -1,5 +1,7 @@
 #include "home.h"
 
+#include "esp_system.h"
+
 #include "audio_backend.h"
 #include "audio_ui.h"
 #include "button.h"
@@ -287,8 +289,32 @@ static void BootTask(void *pArg)
     vTaskDelete(NULL);
 }
 
+static const char *ResetReasonName(esp_reset_reason_t Reason)
+{
+    switch (Reason)
+    {
+        case ESP_RST_POWERON: return "power-on";
+        case ESP_RST_EXT: return "reset pin";
+        case ESP_RST_SW: return "software restart";
+        case ESP_RST_PANIC: return "CRASH (panic)";
+        case ESP_RST_INT_WDT: return "CRASH (interrupt watchdog)";
+        case ESP_RST_TASK_WDT: return "CRASH (task watchdog)";
+        case ESP_RST_WDT: return "CRASH (watchdog)";
+        case ESP_RST_DEEPSLEEP: return "deep sleep";
+        case ESP_RST_BROWNOUT: return "brownout (low power)";
+        default: return "unknown";
+    }
+}
+
 esp_err_t Home_Init(void)
 {
+    // Only a real power-on starts with no game running. After a crash or a
+    // restart of this chip, the FPGA (and the game) kept going: leave it be,
+    // or a Pokemon session would be cut off unsaved.
+    const esp_reset_reason_t Reason = esp_reset_reason();
+    const bool PowerOn = Reason == ESP_RST_POWERON;
+    printf("BOOT ESP32 start: %s\n", ResetReasonName(Reason));
+
     nvs_handle_t Handle;
     uint8_t Saved = 0;
     if (nvs_open(kNvsNamespace, NVS_READONLY, &Handle) == ESP_OK)
@@ -297,9 +323,11 @@ esp_err_t Home_Init(void)
         nvs_close(Handle);
     }
     BootMenu = Saved != 0;
+    const bool TakeOver = BootMenu && PowerOn;
     // Applied once the FPGA's version is known (18.40+ only).
-    AudioBackend_SetBootHeld(BootMenu);
-    printf("HOME boot menu %s\n", BootMenu ? "on" : "off");
+    AudioBackend_SetBootHeld(TakeOver);
+    printf("HOME boot menu %s%s\n", BootMenu ? "on" : "off",
+           BootMenu && !PowerOn ? " (not shown: the ESP32 restarted, the game keeps running)" : "");
 
     static const HomeUIBackend_t Backend = {
         .IsGameHeld = IsIdle,
@@ -311,7 +339,7 @@ esp_err_t Home_Init(void)
     };
     HomeUI_RegisterBackend(&Backend);
 
-    if (BootMenu)
+    if (TakeOver)
     {
         Busy = true;
         if (xTaskCreate(BootTask, "home_boot", 6 * 1024, NULL, 4, NULL) != pdPASS)

@@ -73,6 +73,7 @@ typedef enum {
     kRow_MusicMode,
     kRow_PlayPause,
     kRow_Next,
+    kRow_StopMusic,
     kRow_Shuffle,
     kRow_GameSound,
     kRow_MuteGame,
@@ -92,6 +93,7 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_MusicMode]  = "MUSIC MODE",
     [kRow_PlayPause]  = "PLAY/PAUSE",
     [kRow_Next]       = "NEXT TRACK",
+    [kRow_StopMusic]  = "STOP MUSIC",
     [kRow_Shuffle]    = "SHUFFLE",
     [kRow_GameSound]  = "GAME SOUND",
     [kRow_MuteGame]   = "MUTE GAME",
@@ -104,7 +106,7 @@ static const char *const kRowNames[kNumRows] = {
 enum { kPlRow_PlayAll, kPlRow_Rename, kPlRow_FirstSong };
 
 // Letters for naming a playlist (UP/DOWN cycles through them).
-static const char kNameChars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'&!.,()+#";
+static const char kNameChars[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-'&!?.,()+#<>:/*\"";
 enum { kMaxNameBuffer = 32 };
 
 typedef struct {
@@ -682,6 +684,9 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
         case kRow_MuteGame:
             SetHint("ON: NO GAME SOUND WHILE MUSIC PLAYS. IT COMES BACK WHEN YOU PAUSE");
             return;
+        case kRow_StopMusic:
+            SetHint("ENDS THE MUSIC: GAME SOUND BACK TO NORMAL");
+            return;
         default:
             break;
     }
@@ -829,6 +834,14 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
 
         case kRow_Next:
             Ctx.B.Next();
+            break;
+
+        case kRow_StopMusic:
+            if (pMusic->State != kAudioUI_MusicStopped)
+            {
+                Ctx.B.Stop();
+                Toast("MUSIC STOPPED");
+            }
             break;
 
         case kRow_Shuffle:
@@ -1553,8 +1566,8 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
     else if (Stopped)
         snprintf(Text, sizeof(Text), "A: PICK MUSIC   B: BACK\nSTART: SHUFFLE ON/OFF\n\n%s", Last);
     else
-        snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   LEFT/RIGHT: TRACK\nSTART: SHUFFLE   SELECT: SCREEN OFF\n"
-                                     "B: BACK   WHEEL: VOLUME\n%s", Last);
+        snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   LEFT/RIGHT: TRACK\nSTART: SHUFFLE   DOWN: STOP\n"
+                                     "B: BACK   SELECT: SCREEN OFF\n%s", Last);
     lv_label_set_text(Ctx.pNpLegend, Text);
 }
 
@@ -1571,6 +1584,13 @@ static void NowPlayingButton(Button_t Button, const AudioUIMusicStatus_t *pMusic
             break;
         case kButton_Right:
             Ctx.B.Next();
+            break;
+        case kButton_Down:
+            if (pMusic->State != kAudioUI_MusicStopped)
+            {
+                Ctx.B.Stop();
+                Toast("MUSIC STOPPED");
+            }
             break;
         case kButton_B:
             Ctx.Screen = Ctx.ReturnScreen;
