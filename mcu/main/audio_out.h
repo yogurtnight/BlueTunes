@@ -69,6 +69,8 @@ void AudioOut_StopGame(void);
 void AudioOut_FreeGame(void);
 // True while the game buffer's memory is still taken.
 bool AudioOut_GameBufferHeld(void);
+// One line for the log: buffer sizes and where they are.
+void AudioOut_DescribeBuffers(char *pOut, size_t Size);
 void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames);
 // Game audio wasn't silent within the last few seconds.
 bool AudioOut_GameActive(void);

@@ -8,6 +8,7 @@
 #include "esp_log.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "nvs.h"
 
@@ -52,11 +53,24 @@ typedef struct {
     volatile uint32_t Head;         // next frame to write
     volatile uint32_t Tail;         // next frame to read
     portMUX_TYPE Lock;
+    bool InIram;
 } Ring_t;
 
 static Ring_t Music = { .Lock = portMUX_INITIALIZER_UNLOCKED };
 static Ring_t Game = { .Lock = portMUX_INITIALIZER_UNLOCKED };
 static volatile bool GameBufferHeld;    // until AudioOut_FreeGame has really freed it
+
+// There is room in IRAM for one big ring only. Once music has played, its
+// ring keeps it, and game sound for Bluetooth (started later) got a 23 ms
+// ring in normal RAM: too small for Bluetooth's bursty reads, the game sound
+// warped. So while music isn't playing, the music ring's IRAM is lent to the
+// game; music takes it back when it plays again (the game then gets a RAM
+// ring), or when the game sound stops.
+static volatile bool MusicLent;
+static uint32_t *LentBuffer;
+static uint32_t LentMask;
+static StaticSemaphore_t LendLockBuffer;
+static SemaphoreHandle_t LendLock;
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyVolume = "volume";
@@ -155,8 +169,79 @@ static esp_err_t RingCreate(Ring_t *pR, uint32_t BigIramFrames, uint32_t IramFra
     pR->Mask = Frames - 1;
     pR->Head = pR->Tail = 0;
     pR->p = pNew;
+    pR->InIram = InIram;
     portEXIT_CRITICAL(&pR->Lock);
     return ESP_OK;
+}
+
+// Takes a ring's buffer away (readers and writers see NULL); one that took
+// the pointer just before gets 50 ms to finish with it.
+static uint32_t *RingDetach(Ring_t *pR)
+{
+    portENTER_CRITICAL(&pR->Lock);
+    uint32_t *pOld = (uint32_t *)pR->p;
+    pR->p = NULL;
+    pR->Head = pR->Tail = 0;
+    portEXIT_CRITICAL(&pR->Lock);
+    if (pOld != NULL) vTaskDelay(pdMS_TO_TICKS(50));
+    return pOld;
+}
+
+static void RingAttach(Ring_t *pR, uint32_t *pBuffer, uint32_t Mask, bool InIram)
+{
+    portENTER_CRITICAL(&pR->Lock);
+    pR->Mask = Mask;
+    pR->Head = pR->Tail = 0;
+    pR->InIram = InIram;
+    pR->p = pBuffer;
+    portEXIT_CRITICAL(&pR->Lock);
+}
+
+static void TakeLendLock(void)
+{
+    static portMUX_TYPE InitLock = portMUX_INITIALIZER_UNLOCKED;
+    if (LendLock == NULL)
+    {
+        portENTER_CRITICAL(&InitLock);
+        if (LendLock == NULL) LendLock = xSemaphoreCreateMutexStatic(&LendLockBuffer);
+        portEXIT_CRITICAL(&InitLock);
+    }
+    xSemaphoreTake(LendLock, portMAX_DELAY);
+}
+
+// Music wants its buffer back (it is about to play): the game moves to a
+// ring in normal RAM, or goes without one if there's no memory.
+static void MusicReclaim(void)
+{
+    TakeLendLock();
+    if (MusicLent)
+    {
+        // Only if game sound is running; else StartGame makes one later.
+        uint32_t Frames = 2048;
+        uint32_t *pSmall = FpgaAudio_RxRunning() ? heap_caps_malloc(Frames * 4u, MALLOC_CAP_8BIT) : NULL;
+        if (pSmall == NULL && FpgaAudio_RxRunning())
+        {
+            Frames = 1024;
+            pSmall = heap_caps_malloc(Frames * 4u, MALLOC_CAP_8BIT);
+        }
+        (void)RingDetach(&Game);
+        GamePrimed = false;
+        if (pSmall != NULL)
+        {
+            RingAttach(&Game, pSmall, Frames - 1, false);
+            printf("AUDIO game buffer: %lu ms in RAM (music took its buffer back)\n",
+                   (unsigned long)(Frames * 1000u / 44100u));
+        }
+        else
+        {
+            GameBufferHeld = false;
+            if (FpgaAudio_RxRunning()) printf("AUDIO game sound off while music plays (no memory)\n");
+        }
+        RingAttach(&Music, LentBuffer, LentMask, true);
+        LentBuffer = NULL;
+        MusicLent = false;
+    }
+    xSemaphoreGive(LendLock);
 }
 
 static uint32_t RingFill(Ring_t *pR)
@@ -218,8 +303,9 @@ static void RingFlush(Ring_t *pR)
 
 esp_err_t AudioOut_EnsureBuffer(void)
 {
-    // Allocated the first time something plays, not at boot. Kept afterwards:
-    // the Bluetooth task may read it at any moment.
+    // Allocated the first time something plays, not at boot. Kept afterwards
+    // (or lent to the game, see MusicLent).
+    if (MusicLent) MusicReclaim();
     return RingCreate(&Music, 4096, 2048, 1024, "music");     // 93 / 46 / 23 ms
 }
 
@@ -393,6 +479,7 @@ static void SpkFeeder(void *pArg)
 size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms)
 {
     if (pSamples == NULL || Bytes < 4) return 0;
+    if (MusicLent) MusicReclaim();
     const uint32_t Frames = (uint32_t)(Bytes / 4);
     const uint32_t Gain = kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume];
 
@@ -426,7 +513,7 @@ size_t AudioOut_Write(const int16_t *pSamples, size_t Bytes, uint32_t Timeout_ms
 
 bool AudioOut_IsReady(void)
 {
-    return Sink == kAudioSink_Fpga ? FpgaAudio_TxRunning() : Music.p != NULL;
+    return Sink == kAudioSink_Fpga ? FpgaAudio_TxRunning() : (Music.p != NULL || MusicLent);
 }
 
 void AudioOut_Flush(void)
@@ -440,6 +527,22 @@ void AudioOut_Flush(void)
 esp_err_t AudioOut_StartGame(void)
 {
     GamePrimed = false;
+    TakeLendLock();
+    if (Game.p == NULL && !MusicLent && Music.p != NULL && Music.InIram && !Active)
+    {
+        const uint32_t Mask = Music.Mask;
+        uint32_t *pBuffer = RingDetach(&Music);
+        if (pBuffer != NULL)
+        {
+            LentBuffer = pBuffer;
+            LentMask = Mask;
+            MusicLent = true;
+            RingAttach(&Game, pBuffer, Mask, true);
+            printf("AUDIO game buffer: %lu ms in IRAM (lent by the music player)\n",
+                   (unsigned long)((Mask + 1) * 1000u / 44100u));
+        }
+    }
+    xSemaphoreGive(LendLock);
     const esp_err_t Err = RingCreate(&Game, 4096, 2048, 1024, "game");
     if (Err == ESP_OK) GameBufferHeld = true;
     return Err;
@@ -456,19 +559,32 @@ void AudioOut_StopGame(void)
 // the pointer just before it is cleared gets 50 ms to finish with it.
 void AudioOut_FreeGame(void)
 {
-    portENTER_CRITICAL(&Game.Lock);
-    uint32_t *pOld = (uint32_t *)Game.p;
-    Game.p = NULL;
-    Game.Head = Game.Tail = 0;
-    portEXIT_CRITICAL(&Game.Lock);
+    TakeLendLock();
+    uint32_t *pOld = RingDetach(&Game);
     GamePrimed = false;
-    if (pOld == NULL) return;
-    vTaskDelay(pdMS_TO_TICKS(50));
-    free(pOld);
+    if (pOld != NULL && MusicLent && pOld == LentBuffer)
+    {
+        // Borrowed from music: give it back instead.
+        RingAttach(&Music, LentBuffer, LentMask, true);
+        LentBuffer = NULL;
+        MusicLent = false;
+    }
+    else if (pOld != NULL) free(pOld);
     GameBufferHeld = false;
+    xSemaphoreGive(LendLock);
 }
 
 bool AudioOut_GameBufferHeld(void) { return GameBufferHeld; }
+
+void AudioOut_DescribeBuffers(char *pOut, size_t Size)
+{
+    const uint32_t MusicFrames = Music.p != NULL ? Music.Mask + 1 : 0;
+    const uint32_t GameFrames = Game.p != NULL ? Game.Mask + 1 : 0;
+    snprintf(pOut, Size, "music=%lums%s%s game=%lums%s",
+             (unsigned long)(MusicFrames * 1000u / 44100u), Music.InIram ? " IRAM" : "",
+             MusicLent ? " (lent to game)" : "",
+             (unsigned long)(GameFrames * 1000u / 44100u), Game.InIram ? " IRAM" : "");
+}
 
 void AudioOut_WriteGame(const int16_t *pSamples, size_t Frames)
 {

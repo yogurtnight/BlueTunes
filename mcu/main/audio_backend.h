@@ -35,3 +35,7 @@ void AudioBackend_SetGameSilenced(bool Silenced);
 // speaker while game sound goes to Bluetooth headphones, bits 8 and 15 run
 // the audio link (see fpga_audio.h).
 uint16_t AudioBackend_SysCtlBits(void);
+
+// One log line on the audio state (music, Bluetooth, game sound, buffers,
+// free memory), for other modules' error reports.
+void AudioBackend_PrintDiag(const char *pPrefix);

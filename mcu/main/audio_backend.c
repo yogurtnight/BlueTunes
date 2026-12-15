@@ -340,6 +340,20 @@ uint16_t AudioBackend_SysCtlBits(void)
     return (uint16_t)(FpgaAudio_SysCtlBits() | (SpeakerMuted ? 1u : 0u));
 }
 
+void AudioBackend_PrintDiag(const char *pPrefix)
+{
+    MusicStatus_t M;
+    MusicPlayer_GetStatus(&M);
+    char Buffers[96];
+    AudioOut_DescribeBuffers(Buffers, sizeof(Buffers));
+    static const char *const kStates[] = { "stopped", "playing", "paused" };
+    printf("%s music=%s bt=%d game_rx=%d spk_tx=%d parked=%d %s free=%u largest=%u\n", pPrefix,
+           (unsigned)M.State < 3 ? kStates[M.State] : "?", (int)BtAudio_IsReady(),
+           (int)FpgaAudio_RxRunning(), (int)FpgaAudio_TxRunning(), (int)GameParked, Buffers,
+           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
+}
+
 // Decides where sound goes; runs every kRoute_ms (timer task).
 static void Route(TimerHandle_t Timer)
 {

@@ -1,4 +1,7 @@
 #include "cart_link.h"
+#include "audio_backend.h"
+
+#include "driver/uart.h"
 
 #include "esp_log.h"
 #include "fpga_rx.h"
@@ -216,6 +219,23 @@ static esp_err_t CartLink_TransactionRequest(
         }
     }
     Result = Matched ? ESP_OK : Result;
+    if (!Matched && Result == ESP_ERR_TIMEOUT)
+    {
+        // Audio mod: what else was going on (at most every 5 s). Bytes
+        // waiting in the UART driver mean the FPGA answered but nobody read
+        // it; none means the FPGA didn't answer.
+        static TickType_t LastDiag;
+        const TickType_t Now = xTaskGetTickCount();
+        if (LastDiag == 0 || Now - LastDiag >= pdMS_TO_TICKS(5000))
+        {
+            LastDiag = Now;
+            size_t Waiting = 0;
+            (void)uart_get_buffered_data_len(UART_NUM_1, &Waiting);
+            char Prefix[48];
+            snprintf(Prefix, sizeof(Prefix), "CARTLINK_DIAG uart_waiting=%u", (unsigned)Waiting);
+            AudioBackend_PrintDiag(Prefix);
+        }
+    }
 
     (void)xSemaphoreGive(TransactionMutex);
     return Result;
