@@ -722,6 +722,7 @@ static void StackDown(void)
 // ---------------------------------------------------------------------------
 static void StartConnect(const uint8_t *pAddr)
 {
+    if (GetPower() != kBtPower_On) return;      // never while starting or stopping
     printf("BT connecting to %02X:%02X:%02X (%s)\n", pAddr[3], pAddr[4], pAddr[5],
            PendingPairIndex >= 0 ? "pairing" : AutoConnecting ? "auto" : "manual");
     memcpy(PeerAddr, pAddr, sizeof(esp_bd_addr_t));
@@ -782,6 +783,14 @@ static void DoDisable(const char *pReason)
 {
     if (GetPower() != kBtPower_On) return;
     SetPower(kBtPower_Stopping);
+
+    // First, let nothing new in: the headphones reconnect by themselves the
+    // moment the link drops, and an automatic call could start too. A link
+    // that opens while the stack is going down crashes it (SBC encoder set up
+    // on a half-closed A2DP: divide by zero).
+    esp_bt_gap_set_scan_mode(ESP_BT_NON_CONNECTABLE, ESP_BT_NON_DISCOVERABLE);
+    ReconnectsLeft = 0;
+    AutoConnecting = false;
 
     // Headphones that just left on their side and weren't merely out of
     // range: we're no longer their last device.
@@ -1195,7 +1204,7 @@ static void Periodic(void)
 
     // Auto-reconnect to the saved headphones for a little while after
     // Bluetooth is turned on or the link drops.
-    if (Link == kBtLink_Idle && ReconnectsLeft > 0 && HasSaved() &&
+    if (GetPower() == kBtPower_On && Link == kBtLink_Idle && ReconnectsLeft > 0 && HasSaved() &&
         (int32_t)(Now - NextReconnect) >= 0)
     {
         --ReconnectsLeft;

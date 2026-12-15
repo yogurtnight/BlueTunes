@@ -295,6 +295,14 @@ static bool FolderAlbum(const char *pDir, Id3Tags_t *pTags, char *pOut, size_t O
     return Agree && Songs > 0 && pOut[0] != '\0';
 }
 
+// Console: a tag field as text and as bytes (to see exactly what is stored).
+static void PrintField(const char *pLabel, const char *pText)
+{
+    printf("%s: \"%s\"\n%*s  bytes:", pLabel, pText, (int)strlen(pLabel), "");
+    for (const unsigned char *p = (const unsigned char *)pText; *p != '\0'; ++p) printf(" %02X", *p);
+    printf("\n");
+}
+
 // Folders first, by name. Then songs as their albums run: album, disc, track
 // (songs without tags after the rest, by file name).
 static int CompareEntries(const void *pA, const void *pB)
@@ -1577,6 +1585,61 @@ static int MusicCommand(int argc, char **argv)
         printf("music debug %s\n", AudioOut_IsVerbose() ? "on" : "off");
         return 0;
     }
+    else if (strcmp(pVerb, "tags") == 0)
+    {
+        // What the tags really say, byte by byte: "music tags <n>" (n from
+        // "music ls"). For a folder: the albums of its first songs.
+        if (argc < 3 || (size_t)atoi(argv[2]) >= CatalogCount)
+        {
+            printf("usage: music tags <n>   (n from \"music ls\")\n");
+            return 1;
+        }
+        const Entry_t *e = &Catalog[atoi(argv[2])];
+        char Path[kPathSize];
+        if (snprintf(Path, sizeof(Path), "%s/%s", CatalogDir, ENTRY_NAME(e)) >= (int)sizeof(Path))
+        {
+            printf("path too long\n");
+            return 1;
+        }
+        sdmmc_card_t *pCard = NULL;
+        Id3Tags_t *pTags = malloc(sizeof(Id3Tags_t));
+        if (pTags == NULL || SDCard_Mount(&pCard) != ESP_OK)
+        {
+            printf("no SD card or no memory\n");
+            free(pTags);
+            return 1;
+        }
+        if (e->Directory)
+        {
+            printf("folder %s, shown as: %s\n", Path, ENTRY_TITLE(e) != NULL ? ENTRY_TITLE(e) : "(its own name)");
+            DIR *pD = opendir(Path);
+            struct dirent *pEntry;
+            size_t Songs = 0;
+            while (pD != NULL && Songs < 3 && (pEntry = readdir(pD)) != NULL)
+            {
+                if (EntryKind(Path, pEntry) != kKind_Song) continue;
+                char Song[kPathSize];
+                if (snprintf(Song, sizeof(Song), "%s/%s", Path, pEntry->d_name) >= (int)sizeof(Song)) continue;
+                ++Songs;
+                const bool Any = Id3_ReadPath(Song, pTags, false);
+                printf(" %s: %s\n", pEntry->d_name, Any ? "" : "no ID3v2 tag");
+                if (Any) PrintField("  album", pTags->Album);
+            }
+            if (pD != NULL) closedir(pD);
+        }
+        else
+        {
+            const bool Any = Id3_ReadPath(Path, pTags, true);
+            printf("%s: %s\n", Path, Any ? "" : "no tags");
+            PrintField(" title", pTags->Title);
+            PrintField(" artist", pTags->Artist);
+            PrintField(" album", pTags->Album);
+            printf(" track %u, disc %u\n", pTags->Track, pTags->Disc);
+        }
+        (void)SDCard_Unmount(pCard);
+        free(pTags);
+        return 0;
+    }
     else if (strcmp(pVerb, "mem") == 0)
     {
         // Measures what mounting the SD card costs, without playing anything.
@@ -1595,7 +1658,7 @@ static int MusicCommand(int argc, char **argv)
     }
     else if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status|mem|debug on|off\n");
+        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status|tags <n>|mem|debug on|off\n");
         return 1;
     }
 
