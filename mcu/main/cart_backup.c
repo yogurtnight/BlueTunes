@@ -1,4 +1,6 @@
 #include "cart_backup.h"
+
+#include "esp_heap_caps.h"
 #include "sd_publish.h"
 
 #include "cart_backup_ui.h"
@@ -82,12 +84,34 @@ static portMUX_TYPE StateLock = portMUX_INITIALIZER_UNLOCKED;
 static bool Running;
 static bool PCModeActive;
 static DRAM_ATTR uint8_t CartIoBuffer[kIoBufferSize];
-static DRAM_ATTR uint8_t RomFileBuffer[kFileBufferSize];
-static DRAM_ATTR uint8_t SaveFileBuffer[kFileBufferSize];
-static uint8_t *const RomBankBuffers[kRomBufferCount] = {
-    RomFileBuffer,
-    SaveFileBuffer,
-};
+// The two 16 KB file buffers are only needed while a backup, a PC stream or
+// a save import runs, so they are allocated for that run (AcquireFileBuffers)
+// and freed by EndRun. As fixed arrays they kept 32 KB of RAM away from
+// Bluetooth and the music player all the time.
+static uint8_t *RomFileBuffer;
+static uint8_t *SaveFileBuffer;
+static uint8_t *RomBankBuffers[kRomBufferCount];
+
+static bool AcquireFileBuffers(void)
+{
+    if (RomFileBuffer == NULL)
+        RomFileBuffer = heap_caps_malloc(kFileBufferSize, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+    if (SaveFileBuffer == NULL)
+        SaveFileBuffer = heap_caps_malloc(kFileBufferSize, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA | MALLOC_CAP_8BIT);
+    RomBankBuffers[0] = RomFileBuffer;
+    RomBankBuffers[1] = SaveFileBuffer;
+    if (RomFileBuffer != NULL && SaveFileBuffer != NULL) return true;
+    printf("CART_BACKUP no memory for file buffers\n");
+    return false;
+}
+
+static void ReleaseFileBuffers(void)
+{
+    free(RomFileBuffer);
+    free(SaveFileBuffer);
+    RomFileBuffer = SaveFileBuffer = NULL;
+    RomBankBuffers[0] = RomBankBuffers[1] = NULL;
+}
 
 static const uint8_t NintendoLogo[48] = {
     0xce, 0xed, 0x66, 0x66, 0xcc, 0x0d, 0x00, 0x0b,
@@ -1014,7 +1038,7 @@ typedef struct {
 static uint8_t *RtcSaveSnapshotData(const RtcSaveSnapshot_t *pSnapshot,
                                    uint32_t Offset)
 {
-    const size_t BufferedSize = sizeof(RomFileBuffer) + sizeof(SaveFileBuffer);
+    const size_t BufferedSize = kFileBufferSize + kFileBufferSize;
     return Offset < BufferedSize
         ? RomBankBuffers[Offset / kFileBufferSize] + Offset % kFileBufferSize
         : pSnapshot->pExtra + Offset - BufferedSize;
@@ -1098,7 +1122,7 @@ static esp_err_t RestoreRtcSaveSnapshot(const CartInfo_t *pInfo,
 static esp_err_t WritePhysicalRtc(const CartInfo_t *pInfo, uint32_t State,
                                   uint32_t ExpectedSaveCrc, uint8_t *pExtra)
 {
-    if (pInfo->RamSize > sizeof(RomFileBuffer) + sizeof(SaveFileBuffer) &&
+    if (pInfo->RamSize > kFileBufferSize + kFileBufferSize &&
         pExtra == NULL)
         return ESP_ERR_NO_MEM;
     RtcSaveSnapshot_t Snapshot = {.Size = pInfo->RamSize, .pExtra = pExtra};
@@ -1301,6 +1325,11 @@ esp_err_t CartBackup_FlashSession(uint8_t MapperType,
     {
         return ESP_ERR_INVALID_STATE;
     }
+    if (!AcquireFileBuffers())
+    {
+        EndRun();
+        return ESP_ERR_NO_MEM;
+    }
     esp_err_t Result = CartBulk_Begin();
     const bool BulkOpen = Result == ESP_OK;
     CartLinkResponse_t Response = {0};
@@ -1351,6 +1380,11 @@ esp_err_t CartBackup_ImportSaveFromPC(
     {
         return ESP_ERR_INVALID_STATE;
     }
+    if (!AcquireFileBuffers())
+    {
+        EndRun();
+        return ESP_ERR_NO_MEM;
+    }
 
     esp_err_t Result = CartBulk_Begin();
     const bool BulkOpen = Result == ESP_OK;
@@ -1389,10 +1423,10 @@ esp_err_t CartBackup_ImportSaveFromPC(
         Result = ESP_ERR_INVALID_SIZE;
     }
     if (Result == ESP_OK && HasRtc &&
-        Info.RamSize > sizeof(RomFileBuffer) + sizeof(SaveFileBuffer))
+        Info.RamSize > kFileBufferSize + kFileBufferSize)
     {
-        pRtcSaveExtra = malloc(Info.RamSize - sizeof(RomFileBuffer) -
-                               sizeof(SaveFileBuffer));
+        pRtcSaveExtra = malloc(Info.RamSize - kFileBufferSize -
+                               kFileBufferSize);
         if (pRtcSaveExtra == NULL) Result = ESP_ERR_NO_MEM;
     }
     if (Result == ESP_OK)
@@ -1446,6 +1480,11 @@ static esp_err_t StreamBackup(uint32_t Selection,
     if (!CartBackup_IsPCModeActive() || !BeginRun())
     {
         return ESP_ERR_INVALID_STATE;
+    }
+    if (!AcquireFileBuffers())
+    {
+        EndRun();
+        return ESP_ERR_NO_MEM;
     }
 
     esp_err_t Result = CartBulk_Begin();
@@ -1685,7 +1724,7 @@ static esp_err_t RunBackup(void)
             goto Cleanup;
         }
         if (setvbuf(pSave, (char *)SaveFileBuffer, _IOFBF,
-                    sizeof(SaveFileBuffer)) != 0)
+                    kFileBufferSize) != 0)
         {
             Result = ESP_FAIL;
             goto Cleanup;
@@ -1837,6 +1876,7 @@ static bool BeginRun(void)
 
 static void EndRun(void)
 {
+    ReleaseFileBuffers();
     portENTER_CRITICAL(&StateLock);
     Running = false;
     portEXIT_CRITICAL(&StateLock);
@@ -1846,7 +1886,7 @@ static void BackupTask(void *pArg)
 {
     (void)pArg;
     PwrMgr_InhibitSleep();
-    (void)RunBackup();
+    if (AcquireFileBuffers()) (void)RunBackup();
     PwrMgr_AllowSleep();
     EndRun();
     vTaskDelete(NULL);
