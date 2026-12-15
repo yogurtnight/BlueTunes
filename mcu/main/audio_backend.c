@@ -373,9 +373,10 @@ static void Route(TimerHandle_t Timer)
     const AudioSink_t Was = AudioOut_GetSink();
     if (Want != Was)
     {
-        // Headphones went away mid-song: pause, like a phone does, instead
-        // of suddenly playing out loud.
-        if (Was == kAudioSink_Bluetooth && M.State == kMusic_Playing) MusicPlayer_Pause();
+        // Headphones went away mid-song: the music carries on through the
+        // speaker (the player follows the new output's rate by itself).
+        if (Was == kAudioSink_Bluetooth && M.State == kMusic_Playing)
+            printf("AUDIO headphones gone: music continues on the speaker\n");
         AudioOut_SetSink(Want);
     }
 
