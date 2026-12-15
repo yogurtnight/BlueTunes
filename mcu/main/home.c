@@ -26,7 +26,7 @@
 // written to the SD card once, outside the BACKUPS folder so it isn't listed.
 // ---------------------------------------------------------------------------
 static const char *const kIdlePath = "/sdcard/CHROMAGIC/HOME.GB";
-enum { kIdleRomSize = 32 * 1024, kIdleVersion = 1, kIdleHeadSize = 0x170 };
+enum { kIdleRomSize = 32 * 1024, kIdleVersion = 2, kIdleHeadSize = 0x170 };
 
 static const uint8_t kLogo[48] = {
     0xce, 0xed, 0x66, 0x66, 0xcc, 0x0d, 0x00, 0x0b,
@@ -37,12 +37,15 @@ static const uint8_t kLogo[48] = {
     0xdd, 0xdc, 0x99, 0x9f, 0xbb, 0xb9, 0x33, 0x3e,
 };
 
-// At 0x150: picture off, every background palette black, picture back on
-// (background on), then loop forever.
+// At 0x150: wait for vertical blank, make every background palette black,
+// then loop forever. The picture is never switched off: on the Chromatic
+// that breaks the LCD stream (version 1 did, and the screen filled with
+// green lines).
 static const uint8_t kIdleCode[] = {
     0xF3,               // di
-    0xAF,               // xor a
-    0xE0, 0x40,         // ldh [LCDC], a      picture off
+    0xF0, 0x44,         // wait: ldh a, [LY]
+    0xFE, 0x90,         // cp 144
+    0x20, 0xFA,         // jr nz, wait
     0x3E, 0x80,         // ld a, $80
     0xE0, 0x68,         // ldh [BCPS], a      palette index 0, auto-increment
     0x06, 0x40,         // ld b, 64
@@ -50,8 +53,6 @@ static const uint8_t kIdleCode[] = {
     0xE0, 0x69,         // loop: ldh [BCPD], a   black
     0x05,               // dec b
     0x20, 0xFB,         // jr nz, loop
-    0x3E, 0x91,         // ld a, $91
-    0xE0, 0x40,         // ldh [LCDC], a      picture on
     0x18, 0xFE,         // jr @ (forever)
 };
 
