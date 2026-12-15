@@ -44,3 +44,5 @@ typedef struct MenuTab {
 
 OSD_Result_t MenuMgr_Initialize(OSD_Widget_t* const pWidget, lv_obj_t *const pScreen);
 OSD_Result_t MenuMgr_AddTab(TabID_t eID, MenuTab_t *const pTab);
+// Makes a tab the current one (the old one cleans up first).
+void MenuMgr_SelectTab(TabID_t eID);

@@ -16,8 +16,18 @@ esp_err_t AudioBackend_RegisterConsoleCommands(void);
 // headphone volume.
 void AudioBackend_OnVolumeWheel(uint8_t Percent);
 
-// FPGA version reported at boot (the speaker audio link needs 18.39+).
+// FPGA version reported at boot (the speaker audio link needs 18.39+, holding
+// the game 18.40+).
 void AudioBackend_OnFpgaVersion(uint8_t Major, uint8_t Minor);
+
+// Holding the game (FPGA 18.40+): the core stays in reset, so nothing runs
+// (boot menu, EXIT GAME). SetBootHeld sets the start-up state before the
+// FPGA's version is known; SetGameHeld applies it at once.
+#include <stdbool.h>
+bool AudioBackend_CanHoldGame(void);
+bool AudioBackend_IsGameHeld(void);
+void AudioBackend_SetGameHeld(bool Held);
+void AudioBackend_SetBootHeld(bool Held);
 
 // Bits to OR into the system control word sent to the FPGA: bit 0 mutes the
 // speaker while game sound goes to Bluetooth headphones, bits 8 and 15 run

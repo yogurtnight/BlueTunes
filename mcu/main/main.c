@@ -43,6 +43,7 @@
 #include "silent.h"
 #include "pwrmgr.h"
 #include "rom_browser.h"
+#include "home.h"
 #include "virtual_cart.h"
 #include "audio_backend.h"
 
@@ -280,6 +281,7 @@ void app_main(void)
     ESP_ERROR_CHECK(CartLink_Init());
     ESP_ERROR_CHECK(CartBackup_Init());
     ESP_ERROR_CHECK(RomBrowser_Init());
+    ESP_ERROR_CHECK(Home_Init());           // BOOT MENU, before the FPGA link starts
     ESP_ERROR_CHECK(PCBackup_Init());
 
     // Set up the system management UART to/from the FPGA

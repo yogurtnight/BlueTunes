@@ -47,6 +47,11 @@ enum { kGameParkGrace_ms = 4000, kGameRetry_ms = 5000, kGameUnparkAfter_ms = 150
        kGameMinFree = 20 * 1024 };      // free RAM needed to start game sound while
                                         // paused music still holds its buffers
 static uint16_t SentGameControl = 0xFFFF;   // not a real value: the first check always sends
+static portMUX_TYPE GameControlLock = portMUX_INITIALIZER_UNLOCKED;
+static volatile bool GameMuteBit;
+static volatile bool GameHeld;              // no game running (boot menu, EXIT GAME)
+static volatile int8_t HoldSupport = -1;    // FPGA can hold the game: -1 not known yet, 0 no, 1 yes
+static void SendGameControl(void);
 static volatile bool SpeakerMuted;              // game sound is on the headphones
 static volatile bool WaitForHeadphones;         // a song was picked to connect them
 static int64_t WaitSince;
@@ -309,14 +314,44 @@ static void Route(TimerHandle_t Timer)
     // The pause bit (kGameCtl_Stop) is never sent: pausing the core breaks
     // the screen. It is sent as 0 at start, which also clears a pause left
     // over from an earlier firmware (the FPGA keeps it until power-off).
-    uint16_t Control = 0;
-    if (MuteGameSetting && M.State == kMusic_Playing && Want != kAudioSink_None) Control |= kGameCtl_Mute;
+    // Bit 1 holds the game (boot menu, EXIT GAME) on FPGA 18.40+. Nothing is
+    // sent before the FPGA's version is known: an 18.40 FPGA starts with the
+    // game held and lets it go at the first packet.
     (void)GameStopRequested;
-    if (Control != SentGameControl)
-    {
-        SentGameControl = Control;
-        FPGA_Tx_SetGameControl(Control);
-    }
+    GameMuteBit = MuteGameSetting && M.State == kMusic_Playing && Want != kAudioSink_None;
+    SendGameControl();
+}
+
+// Sends packet 0x11 if it changed (or was never sent). Any task.
+static void SendGameControl(void)
+{
+    if (HoldSupport < 0) return;            // FPGA version not known yet
+    uint16_t Control = GameMuteBit ? kGameCtl_Mute : 0;
+    if (HoldSupport > 0 && GameHeld) Control |= kGameCtl_Hold;
+    portENTER_CRITICAL(&GameControlLock);
+    const bool Changed = Control != SentGameControl;
+    SentGameControl = Control;
+    portEXIT_CRITICAL(&GameControlLock);
+    // Not sent yet (start-up): the routing timer tries again.
+    if (Changed && !FPGA_Tx_SetGameControl(Control)) SentGameControl = 0xFFFF;
+}
+
+bool AudioBackend_IsGameHeld(void)
+{
+    return HoldSupport > 0 && GameHeld;
+}
+
+bool AudioBackend_CanHoldGame(void)
+{
+    return HoldSupport > 0;
+}
+
+void AudioBackend_SetGameHeld(bool Held)
+{
+    if (Held && HoldSupport <= 0) return;
+    if (Held != GameHeld) printf("GAME %s\n", Held ? "held (no game running)" : "running");
+    GameHeld = Held;
+    SendGameControl();
 }
 
 static void SetGameStopped(bool Stop)
@@ -355,6 +390,15 @@ static void SetGameToHeadphones(bool On)
 void AudioBackend_OnFpgaVersion(uint8_t Major, uint8_t Minor)
 {
     FpgaAudio_SetFpgaVersion(Major, Minor);
+    HoldSupport = (Major > 18 || (Major == 18 && Minor >= 40)) ? 1 : 0;
+    // Right away (not at the next routing check): with the boot menu off this
+    // lets the game start as early as possible.
+    SendGameControl();
+}
+
+void AudioBackend_SetBootHeld(bool Held)
+{
+    GameHeld = Held;
 }
 
 static uint32_t FreeHeap(void)    { return (uint32_t)heap_caps_get_free_size(MALLOC_CAP_8BIT); }

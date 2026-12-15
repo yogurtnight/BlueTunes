@@ -4,6 +4,8 @@
 #include "lvgl.h"
 #include "esp_log.h"
 #include "button.h"
+#include "home_ui.h"
+#include "audio_ui.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -245,6 +247,15 @@ static OSD_Result_t MenuMgr_Draw(void* arg)
         return kOSD_Result_Err_NullDataPtr;
     }
 
+    // HOME (no game running) owns the whole screen while it is up; the tab
+    // shown before cleans up when it takes over.
+    bool Entered = false;
+    if (HomeUI_Update(pScreen, lv_color_make(0xFF, 0x33, 0x99), &Entered))
+    {
+        if (Entered) MenuMgr_OnTransition(NULL);
+        return kOSD_Result_Ok;
+    }
+
     if (pTab->pImgObj == NULL)
     {
         pTab->pImgObj = lv_img_create(pScreen);
@@ -287,6 +298,21 @@ static OSD_Result_t MenuMgr_OnButton(const Button_t Button, const ButtonState_t 
     {
         ESP_LOGE(TAG, "no tab in %s", __func__ );
         return kOSD_Result_Err_NullDataPtr;
+    }
+
+    if (HomeUI_IsActive())
+    {
+        switch (HomeUI_OnButton(Button, State))
+        {
+            case kHomeUI_GoSdGames:  MenuMgr_SelectTab(kTabID_Backups); break;
+            case kHomeUI_GoSettings: MenuMgr_SelectTab(kTabID_First); break;
+            case kHomeUI_GoMusic:
+                MenuMgr_SelectTab(kTabID_Audio);
+                AudioUI_OpenMusicMode();
+                break;
+            default: break;
+        }
+        return kOSD_Result_Ok;
     }
 
     const uint16_t Claimed = pTab->fnClaimedButtons != NULL ? pTab->fnClaimedButtons() : 0;
@@ -337,6 +363,14 @@ static OSD_Result_t MenuMgr_OnButton(const Button_t Button, const ButtonState_t 
     }
 
     return kOSD_Result_Ok;
+}
+
+void MenuMgr_SelectTab(TabID_t eID)
+{
+    if ((unsigned)eID >= kNumTabIDs || _Ctx.pMenus[eID] == NULL) return;
+    // Clean up the old tab data
+    MenuMgr_OnTransition(NULL);
+    _Ctx.eCurTab = eID;
 }
 
 static void MenuMgr_NextTab(void)

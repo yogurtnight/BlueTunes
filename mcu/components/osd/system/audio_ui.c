@@ -451,6 +451,17 @@ static void GoNowPlaying(Screen_t From)
     Ctx.Screen = kScreen_NowPlaying;
 }
 
+void AudioUI_OpenMusicMode(void)
+{
+    GoNowPlaying(kScreen_Root);
+    Ctx.RenderValid = false;
+}
+
+bool AudioUI_IsLocked(void)
+{
+    return Ctx.Locked;
+}
+
 // ---------------------------------------------------------------------------
 // Root screen
 // ---------------------------------------------------------------------------

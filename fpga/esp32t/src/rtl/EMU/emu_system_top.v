@@ -3,7 +3,7 @@
 module emu_system_top
 (
     input               game_mute_h,    // hclk domain: silence the core's audio
-    input               game_stop_h,    // hclk domain: pause the core
+    input               game_hold_h,    // hclk domain: hold the core in reset (no game)
     input               hclk,
     input               pclk,
     input               xclk,
@@ -204,7 +204,7 @@ module emu_system_top
     speedcontrol u_speedcontrol
     (
         .clk_sys     (hclk),
-        .pause       (sleep_savestate | game_stop_h),
+        .pause       (sleep_savestate),
         .speedup     (),
         .cart_act    (rd | wr),
         .DMA_on      (),
@@ -266,7 +266,7 @@ module emu_system_top
         end
     end
     wire virtual_mode_reset = virtual_mode_reset_hold != 0;
-    wire gbreset_effective = gbreset | maintenance_reset_h |
+    wire gbreset_effective = gbreset | maintenance_reset_h | game_hold_h |
         virtual_attempt_reset_h |
         virtual_mode_reset | (virtual_enable && !virtual_initialized);
     assign virtual_core_reset_h = gbreset_effective;

@@ -327,7 +327,7 @@ module top #(parameter ISSIMU=0)
 
     wire [31:0] debug_system;
     wire [15:0] system_control;
-    wire [1:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] stop game
+    wire [1:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] hold the game
     wire [17:0] LCD_DB_UVC;
     wire menuDisabled;
     wire slideOutActive;
@@ -1126,20 +1126,21 @@ module top #(parameter ISSIMU=0)
         .q_b(qspi_cart_read_data)
     );
 
-    // Game mute / stop game from the ESP32 (game_control, gClk domain) into hClk.
-    // Stop game pauses the core (cartridge or SD) and also mutes it; game mute
-    // silences the core's audio everywhere (speaker, headphones, ESP32 feed)
-    // while music from the ESP32 keeps playing.
-    (* ASYNC_REG = "TRUE" *) reg [1:0] game_control_meta = 2'b00;
-    (* ASYNC_REG = "TRUE" *) reg [1:0] game_control_h = 2'b00;
+    // Game mute / hold from the ESP32 (game_control, gClk domain) into hClk.
+    // Hold keeps the core in reset (no game running: the ESP32's boot menu,
+    // or after EXIT GAME); game mute silences the core's audio everywhere
+    // (speaker, headphones, ESP32 feed) while music from the ESP32 plays.
+    // Pausing the core instead broke the LCD picture.
+    (* ASYNC_REG = "TRUE" *) reg [1:0] game_control_meta = 2'b10;
+    (* ASYNC_REG = "TRUE" *) reg [1:0] game_control_h = 2'b10;
     always @(posedge hClk) begin
         game_control_meta <= game_control;
         game_control_h    <= game_control_meta;
     end
 
     emu_system_top u_emu_system_top(
-        .game_mute_h(game_control_h[0] | game_control_h[1]),
-        .game_stop_h(game_control_h[1]),
+        .game_mute_h(game_control_h[0]),
+        .game_hold_h(game_control_h[1]),
         .hclk(hClk),
         .pclk(pClk),
         .xclk(xClk),

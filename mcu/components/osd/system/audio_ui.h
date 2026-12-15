@@ -152,3 +152,8 @@ OSD_Result_t AudioUI_OnTransition(void *pArg);
 // Buttons the tab keeps from the menu (Left/Right in MUSIC MODE, while
 // renaming and while locked); see MenuTab_t.fnClaimedButtons.
 uint16_t AudioUI_ClaimedButtons(void);
+// HOME's MUSIC MODE: show the full-screen player (the AUDIO tab must be the
+// current tab).
+void AudioUI_OpenMusicMode(void);
+// MUSIC MODE's lock is on (it keeps the menu open by itself).
+bool AudioUI_IsLocked(void);

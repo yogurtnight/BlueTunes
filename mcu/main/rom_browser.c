@@ -6,6 +6,7 @@
 #include "osd.h"
 #include "sd_card.h"
 #include "virtual_cart.h"
+#include "home.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -230,18 +231,20 @@ static esp_err_t StartRom(const char *pName)
 }
 
 // ---------------------------------------------------------------------------
-// "STOP CURRENT GAME": while a game from the SD card runs, the top of the
-// list (in whatever folder it shows) gets an entry that stops it, saving its
-// battery save and clock first (VirtualCart_Stop). The menu wrappers below
-// shift the real entries down by one while it is shown.
+// "EXIT GAME": while a game runs (SD card or cartridge), the top of the list
+// gets an entry that stops it. An SD game saves its battery save and clock
+// first (VirtualCart_Stop); then, with FPGA 18.40+, the game is held and the
+// HOME screen comes up (home.c). With an older FPGA only an SD game can be
+// stopped, and the cartridge starts again. The menu wrappers below shift the
+// real entries down by one while it is shown.
 // ---------------------------------------------------------------------------
-static const char *const kStopName = "STOP CURRENT GAME";
+static const char *const kStopName = "EXIT GAME";
 static bool StopRow;
 
 static void UpdateStopRow(size_t *pCount)
 {
     // In every folder: the list reopens in the folder the game came from.
-    StopRow = VirtualCart_IsActive();
+    StopRow = VirtualCart_IsActive() || Home_CanExitGame();
     printf("ROM_BROWSER game running=%d busy=%d\n", (int)StopRow, (int)VirtualCart_IsBusy());
     if (StopRow) ++*pCount;
 }
@@ -307,10 +310,12 @@ static esp_err_t MenuStart(const char *pName)
 {
     if (StopRow && pName != NULL && strcmp(pName, kStopName) == 0)
     {
+        if (Home_CanExitGame()) return Home_ExitGame();
         if (!VirtualCart_IsActive()) return ESP_ERR_INVALID_STATE;
         if (xTaskCreate(StopTask, "cart_stop", 6 * 1024, NULL, 4, NULL) != pdPASS) return ESP_ERR_NO_MEM;
         return ESP_OK;
     }
+    Home_BeforeGameStart();     // no game was running (HOME): let the core go first
     return StartRom(pName);
 }
 

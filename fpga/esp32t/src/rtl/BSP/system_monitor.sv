@@ -34,7 +34,7 @@ module system_monitor(
     output  reg         LED_Yellow,
     output  reg         LED_White,
     output  reg [15:0]  system_control,
-    output  reg [1:0]   game_control,     // packet 0x11: [0] game mute, [1] stop game (see top.v)
+    output  reg [1:0]   game_control,     // packet 0x11: [0] game mute, [1] hold the game (see top.v)
     output  reg [31:0]  debug_system,
     output  reg [63:0]  paletteBGIn,
     output  reg [63:0]  paletteOBJ0In,
@@ -235,11 +235,18 @@ module system_monitor(
     reg [13:0] volt;
     wire       bat_is_LI;
 
+    reg [2:0] gameHoldTimer;
+    reg       gameControlSeen;
+
     always@(posedge clk or posedge reset)
     begin
         if(reset) begin
             system_control <= 16'd0;
-            game_control   <= 2'd0;
+            // The game starts held (in reset) so the ESP32 can show its boot
+            // menu first; see gameHoldTimer below.
+            game_control   <= 2'b10;
+            gameHoldTimer  <= 3'd0;
+            gameControlSeen <= 1'b0;
             MCU_buttons    <= 9'd0;
             request_gpd   <= 1'b0;
         end else begin
@@ -250,6 +257,15 @@ module system_monitor(
 
             if (gHalfSecondEna) begin
                LCD_BACKLIGHT_INIT  <= 1'd1;
+               // No 0x11 packet within 4 s (ESP32 firmware without the boot
+               // menu): let the game start.
+               if (!gameControlSeen) begin
+                  gameHoldTimer <= gameHoldTimer + 3'd1;
+                  if (gameHoldTimer == 3'd7) begin
+                     game_control[1] <= 1'b0;
+                     gameControlSeen <= 1'b1;
+                  end
+               end
             end
 
             if(rx_data_val)
@@ -287,6 +303,7 @@ module system_monitor(
                 // shift register, so bits above a packet's length are stale.
                 if(rx_address == 7'h11) begin
                     game_control    <=  rx_data[1:0];
+                    gameControlSeen <=  1'b1;
                 end
                 if(rx_address == 7'd2) begin
                     request_buttons <= 1'b1;
@@ -534,7 +551,7 @@ module system_monitor(
     reg [13:0] version = {
         1'd0,  // 1 bit reserved
         1'd0,  // 1 bit debug,
-        6'd39, // 6 bits minor version (39: ESP32 audio link)
+        6'd40, // 6 bits minor version (39: ESP32 audio link, 40: game hold)
         6'd18  // 6 bits major version
     };
 

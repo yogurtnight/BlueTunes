@@ -232,10 +232,12 @@ void FPGA_Tx_SendSysCtl(void)
    (void) xEventGroupSetBits(xEventGroupHandle, kTxFlag_SetSysCtl);
 }
 
-void FPGA_Tx_SetGameControl(uint16_t Bits)
+bool FPGA_Tx_SetGameControl(uint16_t Bits)
 {
     GameControlBits = Bits;
-    if (xEventGroupHandle != NULL) (void) xEventGroupSetBits(xEventGroupHandle, kTxFlag_SetGameCtl);
+    if (xEventGroupHandle == NULL) return false;      // TX task not running yet
+    (void) xEventGroupSetBits(xEventGroupHandle, kTxFlag_SetGameCtl);
+    return true;
 }
 
 void FPGA_Tx_PokeButtons(void)

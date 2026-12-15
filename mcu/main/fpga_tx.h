@@ -1,5 +1,7 @@
 #pragma once
 
+#include <stdbool.h>
+
 #include "esp_err.h"
 
 #include <stdint.h>
@@ -17,8 +19,11 @@ void FPGA_Tx_SendSysCtl(void);
 void FPGA_Tx_PokeButtons(void);
 // Audio mod FPGA packet 0x11: bit 0 mutes the game's sound everywhere (music
 // from the ESP32 keeps playing), bit 1 pauses the game (and mutes it).
-enum { kGameCtl_Mute = 1u << 0, kGameCtl_Stop = 1u << 1 };
-void FPGA_Tx_SetGameControl(uint16_t Bits);
+// Packet 0x11 bits. Hold (FPGA 18.40+) keeps the game in reset: nothing runs
+// (boot menu, EXIT GAME). On 18.39 bit 1 paused the core instead, which broke
+// the picture, so it is only sent to 18.40 or newer.
+enum { kGameCtl_Mute = 1u << 0, kGameCtl_Hold = 1u << 1 };
+bool FPGA_Tx_SetGameControl(uint16_t Bits);   // false: not sent (TX task not up yet)
 void FPGA_Tx_WritePaletteStyle(void);
 esp_err_t FPGA_Tx_CartRequest(const uint8_t Request[8]);
 esp_err_t FPGA_Tx_QueueCartRequest(const uint8_t Request[8]);
