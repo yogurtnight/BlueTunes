@@ -57,6 +57,14 @@ static volatile int8_t HoldSupport = -1;    // FPGA can hold the game: -1 not kn
 static void SendGameControl(void);
 static volatile bool SpeakerMuted;              // game sound is on the headphones
 static volatile bool WaitForHeadphones;         // a song was picked to connect them
+// AirPods pause the music when they leave your ears, and then disconnect when
+// they go in the case. Music should carry on through the speaker after a
+// disconnect, so a pause from the headphones followed by their disconnect
+// within this window is undone (not when you turned Bluetooth off or
+// disconnected them yourself).
+enum { kIgnorePauseWindow_ms = 20000 };
+static volatile int64_t HeadphonePauseAt;       // 0: the last pause wasn't theirs
+static volatile int64_t LocalDisconnectAt;
 static int64_t WaitSince;
 static int64_t MusicStoppedSince;
 static TimerHandle_t RouteTimer;
@@ -115,9 +123,14 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
             if (S.State == kMusic_Paused) MusicPlayer_Resume();
             break;
         case kBtRemote_Pause:
-            if (S.State == kMusic_Playing) MusicPlayer_Pause();
+            if (S.State == kMusic_Playing)
+            {
+                HeadphonePauseAt = esp_timer_get_time();
+                MusicPlayer_Pause();
+            }
             break;
         case kBtRemote_PlayPause:
+            if (S.State == kMusic_Playing) HeadphonePauseAt = esp_timer_get_time();
             MusicPlayer_TogglePause();
             break;
         case kBtRemote_Next:
@@ -354,6 +367,24 @@ void AudioBackend_PrintDiag(const char *pPrefix)
            (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
 }
 
+// Disconnecting on purpose (settings): a pause from the headphones just before
+// stays a pause.
+static void SetBtEnabled(bool Enabled)
+{
+    if (!Enabled) LocalDisconnectAt = esp_timer_get_time();
+    BtAudio_SetEnabled(Enabled);
+}
+static void Disconnect(void)
+{
+    LocalDisconnectAt = esp_timer_get_time();
+    BtAudio_Disconnect();
+}
+static void ForgetSaved(void)
+{
+    LocalDisconnectAt = esp_timer_get_time();
+    BtAudio_ForgetSaved();
+}
+
 // Decides where sound goes; runs every kRoute_ms (timer task).
 static void Route(TimerHandle_t Timer)
 {
@@ -378,10 +409,20 @@ static void Route(TimerHandle_t Timer)
         if (Was == kAudioSink_Bluetooth && M.State == kMusic_Playing)
             printf("AUDIO headphones gone: music continues on the speaker\n");
         AudioOut_SetSink(Want);
+        if (Was == kAudioSink_Bluetooth && M.State == kMusic_Paused && HeadphonePauseAt != 0 &&
+            Now - HeadphonePauseAt < (int64_t)kIgnorePauseWindow_ms * 1000 &&
+            (LocalDisconnectAt == 0 || Now - LocalDisconnectAt > (int64_t)kIgnorePauseWindow_ms * 1000))
+        {
+            printf("AUDIO headphones paused, then disconnected: music continues on the speaker\n");
+            MusicPlayer_Resume();
+        }
+        HeadphonePauseAt = 0;
     }
 
     // The speaker link runs while music is playing or paused (it is started
     // on demand by the first write), and stops a little after it stops.
+    if (M.State == kMusic_Playing && HeadphonePauseAt != 0 &&
+        Now - HeadphonePauseAt > 2000 * 1000) HeadphonePauseAt = 0;    // resumed since
     if (M.State != kMusic_Stopped) MusicStoppedSince = 0;
     else if (MusicStoppedSince == 0) MusicStoppedSince = Now;
     const bool TxStale = Want != kAudioSink_Fpga ||
@@ -619,12 +660,12 @@ esp_err_t AudioBackend_Init(void)
     static const AudioUIBackend_t Backend = {
         .GetBtStatus = GetBtStatus,
         .GetFoundName = BtAudio_GetFoundName,
-        .SetBtEnabled = BtAudio_SetEnabled,
+        .SetBtEnabled = SetBtEnabled,
         .StartScan = BtAudio_StartScan,
         .PairFound = BtAudio_PairFound,
         .ConnectSaved = BtAudio_ConnectSaved,
-        .Disconnect = BtAudio_Disconnect,
-        .ForgetSaved = BtAudio_ForgetSaved,
+        .Disconnect = Disconnect,
+        .ForgetSaved = ForgetSaved,
 
         .GetMusicStatus = GetMusicStatus,
         .OpenLibrary = MusicPlayer_OpenCatalog,

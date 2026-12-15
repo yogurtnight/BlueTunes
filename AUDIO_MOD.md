@@ -123,7 +123,7 @@ Put a few MP3s in a folder called `MUSIC` at the top of the SD card (subfolders 
 
 **D. Reconnect & power**
 - [ ] Turn Bluetooth off and on → reconnects to the saved AirPods automatically.
-- [ ] Put the AirPods in the case mid-song → music carries on through the speaker (the AirPods may send a pause first when they leave your ears; that pause still counts). Reconnect → it moves back to the AirPods.
+- [ ] Put the AirPods in the case mid-song → music carries on through the speaker (if the AirPods paused it when they left your ears, that pause is undone when they disconnect within 20 s). Reconnect → it moves back to the AirPods.
 - [ ] Leave it idle with nothing playing: Bluetooth turns off after ~3 min (BLUETOOTH row shows OFF).
 - [ ] FORGET → press A twice → saved headphones cleared.
 
@@ -344,3 +344,4 @@ The flash is a Winbond W25Q32. Power-cycle afterwards. FPGA 18.40 was installed 
 - **Game sound over Bluetooth after music, part 2.** With an MP3 paused (headphones disconnected mid-song, then reconnected), the decoder still holds its memory, so the larger RAM ring above didn't fit and the game got 23 ms again: warped game sound, only over Bluetooth. There is IRAM for one big ring only, so while music isn't playing the music ring's IRAM is now lent to the game (`AUDIO game buffer: 92 ms in IRAM (lent by the music player)`). When music plays again it takes the buffer back and the game moves to a RAM ring (`music took its buffer back`); when game sound stops, the buffer goes back to music.
 - **Cart link timeouts** (`CARTLINK_RESPONSE_TIMEOUT op=7`, `VIRTUAL_CART_SAVE=DEFERRED`) showed up in that same state. After a failed transaction the log now has a `CARTLINK_DIAG` line (at most every 5 s): bytes waiting in the UART driver (some: the FPGA answered but the ESP32 didn't read it; none: the FPGA didn't answer), the music/Bluetooth/game sound state, buffers and free memory.
 - **Headphones disconnecting mid-song** no longer pause the music: it carries on through the speaker (log: `AUDIO headphones gone: music continues on the speaker`) and moves back to the headphones when they reconnect. The player already follows the output's rate (44.1 kHz Bluetooth, 43.69 kHz speaker link) mid-song.
+- **Pauses from the AirPods just before they disconnect are ignored.** AirPods pause when they leave your ears and disconnect when they go in the case. If the headphones paused the music and then disconnect within 20 s, the music resumes on the speaker (log: `AUDIO headphones paused, then disconnected: music continues on the speaker`). Not when you turned Bluetooth off, disconnected or forgot the headphones yourself in the settings: then the pause stays.
