@@ -304,3 +304,20 @@ The cause isn't known yet; the logging above is for finding it. To capture it:
 2. `music debug on`.
 3. AirPods connected, GAME SOUND = HEADPHONES, music stopped. Start a game and let it cut out.
 4. Wait about 10 s, then send the log, plus `audio status` and `bt status`.
+
+## Installing the FPGA permanently
+
+Gowin's `programmer_cli` can load the FPGA's SRAM through the Chromatic's cable, but it can't reach the flash chip ("spi flash not found"). Use the openFPGALoader that comes with ChroMagician, with `-f` (write to flash). Close the ESP monitor and ChroMagician first:
+
+```
+& "%LOCALAPPDATA%\Programs\ChroMagician\app\firmware\tools\openFPGALoader.exe" --cable gwu2x -f fpga\esp32t\build\evt1_x2_v07.fs
+```
+
+The flash is a Winbond W25Q32. Power-cycle afterwards. FPGA 18.40 was installed this way on 2026-12-15.
+
+## HOME (boot menu)
+
+- Menu: PLAY CARTRIDGE, SD GAMES, MUSIC MODE, SETTINGS, BOOT MENU: ON|OFF. EXIT GAME (in BACKUPS) leaves an SD or cartridge game for HOME.
+- HOME runs a tiny built-in ROM (`CHROMAGIC/HOME.GB`, written by the firmware), because the menu is drawn into the game's picture. The ROM must never switch the LCD off: version 1 did, and it left the screen controller stuck (green lines, flicker) until the battery was pulled.
+- With BOOT MENU on, FPGA 18.40+ holds the game at power-on (packet 0x11 bit 1, released after 4 s if the ESP never answers).
+- PLAY CARTRIDGE waits for A to be released before closing the menu: the FPGA ignores a MENU toggle while another button is held.
