@@ -112,6 +112,7 @@ typedef struct AudioUIBackend {
     esp_err_t (*OpenPlaylist)(size_t Index, size_t *pCount);
     const char *(*PlaylistSongAt)(size_t Song);
     const char *(*PlaylistSongTitle)(size_t Song);  // tag title (UTF-8), NULL: none
+    void (*ReleaseSongTitles)(void);        // frees them (read again when next asked)
     esp_err_t (*RemoveFromPlaylist)(size_t Song);
     void (*ClosePlaylist)(void);
     esp_err_t (*PlayPlaylist)(size_t Song);    // the open one; AUDIO_UI_START_ANY: from the top

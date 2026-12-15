@@ -31,6 +31,7 @@ static const char *TAG = "Music";
 
 enum {
     kMaxEntries = 256,
+    kMinFreeForTitles = 24 * 1024,  // below this, lists show file names (titles cost RAM)
     kPathSize = 300,
 
     kInBufBytes = 3 * 1024,             // 2 max-size MP3 frames
@@ -70,12 +71,14 @@ enum {
     kCmd_Skip   = kCmd_Stop | kCmd_Load | kCmd_Next | kCmd_Prev,
 };
 
+// One folder entry (24 bytes). Its strings live in the catalog's text chunks.
 typedef struct {
-    char *pName;
-    char *pTitle;           // songs: title from the tags (NULL: none)
-    char *pAlbum;           // songs: album, only while sorting
+    const char *pName;      // file or folder name
+    const char *pTitle;     // songs: title from the tags (NULL: none)
+    uint64_t AlbumKey;      // songs: album's first 8 bytes, case folded (sorting)
+    uint32_t AlbumHash;     // songs: hash of the whole album name (0: no album)
     uint16_t Track;
-    uint16_t Disc;
+    uint8_t Disc;
     bool Directory;
 } Entry_t;
 
@@ -90,8 +93,23 @@ typedef enum {
 
 // --- Catalog (menu/console side) ------------------------------------------
 static char CatalogDir[kPathSize] = MUSIC_ROOT;
-static Entry_t *Catalog;
+static Entry_t *Catalog;            // sized to the folder (grows while reading it)
 static size_t CatalogCount;
+static size_t CatalogSlots;
+
+// Names and titles, packed into 2 KB chunks: no allocation per string, and
+// nothing is ever copied to grow (so no moment needing twice the memory).
+enum { kTextChunk = 2048 };
+typedef struct TextChunk {
+    struct TextChunk *pNext;
+    size_t Used;
+    size_t Size;
+    char Data[];
+} TextChunk_t;
+static TextChunk_t *CatalogText;
+
+#define ENTRY_NAME(e)  ((e)->pName)
+#define ENTRY_TITLE(e) ((e)->pTitle)
 
 // --- Play queue + status (shared, guarded by Lock) ------------------------
 // The queue is either a list of entries (each file is PlaylistDir + "/" +
@@ -234,6 +252,24 @@ static int CompareNames(const char *a, const char *b)
     return *a == *b ? 0 : (*a == '\0' ? -1 : 1);
 }
 
+// Album sort key: the first 8 bytes, ASCII letters folded to lower case, so
+// albums come out in (nearly) alphabetical order; the hash keeps albums that
+// start alike apart. No copies of album names are kept.
+static void AlbumKeys(const char *pAlbum, uint64_t *pKey, uint32_t *pHash)
+{
+    uint64_t Key = 0;
+    uint32_t Hash = 2166136261u;            // FNV-1a
+    size_t n = 0;
+    for (const unsigned char *p = (const unsigned char *)pAlbum; *p != '\0'; ++p, ++n)
+    {
+        const unsigned char c = (unsigned char)tolower(*p);
+        if (n < 8) Key |= (uint64_t)c << (56 - 8 * n);
+        Hash = (Hash ^ c) * 16777619u;
+    }
+    *pKey = Key;
+    *pHash = n > 0 ? (Hash != 0 ? Hash : 1) : 0;
+}
+
 // Folders first, by name. Then songs as their albums run: album, disc, track
 // (songs without tags after the rest, by file name).
 static int CompareEntries(const void *pA, const void *pB)
@@ -242,35 +278,67 @@ static int CompareEntries(const void *pA, const void *pB)
     if (A->Directory != B->Directory) return A->Directory ? -1 : 1;
     if (!A->Directory)
     {
-        const bool TaggedA = A->pAlbum != NULL || A->Track != 0;
-        const bool TaggedB = B->pAlbum != NULL || B->Track != 0;
+        const bool TaggedA = A->AlbumHash != 0 || A->Track != 0;
+        const bool TaggedB = B->AlbumHash != 0 || B->Track != 0;
         if (TaggedA != TaggedB) return TaggedA ? -1 : 1;
         if (TaggedA)
         {
-            const int Album = CompareNames(A->pAlbum != NULL ? A->pAlbum : "", B->pAlbum != NULL ? B->pAlbum : "");
-            if (Album != 0) return Album;
-            if (A->Disc != B->Disc) return A->Disc < B->Disc ? -1 : 1;
-            if (A->Track != B->Track)
-            {
-                if (A->Track == 0 || B->Track == 0) return A->Track == 0 ? 1 : -1;
-                return A->Track < B->Track ? -1 : 1;
-            }
+            if (A->AlbumKey != B->AlbumKey) return A->AlbumKey < B->AlbumKey ? -1 : 1;
+            if (A->AlbumHash != B->AlbumHash) return A->AlbumHash < B->AlbumHash ? -1 : 1;
+            // Songs with a track number first (no disc number means disc 1),
+            // then the album's songs without one.
+            if ((A->Track == 0) != (B->Track == 0)) return A->Track == 0 ? 1 : -1;
+            const unsigned DiscA = A->Disc != 0 ? A->Disc : 1, DiscB = B->Disc != 0 ? B->Disc : 1;
+            if (DiscA != DiscB) return DiscA < DiscB ? -1 : 1;
+            if (A->Track != B->Track) return A->Track < B->Track ? -1 : 1;
         }
     }
-    return CompareNames(A->pName, B->pName);
+    return CompareNames(ENTRY_NAME(A), ENTRY_NAME(B));
 }
 
 void MusicPlayer_CloseCatalog(void)
 {
-    for (size_t k = 0; k < CatalogCount; ++k)
-    {
-        free(Catalog[k].pName);
-        free(Catalog[k].pTitle);
-        free(Catalog[k].pAlbum);
-    }
     free(Catalog);
     Catalog = NULL;
-    CatalogCount = 0;
+    CatalogCount = CatalogSlots = 0;
+    while (CatalogText != NULL)
+    {
+        TextChunk_t *pNext = CatalogText->pNext;
+        free(CatalogText);
+        CatalogText = pNext;
+    }
+}
+
+// Stores a string in the text chunks. NULL: out of memory.
+static const char *AddText(const char *pText)
+{
+    const size_t Length = strlen(pText) + 1;
+    if (CatalogText == NULL || CatalogText->Used + Length > CatalogText->Size)
+    {
+        const size_t Size = Length > kTextChunk ? Length : kTextChunk;
+        TextChunk_t *pChunk = malloc(sizeof(TextChunk_t) + Size);
+        if (pChunk == NULL) return NULL;
+        pChunk->pNext = CatalogText;
+        pChunk->Used = 0;
+        pChunk->Size = Size;
+        CatalogText = pChunk;
+    }
+    char *p = CatalogText->Data + CatalogText->Used;
+    memcpy(p, pText, Length);
+    CatalogText->Used += Length;
+    return p;
+}
+
+// Room for one more entry. false: out of memory.
+static bool AddSlot(void)
+{
+    if (CatalogCount < CatalogSlots) return true;
+    const size_t Slots = CatalogSlots == 0 ? 32 : (CatalogSlots * 2 > kMaxEntries ? kMaxEntries : CatalogSlots * 2);
+    Entry_t *p = realloc(Catalog, Slots * sizeof(Entry_t));
+    if (p == NULL) return false;
+    Catalog = p;
+    CatalogSlots = Slots;
+    return true;
 }
 
 static esp_err_t ReadCatalog(size_t *pCount)
@@ -305,14 +373,6 @@ static esp_err_t ReadCatalog(size_t *pCount)
         goto Done;
     }
 
-    Catalog = calloc(kMaxEntries, sizeof(Entry_t));
-    if (Catalog == NULL)
-    {
-        Result = ESP_ERR_NO_MEM;
-        closedir(pDir);
-        goto Done;
-    }
-
     struct dirent *pEntry;
     while ((pEntry = readdir(pDir)) != NULL && CatalogCount < kMaxEntries)
     {
@@ -332,45 +392,54 @@ static esp_err_t ReadCatalog(size_t *pCount)
         if (!Directory && !HasMp3Extension(pEntry->d_name)) continue;
         if (strlen(CatalogDir) + 1 + strlen(pEntry->d_name) + 1 > kPathSize) continue;
 
-        char *pName = strdup(pEntry->d_name);
+        const char *pName = AddSlot() ? AddText(pEntry->d_name) : NULL;
         if (pName == NULL)
         {
             Result = ESP_ERR_NO_MEM;
             break;
         }
-        Catalog[CatalogCount].pName = pName;
-        Catalog[CatalogCount].Directory = Directory;
+        Catalog[CatalogCount] = (Entry_t){.pName = pName, .pTitle = NULL, .Directory = Directory};
         ++CatalogCount;
     }
     closedir(pDir);
 
     // Tags: titles for the list, album and track numbers for the order.
+    if (Result == ESP_OK)
     {
         const int64_t Start_us = esp_timer_get_time();
         size_t Tagged = 0;
+        bool TitlesSkipped = false;
         Id3Tags_t *pTags = malloc(sizeof(Id3Tags_t));
         for (size_t k = 0; pTags != NULL && k < CatalogCount; ++k)
         {
             Entry_t *e = &Catalog[k];
             if (e->Directory) continue;
             char Path[kPathSize];
-            if (snprintf(Path, sizeof(Path), "%s/%s", CatalogDir, e->pName) >= (int)sizeof(Path)) continue;
+            if (snprintf(Path, sizeof(Path), "%s/%s", CatalogDir, ENTRY_NAME(e)) >= (int)sizeof(Path)) continue;
             if (!Id3_ReadPath(Path, pTags, true)) continue;
             ++Tagged;
-            if (pTags->Title[0] != '\0') e->pTitle = strdup(pTags->Title);
-            if (pTags->Album[0] != '\0') e->pAlbum = strdup(pTags->Album);
+            if (pTags->Title[0] != '\0')
+            {
+                // Keep a reserve for Bluetooth and game sound (sorting needs no RAM).
+                if (heap_caps_get_free_size(MALLOC_CAP_8BIT) < kMinFreeForTitles) TitlesSkipped = true;
+                else e->pTitle = AddText(pTags->Title);
+            }
+            AlbumKeys(pTags->Album, &e->AlbumKey, &e->AlbumHash);
             e->Track = pTags->Track;
-            e->Disc = pTags->Disc;
+            e->Disc = pTags->Disc > 255 ? 255 : (uint8_t)pTags->Disc;
         }
         free(pTags);
-        printf("MUSIC tags: %u of %u entries tagged, %lu ms\n", (unsigned)Tagged, (unsigned)CatalogCount,
-               (unsigned long)((esp_timer_get_time() - Start_us) / 1000));
+        printf("MUSIC tags: %u of %u entries tagged, %lu ms%s\n", (unsigned)Tagged, (unsigned)CatalogCount,
+               (unsigned long)((esp_timer_get_time() - Start_us) / 1000),
+               TitlesSkipped ? " (low RAM: some titles left out, file names shown)" : "");
     }
-    qsort(Catalog, CatalogCount, sizeof(Entry_t), CompareEntries);
-    for (size_t k = 0; k < CatalogCount; ++k)
+    if (Result == ESP_OK && CatalogCount > 1) qsort(Catalog, CatalogCount, sizeof(Entry_t), CompareEntries);
+    // Give back what the list grew past (the last text chunk can't move: the
+    // entries point into it, so it keeps its spare room).
+    if (Catalog != NULL && CatalogCount > 0 && CatalogCount < CatalogSlots)
     {
-        free(Catalog[k].pAlbum);
-        Catalog[k].pAlbum = NULL;
+        Entry_t *p = realloc(Catalog, CatalogCount * sizeof(Entry_t));
+        if (p != NULL) { Catalog = p; CatalogSlots = CatalogCount; }
     }
 
 Done:
@@ -402,12 +471,12 @@ esp_err_t MusicPlayer_OpenCatalog(size_t *pCount)
 
 const char *MusicPlayer_NameAt(size_t Index)
 {
-    return Index < CatalogCount ? Catalog[Index].pName : NULL;
+    return Index < CatalogCount ? ENTRY_NAME(&Catalog[Index]) : NULL;
 }
 
 const char *MusicPlayer_TitleAt(size_t Index)
 {
-    return Index < CatalogCount ? Catalog[Index].pTitle : NULL;
+    return Index < CatalogCount ? ENTRY_TITLE(&Catalog[Index]) : NULL;
 }
 
 bool MusicPlayer_IsDirectory(size_t Index)
@@ -429,9 +498,9 @@ esp_err_t MusicPlayer_Enter(size_t Index, size_t *pCount)
 {
     if (!MusicPlayer_IsDirectory(Index) || pCount == NULL) return ESP_ERR_INVALID_ARG;
     const size_t Length = strlen(CatalogDir);
-    if (Length + 1 + strlen(Catalog[Index].pName) + 1 > sizeof(CatalogDir)) return ESP_ERR_INVALID_SIZE;
+    if (Length + 1 + strlen(ENTRY_NAME(&Catalog[Index])) + 1 > sizeof(CatalogDir)) return ESP_ERR_INVALID_SIZE;
     CatalogDir[Length] = '/';
-    strcpy(CatalogDir + Length + 1, Catalog[Index].pName);
+    strcpy(CatalogDir + Length + 1, ENTRY_NAME(&Catalog[Index]));
     return ReadCatalog(pCount);
 }
 
@@ -448,7 +517,7 @@ esp_err_t MusicPlayer_Parent(size_t *pCount, size_t *pSelected)
     const esp_err_t Result = ReadCatalog(pCount);
     for (size_t k = 0; Result == ESP_OK && k < CatalogCount; ++k)
     {
-        if (Catalog[k].Directory && strcmp(Catalog[k].pName, Child) == 0)
+        if (Catalog[k].Directory && strcmp(ENTRY_NAME(&Catalog[k]), Child) == 0)
         {
             *pSelected = k;
             break;
@@ -1354,7 +1423,7 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index)
     {
         if (Catalog[k].Directory) continue;
         if (k == Index) Start = n;
-        pList[n] = strdup(Catalog[k].pName);
+        pList[n] = strdup(ENTRY_NAME(&Catalog[k]));
         if (pList[n] == NULL)
         {
             FreeList(pList, n);
@@ -1507,7 +1576,7 @@ static int MusicCommand(int argc, char **argv)
         printf("%s\n", CatalogDir);
         for (size_t k = 0; k < CatalogCount; ++k)
         {
-            printf("%3u %s%s\n", (unsigned)k, Catalog[k].pName, Catalog[k].Directory ? "/" : "");
+            printf("%3u %s%s\n", (unsigned)k, ENTRY_NAME(&Catalog[k]), Catalog[k].Directory ? "/" : "");
         }
         return 0;
     }

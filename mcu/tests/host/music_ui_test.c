@@ -13,7 +13,8 @@
 #include "freertos/task.h"
 
 // Pieces of the firmware the MUSIC tab calls that this test doesn't need.
-bool OSD_IsVisible(void) { return true; }
+static bool Visible = true;
+bool OSD_IsVisible(void) { return Visible; }
 void Brightness_SetScreenOff(bool Off) { (void)Off; }
 bool Brightness_IsScreenOff(void) { return false; }
 uint16_t Button_GetHeld(void) { return 0; }
@@ -22,12 +23,14 @@ TickType_t xTaskGetTickCount(void) { return Ticks += 10; }
 
 static const char *Names[] = {"Live", "01_yoru.mp3", "02 Kaibutsu.mp3", "03.mp3", "04.mp3", "Untagged_Song_Name.mp3"};
 static const char *Titles[] = {NULL, "夜に駆ける", "怪物 (Monster)", "봄날 – Spring Day", "Déjà Vu “Café” ¡Olé! ¿Qué?", NULL};
-static esp_err_t OpenLibrary(size_t *pCount) { *pCount = 6; return ESP_OK; }
+static int LibOpens, LibCloses, TitleReleases;
+static esp_err_t OpenLibrary(size_t *pCount) { ++LibOpens; *pCount = 6; return ESP_OK; }
 static const char *NameAt(size_t Index) { return Index < 6 ? Names[Index] : NULL; }
 static const char *TitleAt(size_t Index) { return Index < 6 ? Titles[Index] : NULL; }
 static bool IsDirectory(size_t Index) { return Index == 0; }
 static bool AtRoot(void) { return true; }
-static void CloseLibrary(void) {}
+static void CloseLibrary(void) { ++LibCloses; }
+static void ReleaseSongTitles(void) { ++TitleReleases; }
 static const char *CatalogDir(void) { return "/sdcard/MUSIC/YOASOBI"; }
 static void GetBtStatus(AudioUIBtStatus_t *p) { memset(p, 0, sizeof(*p)); }
 static AudioUIMusicStatus_t Music;
@@ -98,7 +101,7 @@ int main(void)
     const AudioUIBackend_t Backend = {
         .GetBtStatus = GetBtStatus, .GetMusicStatus = GetMusicStatus,
         .OpenLibrary = OpenLibrary, .NameAt = NameAt, .TitleAt = TitleAt, .IsDirectory = IsDirectory,
-        .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle,
+        .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .ReleaseSongTitles = ReleaseSongTitles, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle,
     };
     AudioUI_RegisterBackend(&Backend);
     Tab_DrawCtx_t Ctx = {.pScreen = Screen, .AccentColor = lv_color_hex(0x33ccff)};
@@ -121,6 +124,24 @@ int main(void)
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
     assert(Text(Screen, "Untagged Song Name"));      // file name: no extension, '_' as space
 
+    // Menu closed for a while (a game): the list is freed, then read again
+    // with the cursor where it was.
+    const int Opens = LibOpens;
+    Visible = false;
+    AudioUI_Draw(&Ctx);
+    assert(LibCloses == 0);
+    Ticks += 3100;
+    AudioUI_Draw(&Ctx);
+    assert(LibCloses == 1 && TitleReleases == 1);
+    Ticks += 5000;
+    AudioUI_Draw(&Ctx);
+    assert(LibCloses == 1 && TitleReleases == 1);     // once per closing
+    Visible = true;
+    AudioUI_Draw(&Ctx);
+    assert(LibOpens == Opens + 1);
+    assert(Text(Screen, "6/6  A: PLAY  START: ADD TO PLAYLIST"));
+    assert(Text(Screen, "Untagged Song Name"));
+
     Music.State = kAudioUI_MusicPlaying;
     snprintf(Music.Title, sizeof(Music.Title), "%s", "怪物 (Monster)");
     snprintf(Music.Artist, sizeof(Music.Artist), "%s", "YOASOBI");
@@ -139,6 +160,15 @@ int main(void)
     AudioUI_Draw(&Ctx);
     assert(Text(Screen, "방탄소년단 2집") && Text(Screen, "FROM YOASOBI"));
     Snapshot("music-mode-no-artist");
+    // The AUDIO tab's first screen: the playing song in the hint line.
+    AudioUI_OnTransition(NULL);
+    AudioUI_Draw(&Ctx);
+    for (int k = 0; k < 3; ++k) AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);     // MUSIC row
+    Music.Generation = 7;
+    AudioUI_Draw(&Ctx);
+    if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
+    assert(Text(Screen, "▶ 1:23  Señorita – Ça va? Ünïcødé"));
+    Snapshot("audio-root-playing");
     puts("PASS: music lists and MUSIC MODE in the name font");
     return 0;
 }

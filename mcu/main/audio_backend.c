@@ -172,25 +172,56 @@ static esp_err_t PlayIndex(size_t Index)
     return Result == ESP_OK ? MusicPlayer_PlayIndex(Index) : Result;
 }
 
-// The open playlist's song titles (from the tags), read once when it opens.
-// Menu task only.
-static char **PlTitles;
+// The open playlist's song titles (from the tags), read when it opens, packed
+// into 2 KB chunks. Freed while the menu is closed (ReleaseSongTitles) and
+// read again when the playlist is shown. Menu task only.
+enum { kTitleChunk = 2048 };
+typedef struct TitleChunk {
+    struct TitleChunk *pNext;
+    size_t Used;
+    char Data[kTitleChunk];
+} TitleChunk_t;
+static const char **PlTitles;
 static size_t PlTitleCount;
+static TitleChunk_t *PlTitleText;
+static bool PlTitlesWanted;         // a playlist is open: titles should be there
 
 static void FreePlaylistTitles(void)
 {
-    for (size_t k = 0; k < PlTitleCount; ++k) free(PlTitles[k]);
     free(PlTitles);
     PlTitles = NULL;
     PlTitleCount = 0;
+    while (PlTitleText != NULL)
+    {
+        TitleChunk_t *pNext = PlTitleText->pNext;
+        free(PlTitleText);
+        PlTitleText = pNext;
+    }
 }
 
-static esp_err_t OpenPlaylist(size_t Index, size_t *pCount)
+static const char *AddTitle(const char *pTitle)
+{
+    const size_t Length = strlen(pTitle) + 1;
+    if (Length > kTitleChunk) return NULL;
+    if (PlTitleText == NULL || PlTitleText->Used + Length > kTitleChunk)
+    {
+        TitleChunk_t *pChunk = malloc(sizeof(TitleChunk_t));
+        if (pChunk == NULL) return NULL;
+        pChunk->pNext = PlTitleText;
+        pChunk->Used = 0;
+        PlTitleText = pChunk;
+    }
+    char *p = PlTitleText->Data + PlTitleText->Used;
+    memcpy(p, pTitle, Length);
+    PlTitleText->Used += Length;
+    return p;
+}
+
+static void LoadPlaylistTitles(void)
 {
     FreePlaylistTitles();
-    const esp_err_t Result = Playlists_Open(Index, pCount);
     const size_t Count = Playlists_SongCount();
-    if (Result != ESP_OK || Count == 0) return Result;
+    if (!Playlists_IsOpen() || Count == 0) return;
     PlTitles = calloc(Count, sizeof(char *));
     Id3Tags_t *pTags = malloc(sizeof(Id3Tags_t));
     sdmmc_card_t *pCard = NULL;
@@ -203,7 +234,8 @@ static esp_err_t OpenPlaylist(size_t Index, size_t *pCount)
             char Path[400];
             const char *pSong = Playlists_SongAt(k);
             if (pSong == NULL || snprintf(Path, sizeof(Path), "%s/%s", PLAYLISTS_ROOT, pSong) >= (int)sizeof(Path)) continue;
-            if (Id3_ReadPath(Path, pTags, true) && pTags->Title[0] != '\0') PlTitles[k] = strdup(pTags->Title);
+            if (heap_caps_get_free_size(MALLOC_CAP_8BIT) < 24 * 1024) break;    // keep a reserve: file names shown
+            if (Id3_ReadPath(Path, pTags, true) && pTags->Title[0] != '\0') PlTitles[k] = AddTitle(pTags->Title);
         }
         (void)SDCard_Unmount(pCard);
         printf("MUSIC playlist tags: %u songs, %lu ms\n", (unsigned)Count,
@@ -215,12 +247,29 @@ static esp_err_t OpenPlaylist(size_t Index, size_t *pCount)
         PlTitles = NULL;
     }
     free(pTags);
+}
+
+static esp_err_t OpenPlaylist(size_t Index, size_t *pCount)
+{
+    FreePlaylistTitles();
+    const esp_err_t Result = Playlists_Open(Index, pCount);
+    PlTitlesWanted = Result == ESP_OK;
+    if (PlTitlesWanted) LoadPlaylistTitles();
     return Result;
 }
 
 static const char *PlaylistSongTitle(size_t Song)
 {
+    if (PlTitlesWanted && PlTitles == NULL && Playlists_IsOpen()) LoadPlaylistTitles();   // freed meanwhile
+    PlTitlesWanted = PlTitles != NULL;      // don't retry a failed read on every row
     return (Song < PlTitleCount && Song < Playlists_SongCount()) ? PlTitles[Song] : NULL;
+}
+
+static void ReleaseSongTitles(void)
+{
+    const bool Had = PlTitles != NULL;
+    FreePlaylistTitles();
+    PlTitlesWanted = Had;
 }
 
 static esp_err_t RemoveFromPlaylist(size_t Song)
@@ -228,7 +277,6 @@ static esp_err_t RemoveFromPlaylist(size_t Song)
     const esp_err_t Result = Playlists_RemoveSong(Song);
     if (Result == ESP_OK && Song < PlTitleCount)
     {
-        free(PlTitles[Song]);
         memmove(&PlTitles[Song], &PlTitles[Song + 1], (PlTitleCount - Song - 1) * sizeof(char *));
         --PlTitleCount;
     }
@@ -239,6 +287,7 @@ static void ClosePlaylist(void)
 {
     Playlists_Close();
     FreePlaylistTitles();
+    PlTitlesWanted = false;
 }
 
 // Plays the playlist open in the menu, from song Song (or from the top).
@@ -592,6 +641,7 @@ esp_err_t AudioBackend_Init(void)
         .OpenPlaylist = OpenPlaylist,
         .PlaylistSongAt = Playlists_SongAt,
         .PlaylistSongTitle = PlaylistSongTitle,
+        .ReleaseSongTitles = ReleaseSongTitles,
         .RemoveFromPlaylist = RemoveFromPlaylist,
         .ClosePlaylist = ClosePlaylist,
         .PlayPlaylist = PlayPlaylist,

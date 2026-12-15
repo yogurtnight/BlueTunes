@@ -43,6 +43,7 @@ enum {
     kToast_ms = 2500,
     kReopenAfter_ms = 600,      // locked: menu closed this long -> open it again
     kReopenEvery_ms = 2000,
+    kReleaseAfter_ms = 3000,    // menu closed this long -> free the song lists (RAM for the game)
 };
 
 enum {
@@ -115,6 +116,7 @@ typedef struct {
     size_t RootSelected;
     size_t ScanSelected;
     size_t LibSelected;
+    size_t LibResume;               // cursor to restore when a released list is read again
     size_t LibCount;
     bool LibOpen;
     esp_err_t LibError;
@@ -155,6 +157,7 @@ typedef struct {
     int ComboShown;
     uint32_t HiddenSince;           // menu closed since (0: open)
     uint32_t LastReopen;
+    bool ListsReleased;             // song lists freed while the menu is closed
 
     char Toast[64];
     uint32_t ToastUntil;            // 0: none
@@ -187,6 +190,7 @@ typedef struct {
 } AudioUIContext_t;
 
 static AudioUIContext_t Ctx = {
+    .LibResume = SIZE_MAX,
     .PlConfirm = SIZE_MAX,
     .SongConfirm = SIZE_MAX,
 };
@@ -213,13 +217,13 @@ static void SanitizeTitle(const char *pName, bool Directory, char *pOut, size_t 
 {
     char Temp[128];
     const char *pSlash = pName != NULL ? strrchr(pName, '/') : NULL;
-    snprintf(Temp, sizeof(Temp), "%s", pSlash != NULL ? pSlash + 1 : (pName != NULL ? pName : ""));
+    snprintf(Temp, sizeof(Temp), "%.127s", pSlash != NULL ? pSlash + 1 : (pName != NULL ? pName : ""));
     if (!Directory)
     {
         char *pDot = strrchr(Temp, '.');
         if (pDot != NULL) *pDot = '\0';
     }
-    char Clean[96];
+    char Clean[60];                     // callers' buffers hold 64 (ASCII: no cut characters)
     Sanitize(Temp, Clean, sizeof(Clean));
     if (Directory) snprintf(pOut, OutSize, "[%s]", Clean);
     else snprintf(pOut, OutSize, "%s", Clean);
@@ -469,9 +473,19 @@ static void ShowMessage(const char *pText)
 }
 
 // The hint line; a recent toast or the lock countdown takes its place.
+// The hint line in the menu font (the normal case) or, for a song title, in
+// the name font (3 px higher, it is taller).
+static void HintFont(bool Name)
+{
+    if (Name) lv_obj_set_style_text_font(Ctx.pHint, OSD_GetNameFont(), 0);
+    else lv_obj_remove_local_style_prop(Ctx.pHint, LV_STYLE_TEXT_FONT, 0);
+    lv_obj_set_y(Ctx.pHint, Name ? kHintY - 3 : kHintY);
+}
+
 static void SetHint(const char *pText)
 {
     char Clean[96];
+    HintFont(false);
     if (Ctx.ComboSince != 0)
     {
         snprintf(Clean, sizeof(Clean), "KEEP HOLDING: %s IN %d", Ctx.Locked ? "UNLOCK" : "LOCK", ComboSecondsLeft());
@@ -678,10 +692,18 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             SetHint(pMusic->Message);
             return;
         }
-        snprintf(Text, sizeof(Text), "%s %s  %lu:%02lu",
-                 pMusic->State == kAudioUI_MusicPlaying ? ">" : "||", pMusic->Title,
-                 (unsigned long)(pMusic->Elapsed_s / 60), (unsigned long)(pMusic->Elapsed_s % 60));
-        SetHint(Text);
+        if (Ctx.ComboSince != 0 || Ctx.ToastUntil != 0)
+        {
+            SetHint("");        // shows the countdown or the toast
+            return;
+        }
+        char Title[96];
+        OSD_NameText(pMusic->Title, Title, sizeof(Title), false);
+        char Line[128];
+        snprintf(Line, sizeof(Line), "%s %lu:%02lu  %s", pMusic->State == kAudioUI_MusicPlaying ? "▶" : "‖",
+                 (unsigned long)(pMusic->Elapsed_s / 60), (unsigned long)(pMusic->Elapsed_s % 60), Title);
+        HintFont(true);
+        lv_label_set_text(Ctx.pHint, Line);
         return;
     }
     if (pMusic->Message[0] != '\0') { SetHint(pMusic->Message); return; }
@@ -924,7 +946,8 @@ static void OpenLibrary(void)
     size_t Count = 0;
     Ctx.LibError = Ctx.B.OpenLibrary(&Count);
     Ctx.LibCount = Ctx.LibError == ESP_OK ? Count : 0;
-    Ctx.LibSelected = 0;
+    Ctx.LibSelected = (Ctx.LibResume != SIZE_MAX && Ctx.LibResume < Ctx.LibCount) ? Ctx.LibResume : 0;
+    Ctx.LibResume = SIZE_MAX;
     Ctx.LibOpen = true;
 }
 
@@ -1551,7 +1574,8 @@ static void NowPlayingButton(Button_t Button, const AudioUIMusicStatus_t *pMusic
             break;
         case kButton_B:
             Ctx.Screen = Ctx.ReturnScreen;
-            if (Ctx.Screen == kScreen_Library && !Ctx.LibOpen) Ctx.Screen = kScreen_Root;
+            // (A list freed while the menu was closed is read again: stay.)
+            if (Ctx.Screen == kScreen_Library && !Ctx.LibOpen && Ctx.LibResume == SIZE_MAX) Ctx.Screen = kScreen_Root;
             break;
         default:
             break;
@@ -1675,11 +1699,28 @@ static void HandleStartSelect(void)
 // While locked, a stray press of the MENU button (it closes the menu by
 // itself, in the FPGA) is undone by opening the menu again. When not locked,
 // closing the menu turns the screen back on.
+// Menu closed for a while (playing a game): free the song list and the
+// playlist's titles, so the game and Bluetooth have the RAM. They're read
+// again, cursor kept, when the menu shows them next.
+static void ReleaseLists(void)
+{
+    if (Ctx.LibOpen)
+    {
+        Ctx.LibResume = Ctx.LibSelected;
+        Ctx.B.CloseLibrary();
+        Ctx.LibOpen = false;
+        Ctx.LibCount = 0;
+    }
+    if (Ctx.B.ReleaseSongTitles != NULL) Ctx.B.ReleaseSongTitles();
+    Ctx.RenderValid = false;
+}
+
 static void WatchMenu(void)
 {
     if (OSD_IsVisible())
     {
         Ctx.HiddenSince = 0;
+        Ctx.ListsReleased = false;
         return;
     }
     const uint32_t Now = Now_ms();
@@ -1687,6 +1728,11 @@ static void WatchMenu(void)
     if (!Ctx.Locked)
     {
         SetScreenOff(false);
+        if (!Ctx.ListsReleased && Now - Ctx.HiddenSince >= kReleaseAfter_ms)
+        {
+            Ctx.ListsReleased = true;
+            ReleaseLists();
+        }
         return;
     }
     if (Now - Ctx.HiddenSince >= kReopenAfter_ms &&
