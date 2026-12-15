@@ -48,7 +48,8 @@ typedef void (*MusicMemoryHook_t)(void);
 void MusicPlayer_SetMemoryHook(MusicMemoryHook_t Hook);
 
 // Folder browsing for the menu. NameAt returns the raw file/folder name;
-// TitleAt a song's tag title (UTF-8), NULL if it has none.
+// TitleAt a song's tag title, or an album folder's album name (its songs'
+// album tag, when they agree), in UTF-8; NULL if none.
 esp_err_t MusicPlayer_OpenCatalog(size_t *pCount);
 const char *MusicPlayer_NameAt(size_t Index);
 const char *MusicPlayer_TitleAt(size_t Index);

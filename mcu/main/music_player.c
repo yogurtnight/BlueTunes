@@ -270,6 +270,31 @@ static void AlbumKeys(const char *pAlbum, uint64_t *pKey, uint32_t *pHash)
     *pHash = n > 0 ? (Hash != 0 ? Hash : 1) : 0;
 }
 
+// An album folder's name from its songs' tags: the album of its first songs
+// (up to 3), if they agree. Lets "Formula of Love: O+T=<3" show as itself,
+// though Windows can't put ':' or '<' in a folder name. false: none.
+static bool FolderAlbum(const char *pDir, Id3Tags_t *pTags, char *pOut, size_t OutSize)
+{
+    DIR *pD = opendir(pDir);
+    if (pD == NULL) return false;
+    size_t Songs = 0;
+    bool Agree = true;
+    pOut[0] = '\0';
+    struct dirent *pEntry;
+    while (Agree && Songs < 3 && (pEntry = readdir(pD)) != NULL)
+    {
+        if (EntryKind(pDir, pEntry) != kKind_Song) continue;
+        char Path[kPathSize];
+        if (snprintf(Path, sizeof(Path), "%s/%s", pDir, pEntry->d_name) >= (int)sizeof(Path)) continue;
+        ++Songs;
+        if (!Id3_ReadPath(Path, pTags, false) || pTags->Album[0] == '\0') { Agree = false; break; }
+        if (pOut[0] == '\0') snprintf(pOut, OutSize, "%s", pTags->Album);
+        else if (strcmp(pOut, pTags->Album) != 0) Agree = false;
+    }
+    closedir(pD);
+    return Agree && Songs > 0 && pOut[0] != '\0';
+}
+
 // Folders first, by name. Then songs as their albums run: album, disc, track
 // (songs without tags after the rest, by file name).
 static int CompareEntries(const void *pA, const void *pB)
@@ -413,9 +438,18 @@ static esp_err_t ReadCatalog(size_t *pCount)
         for (size_t k = 0; pTags != NULL && k < CatalogCount; ++k)
         {
             Entry_t *e = &Catalog[k];
-            if (e->Directory) continue;
             char Path[kPathSize];
             if (snprintf(Path, sizeof(Path), "%s/%s", CatalogDir, ENTRY_NAME(e)) >= (int)sizeof(Path)) continue;
+            if (e->Directory)
+            {
+                char Album[sizeof(pTags->Album)];
+                if (heap_caps_get_free_size(MALLOC_CAP_8BIT) >= kMinFreeForTitles &&
+                    FolderAlbum(Path, pTags, Album, sizeof(Album)))
+                {
+                    e->pTitle = AddText(Album);
+                }
+                continue;
+            }
             if (!Id3_ReadPath(Path, pTags, true)) continue;
             ++Tagged;
             if (pTags->Title[0] != '\0')

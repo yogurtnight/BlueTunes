@@ -52,7 +52,7 @@ enum {
     // deciding whether the headphones left us or just went out of range.
     kLeaveDecision_ms = 2000,
 
-    kDisconnectWait_ms = 1500,
+    kDisconnectWait_ms = 2500,
 
     kTaskStack = 3584,
     kTaskPriority = 6,
@@ -156,6 +156,7 @@ enum {
     kSignalCheck_ms = 5000,
 };
 static volatile bool RemoteVolume;          // headphones handle volume
+static bool RemoteLinkUp;                   // AVRCP connected (manager task)
 static volatile uint8_t WantedLevel = 10;   // 0..kVolumeLevels
 static volatile uint16_t PeerEventBits;     // events the headphones can notify
 static int SentLevel = -1;                  // last level sent to the headphones
@@ -702,11 +703,14 @@ Fail0:
 
 static void StackDown(void)
 {
-    // AVRCP must be shut down before A2DP.
+    // AVRCP must be shut down before A2DP, and its events must be through
+    // before A2DP frees its state (see DoDisable): give each step time.
     esp_avrc_tg_deinit();
     esp_avrc_ct_deinit();
+    vTaskDelay(pdMS_TO_TICKS(500));
+    RemoteLinkUp = false;
     esp_a2d_source_deinit();
-    vTaskDelay(pdMS_TO_TICKS(200));     // let the deinit requests drain
+    vTaskDelay(pdMS_TO_TICKS(500));     // let the deinit requests drain
     esp_bluedroid_disable();
     esp_bluedroid_deinit();
     esp_bt_controller_disable();
@@ -786,23 +790,28 @@ static void DoDisable(const char *pReason)
 
     const BtLink_t Link = GetLink();
     if (Link == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
-    if (Link == kBtLink_Connected || Link == kBtLink_Connecting)
+    const bool Disconnecting = Link == kBtLink_Connected || Link == kBtLink_Connecting;
+    if (Disconnecting)
     {
         // Turning Bluetooth off keeps "last device" as it is.
         LocalDisconnect = true;
         esp_a2d_source_disconnect(PeerAddr);
-        const TickType_t Start = xTaskGetTickCount();
-        while (GetLink() != kBtLink_Idle &&
-               xTaskGetTickCount() - Start < pdMS_TO_TICKS(kDisconnectWait_ms))
-        {
-            Msg_t Msg;
-            if (xQueueReceive(Queue, &Msg, pdMS_TO_TICKS(50)) == pdTRUE &&
-                Msg.Type == kMsg_EvtDisconnected)
-            {
-                SetLink(kBtLink_Idle);
-            }
-        }
     }
+    // Wait for A2DP and the remote control (AVRCP) to close. The remote
+    // control's close event goes through the A2DP code's state: if it comes
+    // after A2DP is shut down, that state is already freed and the chip
+    // crashes (btc_a2dp_cb_handler, LoadProhibited at 0xc).
+    const TickType_t Start = xTaskGetTickCount();
+    while (((Disconnecting && GetLink() != kBtLink_Idle) || RemoteLinkUp) &&
+           xTaskGetTickCount() - Start < pdMS_TO_TICKS(kDisconnectWait_ms))
+    {
+        Msg_t Msg;
+        if (xQueueReceive(Queue, &Msg, pdMS_TO_TICKS(50)) != pdTRUE) continue;
+        if (Msg.Type == kMsg_EvtDisconnected) SetLink(kBtLink_Idle);
+        else if (Msg.Type == kMsg_EvtRemoteControl) RemoteLinkUp = Msg.Index != 0;
+    }
+    printf("BT off: a2dp %s, remote control %s\n", GetLink() == kBtLink_Idle ? "closed" : "STILL OPEN",
+           RemoteLinkUp ? "STILL OPEN" : "closed");
 
     StackDown();
 
@@ -1029,6 +1038,7 @@ static void HandleMessage(const Msg_t *pMsg)
             break;
 
         case kMsg_EvtRemoteControl:
+            RemoteLinkUp = pMsg->Index != 0;
             if (pMsg->Index)
             {
                 // Ask what the headphones can report; volume support decides

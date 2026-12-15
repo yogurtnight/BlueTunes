@@ -237,9 +237,13 @@ static void SanitizeTitle(const char *pName, bool Directory, char *pOut, size_t 
 static void NameTitle(const char *pName, const char *pTitle, bool Directory, char *pOut, size_t OutSize)
 {
     Ctx.RowIsName = true;
-    if (!Directory && pTitle != NULL && pTitle[0] != '\0')
+    if (pTitle != NULL && pTitle[0] != '\0')
     {
-        OSD_NameText(pTitle, pOut, OutSize, false);
+        // A song's title, or an album folder's album name.
+        char Clean[128];
+        OSD_NameText(pTitle, Clean, sizeof(Clean), false);
+        if (Directory) snprintf(pOut, OutSize, "[%s]", Clean);
+        else snprintf(pOut, OutSize, "%s", Clean);
         return;
     }
     char Temp[160];
