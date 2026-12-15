@@ -239,6 +239,21 @@ esp_err_t Home_ExitGame(void)
     return ESP_OK;
 }
 
+// The FPGA drops a MENU toggle while any other button is down (so MENU+A
+// combos don't toggle it). Switching to the cartridge takes milliseconds, so
+// the A press that chose PLAY CARTRIDGE is usually still held: wait for it.
+static void WaitForButtonsUp(void)
+{
+    const uint16_t kGameButtons = (1u << kButton_Start) | (1u << kButton_Select) |
+        (1u << kButton_A) | (1u << kButton_B) | (1u << kButton_Up) |
+        (1u << kButton_Down) | (1u << kButton_Left) | (1u << kButton_Right);
+    for (int k = 0; k < 100 && (Button_GetHeld() & kGameButtons) != 0; ++k)
+    {
+        vTaskDelay(pdMS_TO_TICKS(30));
+    }
+    vTaskDelay(pdMS_TO_TICKS(100));     // a last report, and the cartridge settles
+}
+
 static void CartridgeTask(void *pArg)
 {
     (void)pArg;
@@ -247,6 +262,7 @@ static void CartridgeTask(void *pArg)
     AudioBackend_SetGameSilenced(false);
     AudioBackend_SetGameHeld(false);
     printf("HOME play cartridge: %s\n", esp_err_to_name(Result));
+    WaitForButtonsUp();
     (void)RomBrowser_CloseMenu();
     Busy = false;
     vTaskDelete(NULL);
