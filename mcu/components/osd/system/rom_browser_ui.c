@@ -63,10 +63,16 @@ static bool IsDirectory(size_t Index)
     return Context.Source.IsDirectory != NULL && Context.Source.IsDirectory(Index);
 }
 
-static void MakeDisplayName(const char *pName, bool Directory, char Output[64])
+// Rows the browser adds itself (not file names): menu font, upper case.
+static bool IsMenuRow(const char *pName, bool Directory)
 {
-    // Drop the extension, then convert to what the menu font can show
-    // (curly apostrophes, accented letters, ...: see OSD_MenuText).
+    return !Directory && pName != NULL && strcmp(pName, "EXIT GAME") == 0;
+}
+
+static void MakeDisplayName(const char *pName, bool Directory, char *pOutput, size_t OutSize)
+{
+    // Drop the extension. Names keep their own characters (accents, kana,
+    // kanji, Hangul...) and are shown in the name font.
     char Raw[256];
     snprintf(Raw, sizeof(Raw), "%s", pName != NULL ? pName : "");
     if (!Directory)
@@ -74,15 +80,19 @@ static void MakeDisplayName(const char *pName, bool Directory, char Output[64])
         char *pDot = strrchr(Raw, '.');
         if (pDot != NULL) *pDot = '\0';
     }
-    if (Directory)
+    if (IsMenuRow(pName, Directory))
     {
-        char Clean[62];                     // room for the brackets in 64
-        OSD_MenuText(Raw, Clean, sizeof(Clean));
-        snprintf(Output, 64, "[%s]", Clean);
+        OSD_MenuText(Raw, pOutput, OutSize);
+    }
+    else if (Directory)
+    {
+        char Clean[160];
+        OSD_NameText(Raw, Clean, sizeof(Clean), true);
+        snprintf(pOutput, OutSize, "[%s]", Clean);
     }
     else
     {
-        OSD_MenuText(Raw, Output, 64);
+        OSD_NameText(Raw, pOutput, OutSize, true);
     }
 }
 
@@ -116,7 +126,8 @@ static void OpenCatalog(void)
     }
     size_t Count = 0;
     const esp_err_t Result = Context.Source.Open(&Count);
-    SetCatalogResult(Result, Count, 0);
+    // Read again after a game started (see SetComplete): keep the cursor.
+    SetCatalogResult(Result, Count, Context.Selected);
 }
 
 void RomBrowserUI_RegisterDataSource(const RomBrowserDataSource_t *pSource)
@@ -238,8 +249,25 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
                 lv_obj_add_flag(pLabel, LV_OBJ_FLAG_HIDDEN);
                 continue;
             }
-            char DisplayName[64];
-            MakeDisplayName(Context.Source.NameAt(Index), IsDirectory(Index), DisplayName);
+            char DisplayName[192];
+            const char *pRaw = Context.Source.NameAt(Index);
+            const bool Directory = IsDirectory(Index);
+            const bool IsName = !IsMenuRow(pRaw, Directory);
+            MakeDisplayName(pRaw, Directory, DisplayName, sizeof(DisplayName));
+            const int RowY = kListY + (int)Row * kRowHeight;
+            if (IsName)
+            {
+                // Name font: 3 px higher, taller box (accents, descenders).
+                lv_obj_set_style_text_font(pLabel, OSD_GetNameFont(), 0);
+                lv_obj_set_pos(pLabel, kListX, RowY - 3);
+                lv_obj_set_height(pLabel, kRowHeight);
+            }
+            else
+            {
+                lv_obj_remove_local_style_prop(pLabel, LV_STYLE_TEXT_FONT, 0);
+                lv_obj_set_pos(pLabel, kListX, RowY);
+                lv_obj_set_height(pLabel, kRowHeight - 2);
+            }
             lv_obj_clear_flag(pLabel, LV_OBJ_FLAG_HIDDEN);
             const bool Selected = Index == Context.Selected;
             lv_label_set_long_mode(pLabel, Selected ? LV_LABEL_LONG_SCROLL_CIRCULAR : LV_LABEL_LONG_DOT);
@@ -247,7 +275,8 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
             lv_label_set_text(pLabel, DisplayName);
             if (Selected)
             {
-                lv_obj_set_pos(Context.pSelection, kListX - 3, kListY - 2 + Row * kRowHeight);
+                lv_obj_set_pos(Context.pSelection, kListX - 3, RowY - (IsName ? 3 : 2));
+                lv_obj_set_height(Context.pSelection, IsName ? 13 : 11);
             }
         }
         lv_label_set_text_static(Context.pHint, "");
@@ -321,7 +350,14 @@ OSD_Result_t RomBrowserUI_OnButton(Button_t Button, ButtonState_t State, void *p
                 return kOSD_Result_Ok;
             }
             const char *pName = Context.Source.NameAt(Context.Selected);
-            MakeDisplayName(pName, false, Context.CurrentName);
+            {
+                // The LOADING message is in the menu font: plain upper case.
+                char Raw[256];
+                snprintf(Raw, sizeof(Raw), "%s", pName != NULL ? pName : "");
+                char *pDot = strrchr(Raw, '.');
+                if (pDot != NULL) *pDot = '\0';
+                OSD_MenuText(Raw, Context.CurrentName, sizeof(Context.CurrentName));
+            }
             portENTER_CRITICAL(&ContextLock);
             Context.TrackingLoad = true;
             Context.State = kRomBrowserLoading;

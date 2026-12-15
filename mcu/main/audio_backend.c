@@ -6,8 +6,10 @@
 #include "button.h"
 #include "fpga_audio.h"
 #include "fpga_tx.h"
+#include "id3.h"
 #include "music_player.h"
 #include "playlists.h"
+#include "sd_card.h"
 
 #include "esp_console.h"
 #include "esp_heap_caps.h"
@@ -90,6 +92,8 @@ static void GetMusicStatus(AudioUIMusicStatus_t *pOut)
     MusicPlayer_GetStatus(&S);
     pOut->State = (AudioUIMusicState_t)S.State;
     snprintf(pOut->Title, sizeof(pOut->Title), "%s", S.Title);
+    snprintf(pOut->Artist, sizeof(pOut->Artist), "%s", S.Artist);
+    snprintf(pOut->Album, sizeof(pOut->Album), "%s", S.Album);
     pOut->Track = S.Track;
     pOut->TrackCount = S.TrackCount;
     pOut->Elapsed_s = S.Elapsed_s;
@@ -166,6 +170,75 @@ static esp_err_t PlayIndex(size_t Index)
 {
     const esp_err_t Result = PrepareOutput();
     return Result == ESP_OK ? MusicPlayer_PlayIndex(Index) : Result;
+}
+
+// The open playlist's song titles (from the tags), read once when it opens.
+// Menu task only.
+static char **PlTitles;
+static size_t PlTitleCount;
+
+static void FreePlaylistTitles(void)
+{
+    for (size_t k = 0; k < PlTitleCount; ++k) free(PlTitles[k]);
+    free(PlTitles);
+    PlTitles = NULL;
+    PlTitleCount = 0;
+}
+
+static esp_err_t OpenPlaylist(size_t Index, size_t *pCount)
+{
+    FreePlaylistTitles();
+    const esp_err_t Result = Playlists_Open(Index, pCount);
+    const size_t Count = Playlists_SongCount();
+    if (Result != ESP_OK || Count == 0) return Result;
+    PlTitles = calloc(Count, sizeof(char *));
+    Id3Tags_t *pTags = malloc(sizeof(Id3Tags_t));
+    sdmmc_card_t *pCard = NULL;
+    if (PlTitles != NULL && pTags != NULL && SDCard_Mount(&pCard) == ESP_OK)
+    {
+        PlTitleCount = Count;
+        const int64_t Start_us = esp_timer_get_time();
+        for (size_t k = 0; k < Count; ++k)
+        {
+            char Path[400];
+            const char *pSong = Playlists_SongAt(k);
+            if (pSong == NULL || snprintf(Path, sizeof(Path), "%s/%s", PLAYLISTS_ROOT, pSong) >= (int)sizeof(Path)) continue;
+            if (Id3_ReadPath(Path, pTags, true) && pTags->Title[0] != '\0') PlTitles[k] = strdup(pTags->Title);
+        }
+        (void)SDCard_Unmount(pCard);
+        printf("MUSIC playlist tags: %u songs, %lu ms\n", (unsigned)Count,
+               (unsigned long)((esp_timer_get_time() - Start_us) / 1000));
+    }
+    else
+    {
+        free(PlTitles);
+        PlTitles = NULL;
+    }
+    free(pTags);
+    return Result;
+}
+
+static const char *PlaylistSongTitle(size_t Song)
+{
+    return (Song < PlTitleCount && Song < Playlists_SongCount()) ? PlTitles[Song] : NULL;
+}
+
+static esp_err_t RemoveFromPlaylist(size_t Song)
+{
+    const esp_err_t Result = Playlists_RemoveSong(Song);
+    if (Result == ESP_OK && Song < PlTitleCount)
+    {
+        free(PlTitles[Song]);
+        memmove(&PlTitles[Song], &PlTitles[Song + 1], (PlTitleCount - Song - 1) * sizeof(char *));
+        --PlTitleCount;
+    }
+    return Result;
+}
+
+static void ClosePlaylist(void)
+{
+    Playlists_Close();
+    FreePlaylistTitles();
 }
 
 // Plays the playlist open in the menu, from song Song (or from the top).
@@ -492,6 +565,7 @@ esp_err_t AudioBackend_Init(void)
         .GetMusicStatus = GetMusicStatus,
         .OpenLibrary = MusicPlayer_OpenCatalog,
         .NameAt = MusicPlayer_NameAt,
+        .TitleAt = MusicPlayer_TitleAt,
         .IsDirectory = MusicPlayer_IsDirectory,
         .Enter = MusicPlayer_Enter,
         .Parent = MusicPlayer_Parent,
@@ -515,10 +589,11 @@ esp_err_t AudioBackend_Init(void)
         .DeletePlaylist = Playlists_Delete,
         .RenamePlaylist = Playlists_Rename,
         .AddToPlaylist = Playlists_Add,
-        .OpenPlaylist = Playlists_Open,
+        .OpenPlaylist = OpenPlaylist,
         .PlaylistSongAt = Playlists_SongAt,
-        .RemoveFromPlaylist = Playlists_RemoveSong,
-        .ClosePlaylist = Playlists_Close,
+        .PlaylistSongTitle = PlaylistSongTitle,
+        .RemoveFromPlaylist = RemoveFromPlaylist,
+        .ClosePlaylist = ClosePlaylist,
         .PlayPlaylist = PlayPlaylist,
         .PlayAll = PlayAll,
         .MaxPlaylistName = kPlaylists_MaxName,

@@ -1,0 +1,144 @@
+// MUSIC tab: song lists and MUSIC MODE with tag titles in the name font
+// (accents, Japanese, Korean). Renders to PPM when CHROMATIC_TEST_RENDER_DIR
+// is set.
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "lvgl.h"
+#include "osd_shared.h"
+#include "audio_ui.h"
+#include "tab_shared.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+// Pieces of the firmware the MUSIC tab calls that this test doesn't need.
+bool OSD_IsVisible(void) { return true; }
+void Brightness_SetScreenOff(bool Off) { (void)Off; }
+bool Brightness_IsScreenOff(void) { return false; }
+uint16_t Button_GetHeld(void) { return 0; }
+static TickType_t Ticks = 1000;
+TickType_t xTaskGetTickCount(void) { return Ticks += 10; }
+
+static const char *Names[] = {"Live", "01_yoru.mp3", "02 Kaibutsu.mp3", "03.mp3", "04.mp3", "Untagged_Song_Name.mp3"};
+static const char *Titles[] = {NULL, "夜に駆ける", "怪物 (Monster)", "봄날 – Spring Day", "Déjà Vu “Café” ¡Olé! ¿Qué?", NULL};
+static esp_err_t OpenLibrary(size_t *pCount) { *pCount = 6; return ESP_OK; }
+static const char *NameAt(size_t Index) { return Index < 6 ? Names[Index] : NULL; }
+static const char *TitleAt(size_t Index) { return Index < 6 ? Titles[Index] : NULL; }
+static bool IsDirectory(size_t Index) { return Index == 0; }
+static bool AtRoot(void) { return true; }
+static void CloseLibrary(void) {}
+static const char *CatalogDir(void) { return "/sdcard/MUSIC/YOASOBI"; }
+static void GetBtStatus(AudioUIBtStatus_t *p) { memset(p, 0, sizeof(*p)); }
+static AudioUIMusicStatus_t Music;
+static void GetMusicStatus(AudioUIMusicStatus_t *p) { *p = Music; }
+static bool GetShuffle(void) { return false; }
+
+static lv_color_t Frame[160 * 144], Buffer[160 * 144];
+static void Flush(lv_disp_drv_t *pDrv, const lv_area_t *pArea, lv_color_t *pPixels)
+{
+    for (int y = pArea->y1; y <= pArea->y2; ++y)
+        for (int x = pArea->x1; x <= pArea->x2; ++x)
+            Frame[y * 160 + x] = *pPixels++;
+    lv_disp_flush_ready(pDrv);
+}
+
+static void Snapshot(const char *Name)
+{
+    lv_refr_now(NULL);
+    const char *Dir = getenv("CHROMATIC_TEST_RENDER_DIR");
+    if (Dir == NULL) return;
+    char Path[512];
+    snprintf(Path, sizeof(Path), "%s/%s.ppm", Dir, Name);
+    FILE *pFile = fopen(Path, "wb");
+    assert(pFile);
+    fprintf(pFile, "P6\n160 144\n255\n");
+    for (int i = 0; i < 160 * 144; ++i)
+    {
+        const uint32_t c = lv_color_to32(Frame[i]);
+        const unsigned char Rgb[3] = {(c >> 16) & 0xFF, (c >> 8) & 0xFF, c & 0xFF};
+        fwrite(Rgb, 1, 3, pFile);
+    }
+    fclose(pFile);
+}
+
+static lv_obj_t *Text(lv_obj_t *pObj, const char *Value)
+{
+    lv_obj_update_layout(pObj);     // LONG_DOT labels shorten their text until laid out
+    if (lv_obj_check_type(pObj, &lv_label_class) && !lv_obj_has_flag(pObj, LV_OBJ_FLAG_HIDDEN) &&
+        strcmp(lv_label_get_text(pObj), Value) == 0) return pObj;
+    for (uint32_t i = 0; i < lv_obj_get_child_cnt(pObj); ++i)
+    {
+        lv_obj_t *pFound = Text(lv_obj_get_child(pObj, i), Value);
+        if (pFound != NULL) return pFound;
+    }
+    return NULL;
+}
+
+static void Dump(lv_obj_t *pObj)
+{
+    if (lv_obj_check_type(pObj, &lv_label_class) && !lv_obj_has_flag(pObj, LV_OBJ_FLAG_HIDDEN))
+        printf("label y=%d h=%d [%s]\n", (int)lv_obj_get_y(pObj), (int)lv_obj_get_height(pObj), lv_label_get_text(pObj));
+    for (uint32_t i = 0; i < lv_obj_get_child_cnt(pObj); ++i) Dump(lv_obj_get_child(pObj, i));
+}
+
+int main(void)
+{
+    lv_init();
+    OSD_Common_Init();
+    static lv_disp_draw_buf_t DrawBuffer;
+    lv_disp_draw_buf_init(&DrawBuffer, Buffer, NULL, 160 * 144);
+    static lv_disp_drv_t Driver;
+    lv_disp_drv_init(&Driver);
+    Driver.hor_res = 160; Driver.ver_res = 144; Driver.draw_buf = &DrawBuffer; Driver.flush_cb = Flush;
+    lv_disp_drv_register(&Driver);
+    lv_obj_t *Screen = lv_scr_act();
+    lv_obj_set_style_bg_color(Screen, lv_color_hex(0x000000), 0);
+
+    const AudioUIBackend_t Backend = {
+        .GetBtStatus = GetBtStatus, .GetMusicStatus = GetMusicStatus,
+        .OpenLibrary = OpenLibrary, .NameAt = NameAt, .TitleAt = TitleAt, .IsDirectory = IsDirectory,
+        .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle,
+    };
+    AudioUI_RegisterBackend(&Backend);
+    Tab_DrawCtx_t Ctx = {.pScreen = Screen, .AccentColor = lv_color_hex(0x33ccff)};
+
+    AudioUI_Draw(&Ctx);
+    for (int k = 0; k < 3; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // MUSIC
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    AudioUI_Draw(&Ctx);
+    if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
+    assert(Text(Screen, "[Live]"));
+    assert(Text(Screen, "夜に駆ける"));
+    assert(Text(Screen, "봄날 – Spring Day"));
+    Snapshot("music-library");
+    for (int k = 0; k < 4; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    Snapshot("music-library-accents");
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
+    assert(Text(Screen, "Untagged Song Name"));      // file name: no extension, '_' as space
+
+    Music.State = kAudioUI_MusicPlaying;
+    snprintf(Music.Title, sizeof(Music.Title), "%s", "怪物 (Monster)");
+    snprintf(Music.Artist, sizeof(Music.Artist), "%s", "YOASOBI");
+    snprintf(Music.Album, sizeof(Music.Album), "%s", "THE BOOK 2 — 初回盤");
+    snprintf(Music.Source, sizeof(Music.Source), "%s", "YOASOBI");
+    Music.Track = 2; Music.TrackCount = 12; Music.Elapsed_s = 83; Music.Generation = 5;
+    AudioUI_OpenMusicMode();
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "怪物 (Monster)") && Text(Screen, "YOASOBI") && Text(Screen, "FROM YOASOBI"));
+    Snapshot("music-mode");
+
+    snprintf(Music.Title, sizeof(Music.Title), "%s", "Señorita – Ça va? Ünïcødé");
+    Music.Artist[0] = '\0';
+    snprintf(Music.Album, sizeof(Music.Album), "%s", "방탄소년단 2집");
+    Music.Generation = 6;
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "방탄소년단 2집") && Text(Screen, "FROM YOASOBI"));
+    Snapshot("music-mode-no-artist");
+    puts("PASS: music lists and MUSIC MODE in the name font");
+    return 0;
+}

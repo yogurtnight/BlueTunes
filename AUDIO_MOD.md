@@ -321,3 +321,11 @@ The flash is a Winbond W25Q32. Power-cycle afterwards. FPGA 18.40 was installed 
 - HOME runs a tiny built-in ROM (`CHROMAGIC/HOME.GB`, written by the firmware), because the menu is drawn into the game's picture. The ROM must never switch the LCD off: version 1 did, and it left the screen controller stuck (green lines, flicker) until the battery was pulled.
 - With BOOT MENU on, FPGA 18.40+ holds the game at power-on (packet 0x11 bit 1, released after 4 s if the ESP never answers).
 - PLAY CARTRIDGE waits for A to be released before closing the menu: the FPGA ignores a MENU toggle while another button is held.
+
+## Tags, track order and characters
+
+- **Tags.** `main/id3.c` reads ID3v2.2/2.3/2.4 (UTF-16, UTF-8, Latin-1; whole-tag and per-frame unsynchronisation; album art skipped) and ID3v1. Text marked Latin-1 that is really Shift-JIS, EUC-KR/CP949 or Windows-1252 (common in older Japanese and Korean files) is recognised and converted: Shift-JIS needs kana or neighbouring kanji, Korean needs an EUC-KR syllable, so Western tags with curly apostrophes stay Western. Tables: `main/legacy_cjk_tables.h` (from `tools/gen_legacy_cjk.py`).
+- **Order.** Opening a folder reads every song's tags. Folders come first, then songs by album, disc and track number. Untagged songs come after those, in natural name order ("2" before "10"). Playing a song queues the folder in that order. The log prints `MUSIC tags: … ms`.
+- **Where names show.** The song lists, playlists, MUSIC MODE (title, artist, album, source) and the SD games list. Lists show the tag title, or the file name without its extension.
+- **Font.** `components/fonts/fusion10.c` is Fusion Pixel 10px (OFL, see `LICENSE-fusion-pixel`), about 25,000 characters: Latin with accents, Greek, Cyrillic, punctuation and symbols, kana, kanji, Hangul and full-width forms. It is built from the BDF by `tools/bdf_to_lvgl.py`. Menu text (settings, hints) stays in the small capitals font.
+- **Host tests.** `tests/host`: `id3_test` checks tags and encodings; `music_ui_test` renders the music screens (set `CHROMATIC_TEST_RENDER_DIR` for PPMs).

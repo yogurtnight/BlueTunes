@@ -1,6 +1,7 @@
 #include "music_player.h"
 
 #include "audio_out.h"
+#include "id3.h"
 #include "resampler.h"
 #include "sd_card.h"
 
@@ -17,6 +18,7 @@
 #include "minimp3.h"
 #include "minimp3_scratch.h"
 
+#include <ctype.h>
 #include <dirent.h>
 #include <errno.h>
 #include <stdio.h>
@@ -70,6 +72,10 @@ enum {
 
 typedef struct {
     char *pName;
+    char *pTitle;           // songs: title from the tags (NULL: none)
+    char *pAlbum;           // songs: album, only while sorting
+    uint16_t Track;
+    uint16_t Disc;
     bool Directory;
 } Entry_t;
 
@@ -186,30 +192,82 @@ static int EntryKind(const char *pDir, const struct dirent *pEntry)
     return HasMp3Extension(pEntry->d_name) ? kKind_Song : kKind_Skip;
 }
 
-static void TitleFromName(const char *pName, char Out[64])
+// A song's file name without folders or extension (UTF-8, cut on a character).
+static void TitleFromName(const char *pName, char *pOut, size_t OutSize)
 {
     const char *pSlash = strrchr(pName, '/');
     if (pSlash != NULL) pName = pSlash + 1;
-    const char *pDot = strrchr(pName, '.');
-    size_t Length = pDot != NULL ? (size_t)(pDot - pName) : strlen(pName);
-    if (Length > 63) Length = 63;
-    memcpy(Out, pName, Length);
-    Out[Length] = '\0';
+    char Temp[256];
+    snprintf(Temp, sizeof(Temp), "%s", pName);
+    char *pDot = strrchr(Temp, '.');
+    if (pDot != NULL) *pDot = '\0';
+    Id3_CopyUtf8(pOut, OutSize, Temp);
 }
 
 // ---------------------------------------------------------------------------
 // Catalog
 // ---------------------------------------------------------------------------
+// Names in "natural" order: "2 Song" before "10 Song", case ignored.
+static int CompareNames(const char *a, const char *b)
+{
+    while (*a != '\0' && *b != '\0')
+    {
+        if (*a >= '0' && *a <= '9' && *b >= '0' && *b <= '9')
+        {
+            while (*a == '0') ++a;
+            while (*b == '0') ++b;
+            size_t La = 0, Lb = 0;
+            while (a[La] >= '0' && a[La] <= '9') ++La;
+            while (b[Lb] >= '0' && b[Lb] <= '9') ++Lb;
+            if (La != Lb) return La < Lb ? -1 : 1;
+            const int c = strncmp(a, b, La);
+            if (c != 0) return c;
+            a += La;
+            b += Lb;
+            continue;
+        }
+        const int ca = tolower((unsigned char)*a), cb = tolower((unsigned char)*b);
+        if (ca != cb) return ca < cb ? -1 : 1;
+        ++a;
+        ++b;
+    }
+    return *a == *b ? 0 : (*a == '\0' ? -1 : 1);
+}
+
+// Folders first, by name. Then songs as their albums run: album, disc, track
+// (songs without tags after the rest, by file name).
 static int CompareEntries(const void *pA, const void *pB)
 {
     const Entry_t *A = pA, *B = pB;
     if (A->Directory != B->Directory) return A->Directory ? -1 : 1;
-    return strcasecmp(A->pName, B->pName);
+    if (!A->Directory)
+    {
+        const bool TaggedA = A->pAlbum != NULL || A->Track != 0;
+        const bool TaggedB = B->pAlbum != NULL || B->Track != 0;
+        if (TaggedA != TaggedB) return TaggedA ? -1 : 1;
+        if (TaggedA)
+        {
+            const int Album = CompareNames(A->pAlbum != NULL ? A->pAlbum : "", B->pAlbum != NULL ? B->pAlbum : "");
+            if (Album != 0) return Album;
+            if (A->Disc != B->Disc) return A->Disc < B->Disc ? -1 : 1;
+            if (A->Track != B->Track)
+            {
+                if (A->Track == 0 || B->Track == 0) return A->Track == 0 ? 1 : -1;
+                return A->Track < B->Track ? -1 : 1;
+            }
+        }
+    }
+    return CompareNames(A->pName, B->pName);
 }
 
 void MusicPlayer_CloseCatalog(void)
 {
-    for (size_t k = 0; k < CatalogCount; ++k) free(Catalog[k].pName);
+    for (size_t k = 0; k < CatalogCount; ++k)
+    {
+        free(Catalog[k].pName);
+        free(Catalog[k].pTitle);
+        free(Catalog[k].pAlbum);
+    }
     free(Catalog);
     Catalog = NULL;
     CatalogCount = 0;
@@ -285,7 +343,35 @@ static esp_err_t ReadCatalog(size_t *pCount)
         ++CatalogCount;
     }
     closedir(pDir);
+
+    // Tags: titles for the list, album and track numbers for the order.
+    {
+        const int64_t Start_us = esp_timer_get_time();
+        size_t Tagged = 0;
+        Id3Tags_t *pTags = malloc(sizeof(Id3Tags_t));
+        for (size_t k = 0; pTags != NULL && k < CatalogCount; ++k)
+        {
+            Entry_t *e = &Catalog[k];
+            if (e->Directory) continue;
+            char Path[kPathSize];
+            if (snprintf(Path, sizeof(Path), "%s/%s", CatalogDir, e->pName) >= (int)sizeof(Path)) continue;
+            if (!Id3_ReadPath(Path, pTags, true)) continue;
+            ++Tagged;
+            if (pTags->Title[0] != '\0') e->pTitle = strdup(pTags->Title);
+            if (pTags->Album[0] != '\0') e->pAlbum = strdup(pTags->Album);
+            e->Track = pTags->Track;
+            e->Disc = pTags->Disc;
+        }
+        free(pTags);
+        printf("MUSIC tags: %u of %u entries tagged, %lu ms\n", (unsigned)Tagged, (unsigned)CatalogCount,
+               (unsigned long)((esp_timer_get_time() - Start_us) / 1000));
+    }
     qsort(Catalog, CatalogCount, sizeof(Entry_t), CompareEntries);
+    for (size_t k = 0; k < CatalogCount; ++k)
+    {
+        free(Catalog[k].pAlbum);
+        Catalog[k].pAlbum = NULL;
+    }
 
 Done:
     {
@@ -317,6 +403,11 @@ esp_err_t MusicPlayer_OpenCatalog(size_t *pCount)
 const char *MusicPlayer_NameAt(size_t Index)
 {
     return Index < CatalogCount ? Catalog[Index].pName : NULL;
+}
+
+const char *MusicPlayer_TitleAt(size_t Index)
+{
+    return Index < CatalogCount ? Catalog[Index].pTitle : NULL;
 }
 
 bool MusicPlayer_IsDirectory(size_t Index)
@@ -369,23 +460,6 @@ esp_err_t MusicPlayer_Parent(size_t *pCount, size_t *pSelected)
 // ---------------------------------------------------------------------------
 // Playback task
 // ---------------------------------------------------------------------------
-static void SkipId3v2(FILE *pFile)
-{
-    uint8_t Header[10];
-    if (fread(Header, 1, sizeof(Header), pFile) == sizeof(Header) &&
-        memcmp(Header, "ID3", 3) == 0 &&
-        !((Header[6] | Header[7] | Header[8] | Header[9]) & 0x80))
-    {
-        // Tag size is "syncsafe": 7 bits per byte. Skipping it explicitly
-        // keeps embedded album art from being mistaken for audio.
-        uint32_t Size = ((uint32_t)Header[6] << 21) | ((uint32_t)Header[7] << 14) |
-                        ((uint32_t)Header[8] << 7) | Header[9];
-        if (Header[5] & 0x10) Size += 10;   // footer present
-        if (fseek(pFile, (long)(10 + Size), SEEK_SET) == 0) return;
-    }
-    fseek(pFile, 0, SEEK_SET);
-}
-
 // Waits while paused. Returns any skip commands that arrived; 0 means resume.
 static uint32_t WaitWhilePaused(const char *pReason)
 {
@@ -562,7 +636,20 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         printf("MUSIC cannot open file, errno=%d\n", errno);
         return kEnd_Error;
     }
-    SkipId3v2(pFile);
+    // Tags: what the screen shows. Leaves the file at the audio (embedded
+    // album art must not be mistaken for it).
+    {
+        static Id3Tags_t Tags;      // player task only
+        if (Id3_Read(pFile, &Tags, true))
+        {
+            xSemaphoreTake(Lock, portMAX_DELAY);
+            if (Tags.Title[0] != '\0') Id3_CopyUtf8(Status.Title, sizeof(Status.Title), Tags.Title);
+            Id3_CopyUtf8(Status.Artist, sizeof(Status.Artist), Tags.Artist);
+            Id3_CopyUtf8(Status.Album, sizeof(Status.Album), Tags.Album);
+            ++Status.Generation;
+            xSemaphoreGive(Lock);
+        }
+    }
     Mp3Decoder_Reset(pB->pDec);
 
     Resampler_t Resampler = {0};
@@ -893,7 +980,8 @@ Start:
             const char *pEntry = Playlist[Track];
             const int PathLength = snprintf(Path, sizeof(Path), "%s/%s", PlaylistDir, pEntry);
             if (PathLength < 0 || PathLength >= (int)sizeof(Path)) Path[0] = '\0';   // fails to open -> skipped
-            TitleFromName(pEntry, Status.Title);
+            TitleFromName(pEntry, Status.Title, sizeof(Status.Title));
+            Status.Artist[0] = Status.Album[0] = '\0';
         }
         else
         {
@@ -909,7 +997,7 @@ Start:
                 Track -= Folders[f].Songs;
             }
             Path[0] = '\0';
-            Status.Title[0] = '\0';
+            Status.Title[0] = Status.Artist[0] = Status.Album[0] = '\0';
         }
         Status.Track = (uint16_t)(PlayPos + 1);
         Status.TrackCount = (uint16_t)Count;
@@ -924,7 +1012,7 @@ Start:
                 snprintf(Path, sizeof(Path), "%s/%s", Folder, Name) < (int)sizeof(Path))
             {
                 xSemaphoreTake(Lock, portMAX_DELAY);
-                TitleFromName(Name, Status.Title);
+                TitleFromName(Name, Status.Title, sizeof(Status.Title));
                 ++Status.Generation;
                 xSemaphoreGive(Lock);
             }

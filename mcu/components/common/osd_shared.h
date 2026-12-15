@@ -86,3 +86,15 @@ lv_style_t* OSD_GetStyleTextWhite_L(void);
 // (E for e-acute, SS for sharp s), '_' becomes a space, and anything else that
 // can't be shown becomes one '?'. Always terminates pOut (OutSize > 0).
 void OSD_MenuText(const char *pIn, char *pOut, size_t OutSize);
+
+// The font for names (songs, artists, albums, folders, games): Fusion Pixel
+// 10px, with accented Latin, Greek, Cyrillic, punctuation and symbols, kana,
+// kanji and Hangul. Its lines are 12 px; a capital's top is 3 px below the
+// line's top (accents above that), the baseline 10 px below it.
+const lv_font_t *OSD_GetNameFont(void);
+
+// UTF-8 text for the name font, kept as it is: valid characters pass through
+// (cut on a character boundary to fit), control characters become spaces and
+// malformed bytes U+FFFD. With FileName, '_' becomes a space too. Always
+// terminates pOut (OutSize > 0).
+void OSD_NameText(const char *pIn, char *pOut, size_t OutSize, bool FileName);

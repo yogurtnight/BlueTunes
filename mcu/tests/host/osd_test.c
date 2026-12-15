@@ -8,6 +8,14 @@
 #include "cart_backup_ui.h"
 #include "pc_backup_mode.h"
 #include "fw.h"
+#include "home_ui.h"
+#include "audio_ui.h"
+
+/* HOME and MUSIC MODE hooks in menu_mgr: not part of this test. */
+bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered) { (void)pScreen; (void)Accent; *pEntered = false; return false; }
+bool HomeUI_IsActive(void) { return false; }
+HomeUIGo_t HomeUI_OnButton(Button_t Button, ButtonState_t State) { (void)Button; (void)State; return kHomeUI_GoNowhere; }
+void AudioUI_OpenMusicMode(void) {}
 
 LV_IMG_DECLARE(menu_system);
 static const char *Names[] = {"Bomberman.gb", "Kirby.gb", "Links_Awakening_DX_An_Extra_Long_Backup_Name.gbc", "Mario.gb", "Pokemon_Crystal.gbc", "Pokemon_Gold.gbc", "Zelda_An_Extra_Long_Backup_Filename_For_Scrolling.gbc"};
@@ -80,7 +88,7 @@ static OSD_Result_t FirmwarePage(void *pArg) {
 static void CheckRowHeights(lv_obj_t *pObj, unsigned *pCount) {
     if (lv_obj_check_type(pObj, &lv_label_class) &&
         !lv_obj_has_flag(pObj, LV_OBJ_FLAG_HIDDEN) && lv_obj_get_width(pObj) == 126) {
-        assert(lv_obj_get_height(pObj) == 10);
+        assert(lv_obj_get_height(pObj) == 12);     /* name rows: name font lines */
         ++*pCount;
     }
     for (uint32_t i = 0; i < lv_obj_get_child_cnt(pObj); ++i)
@@ -139,11 +147,11 @@ int main(void) {
     assert(Text(Screen, "1/7"));
     Snapshot("backups");
     CheckRows(Screen);
-    assert(Text(Screen, "BOMBERMAN") && Text(Screen, "POKEMON CRYSTAL"));
+    assert(Text(Screen, "Bomberman") && Text(Screen, "Pokemon Crystal"));
     Menu.fnDraw(Screen); assert(Opens == 1);
     Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Text(Screen, "7/7"));
-    lv_obj_t *Long = Text(Screen, "ZELDA AN EXTRA LONG BACKUP FILENAME FOR SCROLLING");
+    lv_obj_t *Long = Text(Screen, "Zelda An Extra Long Backup Filename For Scrolling");
     assert(Long && lv_label_get_long_mode(Long) == LV_LABEL_LONG_SCROLL_CIRCULAR);
     Snapshot("backups-scrolled");
     CheckRows(Screen);
@@ -158,7 +166,7 @@ int main(void) {
     Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); assert(Starts == 1);
     assert(RomBrowserUI_SetComplete()); Menu.fnDraw(Screen);
-    assert(Text(Screen, "2/7") && Opens == 1);
+    assert(Text(Screen, "2/7") && Opens == 2);     /* the list reloads after a game starts */
     CompleteImmediately = true;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Text(Screen, "2/7")); CompleteImmediately = false;
@@ -208,9 +216,9 @@ int main(void) {
     Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
     Menu.fnDraw(Screen);
     Snapshot("backups-folders");
-    assert(Text(Screen, "[JAPAN.V1]"));
+    assert(Text(Screen, "[Japan.v1]"));
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Depth == 1 && Starts == FolderStarts && Text(Screen, "[EMPTY.FOLDER]"));
+    assert(Depth == 1 && Starts == FolderStarts && Text(Screen, "[Empty.folder]"));
     Snapshot("backups-inside-folder");
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Depth == 2 && Text(Screen, "EMPTY FOLDER"));

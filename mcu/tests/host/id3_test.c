@@ -1,0 +1,120 @@
+// MP3 tags: ID3v2 versions and text encodings, ID3v1, and old Shift-JIS /
+// EUC-KR / Windows-1252 tags labelled Latin-1.
+#include "id3.h"
+
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+static unsigned char Buf[16384];
+static size_t Len;
+
+static void Add(const void *p, size_t n) { memcpy(Buf + Len, p, n); Len += n; }
+static void AddByte(unsigned b) { Buf[Len++] = (unsigned char)b; }
+static void Be32(size_t at, unsigned v) { Buf[at] = v >> 24; Buf[at + 1] = v >> 16; Buf[at + 2] = v >> 8; Buf[at + 3] = v; }
+static void Sync(size_t at, unsigned v) { Buf[at] = (v >> 21) & 127; Buf[at + 1] = (v >> 14) & 127; Buf[at + 2] = (v >> 7) & 127; Buf[at + 3] = v & 127; }
+
+static size_t TagStart(int Version)
+{
+    Len = 0;
+    Add("ID3", 3); AddByte(Version); AddByte(0); AddByte(0);
+    Add("\0\0\0\0", 4);
+    return 0;
+}
+static void TagEnd(void) { Add("\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0", 16); Sync(6, (unsigned)(Len - 10)); }
+// A v2.3 / v2.4 frame: encoding byte + raw bytes.
+static void Frame(int Version, const char *pId, unsigned Enc, const void *p, size_t n)
+{
+    Add(pId, 4);
+    const size_t At = Len;
+    Add("\0\0\0\0\0\0", 6);
+    if (Version == 4) Sync(At, (unsigned)(n + 1)); else Be32(At, (unsigned)(n + 1));
+    AddByte(Enc);
+    Add(p, n);
+}
+static void Audio(void) { AddByte(0xFF); AddByte(0xFB); AddByte(0x90); AddByte(0x00); for (int k = 0; k < 200; ++k) AddByte(0); }
+static void V1(const char *pTitle, size_t TitleLen, const char *pArtist, size_t ArtistLen, unsigned Track)
+{
+    unsigned char t[128] = "TAG";
+    memcpy(t + 3, pTitle, TitleLen);
+    memcpy(t + 33, pArtist, ArtistLen);
+    if (Track) t[126] = (unsigned char)Track;
+    t[127] = 0xFF;
+    Add(t, 128);
+}
+
+static Id3Tags_t Read(long *pAudio)
+{
+    FILE *pFile = tmpfile();
+    assert(pFile);
+    fwrite(Buf, 1, Len, pFile);
+    rewind(pFile);
+    Id3Tags_t Tags;
+    Id3_Read(pFile, &Tags, true);
+    unsigned char Sync2[2] = {0};
+    *pAudio = ftell(pFile);
+    fread(Sync2, 1, 2, pFile);
+    assert(Sync2[0] == 0xFF && Sync2[1] == 0xFB);     // left at the audio
+    fclose(pFile);
+    return Tags;
+}
+
+int main(void)
+{
+    long At;
+
+    // v2.3, UTF-16 with BOM, album art first (skipped), track "3/12"
+    TagStart(3);
+    unsigned char Art[3000] = {0};
+    Frame(3, "APIC", 0, Art, sizeof(Art));
+    const unsigned char Yoru[] = {0xFF, 0xFE, 0x1C, 0x59, 0x6B, 0x30, 0xC6, 0x99, 0x51, 0x30, 0x8B, 0x30, 0, 0};  // 夜に駆ける
+    Frame(3, "TIT2", 1, Yoru, sizeof(Yoru));
+    Frame(3, "TRCK", 0, "3/12", 4);
+    Frame(3, "TPOS", 0, "2/2", 3);
+    TagEnd();
+    Audio();
+    Id3Tags_t t = Read(&At);
+    assert(strcmp(t.Title, "夜に駆ける") == 0 && t.Track == 3 && t.Disc == 2);
+
+    // v2.4, UTF-8, syncsafe sizes; album artist stands in for a missing artist
+    TagStart(4);
+    Frame(4, "TIT2", 3, "봄날", strlen("봄날"));
+    Frame(4, "TPE2", 3, "방탄소년단", strlen("방탄소년단"));
+    Frame(4, "TALB", 3, "YOU NEVER WALK ALONE", 20);
+    TagEnd();
+    Audio();
+    t = Read(&At);
+    assert(strcmp(t.Title, "봄날") == 0 && strcmp(t.Artist, "방탄소년단") == 0 && strcmp(t.Album, "YOU NEVER WALK ALONE") == 0);
+
+    // Latin-1 that is really Shift-JIS (common in old Japanese rips)
+    TagStart(3);
+    const char Sjis[] = "\x82\xD3\x82\xED\x82\xD3\x82\xED\x8E\x9E\x8A\xD4";       // ふわふわ時間
+    Frame(3, "TIT2", 0, Sjis, sizeof(Sjis) - 1);
+    const char Cafe[] = "Caf\xE9 del Mar";                                          // real Latin-1
+    Frame(3, "TPE1", 0, Cafe, sizeof(Cafe) - 1);
+    TagEnd();
+    Audio();
+    t = Read(&At);
+    assert(strcmp(t.Title, "ふわふわ時間") == 0 && strcmp(t.Artist, "Café del Mar") == 0);
+
+    // ID3v1 only: EUC-KR title, Windows-1252 artist with curly apostrophes, v1.1 track
+    Len = 0;
+    Audio();
+    const char Kr[] = "\xBB\xE7\xB6\xFB\xC7\xDF\xB3\xAA\xBA\xC1";                  // 사랑했나봐
+    const char Mj[] = "Don\x92t Stop \x92Til";
+    V1(Kr, sizeof(Kr) - 1, Mj, sizeof(Mj) - 1, 9);
+    t = Read(&At);
+    assert(At == 0);
+    assert(strcmp(t.Title, "사랑했나봐") == 0 && strcmp(t.Artist, "Don’t Stop ’Til") == 0 && t.Track == 9);
+
+    // Long titles are cut on a character boundary
+    char Long[200];
+    char Utf8[400] = "";
+    for (int k = 0; k < 40; ++k) strcat(Utf8, "あ");
+    Id3_CopyUtf8(Long, 50, Utf8);
+    assert(strlen(Long) == 48);
+
+    puts("PASS: ID3v2.3/2.4 encodings, album art skipped, legacy Japanese/Korean/Windows-1252, ID3v1");
+    return 0;
+}

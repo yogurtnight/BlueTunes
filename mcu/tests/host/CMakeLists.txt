@@ -19,6 +19,7 @@ add_executable(osd_test osd_test.c
   "${FW_ROOT}/components/common/osd_shared.c"
   "${FW_ROOT}/components/fonts/fingfai.c"
   "${FW_ROOT}/components/fonts/jf_dot_k14.c"
+  "${FW_ROOT}/components/fonts/fusion10.c"
   "${FW_ROOT}/components/images/menu_system.c"
   "${FW_ROOT}/components/images/menu_backups_accent.c"
   "${FW_ROOT}/components/images/menu_status.c"
@@ -73,3 +74,19 @@ add_test(NAME virtual_final_save COMMAND virtual_transition_test)
 add_executable(resampler_test resampler_test.c "${FW_ROOT}/main/resampler.c")
 target_include_directories(resampler_test PRIVATE "${FW_ROOT}/main")
 target_link_libraries(resampler_test PRIVATE m)
+
+# Audio mod: MUSIC tab in the name font (tags, Japanese, Korean, accents)
+add_executable(music_ui_test music_ui_test.c
+  "${FW_ROOT}/components/osd/system/audio_ui.c"
+  "${FW_ROOT}/components/common/osd_shared.c"
+  "${FW_ROOT}/components/fonts/fingfai.c"
+  "${FW_ROOT}/components/fonts/jf_dot_k14.c"
+  "${FW_ROOT}/components/fonts/fusion10.c")
+target_include_directories(music_ui_test PRIVATE "${FW_ROOT}/components/osd/status")
+target_link_libraries(music_ui_test PRIVATE lvgl_host m)
+add_test(NAME music_ui COMMAND music_ui_test)
+
+# Audio mod: MP3 tags
+add_executable(id3_test id3_test.c "${FW_ROOT}/main/id3.c")
+target_include_directories(id3_test PRIVATE "${FW_ROOT}/main")
+add_test(NAME id3_tags COMMAND id3_test)

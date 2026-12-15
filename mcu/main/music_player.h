@@ -2,8 +2,10 @@
 
 // MP3 player. Music lives in the MUSIC folder at the top of the SD card
 // (subfolders allowed). Playing a file queues every MP3 in that folder, in
-// name order, starting from the chosen one; playlists (playlists.h) queue
-// their own list. SHUFFLE plays the queue in a random order.
+// the folder's order, starting from the chosen one: albums as tagged (album,
+// disc, track number), untagged songs after them by name. Playlists
+// (playlists.h) queue their own list. SHUFFLE plays the queue in a random
+// order. Titles, artists and albums come from the ID3 tags, in UTF-8.
 //
 // Decoded audio goes to audio_out (Bluetooth headphones or the speaker link).
 
@@ -23,7 +25,9 @@ typedef enum MusicState {
 
 typedef struct MusicStatus {
     MusicState_t State;
-    char Title[64];         // current track file name without extension
+    char Title[96];         // current song: tag title, else file name without extension (UTF-8)
+    char Artist[64];        // from the tags ("" if none)
+    char Album[64];
     uint16_t Track;         // 1-based position in the folder
     uint16_t TrackCount;
     uint32_t Elapsed_s;
@@ -43,9 +47,11 @@ esp_err_t MusicPlayer_Init(MusicOutputReadyFn_t OutputReady);
 typedef void (*MusicMemoryHook_t)(void);
 void MusicPlayer_SetMemoryHook(MusicMemoryHook_t Hook);
 
-// Folder browsing for the menu. NameAt returns the raw file/folder name.
+// Folder browsing for the menu. NameAt returns the raw file/folder name;
+// TitleAt a song's tag title (UTF-8), NULL if it has none.
 esp_err_t MusicPlayer_OpenCatalog(size_t *pCount);
 const char *MusicPlayer_NameAt(size_t Index);
+const char *MusicPlayer_TitleAt(size_t Index);
 bool MusicPlayer_IsDirectory(size_t Index);
 esp_err_t MusicPlayer_Enter(size_t Index, size_t *pCount);
 esp_err_t MusicPlayer_Parent(size_t *pCount, size_t *pSelected);

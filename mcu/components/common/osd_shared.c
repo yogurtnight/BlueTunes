@@ -2,9 +2,13 @@
 #include "color.h"
 #include "lvgl.h"
 
+#include <stdbool.h>
+#include <string.h>
+
 LV_FONT_DECLARE(chibit_mr);
 LV_FONT_DECLARE(fingfai);
 LV_FONT_DECLARE(jf_dot_k14);
+LV_FONT_DECLARE(fusion10);
 
 static lv_style_t _StyleTextWhite;
 static lv_style_t _StyleTextGrey;
@@ -195,6 +199,51 @@ void OSD_MenuText(const char *pIn, char *pOut, size_t OutSize)
             pText = Replacement(Cp, Single);
         }
         for (; *pText != '\0' && n + 1 < OutSize; ++pText) pOut[n++] = *pText;
+    }
+    pOut[n] = '\0';
+}
+
+// ---------------------------------------------------------------------------
+// Names (Unicode)
+// ---------------------------------------------------------------------------
+const lv_font_t *OSD_GetNameFont(void)
+{
+    return &fusion10;
+}
+
+void OSD_NameText(const char *pIn, char *pOut, size_t OutSize, bool FileName)
+{
+    if (pOut == NULL || OutSize == 0) return;
+    size_t n = 0;
+    const unsigned char *p = (const unsigned char *)(pIn != NULL ? pIn : "");
+    while (*p != '\0')
+    {
+        uint32_t Cp;
+        const unsigned char *pStart = p;
+        p += DecodeUtf8(p, &Cp);
+        // DecodeUtf8 accepts overlong forms and surrogates: show those as U+FFFD.
+        const size_t Used = (size_t)(p - pStart);
+        if ((Used == 2 && Cp < 0x80) || (Used == 3 && Cp < 0x800) || (Used == 4 && (Cp < 0x10000 || Cp > 0x10FFFF)) ||
+            (Cp >= 0xD800 && Cp < 0xE000)) Cp = 0xFFFD;
+        if (Cp < 0x20 || Cp == 0x7F || (Cp >= 0x80 && Cp < 0xA0)) Cp = ' ';
+        if (FileName && Cp == '_') Cp = ' ';
+        char b[4];
+        size_t k;
+        if (Cp < 0x80) { b[0] = (char)Cp; k = 1; }
+        else if (Cp < 0x800) { b[0] = (char)(0xC0 | (Cp >> 6)); b[1] = (char)(0x80 | (Cp & 0x3F)); k = 2; }
+        else if (Cp < 0x10000)
+        {
+            b[0] = (char)(0xE0 | (Cp >> 12)); b[1] = (char)(0x80 | ((Cp >> 6) & 0x3F));
+            b[2] = (char)(0x80 | (Cp & 0x3F)); k = 3;
+        }
+        else
+        {
+            b[0] = (char)(0xF0 | (Cp >> 18)); b[1] = (char)(0x80 | ((Cp >> 12) & 0x3F));
+            b[2] = (char)(0x80 | ((Cp >> 6) & 0x3F)); b[3] = (char)(0x80 | (Cp & 0x3F)); k = 4;
+        }
+        if (n + k + 1 > OutSize) break;
+        memcpy(pOut + n, b, k);
+        n += k;
     }
     pOut[n] = '\0';
 }

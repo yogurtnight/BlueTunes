@@ -11,3 +11,9 @@ Thanks to rayjt9 for palette improvements to the BootROM.
 The MiSTer boot ROM sources are adapted from SameBoy:
 https://github.com/LIJI32/SameBoy/
 Their MIT license notices are retained in the source files.
+
+Fonts:
+The name font (mcu/components/fonts/fusion10.c) is Fusion Pixel Font by
+TakWolf (https://github.com/TakWolf/fusion-pixel-font), built from Ark Pixel
+Font, Boutique Bitmap 9x9 and Galmuri, under the SIL Open Font License 1.1.
+See mcu/components/fonts/LICENSE-fusion-pixel.

@@ -27,6 +27,14 @@ enum {
     // MUSIC MODE covers the whole screen.
     kNpX = 6,
     kNpW = 148,
+    kNpNameY = 16,              // title, artist, album, source: name font lines
+    kNpNameStep = 12,
+
+    // A name row (name font) is drawn this much higher than a menu row, and
+    // its selection box is taller (accents above capitals, descenders).
+    kNameRowRaise = 3,
+    kNameBoxTop = 3,
+    kNameBoxH = 13,
 };
 
 enum {
@@ -158,12 +166,15 @@ typedef struct {
     lv_obj_t *pSelection;
     lv_obj_t *pStatus;
     lv_obj_t *pHint;
+    bool RowIsName;                 // set by a GetRow function: the row is a name (Unicode font)
 
     // MUSIC MODE
     lv_obj_t *pNpBg;
     lv_obj_t *pNpHeader;
     lv_obj_t *pNpBadge;
     lv_obj_t *pNpTitle;
+    lv_obj_t *pNpArtist;
+    lv_obj_t *pNpAlbum;
     lv_obj_t *pNpSource;
     lv_obj_t *pNpState;
     lv_obj_t *pNpInfo;
@@ -210,6 +221,31 @@ static void SanitizeTitle(const char *pName, bool Directory, char *pOut, size_t 
     }
     char Clean[96];
     Sanitize(Temp, Clean, sizeof(Clean));
+    if (Directory) snprintf(pOut, OutSize, "[%s]", Clean);
+    else snprintf(pOut, OutSize, "%s", Clean);
+}
+
+// A song, folder or game name for a list, in the name font: the tag title if
+// there is one, else the file name without folders or extension. Marks the
+// row as a name (see ShowList).
+static void NameTitle(const char *pName, const char *pTitle, bool Directory, char *pOut, size_t OutSize)
+{
+    Ctx.RowIsName = true;
+    if (!Directory && pTitle != NULL && pTitle[0] != '\0')
+    {
+        OSD_NameText(pTitle, pOut, OutSize, false);
+        return;
+    }
+    char Temp[160];
+    const char *pSlash = pName != NULL ? strrchr(pName, '/') : NULL;
+    snprintf(Temp, sizeof(Temp), "%s", pSlash != NULL ? pSlash + 1 : (pName != NULL ? pName : ""));
+    if (!Directory)
+    {
+        char *pDot = strrchr(Temp, '.');
+        if (pDot != NULL) *pDot = '\0';
+    }
+    char Clean[128];
+    OSD_NameText(Temp, Clean, sizeof(Clean), true);
     if (Directory) snprintf(pOut, OutSize, "[%s]", Clean);
     else snprintf(pOut, OutSize, "%s", Clean);
 }
@@ -294,24 +330,27 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
     Ctx.pNpBadge = Label(pScreen, kNpX + 90, 6, kNpW - 90);
     lv_obj_set_style_text_align(Ctx.pNpBadge, LV_TEXT_ALIGN_RIGHT, 0);
     lv_obj_set_style_text_color(Ctx.pNpBadge, Accent, 0);
-    Ctx.pNpTitle = lv_label_create(pScreen);
-    lv_obj_add_style(Ctx.pNpTitle, OSD_GetStyleTextWhite_L(), 0);
-    lv_obj_set_pos(Ctx.pNpTitle, kNpX, 20);
-    lv_obj_set_width(Ctx.pNpTitle, kNpW);
-    lv_label_set_long_mode(Ctx.pNpTitle, LV_LABEL_LONG_SCROLL_CIRCULAR);
-    Ctx.pNpSource = Label(pScreen, kNpX, 40, kNpW);
-    lv_label_set_long_mode(Ctx.pNpSource, LV_LABEL_LONG_DOT);
-    lv_obj_set_style_text_color(Ctx.pNpSource, lv_color_hex(0x999999), 0);
-    Ctx.pNpState = Label(pScreen, kNpX, 56, kNpW);
+    // Title, artist, album and where it's playing from, in the name font.
+    lv_obj_t **NameLines[] = {&Ctx.pNpTitle, &Ctx.pNpArtist, &Ctx.pNpAlbum, &Ctx.pNpSource};
+    for (size_t k = 0; k < ARRAY_SIZE(NameLines); ++k)
+    {
+        lv_obj_t *pLine = Label(pScreen, kNpX, kNpNameY + (int)k * kNpNameStep, kNpW);
+        lv_obj_set_style_text_font(pLine, OSD_GetNameFont(), 0);
+        lv_obj_set_height(pLine, kNpNameStep);
+        lv_label_set_long_mode(pLine, k == 0 ? LV_LABEL_LONG_SCROLL_CIRCULAR : LV_LABEL_LONG_DOT);
+        lv_obj_set_style_text_color(pLine, lv_color_hex(k == 0 ? 0xffffff : k == 1 ? 0xcccccc : 0x999999), 0);
+        *NameLines[k] = pLine;
+    }
+    Ctx.pNpState = Label(pScreen, kNpX, 68, kNpW);
     lv_label_set_long_mode(Ctx.pNpState, LV_LABEL_LONG_DOT);
-    Ctx.pNpInfo = Label(pScreen, kNpX, 68, kNpW);
+    Ctx.pNpInfo = Label(pScreen, kNpX, 78, kNpW);
     lv_label_set_long_mode(Ctx.pNpInfo, LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_color(Ctx.pNpInfo, lv_color_hex(0x999999), 0);
     Ctx.pNpLegend = Label(pScreen, kNpX, 92, kNpW);
     lv_label_set_long_mode(Ctx.pNpLegend, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_color(Ctx.pNpLegend, lv_color_hex(0x999999), 0);
-    lv_obj_t *NowPlaying[] = {Ctx.pNpHeader, Ctx.pNpBadge, Ctx.pNpTitle, Ctx.pNpSource,
-                              Ctx.pNpState, Ctx.pNpInfo, Ctx.pNpLegend};
+    lv_obj_t *NowPlaying[] = {Ctx.pNpHeader, Ctx.pNpBadge, Ctx.pNpTitle, Ctx.pNpArtist, Ctx.pNpAlbum,
+                              Ctx.pNpSource, Ctx.pNpState, Ctx.pNpInfo, Ctx.pNpLegend};
     for (size_t k = 0; k < ARRAY_SIZE(NowPlaying); ++k) lv_obj_add_flag(NowPlaying[k], LV_OBJ_FLAG_HIDDEN);
 
     Ctx.pBlackout = BlackBox(pScreen);
@@ -320,8 +359,9 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
 static void DeleteObjects(void)
 {
     lv_obj_t **Singles[] = {&Ctx.pStatus, &Ctx.pHint, &Ctx.pSelection,
-                            &Ctx.pNpBg, &Ctx.pNpHeader, &Ctx.pNpBadge, &Ctx.pNpTitle, &Ctx.pNpSource,
-                            &Ctx.pNpState, &Ctx.pNpInfo, &Ctx.pNpLegend, &Ctx.pBlackout};
+                            &Ctx.pNpBg, &Ctx.pNpHeader, &Ctx.pNpBadge, &Ctx.pNpTitle, &Ctx.pNpArtist,
+                            &Ctx.pNpAlbum, &Ctx.pNpSource, &Ctx.pNpState, &Ctx.pNpInfo, &Ctx.pNpLegend,
+                            &Ctx.pBlackout};
     for (size_t k = 0; k < ARRAY_SIZE(Singles); ++k)
     {
         if (*Singles[k] != NULL) lv_obj_del(*Singles[k]);
@@ -337,8 +377,8 @@ static void DeleteObjects(void)
 
 static void ShowNowPlayingObjects(bool Show)
 {
-    lv_obj_t *Objects[] = {Ctx.pNpBg, Ctx.pNpHeader, Ctx.pNpBadge, Ctx.pNpTitle, Ctx.pNpSource,
-                           Ctx.pNpState, Ctx.pNpInfo, Ctx.pNpLegend};
+    lv_obj_t *Objects[] = {Ctx.pNpBg, Ctx.pNpHeader, Ctx.pNpBadge, Ctx.pNpTitle, Ctx.pNpArtist,
+                           Ctx.pNpAlbum, Ctx.pNpSource, Ctx.pNpState, Ctx.pNpInfo, Ctx.pNpLegend};
     for (size_t k = 0; k < ARRAY_SIZE(Objects); ++k)
     {
         if (Show) lv_obj_clear_flag(Objects[k], LV_OBJ_FLAG_HIDDEN);
@@ -370,12 +410,27 @@ static void ShowList(size_t Count, size_t Selected, bool WithValues, GetRowFn_t 
             lv_obj_add_flag(Ctx.pValues[Row], LV_OBJ_FLAG_HIDDEN);
             continue;
         }
-        char Name[96] = "", Value[32] = "";
+        char Name[128] = "", Value[32] = "";
+        Ctx.RowIsName = false;
         GetRow(Index, Name, sizeof(Name), Value, sizeof(Value), pBt, pMusic);
+        const bool IsName = Ctx.RowIsName && !WithValues;
         const bool IsSelected = Index == Selected;
         const lv_color_t Color = lv_color_hex(IsSelected ? 0xffffff : 0x999999);
+        const int RowY = kListY + (int)Row * kRowHeight;
 
         lv_obj_clear_flag(Ctx.pNames[Row], LV_OBJ_FLAG_HIDDEN);
+        if (IsName)
+        {
+            lv_obj_set_style_text_font(Ctx.pNames[Row], OSD_GetNameFont(), 0);
+            lv_obj_set_pos(Ctx.pNames[Row], kListX, RowY - kNameRowRaise);
+            lv_obj_set_height(Ctx.pNames[Row], kRowHeight);
+        }
+        else
+        {
+            lv_obj_remove_local_style_prop(Ctx.pNames[Row], LV_STYLE_TEXT_FONT, 0);
+            lv_obj_set_pos(Ctx.pNames[Row], kListX, RowY);
+            lv_obj_set_height(Ctx.pNames[Row], kRowHeight - 2);
+        }
         lv_obj_set_width(Ctx.pNames[Row], WithValues ? kNameW : kListW);
         lv_label_set_long_mode(Ctx.pNames[Row],
             (IsSelected && !WithValues) ? LV_LABEL_LONG_SCROLL_CIRCULAR : LV_LABEL_LONG_DOT);
@@ -393,7 +448,11 @@ static void ShowList(size_t Count, size_t Selected, bool WithValues, GetRowFn_t 
             lv_obj_add_flag(Ctx.pValues[Row], LV_OBJ_FLAG_HIDDEN);
         }
 
-        if (IsSelected) lv_obj_set_pos(Ctx.pSelection, kListX - 3, kListY - 2 + Row * kRowHeight);
+        if (IsSelected)
+        {
+            lv_obj_set_pos(Ctx.pSelection, kListX - 3, RowY - (IsName ? kNameBoxTop : 2));
+            lv_obj_set_height(Ctx.pSelection, IsName ? kNameBoxH : 11);
+        }
     }
 }
 
@@ -856,7 +915,8 @@ static void GetLibRow(size_t Index, char *pName, size_t NameSize, char *pValue, 
                       const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
 {
     (void)pValue; (void)ValueSize; (void)pBt; (void)pMusic;
-    SanitizeTitle(Ctx.B.NameAt(Index), Ctx.B.IsDirectory(Index), pName, NameSize);
+    NameTitle(Ctx.B.NameAt(Index), Ctx.B.TitleAt != NULL ? Ctx.B.TitleAt(Index) : NULL,
+              Ctx.B.IsDirectory(Index), pName, NameSize);
 }
 
 static void OpenLibrary(void)
@@ -1195,8 +1255,10 @@ static void GetSongRow(size_t Index, char *pName, size_t NameSize, char *pValue,
         snprintf(pName, NameSize, "%s", "RENAME");
         return;
     }
-    char Title[96];
-    SanitizeTitle(Ctx.B.PlaylistSongAt(Index - kPlRow_FirstSong), false, Title, sizeof(Title));
+    char Title[112];
+    const size_t Song = Index - kPlRow_FirstSong;
+    NameTitle(Ctx.B.PlaylistSongAt(Song), Ctx.B.PlaylistSongTitle != NULL ? Ctx.B.PlaylistSongTitle(Song) : NULL,
+              false, Title, sizeof(Title));
     if (Ctx.SongConfirm == Index) snprintf(pName, NameSize, "REMOVE? %s", Title);
     else snprintf(pName, NameSize, "%s", Title);
 }
@@ -1414,20 +1476,32 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
     lv_label_set_text(Ctx.pNpHeader, "MUSIC MODE");
     lv_label_set_text(Ctx.pNpBadge, Ctx.Locked ? "LOCKED" : "");
 
+    // Title, then artist, album and source, each line only if there is one.
+    lv_obj_t *Lines[] = {Ctx.pNpArtist, Ctx.pNpAlbum, Ctx.pNpSource};
+    size_t Used = 0;
     if (Stopped) lv_label_set_text(Ctx.pNpTitle, "NOTHING PLAYING");
     else
     {
-        Sanitize(pMusic->Title, Clean, sizeof(Clean));
-        lv_label_set_text(Ctx.pNpTitle, Clean);
+        OSD_NameText(pMusic->Title, Text, sizeof(Text), false);
+        lv_label_set_text(Ctx.pNpTitle, Text);
+        if (pMusic->Artist[0] != '\0')
+        {
+            OSD_NameText(pMusic->Artist, Text, sizeof(Text), false);
+            lv_label_set_text(Lines[Used++], Text);
+        }
+        if (pMusic->Album[0] != '\0')
+        {
+            OSD_NameText(pMusic->Album, Text, sizeof(Text), false);
+            lv_label_set_text(Lines[Used++], Text);
+        }
+        if (pMusic->Source[0] != '\0')
+        {
+            OSD_NameText(pMusic->Source, Clean, sizeof(Clean), true);
+            snprintf(Text, sizeof(Text), "FROM %s", Clean);
+            lv_label_set_text(Lines[Used++], Text);
+        }
     }
-
-    if (Stopped || pMusic->Source[0] == '\0') lv_label_set_text(Ctx.pNpSource, "");
-    else
-    {
-        Sanitize(pMusic->Source, Clean, sizeof(Clean));
-        snprintf(Text, sizeof(Text), "FROM %s", Clean);
-        lv_label_set_text(Ctx.pNpSource, Text);
-    }
+    while (Used < ARRAY_SIZE(Lines)) lv_label_set_text(Lines[Used++], "");
 
     // State line: what's happening, or the last message / toast.
     if (Ctx.ToastUntil != 0) snprintf(Text, sizeof(Text), "%s", Ctx.Toast);

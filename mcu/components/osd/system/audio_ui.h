@@ -48,7 +48,9 @@ typedef struct {
 
 typedef struct {
     AudioUIMusicState_t State;
-    char Title[64];
+    char Title[96];                         // UTF-8, like Artist and Album
+    char Artist[64];
+    char Album[64];
     uint16_t Track;
     uint16_t TrackCount;
     uint32_t Elapsed_s;
@@ -82,6 +84,7 @@ typedef struct AudioUIBackend {
     void (*GetMusicStatus)(AudioUIMusicStatus_t *pStatus);
     esp_err_t (*OpenLibrary)(size_t *pCount);
     const char *(*NameAt)(size_t Index);
+    const char *(*TitleAt)(size_t Index);   // a song's tag title (UTF-8), NULL: none
     bool (*IsDirectory)(size_t Index);
     esp_err_t (*Enter)(size_t Index, size_t *pCount);
     esp_err_t (*Parent)(size_t *pCount, size_t *pSelected);
@@ -108,6 +111,7 @@ typedef struct AudioUIBackend {
     esp_err_t (*AddToPlaylist)(size_t Index, const char *pFullPath, bool Folder, size_t *pAdded);
     esp_err_t (*OpenPlaylist)(size_t Index, size_t *pCount);
     const char *(*PlaylistSongAt)(size_t Song);
+    const char *(*PlaylistSongTitle)(size_t Song);  // tag title (UTF-8), NULL: none
     esp_err_t (*RemoveFromPlaylist)(size_t Song);
     void (*ClosePlaylist)(void);
     esp_err_t (*PlayPlaylist)(size_t Song);    // the open one; AUDIO_UI_START_ANY: from the top
