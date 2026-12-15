@@ -211,6 +211,43 @@ const lv_font_t *OSD_GetNameFont(void)
     return &fusion10;
 }
 
+// Characters the name font lacks that stand for something it has: the
+// look-alikes download tools put in place of < > : / (Windows forbids those in
+// file names, and some tools do it in tags too), and emoji hearts.
+static const struct {
+    uint32_t From, To;              // range
+    const char *pTo;                // UTF-8
+} kNameSubs[] = {
+    {0x2039, 0x2039, "<"}, {0x203A, 0x203A, ">"},           // single angle quotes
+    {0x02C2, 0x02C2, "<"}, {0x02C3, 0x02C3, ">"},           // modifier arrowheads
+    {0x1438, 0x1438, "<"}, {0x1433, 0x1433, ">"},           // Canadian syllabics
+    {0x276E, 0x276E, "<"}, {0x276F, 0x276F, ">"},           // ornamental brackets
+    {0xFE64, 0xFE64, "<"}, {0xFE65, 0xFE65, ">"},           // small less/greater
+    {0x2329, 0x2329, "<"}, {0x232A, 0x232A, ">"},           // angle brackets
+    {0x226A, 0x226A, "<<"}, {0x226B, 0x226B, ">>"},
+    {0x2264, 0x2264, "<="}, {0x2265, 0x2265, ">="},
+    {0xA789, 0xA789, ":"}, {0x29F8, 0x29F8, "/"}, {0x29F9, 0x29F9, "\\"}, {0x2215, 0x2215, "/"},
+    {0x2763, 0x2764, "\xE2\x99\xA5"},                       // hearts -> U+2665
+    {0x1F493, 0x1F49F, "\xE2\x99\xA5"}, {0x1F5A4, 0x1F5A4, "\xE2\x99\xA5"},
+    {0x1F90D, 0x1F90E, "\xE2\x99\xA5"}, {0x1F9E1, 0x1F9E1, "\xE2\x99\xA5"},
+    {0x1FA75, 0x1FA77, "\xE2\x99\xA5"},
+};
+
+// Invisible marks (joiners, variation selectors, direction marks, skin
+// tones...): nothing to draw, but the font would show a box for each.
+static bool Invisible(uint32_t Cp)
+{
+    return (Cp >= 0x200B && Cp <= 0x200F) || (Cp >= 0x202A && Cp <= 0x202E) || (Cp >= 0x2060 && Cp <= 0x2064) ||
+           (Cp >= 0xFE00 && Cp <= 0xFE0F) || Cp == 0xFEFF || (Cp >= 0xE0000 && Cp <= 0xE007F) ||
+           (Cp >= 0x1F3FB && Cp <= 0x1F3FF);
+}
+
+static bool InNameFont(uint32_t Cp)
+{
+    lv_font_glyph_dsc_t Dsc;
+    return fusion10.get_glyph_dsc(&fusion10, &Dsc, Cp, 0);
+}
+
 void OSD_NameText(const char *pIn, char *pOut, size_t OutSize, bool FileName)
 {
     if (pOut == NULL || OutSize == 0) return;
@@ -227,6 +264,21 @@ void OSD_NameText(const char *pIn, char *pOut, size_t OutSize, bool FileName)
             (Cp >= 0xD800 && Cp < 0xE000)) Cp = 0xFFFD;
         if (Cp < 0x20 || Cp == 0x7F || (Cp >= 0x80 && Cp < 0xA0)) Cp = ' ';
         if (FileName && Cp == '_') Cp = ' ';
+        if (Invisible(Cp)) continue;
+        if (Cp >= 0x80 && !InNameFont(Cp))
+        {
+            const char *pSub = NULL;
+            for (size_t k = 0; k < sizeof(kNameSubs) / sizeof(kNameSubs[0]); ++k)
+                if (Cp >= kNameSubs[k].From && Cp <= kNameSubs[k].To) pSub = kNameSubs[k].pTo;
+            if (pSub != NULL)
+            {
+                const size_t Length = strlen(pSub);
+                if (n + Length + 1 > OutSize) break;
+                memcpy(pOut + n, pSub, Length);
+                n += Length;
+                continue;
+            }
+        }
         char b[4];
         size_t k;
         if (Cp < 0x80) { b[0] = (char)Cp; k = 1; }

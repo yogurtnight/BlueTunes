@@ -160,6 +160,16 @@ int main(void)
     AudioUI_Draw(&Ctx);
     assert(Text(Screen, "방탄소년단 2집") && Text(Screen, "FROM YOASOBI"));
     Snapshot("music-mode-no-artist");
+    // Look-alikes that download tools put in tags, and emoji: shown as what
+    // they stand for (the font has no glyph for them).
+    snprintf(Music.Album, sizeof(Music.Album), "%s", "Formula of Love: O+T=\xCB\x82" "3 \xE2\x9D\xA4\xEF\xB8\x8F");
+    snprintf(Music.Title, sizeof(Music.Title), "%s", "\xE2\x80\xB9SCIENTIST\xE2\x80\xBA\xE2\x80\x8B");
+    Music.Generation = 8;
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "Formula of Love: O+T=<3 \xE2\x99\xA5"));
+    assert(Text(Screen, "<SCIENTIST>"));
+    Snapshot("music-mode-lookalikes");
+
     // The AUDIO tab's first screen: the playing song in the hint line.
     AudioUI_OnTransition(NULL);
     AudioUI_Draw(&Ctx);
@@ -167,7 +177,7 @@ int main(void)
     Music.Generation = 7;
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
-    assert(Text(Screen, "▶ 1:23  Señorita – Ça va? Ünïcødé"));
+    assert(Text(Screen, "▶ 1:23  <SCIENTIST>"));
     Snapshot("audio-root-playing");
     puts("PASS: music lists and MUSIC MODE in the name font");
     return 0;

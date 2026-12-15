@@ -132,6 +132,13 @@ static esp_err_t RingCreate(Ring_t *pR, uint32_t BigIramFrames, uint32_t IramFra
         pNew = IramAlloc(Frames);
     }
     const bool InIram = pNew != NULL;
+    // Normal RAM: twice the asked size when there's plenty to spare (the
+    // IRAM may be taken by the other ring for good), else the asked size.
+    if (pNew == NULL && heap_caps_get_free_size(MALLOC_CAP_8BIT) > 48 * 1024)
+    {
+        Frames = DramFrames * 2;
+        pNew = heap_caps_malloc(Frames * 4u, MALLOC_CAP_8BIT);
+    }
     if (pNew == NULL)
     {
         Frames = DramFrames;
@@ -515,7 +522,10 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     {
         const uint32_t Fill = RingFill(&Game);
         if (GamePrimed && Fill < GameMinFill) GameMinFill = Fill;
-        if (!GamePrimed && Fill >= kGameStartFrames) GamePrimed = true;
+        // Start at half full at most: waiting for a full ring (a 23 ms one)
+        // drops whatever arrives meanwhile and keeps refilling (garbled sound).
+        const uint32_t StartAt = (Game.Mask + 1) / 2 < kGameStartFrames ? (Game.Mask + 1) / 2 : kGameStartFrames;
+        if (!GamePrimed && Fill >= StartAt) GamePrimed = true;
         if (GamePrimed && Fill < kGameLowFrames)
         {
             GamePrimed = false;
