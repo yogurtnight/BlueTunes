@@ -65,7 +65,9 @@ static lv_obj_t *Label(lv_obj_t *pParent, int X, int Y, int Width)
     lv_obj_add_style(pLabel, OSD_GetStyleTextWhite(), 0);
     lv_obj_set_pos(pLabel, X, Y);
     lv_obj_set_width(pLabel, Width);
-    lv_label_set_long_mode(pLabel, LV_LABEL_LONG_DOT);
+    // CLIP, not DOT: LVGL's DOT mode writes "..." into the text itself, and
+    // these texts are constants in flash (a store there crashes).
+    lv_label_set_long_mode(pLabel, LV_LABEL_LONG_CLIP);
     return pLabel;
 }
 
@@ -82,10 +84,10 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
 
     Ctx.pTitle = Label(Ctx.pPanel, 16, 12, 128);
     lv_obj_set_style_text_color(Ctx.pTitle, Accent, 0);
-    lv_label_set_text_static(Ctx.pTitle, "CHROMATIC");
+    lv_label_set_text(Ctx.pTitle, "CHROMATIC");
     Ctx.pSubtitle = Label(Ctx.pPanel, 16, 24, 128);
     lv_obj_set_style_text_color(Ctx.pSubtitle, lv_color_hex(0x999999), 0);
-    lv_label_set_text_static(Ctx.pSubtitle, "NO GAME RUNNING");
+    lv_label_set_text(Ctx.pSubtitle, "NO GAME RUNNING");
 
     Ctx.pSelection = lv_obj_create(Ctx.pPanel);
     lv_obj_remove_style_all(Ctx.pSelection);
@@ -96,7 +98,7 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
         Ctx.pRows[Row] = Label(Ctx.pPanel, kRowX, kRowY + (int)Row * kRowHeight, 116);
     Ctx.pHint = Label(Ctx.pPanel, 16, 122, 128);
     lv_obj_set_style_text_color(Ctx.pHint, lv_color_hex(0x999999), 0);
-    lv_label_set_text_static(Ctx.pHint, "A: SELECT");
+    lv_label_set_text(Ctx.pHint, "A: SELECT");
     Ctx.RenderValid = false;
 }
 
@@ -130,10 +132,10 @@ static void Render(void)
         const bool Selected = Row == Ctx.Selected;
         lv_obj_set_style_text_color(Ctx.pRows[Row], lv_color_hex(Selected ? 0xffffff : 0x999999), 0);
         if (Row == kRow_BootMenu)
-            lv_label_set_text_static(Ctx.pRows[Row],
+            lv_label_set_text(Ctx.pRows[Row],
                 Ctx.pB->GetBootMenu() ? "BOOT MENU: ON" : "BOOT MENU: OFF");
         else
-            lv_label_set_text_static(Ctx.pRows[Row], kNames[Row]);
+            lv_label_set_text(Ctx.pRows[Row], kNames[Row]);
     }
     lv_obj_set_pos(Ctx.pSelection, kRowX - 3, kRowY - 2 + (int)Ctx.Selected * kRowHeight);
 }
