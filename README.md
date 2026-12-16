@@ -72,6 +72,10 @@ See **[TESTING.md](TESTING.md)** for what to test and how to send a useful repor
 
 The firmware builds with ESP-IDF 5.3 (`cd mcu`, `idf.py build`), and the FPGA with Gowin EDA for the GW5A-25A. The development notes in [docs/DEV_NOTES.md](docs/DEV_NOTES.md) cover how everything works, the console commands, and the FPGA changes. The host tests are in `mcu/tests/host`.
 
+## Make it yours
+
+The full source is here: the ESP32 firmware, the FPGA design, the installer and the development notes. Fork it, build on it and release your own version, with or without AI help. See [CONTRIBUTING.md](CONTRIBUTING.md) for where things are and the one rule (keep it open under GPLv3).
+
 ## License and credits
 
 BlueTunes is free software under the **GNU General Public License v3**, the same license as ChroMagic and ModRetro's Chromatic sources: see [mcu/LICENSE](mcu/LICENSE) and [fpga/LICENSE](fpga/LICENSE). [NOTICE](NOTICE) lists what changed and everyone it builds on:
