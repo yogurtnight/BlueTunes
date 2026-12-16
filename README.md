@@ -19,31 +19,29 @@ BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.
 ## What you need
 
 - A ModRetro Chromatic with an SD card.
-- A Windows, macOS or Linux computer with a USB cable to the Chromatic.
-- [ChroMagician](https://github.com/cursedtoast2/ChroMagician/releases) installed. It sets up the USB drivers, it brings the tool that installs the FPGA file, and it can put stock or ChroMagic firmware back at any time.
-- Python 3 with esptool (`pip install esptool`), or Chrome/Edge for the browser flasher.
+- A computer with a USB cable to the Chromatic.
+- [ChroMagician](https://github.com/cursedtoast2/ChroMagician/releases) installed. It sets up the USB drivers, and it comes with the two tools that write the firmware (esptool and openFPGALoader). It can also put stock or ChroMagic firmware back at any time.
 
 ## Install
 
-Download the files from the [latest release](https://github.com/yogurtnight/BlueTunes/releases). BlueTunes has two parts and needs both: the ESP32 firmware (menus, Bluetooth, music) and the FPGA file 18.40 (the game hardware, with the audio link added).
+BlueTunes has two parts, and the installer writes both: the ESP32 firmware (menus, Bluetooth, music) and FPGA file 18.40 (the game hardware, with an audio link added). ChroMagician can't install BlueTunes itself: it only installs ChroMagic and stock firmware.
 
-1. **Start from ChroMagic.** Install ChroMagic 1.0.1 with ChroMagician as usual, and make sure it works. Close ChroMagician afterwards and anything else that uses the Chromatic's serial port.
-2. **Flash the ESP32 firmware.** Keep the Chromatic on and connected. Find its serial port (`COM…` on Windows, `/dev/ttyACM…` on Linux, `/dev/tty.usbmodem…` on macOS), then run this in the folder with the downloaded files:
-   ```
-   python -m esptool --chip esp32 -p PORT -b 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_size 4MB --flash_freq 40m 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 bluetunes-mcu.bin
-   ```
-   On Windows you can run `flash-esp32.bat COM4` instead (with your port number). The partition table has to be written too: the firmware no longer fits in the old 1 MB app slot. Your settings are kept.
-   No Python? The [Espressif web flasher](https://espressif.github.io/esptool-js/) in Chrome or Edge works too: add the three files at offsets `0x1000`, `0x8000` and `0x10000`.
-3. **Install the FPGA file.** Close the serial monitor if you have one open, then, on Windows:
-   ```
-   "%LOCALAPPDATA%\Programs\ChroMagician\app\firmware\tools\openFPGALoader.exe" --cable gwu2x -f bluetunes-fpga-18.40.fs
-   ```
-   (In PowerShell, put `&` before the quoted path.) On macOS or Linux, use the openFPGALoader that comes with ChroMagician, or your own, with the same options. `-f` writes the FPGA's flash chip, so it stays after power-off.
+1. **Start from ChroMagic.** Install ChroMagic 1.0.1 with ChroMagician as usual and check that it works. Then **close ChroMagician** (it holds the Chromatic's port while open).
+2. **Download** `bluetunes-v0.1.0-beta.zip` from the [latest release](https://github.com/yogurtnight/BlueTunes/releases) and unzip it.
+3. **Run the installer.** Keep the Chromatic on and connected by USB.
+   - **Windows:** double-click `install-bluetunes.bat`. It finds the Chromatic's port and ChroMagician's tools by itself. If you have more than one serial port, it asks you to run it with the port, for example `install-bluetunes.bat COM4`.
+   - **macOS / Linux:** use esptool (`pip install esptool`) and openFPGALoader (ChroMagician's or your own), in the unzipped folder, with your port:
+     ```
+     esptool.py --chip esp32 --port PORT --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 bluetunes-mcu.bin
+     openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.40.fs
+     ```
 4. **Turn the Chromatic off and on.** Open the menu: there's a new **AUDIO** tab after BACKUPS.
 
-**Going back:** ChroMagician can reinstall ChroMagic or stock firmware, the FPGA file included, whenever you like.
+The installer also writes a new partition table, because BlueTunes no longer fits in the old 1 MB app slot. Your settings are kept.
 
-**If the screen shows green lines or flickers** after flashing, take the batteries out for a few seconds. The screen controller sometimes keeps a bad state until it loses power completely.
+**Going back:** open ChroMagician, then **Firmware**, and install ChroMagic or stock firmware. It replaces both parts.
+
+**If the screen shows green lines or flickers** after installing, take the batteries out for a few seconds. The screen controller sometimes keeps a bad state until it loses power completely.
 
 ## Using it
 
@@ -66,6 +64,7 @@ See **[TESTING.md](TESTING.md)** for what to test and how to send a useful repor
 ## Known issues
 
 - Turning Bluetooth off can stall the console for a moment; once, the settings menu froze while Bluetooth was turned off. A save check in an SD game can fail during that moment. It is retried, and the save is still written.
+- ChroMagician sees BlueTunes as ChroMagic. If it offers a ChroMagic update and you install it, that replaces BlueTunes (run the BlueTunes installer again to get it back).
 - With Bluetooth on, the battery drains faster: the ESP32 can't use its light sleep while the radio is on.
 - The game sound in headphones goes through a small buffer when music has been played. If game sound over Bluetooth ever sounds warped, STOP MUSIC fixes it; please report it with the log.
 

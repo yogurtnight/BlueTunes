@@ -9,7 +9,8 @@ Thanks for helping! You don't need to do everything here: pick what you can, and
 The log is what makes a bug fixable. The Chromatic prints it over USB while it runs.
 
 - **With ESP-IDF:** `idf.py -p PORT monitor` (quit with Ctrl+]).
-- **Without ESP-IDF:** `python -m serial.tools.miniterm PORT 115200` (comes with esptool's pyserial), or PuTTY on Windows (Serial, your COM port, speed 115200).
+- **Windows:** [PuTTY](https://www.putty.org/): connection type Serial, your COM port, speed 115200. Close it before running the installer or ChroMagician.
+- **macOS / Linux:** `python -m serial.tools.miniterm PORT 115200` (pyserial comes with esptool).
 
 Start the log, reproduce the problem, then copy everything from the start of the log. Lines starting with `BT`, `AUDIO`, `MUSIC`, `CARTLINK` and `VIRTUAL_CART` matter most.
 
