@@ -13,6 +13,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 
 ## v0.3
 - Memory audit and trimming.
+- M4A support: AAC (and maybe Apple Lossless) in the MP4 container. Needs a GPL-compatible AAC decoder (FAAD2 is GPLv2-or-later; Espressif's own codec library is closed, so it can't ship in a GPL project) and an MP4 reader that streams the song's tables from the SD card instead of loading them. Depends on the memory audit: AAC decoding needs more RAM than MP3. Songs bought with old iTunes copy protection (.m4p) can't play.
 - Smart game library: proper titles from a game database, per-game settings.
 - WiFi mode (WiFi and Bluetooth share one radio and memory, so it's one or the other at a time): clock sync for games with a clock, updates. Backport ChroMagic 2 features once its source is published.
 - Maybe: song titles on car stereos and headphones that show them (depends on the Bluetooth library).
