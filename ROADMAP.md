@@ -6,6 +6,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - More fast memory (IRAM) so music and game sound each keep a full-size buffer; `audio mem` memory gauge.
 - Several saved Bluetooth devices (headphones, speakers, car stereo): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
 - Equalizer.
+- Sound check (volume levelling between songs): use the loudness the songs' tags already carry (ReplayGain, or iTunes Sound Check's iTunNORM), with a limiter so nothing clips; songs without it play as they are. Later maybe: measure untagged songs on the console in the background and remember the result.
 - More Bluetooth controls (auto-off timer, volume steps).
 - Smarter music library: sort by artist and album, search, recently played, resume where you left off.
 - DMG mode (monochrome palettes) for SD games.
