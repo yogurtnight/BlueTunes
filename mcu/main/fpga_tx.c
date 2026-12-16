@@ -252,7 +252,13 @@ esp_err_t FPGA_Tx_PulseButtons(uint16_t Buttons)
         return ESP_ERR_INVALID_ARG;
     }
 
+    // Press, then release. The release is always sent: a press without it
+    // leaves the button held in the FPGA, which then ignores MENU (the
+    // settings menu "froze" after loading an SD game). Waiting for the UART
+    // can take longer than 20 ms while Bluetooth writes its settings to
+    // flash, so wait longer and don't give up on the release because of it.
     const uint16_t States[] = {Buttons, 0};
+    esp_err_t Result = ESP_OK;
     for (size_t i = 0; i < sizeof(States) / sizeof(States[0]); ++i)
     {
         uint8_t TxBuffer[7] = {0};
@@ -262,14 +268,18 @@ esp_err_t FPGA_Tx_PulseButtons(uint16_t Buttons)
         if (Size == 0 ||
             uart_write_bytes(UART_NUM_1, TxBuffer, Size) != (int)Size)
         {
-            return ESP_FAIL;
+            if (Result == ESP_OK) Result = ESP_FAIL;
+            continue;
         }
-        ESP_RETURN_ON_ERROR(
-            uart_wait_tx_done(UART_NUM_1, pdMS_TO_TICKS(20)), TAG,
-            "button pulse UART");
+        const esp_err_t Wait = uart_wait_tx_done(UART_NUM_1, pdMS_TO_TICKS(250));
+        if (Wait != ESP_OK)
+        {
+            ESP_LOGW(TAG, "button pulse UART: %s", esp_err_to_name(Wait));
+            if (Result == ESP_OK) Result = Wait;
+        }
         vTaskDelay(1);
     }
-    return ESP_OK;
+    return Result;
 }
 
 void FPGA_Tx_WritePaletteStyle(void)
@@ -281,7 +291,7 @@ esp_err_t FPGA_Tx_CartRequest(const uint8_t Request[8])
 {
     const esp_err_t Result = FPGA_Tx_QueueCartRequest(Request);
     return Result == ESP_OK
-        ? uart_wait_tx_done(UART_NUM_1, pdMS_TO_TICKS(20)) : Result;
+        ? uart_wait_tx_done(UART_NUM_1, pdMS_TO_TICKS(250)) : Result;   // 20 ms timed out while Bluetooth wrote to flash
 }
 
 esp_err_t FPGA_Tx_QueueCartRequest(const uint8_t Request[8])
