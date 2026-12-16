@@ -18,26 +18,26 @@ BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.
 
 ## What you need
 
-- A ModRetro Chromatic with an SD card.
-- A computer with a USB cable to the Chromatic.
-- [ChroMagician](https://github.com/cursedtoast2/ChroMagician/releases) installed. It sets up the USB drivers, and it comes with the two tools that write the firmware (esptool and openFPGALoader). It can also put ChroMagic back at any time.
+- A ModRetro Chromatic with an SD card, on **stock firmware or ChroMagic**: the installer works from either.
+- A computer with a USB data cable to the Chromatic. On Windows, the installer brings its own flashing tools.
+- The Chromatic's USB drivers. If you've ever updated it with ModRetro's MR Updater or used ChroMagician on this computer, you have them; otherwise follow [ModRetro's MR Updater setup](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx).
 
 ## Install
 
-BlueTunes has two parts, and the installer writes both: the ESP32 firmware (menus, Bluetooth, music) and FPGA file 18.40 (the game hardware, with an audio link added). ChroMagician can't install BlueTunes itself: it only installs ChroMagic and stock firmware.
+BlueTunes has two parts, and the installer writes both: the ESP32 firmware (menus, Bluetooth, music) and FPGA file 18.40 (the game hardware, with an audio link added). It also writes a new partition table, because BlueTunes doesn't fit in the old 1 MB app slot. Your settings are kept.
 
-1. **Start from ChroMagic.** Install ChroMagic 1.0.1 with ChroMagician as usual and check that it works. Then **close ChroMagician** (it holds the Chromatic's port while open).
-2. **Download** `bluetunes-v0.1.0-beta.zip` from the [latest release](https://github.com/yogurtnight/BlueTunes/releases) and unzip it.
-3. **Run the installer.** Keep the Chromatic on and connected by USB.
-   - **Windows:** double-click `install-bluetunes.bat`. It finds the Chromatic's port and ChroMagician's tools by itself. If you have more than one serial port, it asks you to run it with the port, for example `install-bluetunes.bat COM4`.
-   - **macOS / Linux:** use esptool (`pip install esptool`) and openFPGALoader (ChroMagician's or your own), in the unzipped folder, with your port:
-     ```
-     esptool.py --chip esp32 --port PORT --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 bluetunes-mcu.bin
-     openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.40.fs
-     ```
-4. **Turn the Chromatic off and on.** Open the menu: there's a new **AUDIO** tab after BACKUPS.
+**Windows**
 
-The installer also writes a new partition table, because BlueTunes no longer fits in the old 1 MB app slot. Your settings are kept.
+1. Download `bluetunes-v0.1.0-beta.zip` from the [latest release](https://github.com/yogurtnight/BlueTunes/releases). Right-click it, choose **Extract All**, and open the extracted folder.
+2. Turn the Chromatic on and connect it by USB. Close ChroMagician and MR Updater.
+3. Double-click **install-bluetunes.bat** and follow the window. It finds the Chromatic by itself, checks it can reach it before changing anything, then writes the ESP32 firmware and the FPGA file. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
+4. When it says **Done!**, turn the Chromatic off and on. Open the menu: there's a new **AUDIO** tab after BACKUPS.
+
+**macOS / Linux:** use esptool (`pip install esptool`) and openFPGALoader (ChroMagician's or your own) in the `files` folder of the unzipped download, with your port:
+```
+esptool.py --chip esp32 --port PORT --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 bluetunes-mcu.bin
+openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.40.fs
+```
 
 **Going back:** open ChroMagician, then **Firmware**, and install ChroMagic: it replaces both parts. For stock firmware, do that first, then install stock with ModRetro's own updater, [MRUpdater](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx). (ChroMagician's own stock install currently stops with "The stock MCU version could not be determined".) Always swap both parts together: with BlueTunes' FPGA but other ESP32 firmware, games start about 4 seconds late; with BlueTunes' ESP32 firmware but another FPGA, there's no game sound or speaker music through the audio link. The bootloader and partition table BlueTunes writes can stay: stock and ChroMagic run normally with them.
 
