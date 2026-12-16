@@ -32,7 +32,24 @@ static bool AtRoot(void) { return true; }
 static void CloseLibrary(void) { ++LibCloses; }
 static void ReleaseSongTitles(void) { ++TitleReleases; }
 static const char *CatalogDir(void) { return "/sdcard/MUSIC/YOASOBI"; }
-static void GetBtStatus(AudioUIBtStatus_t *p) { memset(p, 0, sizeof(*p)); }
+static uint8_t SavedCount;
+static int ConnectedTo = -1, Forgot = -1;
+static const char *const kSaved[] = { "AirPods", "SUBARU", "Living room speaker" };
+static void GetBtStatus(AudioUIBtStatus_t *p)
+{
+    memset(p, 0, sizeof(*p));
+    p->NumSaved = SavedCount;
+    p->HasSaved = SavedCount > 0;
+    if (SavedCount > 0) { p->Power = kAudioUI_BtOn; p->Link = kAudioUI_LinkConnected; p->Generation = 100 + SavedCount; }
+}
+static bool GetSavedName(uint8_t Index, char Name[kAudioUI_NameLength])
+{
+    if (Index >= SavedCount) return false;
+    snprintf(Name, kAudioUI_NameLength, "%s", kSaved[Index]);
+    return true;
+}
+static void ConnectSavedAt(uint8_t Index) { ConnectedTo = Index; }
+static void ForgetSavedAt(uint8_t Index) { Forgot = Index; }
 static AudioUIMusicStatus_t Music;
 static void GetMusicStatus(AudioUIMusicStatus_t *p) { *p = Music; }
 static bool GetShuffle(void) { return false; }
@@ -102,12 +119,13 @@ int main(void)
         .GetBtStatus = GetBtStatus, .GetMusicStatus = GetMusicStatus,
         .OpenLibrary = OpenLibrary, .NameAt = NameAt, .TitleAt = TitleAt, .IsDirectory = IsDirectory,
         .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .ReleaseSongTitles = ReleaseSongTitles, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle,
+        .GetSavedName = GetSavedName, .ConnectSavedAt = ConnectSavedAt, .ForgetSavedAt = ForgetSavedAt,
     };
     AudioUI_RegisterBackend(&Backend);
     Tab_DrawCtx_t Ctx = {.pScreen = Screen, .AccentColor = lv_color_hex(0x33ccff)};
 
     AudioUI_Draw(&Ctx);
-    for (int k = 0; k < 3; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // MUSIC
+    for (int k = 0; k < 4; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // MUSIC
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
     AudioUI_Draw(&Ctx);
@@ -179,6 +197,26 @@ int main(void)
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
     assert(Text(Screen, "▶ 1:23  <SCIENTIST>"));
     Snapshot("audio-root-playing");
-    puts("PASS: music lists and MUSIC MODE in the name font");
+
+    // SAVED DEVICES: the remembered Bluetooth devices, current first.
+    SavedCount = 3;
+    for (int k = 0; k < 2; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // DEVICE -> SAVED DEVICES
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "SAVED DEVICES") && Text(Screen, "3"));
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
+    assert(Text(Screen, "AirPods") && Text(Screen, "SUBARU") && Text(Screen, "Living room speaker"));
+    assert(Text(Screen, "CONNECTED   START: FORGET   B: BACK"));
+    Snapshot("audio-saved-devices");
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "A: CONNECT   START: FORGET   B: BACK"));
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(ConnectedTo == 1 && Forgot == -1);
+    AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "SAVED DEVICES"));
+    puts("PASS: music lists and MUSIC MODE in the name font; saved devices");
     return 0;
 }

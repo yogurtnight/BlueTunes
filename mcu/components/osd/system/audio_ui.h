@@ -40,7 +40,8 @@ typedef struct {
     AudioUIBtPower_t Power;
     AudioUILink_t Link;
     bool HasSaved;
-    char SavedName[kAudioUI_NameLength];
+    char SavedName[kAudioUI_NameLength];    // the current device (most recently used)
+    uint8_t NumSaved;                       // remembered devices, current first
     char Message[kAudioUI_NameLength];
     uint8_t NumFound;
     uint32_t Generation;
@@ -79,6 +80,9 @@ typedef struct AudioUIBackend {
     void (*ConnectSaved)(void);
     void (*Disconnect)(void);
     void (*ForgetSaved)(void);
+    bool (*GetSavedName)(uint8_t Index, char Name[kAudioUI_NameLength]);   // remembered devices
+    void (*ConnectSavedAt)(uint8_t Index);  // switch to it (it becomes the current one)
+    void (*ForgetSavedAt)(uint8_t Index);
 
     // Music library and playback
     void (*GetMusicStatus)(AudioUIMusicStatus_t *pStatus);

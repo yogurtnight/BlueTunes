@@ -65,6 +65,7 @@ static const char *const kNvsKeyAddr = "bt_addr";
 static const char *const kNvsKeyName = "bt_name";
 static const char *const kNvsKeyLast = "bt_last";
 static const char *const kNvsKeyAggressive = "bt_aggr";
+static const char *const kNvsKeyDevices = "bt_devs";   // list, current first (bt_addr/bt_name: the current one)
 
 // ---------------------------------------------------------------------------
 // State
@@ -75,6 +76,8 @@ typedef enum {
     kMsg_Scan,
     kMsg_Pair,
     kMsg_ConnectSaved,
+    kMsg_ConnectSavedAt,        // Index: remembered device
+    kMsg_ForgetAt,              // Index: remembered device
     kMsg_Disconnect,
     kMsg_Forget,
     // Events forwarded from stack callbacks
@@ -111,7 +114,12 @@ typedef enum {
 static portMUX_TYPE StateLock = portMUX_INITIALIZER_UNLOCKED;
 static BtAudioStatus_t Status;
 static FoundDevice_t Found[kBtAudio_MaxFound];
-static esp_bd_addr_t SavedAddr;
+// Remembered devices, most recently used first. Names are read by other tasks
+// (under StateLock); the list changes only in the manager task (and at init).
+static FoundDevice_t SavedList[kBtAudio_MaxSaved];
+static esp_bd_addr_t SavedAddr;         // SavedList[0].Addr, the current device
+static uint8_t ReconnectNext;           // automatic reconnect: next device to try
+static bool ConnectAfterDisconnect;     // CONNECT to another device: once this one has gone
 static esp_bd_addr_t PeerAddr;          // device we are connecting/connected to
 static int PendingPairIndex = -1;       // index into Found while pairing
 
@@ -229,6 +237,8 @@ static void Post(MsgType_t Type, uint8_t Index, const uint8_t *pAddr)
     }
 }
 
+static void StartConnect(const uint8_t *pAddr);
+
 static void CopyName(char Out[kBtAudio_NameLength], const char *pIn, size_t Length)
 {
     size_t k = 0;
@@ -248,32 +258,111 @@ static void FormatAddrName(char Out[kBtAudio_NameLength], const uint8_t *pAddr)
 // ---------------------------------------------------------------------------
 // Saved headphones (NVS)
 // ---------------------------------------------------------------------------
+// The list in memory -> Status and SavedAddr. Caller holds StateLock.
+static void PublishSavedLocked(void)
+{
+    Status.HasSaved = Status.NumSaved > 0;
+    if (Status.HasSaved)
+    {
+        memcpy(SavedAddr, SavedList[0].Addr, sizeof(esp_bd_addr_t));
+        snprintf(Status.SavedName, sizeof(Status.SavedName), "%s", SavedList[0].Name);
+    }
+    else
+    {
+        memset(SavedAddr, 0, sizeof(SavedAddr));
+        Status.SavedName[0] = '\0';
+    }
+    Touch();
+}
+
+static void WriteSavedList(void)
+{
+    uint8_t Blob[1 + kBtAudio_MaxSaved * (sizeof(esp_bd_addr_t) + kBtAudio_NameLength)];
+    portENTER_CRITICAL(&StateLock);
+    const uint8_t Count = Status.NumSaved;
+    Blob[0] = Count;
+    for (uint8_t k = 0; k < Count; ++k)
+    {
+        uint8_t *p = &Blob[1 + k * (sizeof(esp_bd_addr_t) + kBtAudio_NameLength)];
+        memcpy(p, SavedList[k].Addr, sizeof(esp_bd_addr_t));
+        memcpy(p + sizeof(esp_bd_addr_t), SavedList[k].Name, kBtAudio_NameLength);
+    }
+    esp_bd_addr_t Current;
+    char CurrentName[kBtAudio_NameLength];
+    memcpy(Current, SavedAddr, sizeof(Current));
+    snprintf(CurrentName, sizeof(CurrentName), "%s", Status.SavedName);
+    portEXIT_CRITICAL(&StateLock);
+
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
+    (void)nvs_set_blob(Handle, kNvsKeyDevices, Blob, 1 + Count * (sizeof(esp_bd_addr_t) + kBtAudio_NameLength));
+    // The current device also goes where older versions look for it.
+    if (Count > 0)
+    {
+        (void)nvs_set_blob(Handle, kNvsKeyAddr, Current, sizeof(esp_bd_addr_t));
+        (void)nvs_set_str(Handle, kNvsKeyName, CurrentName);
+    }
+    else
+    {
+        (void)nvs_erase_key(Handle, kNvsKeyAddr);
+        (void)nvs_erase_key(Handle, kNvsKeyName);
+    }
+    (void)nvs_commit(Handle);
+    nvs_close(Handle);
+}
+
 static void LoadSaved(void)
 {
     nvs_handle_t Handle;
     if (nvs_open(kNvsNamespace, NVS_READONLY, &Handle) != ESP_OK) return;
 
-    size_t AddrLen = sizeof(esp_bd_addr_t);
-    char Name[kBtAudio_NameLength] = {0};
-    size_t NameLen = sizeof(Name);
-    if (nvs_get_blob(Handle, kNvsKeyAddr, SavedAddr, &AddrLen) == ESP_OK &&
-        AddrLen == sizeof(esp_bd_addr_t))
+    uint8_t Blob[1 + kBtAudio_MaxSaved * (sizeof(esp_bd_addr_t) + kBtAudio_NameLength)];
+    size_t BlobLen = sizeof(Blob);
+    uint8_t Count = 0;
+    bool Migrate = false;
+    if (nvs_get_blob(Handle, kNvsKeyDevices, Blob, &BlobLen) == ESP_OK && BlobLen >= 1)
     {
-        if (nvs_get_str(Handle, kNvsKeyName, Name, &NameLen) != ESP_OK)
+        Count = Blob[0];
+        const size_t Entry = sizeof(esp_bd_addr_t) + kBtAudio_NameLength;
+        if (Count > kBtAudio_MaxSaved) Count = kBtAudio_MaxSaved;
+        if (BlobLen < 1 + Count * Entry) Count = (uint8_t)((BlobLen - 1) / Entry);
+        for (uint8_t k = 0; k < Count; ++k)
         {
-            FormatAddrName(Name, SavedAddr);
+            const uint8_t *p = &Blob[1 + k * Entry];
+            memcpy(SavedList[k].Addr, p, sizeof(esp_bd_addr_t));
+            memcpy(SavedList[k].Name, p + sizeof(esp_bd_addr_t), kBtAudio_NameLength);
+            SavedList[k].Name[kBtAudio_NameLength - 1] = '\0';
         }
-        portENTER_CRITICAL(&StateLock);
-        Status.HasSaved = true;
-        snprintf(Status.SavedName, sizeof(Status.SavedName), "%s", Name);
-        Touch();
-        portEXIT_CRITICAL(&StateLock);
+    }
+    else
+    {
+        // Older versions remembered one device.
+        size_t AddrLen = sizeof(esp_bd_addr_t);
+        char Name[kBtAudio_NameLength] = {0};
+        size_t NameLen = sizeof(Name);
+        if (nvs_get_blob(Handle, kNvsKeyAddr, SavedList[0].Addr, &AddrLen) == ESP_OK &&
+            AddrLen == sizeof(esp_bd_addr_t))
+        {
+            if (nvs_get_str(Handle, kNvsKeyName, Name, &NameLen) != ESP_OK)
+            {
+                FormatAddrName(Name, SavedList[0].Addr);
+            }
+            snprintf(SavedList[0].Name, sizeof(SavedList[0].Name), "%s", Name);
+            Count = 1;
+            Migrate = true;
+        }
     }
     uint8_t Last = 0;
     if (nvs_get_u8(Handle, kNvsKeyLast, &Last) == ESP_OK) WasLastDevice = Last != 0;
     uint8_t Aggr = 1;
     if (nvs_get_u8(Handle, kNvsKeyAggressive, &Aggr) == ESP_OK) Aggressive = Aggr != 0;
     nvs_close(Handle);
+
+    portENTER_CRITICAL(&StateLock);
+    Status.NumSaved = Count;
+    PublishSavedLocked();
+    portEXIT_CRITICAL(&StateLock);
+    if (Migrate) WriteSavedList();
 }
 
 static void SetLastDevice(bool Last)
@@ -287,38 +376,80 @@ static void SetLastDevice(bool Last)
     nvs_close(Handle);
 }
 
-static void StoreSaved(const uint8_t *pAddr, const char *pName)
+static int FindSaved(const uint8_t *pAddr)
 {
-    memcpy(SavedAddr, pAddr, sizeof(esp_bd_addr_t));
+    int Found = -1;
     portENTER_CRITICAL(&StateLock);
-    Status.HasSaved = true;
-    snprintf(Status.SavedName, sizeof(Status.SavedName), "%s", pName);
-    Touch();
+    for (uint8_t k = 0; k < Status.NumSaved; ++k)
+    {
+        if (memcmp(SavedList[k].Addr, pAddr, sizeof(esp_bd_addr_t)) == 0) { Found = k; break; }
+    }
     portEXIT_CRITICAL(&StateLock);
-
-    nvs_handle_t Handle;
-    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
-    (void)nvs_set_blob(Handle, kNvsKeyAddr, pAddr, sizeof(esp_bd_addr_t));
-    (void)nvs_set_str(Handle, kNvsKeyName, pName);
-    (void)nvs_commit(Handle);
-    nvs_close(Handle);
+    return Found;
 }
 
+// Makes a remembered device the current one. Saved only if the order changed.
+static void MoveToFront(int Index)
+{
+    if (Index <= 0) return;
+    portENTER_CRITICAL(&StateLock);
+    if (Index < Status.NumSaved)
+    {
+        const FoundDevice_t Device = SavedList[Index];
+        memmove(&SavedList[1], &SavedList[0], (size_t)Index * sizeof(SavedList[0]));
+        SavedList[0] = Device;
+        PublishSavedLocked();
+    }
+    portEXIT_CRITICAL(&StateLock);
+    WriteSavedList();
+}
+
+// Remembers a device as the current one (new pairing). A full list drops the
+// one used longest ago.
+static void StoreSaved(const uint8_t *pAddr, const char *pName)
+{
+    const int Existing = FindSaved(pAddr);
+    esp_bd_addr_t Dropped = {0};
+    bool DropBond = false;
+    portENTER_CRITICAL(&StateLock);
+    int From = Existing >= 0 ? Existing : Status.NumSaved;
+    if (Existing < 0 && Status.NumSaved == kBtAudio_MaxSaved)
+    {
+        From = kBtAudio_MaxSaved - 1;
+        memcpy(Dropped, SavedList[From].Addr, sizeof(Dropped));
+        DropBond = true;
+    }
+    else if (Existing < 0)
+    {
+        ++Status.NumSaved;
+    }
+    memmove(&SavedList[1], &SavedList[0], (size_t)From * sizeof(SavedList[0]));
+    memcpy(SavedList[0].Addr, pAddr, sizeof(esp_bd_addr_t));
+    snprintf(SavedList[0].Name, sizeof(SavedList[0].Name), "%s", pName);
+    PublishSavedLocked();
+    portEXIT_CRITICAL(&StateLock);
+    if (DropBond && GetPower() == kBtPower_On) esp_bt_gap_remove_bond_device(Dropped);
+    WriteSavedList();
+}
+
+static void RemoveSaved(int Index)
+{
+    portENTER_CRITICAL(&StateLock);
+    if (Index >= 0 && Index < Status.NumSaved)
+    {
+        memmove(&SavedList[Index], &SavedList[Index + 1],
+                (size_t)(Status.NumSaved - Index - 1) * sizeof(SavedList[0]));
+        --Status.NumSaved;
+        PublishSavedLocked();
+    }
+    portEXIT_CRITICAL(&StateLock);
+    WriteSavedList();
+}
+
+// Forgets the current device.
 static void ClearSaved(void)
 {
-    memset(SavedAddr, 0, sizeof(SavedAddr));
-    portENTER_CRITICAL(&StateLock);
-    Status.HasSaved = false;
-    Status.SavedName[0] = '\0';
-    Touch();
-    portEXIT_CRITICAL(&StateLock);
-
-    nvs_handle_t Handle;
-    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
-    (void)nvs_erase_key(Handle, kNvsKeyAddr);
-    (void)nvs_erase_key(Handle, kNvsKeyName);
-    (void)nvs_commit(Handle);
-    nvs_close(Handle);
+    RemoveSaved(0);
 }
 
 static bool HasSaved(void)
@@ -327,6 +458,23 @@ static bool HasSaved(void)
     const bool Saved = Status.HasSaved;
     portEXIT_CRITICAL(&StateLock);
     return Saved;
+}
+
+// The automatic reconnect goes through the remembered devices in turn,
+// current first.
+static void ConnectNextSaved(void)
+{
+    esp_bd_addr_t Addr;
+    bool Have = false;
+    portENTER_CRITICAL(&StateLock);
+    if (Status.NumSaved > 0)
+    {
+        memcpy(Addr, SavedList[ReconnectNext % Status.NumSaved].Addr, sizeof(Addr));
+        Have = true;
+    }
+    portEXIT_CRITICAL(&StateLock);
+    ++ReconnectNext;
+    if (Have) StartConnect(Addr);
 }
 
 // Be reachable (connectable, still invisible) only when we have saved
@@ -762,9 +910,11 @@ static void DoEnable(void)
     // otherwise just wait for them to come to us (see the scan mode).
     LocalDisconnect = false;
     AutoConnecting = false;
+    ReconnectNext = 0;
+    ConnectAfterDisconnect = false;
     if (HasSaved() && Aggressive)
     {
-        ReconnectsLeft = kAggressiveAttempts;
+        ReconnectsLeft = kAggressiveAttempts; ReconnectNext = 0;
         ReconnectGap_ms = kAggressiveInterval_ms;
     }
     else
@@ -847,6 +997,31 @@ static void HandleMessage(const Msg_t *pMsg)
     const BtPower_t Power = GetPower();
     if (pMsg->Type == kMsg_Enable) { DoEnable(); return; }
     if (pMsg->Type == kMsg_Disable) { DoDisable(NULL); return; }
+    if (pMsg->Type == kMsg_ForgetAt && Power == kBtPower_Off)
+    {
+        if (pMsg->Index < Status.NumSaved)
+        {
+            if (pMsg->Index == 0) SetLastDevice(false);
+            RemoveSaved(pMsg->Index);
+            SetMessage("DEVICE FORGOTTEN");
+        }
+        return;
+    }
+    if (pMsg->Type == kMsg_ConnectSavedAt && Power == kBtPower_Off)
+    {
+        // Bluetooth off: make it the current one, turn on and call it.
+        if (pMsg->Index >= Status.NumSaved) return;
+        MoveToFront(pMsg->Index);
+        SetLastDevice(false);
+        DoEnable();
+        if (GetPower() == kBtPower_On)
+        {
+            ReconnectsLeft = kReconnectAttempts;
+            ReconnectGap_ms = kReconnectInterval_ms;
+            ReconnectNext = 0;
+        }
+        return;
+    }
     if (pMsg->Type == kMsg_Forget && Power == kBtPower_Off)
     {
         // The stack is down, so only our record can be cleared. The old
@@ -917,6 +1092,54 @@ static void HandleMessage(const Msg_t *pMsg)
             }
             break;
 
+        case kMsg_ConnectSavedAt:
+        {
+            const uint8_t Index = pMsg->Index;
+            if (Index >= Status.NumSaved) break;
+            MoveToFront(Index);
+            SetLastDevice(false);       // "last device" was about the previous current one
+            ReconnectsLeft = 0;
+            AutoConnecting = false;
+            const BtLink_t Link = GetLink();
+            if (Link == kBtLink_Connected || Link == kBtLink_Connecting)
+            {
+                if (memcmp(PeerAddr, SavedAddr, sizeof(esp_bd_addr_t)) == 0 && Link == kBtLink_Connected) break;
+                LocalDisconnect = true;
+                ConnectAfterDisconnect = true;
+                esp_a2d_source_disconnect(PeerAddr);
+            }
+            else
+            {
+                if (Link == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
+                StartConnect(SavedAddr);
+            }
+            break;
+        }
+
+        case kMsg_ForgetAt:
+        {
+            const uint8_t Index = pMsg->Index;
+            if (Index >= Status.NumSaved) break;
+            esp_bd_addr_t Addr;
+            portENTER_CRITICAL(&StateLock);
+            memcpy(Addr, SavedList[Index].Addr, sizeof(Addr));
+            portEXIT_CRITICAL(&StateLock);
+            const BtLink_t Link = GetLink();
+            if ((Link == kBtLink_Connected || Link == kBtLink_Connecting) &&
+                memcmp(PeerAddr, Addr, sizeof(esp_bd_addr_t)) == 0)
+            {
+                ReconnectsLeft = 0;
+                LocalDisconnect = true;
+                esp_a2d_source_disconnect(PeerAddr);
+            }
+            if (Index == 0) SetLastDevice(false);
+            esp_bt_gap_remove_bond_device(Addr);
+            RemoveSaved(Index);
+            UpdateScanMode(false);
+            SetMessage("DEVICE FORGOTTEN");
+            break;
+        }
+
         case kMsg_Disconnect:
             ReconnectsLeft = 0;
             if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
@@ -945,8 +1168,8 @@ static void HandleMessage(const Msg_t *pMsg)
         case kMsg_EvtConnected:
             // Only our saved headphones (or ones being paired right now) may
             // connect. Anything else that finds us gets dropped.
-            if (PendingPairIndex < 0 &&
-                (!HasSaved() || memcmp(pMsg->Addr, SavedAddr, sizeof(esp_bd_addr_t)) != 0))
+            const int SavedIndex = FindSaved(pMsg->Addr);
+            if (PendingPairIndex < 0 && SavedIndex < 0)
             {
                 esp_bd_addr_t Stranger;
                 memcpy(Stranger, pMsg->Addr, sizeof(Stranger));
@@ -954,6 +1177,8 @@ static void HandleMessage(const Msg_t *pMsg)
                 break;
             }
             memcpy(PeerAddr, pMsg->Addr, sizeof(esp_bd_addr_t));
+            if (SavedIndex > 0) MoveToFront(SavedIndex);   // the one in use is the current one
+            ConnectAfterDisconnect = false;
             SetLink(kBtLink_Connected);
             Stream = kStream_Stopped;
             ReconnectsLeft = 0;
@@ -1028,6 +1253,12 @@ static void HandleMessage(const Msg_t *pMsg)
             AutoConnecting = false;
             NextReconnect = xTaskGetTickCount() + pdMS_TO_TICKS(kReconnectInterval_ms);
             LastActivity = xTaskGetTickCount();
+            if (ConnectAfterDisconnect && HasSaved())
+            {
+                // Switching devices: now call the new current one.
+                ConnectAfterDisconnect = false;
+                StartConnect(SavedAddr);
+            }
             break;
         }
 
@@ -1035,7 +1266,7 @@ static void HandleMessage(const Msg_t *pMsg)
             if (Aggressive && HasSaved() && GetLink() == kBtLink_Idle)
             {
                 // Switched on while not connected: go get them now.
-                ReconnectsLeft = kAggressiveAttempts;
+                ReconnectsLeft = kAggressiveAttempts; ReconnectNext = 0;
                 ReconnectGap_ms = kAggressiveInterval_ms;
                 NextReconnect = xTaskGetTickCount();
             }
@@ -1085,7 +1316,7 @@ static void HandleMessage(const Msg_t *pMsg)
             break;
 
         case kMsg_EvtLinkLost:
-            if (HasSaved() && memcmp(pMsg->Addr, SavedAddr, sizeof(esp_bd_addr_t)) == 0)
+            if (FindSaved(pMsg->Addr) >= 0)
             {
                 LinkLostSeen = true;
                 LinkLostAt = xTaskGetTickCount();
@@ -1180,7 +1411,7 @@ static void Periodic(void)
             // Still ours: call them back for a while.
             printf("BT headphones out of range, will keep calling them\n");
             SetLastDevice(true);
-            ReconnectsLeft = kLinkLossAttempts;
+            ReconnectsLeft = kLinkLossAttempts; ReconnectNext = 0;
             ReconnectGap_ms = kLinkLossInterval_ms;
             NextReconnect = Now + pdMS_TO_TICKS(3000);
             SetMessage("OUT OF RANGE");
@@ -1194,7 +1425,7 @@ static void Periodic(void)
             {
                 // Bluetooth is on here, so they're wanted here: take them back.
                 printf("BT aggressive: taking them back\n");
-                ReconnectsLeft = kAggressiveAttempts;
+                ReconnectsLeft = kAggressiveAttempts; ReconnectNext = 0;
                 ReconnectGap_ms = kAggressiveInterval_ms;
                 NextReconnect = Now + pdMS_TO_TICKS(kTakeBackDelay_ms);
                 SetMessage("RECONNECTING");
@@ -1210,7 +1441,7 @@ static void Periodic(void)
         --ReconnectsLeft;
         NextReconnect = Now + pdMS_TO_TICKS(ReconnectGap_ms);
         AutoConnecting = true;
-        StartConnect(SavedAddr);
+        ConnectNextSaved();
     }
 
     // Idle auto-off. Connected headphones are kept much longer than an empty
@@ -1273,6 +1504,18 @@ void BtAudio_PairFound(uint8_t Index) { Post(kMsg_Pair, Index, NULL); }
 void BtAudio_ConnectSaved(void)       { Post(kMsg_ConnectSaved, 0, NULL); }
 void BtAudio_Disconnect(void)         { Post(kMsg_Disconnect, 0, NULL); }
 void BtAudio_ForgetSaved(void)        { Post(kMsg_Forget, 0, NULL); }
+void BtAudio_ConnectSavedAt(uint8_t Index) { Post(kMsg_ConnectSavedAt, Index, NULL); }
+void BtAudio_ForgetSavedAt(uint8_t Index)  { Post(kMsg_ForgetAt, Index, NULL); }
+
+bool BtAudio_GetSavedName(uint8_t Index, char Name[kBtAudio_NameLength])
+{
+    bool Valid;
+    portENTER_CRITICAL(&StateLock);
+    Valid = Index < Status.NumSaved;
+    if (Valid) snprintf(Name, kBtAudio_NameLength, "%s", SavedList[Index].Name);
+    portEXIT_CRITICAL(&StateLock);
+    return Valid;
+}
 
 void BtAudio_GetStatus(BtAudioStatus_t *pStatus)
 {
@@ -1324,7 +1567,9 @@ static int BtCommand(int argc, char **argv)
     else if (strcmp(pVerb, "pair") == 0 && argc > 2) BtAudio_PairFound((uint8_t)atoi(argv[2]));
     else if (strcmp(pVerb, "connect") == 0) BtAudio_ConnectSaved();
     else if (strcmp(pVerb, "disconnect") == 0) BtAudio_Disconnect();
+    else if (strcmp(pVerb, "forget") == 0 && argc > 2) BtAudio_ForgetSavedAt((uint8_t)atoi(argv[2]));
     else if (strcmp(pVerb, "forget") == 0) BtAudio_ForgetSaved();
+    else if (strcmp(pVerb, "use") == 0 && argc > 2) BtAudio_ConnectSavedAt((uint8_t)atoi(argv[2]));
     else if (strcmp(pVerb, "log") == 0 && argc > 2)
     {
         // The Bluetooth stack's own warnings and errors are built in but
@@ -1338,7 +1583,7 @@ static int BtCommand(int argc, char **argv)
     }
     else if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: bt on|off|scan|pair <n>|connect|disconnect|forget|log on|off|status\n");
+        printf("usage: bt on|off|scan|pair <n>|connect|use <n>|disconnect|forget [n]|log on|off|status\n");
         return 1;
     }
 
@@ -1351,6 +1596,12 @@ static int BtCommand(int argc, char **argv)
     {
         char Name[kBtAudio_NameLength];
         if (BtAudio_GetFoundName(k, Name)) printf("%s\"%s\"", k ? "," : "", Name);
+    }
+    printf("],\"saved_list\":[");
+    for (uint8_t k = 0; k < S.NumSaved; ++k)
+    {
+        char Name[kBtAudio_NameLength];
+        if (BtAudio_GetSavedName(k, Name)) printf("%s\"%s\"", k ? "," : "", Name);
     }
     printf("]}\n");
     return 0;

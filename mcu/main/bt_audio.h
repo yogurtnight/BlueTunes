@@ -20,6 +20,7 @@
 enum {
     kBtAudio_NameLength = 32,
     kBtAudio_MaxFound = 8,
+    kBtAudio_MaxSaved = 6,      // remembered devices (headphones, speakers, car)
 };
 
 typedef enum BtPower {
@@ -40,8 +41,9 @@ typedef struct BtAudioStatus {
     BtPower_t Power;
     BtLink_t Link;
     bool Streaming;                         // A2DP media channel is running
-    bool HasSaved;                          // a pair of headphones is remembered
-    char SavedName[kBtAudio_NameLength];    // name of the remembered headphones
+    bool HasSaved;                          // at least one device is remembered
+    char SavedName[kBtAudio_NameLength];    // the current one: most recently used
+    uint8_t NumSaved;                       // remembered devices, current first
     char Message[kBtAudio_NameLength];      // last notable event, for the UI
     uint8_t NumFound;                       // results of the last scan
     uint32_t Generation;                    // increments on every change
@@ -75,6 +77,15 @@ void BtAudio_PairFound(uint8_t Index);
 void BtAudio_ConnectSaved(void);
 void BtAudio_Disconnect(void);
 void BtAudio_ForgetSaved(void);
+
+// Remembered devices, most recently used first (index 0 is the current one,
+// the one CONNECT and the automatic reconnect try first).
+bool BtAudio_GetSavedName(uint8_t Index, char Name[kBtAudio_NameLength]);
+// Connects to a remembered device (dropping the one connected now) and makes
+// it the current one.
+void BtAudio_ConnectSavedAt(uint8_t Index);
+// Forgets one remembered device (disconnecting it if it's connected).
+void BtAudio_ForgetSavedAt(uint8_t Index);
 
 void BtAudio_GetStatus(BtAudioStatus_t *pStatus);
 bool BtAudio_GetFoundName(uint8_t Index, char Name[kBtAudio_NameLength]);

@@ -89,6 +89,7 @@ static void GetBtStatus(AudioUIBtStatus_t *pOut)
     pOut->Link = (AudioUILink_t)S.Link;
     pOut->HasSaved = S.HasSaved;
     snprintf(pOut->SavedName, sizeof(pOut->SavedName), "%s", S.SavedName);
+    pOut->NumSaved = S.NumSaved;
     snprintf(pOut->Message, sizeof(pOut->Message), "%s", S.Message);
     pOut->NumFound = S.NumFound;
     pOut->Generation = S.Generation;
@@ -387,6 +388,11 @@ static void ForgetSaved(void)
 {
     LocalDisconnectAt = esp_timer_get_time();
     BtAudio_ForgetSaved();
+}
+static void ForgetSavedAt(uint8_t Index)
+{
+    LocalDisconnectAt = esp_timer_get_time();
+    BtAudio_ForgetSavedAt(Index);
 }
 
 // Decides where sound goes; runs every kRoute_ms (timer task).
@@ -687,6 +693,9 @@ esp_err_t AudioBackend_Init(void)
         .ConnectSaved = BtAudio_ConnectSaved,
         .Disconnect = Disconnect,
         .ForgetSaved = ForgetSaved,
+        .GetSavedName = BtAudio_GetSavedName,
+        .ConnectSavedAt = BtAudio_ConnectSavedAt,
+        .ForgetSavedAt = ForgetSavedAt,
 
         .GetMusicStatus = GetMusicStatus,
         .OpenLibrary = MusicPlayer_OpenCatalog,

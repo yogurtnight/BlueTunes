@@ -55,6 +55,7 @@ enum {
 typedef enum {
     kScreen_Root,
     kScreen_Scan,
+    kScreen_Devices,        // remembered Bluetooth devices
     kScreen_Library,
     kScreen_AddTo,          // pick a playlist for a song or folder
     kScreen_Playlists,
@@ -67,6 +68,7 @@ typedef enum {
     kRow_Bluetooth,
     kRow_Headphones,
     kRow_PairNew,
+    kRow_Devices,
     kRow_Music,
     kRow_ShuffleAll,
     kRow_Playlists,
@@ -85,8 +87,9 @@ typedef enum {
 
 static const char *const kRowNames[kNumRows] = {
     [kRow_Bluetooth]  = "BLUETOOTH",
-    [kRow_Headphones] = "HEADPHONES",
+    [kRow_Headphones] = "DEVICE",
     [kRow_PairNew]    = "PAIR NEW",
+    [kRow_Devices]    = "SAVED DEVICES",
     [kRow_Music]      = "MUSIC",
     [kRow_ShuffleAll] = "SHUFFLE ALL",
     [kRow_Playlists]  = "PLAYLISTS",
@@ -117,6 +120,8 @@ typedef struct {
     Screen_t ReturnScreen;          // where B goes from MUSIC MODE
     size_t RootSelected;
     size_t ScanSelected;
+    size_t DevSelected;
+    size_t DevConfirm;              // device waiting for a second START (SIZE_MAX: none)
     size_t LibSelected;
     size_t LibResume;               // cursor to restore when a released list is read again
     size_t LibCount;
@@ -193,6 +198,7 @@ typedef struct {
 
 static AudioUIContext_t Ctx = {
     .LibResume = SIZE_MAX,
+    .DevConfirm = SIZE_MAX,
     .PlConfirm = SIZE_MAX,
     .SongConfirm = SIZE_MAX,
 };
@@ -594,6 +600,9 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
         case kRow_Headphones:
             snprintf(pValue, ValueSize, "%s", HeadphonesText(pBt));
             break;
+        case kRow_Devices:
+            if (pBt->NumSaved > 0) snprintf(pValue, ValueSize, "%u", (unsigned)pBt->NumSaved);
+            break;
         case kRow_PlayPause:
             snprintf(pValue, ValueSize, "%s",
                      pMusic->State == kAudioUI_MusicPlaying ? "PLAYING" :
@@ -664,6 +673,12 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             return;
         case kRow_ShuffleAll:
             SetHint("EVERY SONG IN EVERY FOLDER, IN RANDOM ORDER");
+            return;
+        case kRow_Devices:
+            SetHint("HEADPHONES, SPEAKERS, CAR: SWITCH OR FORGET");
+            return;
+        case kRow_PairNew:
+            SetHint("ADD HEADPHONES, A SPEAKER OR A CAR STEREO");
             return;
         case kRow_Aggressive:
             if (Ctx.B.GetAggressive == NULL) break;
@@ -815,6 +830,12 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
             Ctx.ScanSelected = 0;
             break;
 
+        case kRow_Devices:
+            Ctx.Screen = kScreen_Devices;
+            Ctx.DevSelected = 0;
+            Ctx.DevConfirm = SIZE_MAX;
+            break;
+
         case kRow_Music:
             OpenLibraryScreen();
             break;
@@ -945,6 +966,91 @@ static void ScanButton(Button_t Button, const AudioUIBtStatus_t *pBt)
         if (pBt->Power == kAudioUI_BtOff) Ctx.B.SetBtEnabled(true);
         Ctx.B.StartScan();
     }
+}
+
+// ---------------------------------------------------------------------------
+// Saved devices screen
+// ---------------------------------------------------------------------------
+static void GetDeviceRow(size_t Index, char *pName, size_t NameSize, char *pValue, size_t ValueSize,
+                         const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
+{
+    (void)pMusic;
+    char Raw[kAudioUI_NameLength] = "";
+    if (Ctx.B.GetSavedName != NULL && Ctx.B.GetSavedName((uint8_t)Index, Raw))
+    {
+        Ctx.RowIsName = true;                           // as named, in the name font
+        OSD_NameText(Raw, pName, NameSize, false);
+    }
+    (void)pValue; (void)ValueSize; (void)pBt;
+}
+
+static void DrawDevices(const AudioUIBtStatus_t *pBt)
+{
+    if (pBt->NumSaved == 0 || Ctx.B.GetSavedName == NULL)
+    {
+        ShowMessage("NO SAVED DEVICES\n\nUSE PAIR NEW TO ADD\nHEADPHONES, A SPEAKER\nOR A CAR STEREO");
+        SetHint("B: BACK");
+        return;
+    }
+    if (Ctx.DevSelected >= pBt->NumSaved) Ctx.DevSelected = pBt->NumSaved - 1;
+    // Full names (no value column); the selected one's state is in the hint.
+    ShowList(pBt->NumSaved, Ctx.DevSelected, false, GetDeviceRow, pBt, NULL);
+    const bool Current = Ctx.DevSelected == 0 && pBt->Power == kAudioUI_BtOn;
+    if (Ctx.DevConfirm != SIZE_MAX) SetHint("START AGAIN: FORGET IT   B: KEEP IT");
+    else if (Current && pBt->Link == kAudioUI_LinkConnected) SetHint("CONNECTED   START: FORGET   B: BACK");
+    else if (Current && pBt->Link == kAudioUI_LinkConnecting) SetHint("CONNECTING...   START: FORGET");
+    else SetHint("A: CONNECT   START: FORGET   B: BACK");
+}
+
+static void DevicesButton(Button_t Button, const AudioUIBtStatus_t *pBt)
+{
+    const size_t Count = pBt->NumSaved;
+    if (Button == kButton_B)
+    {
+        if (Ctx.DevConfirm != SIZE_MAX) Ctx.DevConfirm = SIZE_MAX;
+        else
+        {
+            Ctx.Screen = kScreen_Root;
+            Ctx.RootSelected = kRow_Devices;
+        }
+        return;
+    }
+    if (Count == 0) return;
+    if (Button == kButton_Up || Button == kButton_Down)
+    {
+        Ctx.DevConfirm = SIZE_MAX;
+        Ctx.DevSelected = Button == kButton_Up ? (Ctx.DevSelected == 0 ? Count - 1 : Ctx.DevSelected - 1)
+                                               : (Ctx.DevSelected + 1) % Count;
+        return;
+    }
+    if (Button == kButton_A && Ctx.B.ConnectSavedAt != NULL)
+    {
+        Ctx.DevConfirm = SIZE_MAX;
+        char Raw[kAudioUI_NameLength] = "";
+        char Name[kAudioUI_NameLength + 16];
+        if (Ctx.B.GetSavedName != NULL) (void)Ctx.B.GetSavedName((uint8_t)Ctx.DevSelected, Raw);
+        Ctx.B.ConnectSavedAt((uint8_t)Ctx.DevSelected);     // turns Bluetooth on if needed
+        char Clean[kAudioUI_NameLength];
+        Sanitize(Raw, Clean, sizeof(Clean));            // the hint line uses the menu font
+        snprintf(Name, sizeof(Name), "CONNECTING: %s", Clean);
+        Toast(Name);
+        Ctx.DevSelected = 0;                                // it moves to the top
+    }
+}
+
+static void DevicesStart(void)
+{
+    AudioUIBtStatus_t Bt;
+    Ctx.B.GetBtStatus(&Bt);
+    if (Bt.NumSaved == 0 || Ctx.B.ForgetSavedAt == NULL) return;
+    if (Ctx.DevConfirm == Ctx.DevSelected)
+    {
+        Ctx.B.ForgetSavedAt((uint8_t)Ctx.DevSelected);
+        Ctx.DevConfirm = SIZE_MAX;
+        if (Ctx.DevSelected > 0) --Ctx.DevSelected;
+        Toast("DEVICE FORGOTTEN");
+    }
+    else Ctx.DevConfirm = Ctx.DevSelected;
 }
 
 // ---------------------------------------------------------------------------
@@ -1640,6 +1746,7 @@ static void OnStartClick(void)
     switch (Ctx.Screen)
     {
         case kScreen_Root:      GoNowPlaying(kScreen_Root); break;
+        case kScreen_Devices:   DevicesStart(); break;
         case kScreen_Library:   LibraryStart(); break;
         case kScreen_Playlists: PlaylistsStart(); break;
         case kScreen_Playlist:  PlaylistStart(); break;
@@ -1830,6 +1937,7 @@ OSD_Result_t AudioUI_Draw(void *pArg)
     {
         case kScreen_Root:       DrawRoot(&Bt, &Music); break;
         case kScreen_Scan:       DrawScan(&Bt); break;
+        case kScreen_Devices:    DrawDevices(&Bt); break;
         case kScreen_Library:    DrawLibrary(&Music); break;
         case kScreen_AddTo:      DrawAddTo(); break;
         case kScreen_Playlists:  DrawPlaylists(); break;
@@ -1868,6 +1976,7 @@ OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg)
     {
         case kScreen_Root:       RootButton(Button, &Bt, &Music); break;
         case kScreen_Scan:       ScanButton(Button, &Bt); break;
+        case kScreen_Devices:    DevicesButton(Button, &Bt); break;
         case kScreen_Library:    LibraryButton(Button); break;
         case kScreen_AddTo:      AddToButton(Button); break;
         case kScreen_Playlists:  PlaylistsButton(Button); break;
