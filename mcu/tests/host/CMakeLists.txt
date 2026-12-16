@@ -89,4 +89,35 @@ add_test(NAME music_ui COMMAND music_ui_test)
 # Audio mod: MP3 tags
 add_executable(id3_test id3_test.c "${FW_ROOT}/main/id3.c")
 target_include_directories(id3_test PRIVATE "${FW_ROOT}/main")
+target_link_libraries(id3_test PRIVATE m)
 add_test(NAME id3_tags COMMAND id3_test)
+
+add_executable(sound_fx_test sound_fx_test.c "${FW_ROOT}/main/sound_fx.c")
+target_include_directories(sound_fx_test PRIVATE "${FW_ROOT}/main")
+target_link_libraries(sound_fx_test PRIVATE m)
+add_test(NAME sound_fx COMMAND sound_fx_test)
+
+# The firmware's patched minimp3 build, and a second decoder sharing its scratch.
+include("${FW_ROOT}/components/minimp3/patch_minimp3.cmake")
+chromatic_patch_minimp3("${FW_ROOT}/components/minimp3/minimp3.h" "${CMAKE_CURRENT_BINARY_DIR}/minimp3_patched/minimp3_patched.h")
+add_executable(mp3dec_test mp3dec_test.c "${FW_ROOT}/components/minimp3/minimp3_impl.c")
+target_compile_definitions(mp3dec_test PRIVATE MINIMP3_HOST_TEST)
+target_include_directories(mp3dec_test PRIVATE "${FW_ROOT}/components/minimp3" "${CMAKE_CURRENT_BINARY_DIR}/minimp3_patched")
+target_compile_options(mp3dec_test PRIVATE -O2 -Wno-unused-function)
+target_link_libraries(mp3dec_test PRIVATE m)
+set(MP3_FIXTURES "${CMAKE_CURRENT_BINARY_DIR}/mp3-fixtures")
+file(MAKE_DIRECTORY "${MP3_FIXTURES}")
+execute_process(COMMAND ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=6:sample_rate=44100" -ac 2 -b:a 128k "${MP3_FIXTURES}/cbr.mp3")
+execute_process(COMMAND ffmpeg -loglevel error -y -f lavfi -i "anoisesrc=d=6:c=pink:r=44100:a=0.3" -ac 2 -q:a 4 "${MP3_FIXTURES}/vbr.mp3")
+# Songs for sound check: a quiet one (with a tag) and a loud one, 60 s, music-like (varying level).
+execute_process(COMMAND ffmpeg -loglevel error -y -f lavfi -i "anoisesrc=d=60:c=pink:r=44100:a=0.7" -af "volume='0.6+0.4*sin(2*PI*t/3.7)':eval=frame" -ac 2 -b:a 128k -metadata title=Quiet "${MP3_FIXTURES}/quiet.mp3")
+execute_process(COMMAND ffmpeg -loglevel error -y -f lavfi -i "anoisesrc=d=60:c=white:r=48000:a=0.9" -af "volume='0.6+0.4*sin(2*PI*t/4.3)':eval=frame" -ac 2 -q:a 2 "${MP3_FIXTURES}/loud.mp3")
+add_test(NAME mp3dec_shared COMMAND mp3dec_test "${MP3_FIXTURES}/cbr.mp3" "${MP3_FIXTURES}/vbr.mp3")
+
+add_executable(loudness_scan_test loudness_scan_test.c "${FW_ROOT}/main/loudness_scan.c" "${FW_ROOT}/main/sound_fx.c"
+  "${FW_ROOT}/components/minimp3/minimp3_impl.c")
+target_compile_definitions(loudness_scan_test PRIVATE MINIMP3_HOST_TEST)
+target_include_directories(loudness_scan_test PRIVATE "${FW_ROOT}/main" "${FW_ROOT}/components/minimp3" "${CMAKE_CURRENT_BINARY_DIR}/minimp3_patched")
+target_compile_options(loudness_scan_test PRIVATE -O2 -Wno-unused-function)
+target_link_libraries(loudness_scan_test PRIVATE m)
+add_test(NAME loudness_scan COMMAND loudness_scan_test "${MP3_FIXTURES}/quiet.mp3" "${MP3_FIXTURES}/loud.mp3" "${CMAKE_CURRENT_BINARY_DIR}/loudness-cache.txt")

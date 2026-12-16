@@ -2,8 +2,10 @@
 
 #include "audio_out.h"
 #include "id3.h"
+#include "loudness_scan.h"
 #include "resampler.h"
 #include "sd_card.h"
+#include "sound_fx.h"
 
 #include "esp_console.h"
 #include "esp_heap_caps.h"
@@ -37,12 +39,12 @@ enum {
     kInBufBytes = 3 * 1024,             // 2 max-size MP3 frames
     kRefillBelow = 1536,
     kSliceFrames = 32,                  // resampler input per call
-    kOutFrames = 180,                   // >= 32 * 44100 / 8000 + 2
+    kOutFrames = 240,                   // >= 32 * 44100 / (8000 * 0.75) + 2 (slowest SPEED)
     kWriteTimeout_ms = 100,
 
     // minimp3's 16 KB scratch space is a separate heap block now (patched at
     // build time), so the task itself needs only a modest stack.
-    kTaskStack = 5 * 1024 + 512,            // decoder scratch is on the heap, see minimp3_impl.c
+    kTaskStack = 6 * 1024 + 512,            // decoder scratch is on the heap, see minimp3_impl.c (+1 KB: sound check's file I/O)
     kTaskPriority = 5,
     kTaskCore = 1,
 
@@ -58,7 +60,20 @@ enum {
     // A song picked while the headphones weren't connected waits this long
     // for them (Bluetooth is turned on and asked to connect meanwhile).
     kConnectWait_ms = 45 * 1000,
+
+    // SOUND CHECK. A song with no measurement (and no loudness tag) gets a
+    // quick one before it starts; the next song in the queue is measured
+    // while this one plays, a frame of it per frame played.
+    kQuickExcerpts = 4, kQuickSeconds = 1,
+    kScanExcerpts = 6, kScanSeconds = 4,
+    kScanStartAfter_s = 3,              // let the song get going first
+    kScanMinFree = 60 * 1024,           // RAM that must stay free for a background scan
+    kScanMinBlock = 8 * 1024,
+    kScanKeep_s = 8,                    // a scan cut short still counts if it heard this much
+    kLearnMin_s = 30,                   // a song played through is remembered if this long
 };
+
+#define LOUDNESS_CACHE MUSIC_ROOT "/.loudness.txt"
 
 // Commands to the player task (bit flags)
 enum {
@@ -781,7 +796,37 @@ static uint32_t Mp3Duration(FILE *pFile, long AudioBytes, uint8_t *pBuf, size_t 
     return 0;
 }
 
-static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
+// "+6.1"-style text for centi-dB (no float printf needed).
+static const char *DbText(int32_t CentiDb, char *pBuf, size_t Size)
+{
+    const long a = labs((long)CentiDb);
+    snprintf(pBuf, Size, "%c%ld.%ld", CentiDb < 0 ? '-' : '+', a / 100, (a % 100) / 10);
+    return pBuf;
+}
+
+static const char *BelowCard(const char *pPath)
+{
+    return strncmp(pPath, "/sdcard/", 8) == 0 ? pPath + 8 : pPath;
+}
+
+static void FinishScan(LoudScan_t **ppScan, uint32_t MinSeconds)
+{
+    if (*ppScan == NULL) return;
+    uint32_t Seconds = 0;
+    const int32_t Db = LoudScan_Result(*ppScan, &Seconds);
+    const uint32_t Key = LoudScan_Key(*ppScan);
+    LoudScan_Close(*ppScan);
+    *ppScan = NULL;
+    if (Db != INT32_MIN && Seconds >= MinSeconds)
+    {
+        (void)LoudCache_Store(LOUDNESS_CACHE, Key, Db, false);
+        char t[16];
+        printf("MUSIC sound check: next song measured, %s dB from %lu s\n", DbText(Db, t, sizeof(t)),
+               (unsigned long)Seconds);
+    }
+}
+
+static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPath)
 {
     Speed_t Speed = {0};
     FILE *pFile = fopen(pPath, "rb");
@@ -792,10 +837,13 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
     }
     // Tags: what the screen shows. Leaves the file at the audio (embedded
     // album art must not be mistaken for it).
+    int32_t TagGain = INT32_MIN;
     {
         // (A song without tags clears the last song's artist and album.)
         static Id3Tags_t Tags;      // player task only
         (void)Id3_Read(pFile, &Tags, true);
+        if (Tags.HasGain)
+            TagGain = Tags.GainCentiDb + (Tags.GainIsReplayGain ? kSoundFx_ReplayGainOffsetCentiDb : 0);
         xSemaphoreTake(Lock, portMAX_DELAY);
         if (Tags.Title[0] != '\0') Id3_CopyUtf8(Status.Title, sizeof(Status.Title), Tags.Title);
         Id3_CopyUtf8(Status.Artist, sizeof(Status.Artist), Tags.Artist);
@@ -807,6 +855,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
     const long AudioStart = ftell(pFile);
     long AudioEnd = AudioStart;
     if (fseek(pFile, 0, SEEK_END) == 0) AudioEnd = ftell(pFile);
+    const long FileSize = AudioEnd;
     if (AudioEnd - AudioStart >= 128 && fseek(pFile, AudioEnd - 128, SEEK_SET) == 0)
     {
         char Tag[3];
@@ -824,9 +873,70 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
     SeekDelta = 0;
     PendingCmd &= ~kCmd_Seek;
     portEXIT_CRITICAL(&CmdLock);
+
+    // SOUND CHECK: this song's gain (measured before, else its loudness tag,
+    // else a quick measurement now), and whether the next song needs measuring.
+    int32_t SongGain = 0;
+    bool Learn = false;             // measure this whole song as it plays
+    bool ScanNext = false;
+    static SoundLoudness_t Meter;   // player task only
+    memset(&Meter, 0, sizeof(Meter));
+    LoudScan_t *pScan = NULL;
+    unsigned ScanEvery = 1, ScanTick = 0;
+    uint32_t ScanUnderruns = 0;
+    const uint32_t Key = SoundFx_SongKey(BelowCard(pPath), (uint32_t)FileSize);
+    if (SoundFx_GetSoundCheck())
+    {
+        LoudCacheEntry_t E[2] = {{.Key = Key}, {.Key = 0}};
+        unsigned N = 1;
+        struct stat St;
+        if (pNextPath != NULL && pNextPath[0] != '\0' && strcmp(pNextPath, pPath) != 0 && stat(pNextPath, &St) == 0)
+        {
+            E[1].Key = SoundFx_SongKey(BelowCard(pNextPath), (uint32_t)St.st_size);
+            N = 2;
+        }
+        LoudCache_Lookup(LOUDNESS_CACHE, E, N);
+        ScanNext = N == 2 && E[1].CentiDb == INT32_MIN;
+        Learn = !E[0].Whole;
+        const char *pFrom = "measured before";
+        if (E[0].CentiDb != INT32_MIN) SongGain = SoundFx_GainFor(E[0].CentiDb);
+        else if (TagGain != INT32_MIN)
+        {
+            SongGain = TagGain > kSoundFx_MaxGainCentiDb ? kSoundFx_MaxGainCentiDb
+                     : TagGain < -kSoundFx_MaxGainCentiDb ? -kSoundFx_MaxGainCentiDb : TagGain;
+            pFrom = "from its tags";
+        }
+        else
+        {
+            pFrom = "not measured (no memory)";
+            LoudScan_t *pQuick = LoudScan_Open(pPath, pB->pDec, pB->Pcm, kQuickExcerpts, kQuickSeconds);
+            if (pQuick != NULL)
+            {
+                unsigned Steps = 0;
+                while (LoudScan_Step(pQuick))
+                    if ((++Steps & 7) == 0 && SkipPending()) break;
+                uint32_t Seconds = 0;
+                const int32_t Db = LoudScan_Result(pQuick, &Seconds);
+                LoudScan_Close(pQuick);
+                pFrom = "not measured";
+                if (Db != INT32_MIN && Seconds >= 2)
+                {
+                    SongGain = SoundFx_GainFor(Db);
+                    (void)LoudCache_Store(LOUDNESS_CACHE, Key, Db, false);
+                    pFrom = "quick measurement";
+                }
+            }
+        }
+        char t[16];
+        printf("MUSIC sound check: %s dB (%s)%s\n", DbText(SongGain, t, sizeof(t)), pFrom,
+               ScanNext ? ", will measure the next song" : "");
+    }
+
     Mp3Decoder_Reset(pB->pDec);
 
     Resampler_t Resampler = {0};
+    uint16_t CurSpeed = SoundFx_GetSpeed();
+    bool Seeked = false;
     uint32_t Rate = 0;
     uint32_t OutRate = 0;       // the output's rate (44.1 kHz Bluetooth, 43.69 kHz FPGA)
     uint64_t DecodedFrames = 0;
@@ -880,7 +990,8 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
                 Eof = false;
                 ForceRefill = true;
                 Mp3Decoder_Reset(pB->pDec);
-                Resampler_Init(&Resampler, Rate, OutRate);
+                Resampler_Init(&Resampler, Rate * CurSpeed / 100u, OutRate);
+                Seeked = true;
                 DecodedFrames = (uint64_t)Target * Rate;
                 ConsumedBytes = (uint64_t)Target * Bps;
                 AudioOut_Flush();                               // the old position's audio goes
@@ -930,13 +1041,17 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         if (Samples <= 0 || Info.hz <= 0) continue;     // skipped non-audio data
         ConsumedBytes += (uint64_t)Info.frame_bytes;
 
-        if ((uint32_t)Info.hz != Rate || AudioOut_GetRate() != OutRate)
+        if ((uint32_t)Info.hz != Rate || AudioOut_GetRate() != OutRate || SoundFx_GetSpeed() != CurSpeed)
         {
             if ((uint32_t)Info.hz != Rate)
                 printf("MUSIC format %d Hz, %d ch, %d kbps\n", Info.hz, Info.channels, Info.bitrate_kbps);
             Rate = (uint32_t)Info.hz;
             OutRate = AudioOut_GetRate();
-            Resampler_Init(&Resampler, Rate, OutRate);
+            CurSpeed = SoundFx_GetSpeed();
+            // SPEED: tape style. Played as if recorded at a different rate,
+            // so pitch moves with it; the song's own clock (elapsed time,
+            // skimming) is unchanged.
+            Resampler_Init(&Resampler, Rate * CurSpeed / 100u, OutRate);
         }
         if (Info.channels == 1)
         {
@@ -948,12 +1063,19 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
             }
         }
         AnyAudio = true;
+        if (Learn)
+        {
+            if (Meter.Rate != Rate) SoundLoudness_Reset(&Meter, Rate);
+            SoundLoudness_Add(&Meter, pB->Pcm, (size_t)Samples);
+        }
+        const int32_t Gain = SoundFx_GetSoundCheck() ? SongGain : 0;
 
         bool Interrupted = false;
         for (int Offset = 0; Offset < Samples && !Interrupted; Offset += kSliceFrames)
         {
             const size_t Frames = (size_t)(Samples - Offset) < kSliceFrames ? (size_t)(Samples - Offset) : kSliceFrames;
             const size_t Produced = Resampler_Process(&Resampler, pB->Pcm + Offset * 2, Frames, pB->Out, kOutFrames);
+            SoundFx_ProcessMusic(pB->Out, Produced, OutRate, Gain);     // sound check, equalizer, mono
             const int64_t WaitStart = esp_timer_get_time();
             Interrupted = !WriteOut(pB->Out, Produced);
             Speed.WaitUs += esp_timer_get_time() - WaitStart;
@@ -974,9 +1096,42 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
             ++Status.Generation;
             xSemaphoreGive(Lock);
         }
+
+        // SOUND CHECK: measure the next song, a frame of it per frame played
+        // (its decoder borrows this one's working memory: ~9 KB in all). If
+        // the output starts running dry, slow the measuring down.
+        if (ScanNext && Seconds >= kScanStartAfter_s && !Interrupted)
+        {
+            ScanNext = false;       // one try per song
+            if (heap_caps_get_free_size(MALLOC_CAP_8BIT) >= kScanMinFree &&
+                heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) >= kScanMinBlock)
+                pScan = LoudScan_Open(pNextPath, pB->pDec, pB->Pcm, kScanExcerpts, kScanSeconds);
+            ScanUnderruns = AudioOut_GetUnderruns();
+            printf("MUSIC sound check: measuring the next song %s\n", pScan != NULL ? "now" : "failed (memory)");
+        }
+        if (pScan != NULL && ++ScanTick % ScanEvery == 0)
+        {
+            const uint32_t Underruns = AudioOut_GetUnderruns();
+            if (Underruns != ScanUnderruns && ScanEvery < 8)
+            {
+                ScanEvery *= 2;
+                printf("MUSIC sound check: measuring slower (every %u frames)\n", ScanEvery);
+            }
+            ScanUnderruns = Underruns;
+            if (!LoudScan_Step(pScan)) FinishScan(&pScan, 1);
+        }
     }
 
     fclose(pFile);
+    FinishScan(&pScan, kScanKeep_s);
+    if (Learn && SoundFx_GetSoundCheck() && End == kEnd_Finished && !Seeked && Rate != 0 &&
+        Meter.Rate != 0 && DecodedFrames >= (uint64_t)kLearnMin_s * Rate)
+    {
+        const int32_t Db = SoundLoudness_CentiDb(&Meter);
+        char t[16];
+        if (LoudCache_Store(LOUDNESS_CACHE, Key, Db, true))
+            printf("MUSIC sound check: whole song measured, %s dB\n", DbText(Db, t, sizeof(t)));
+    }
     if (End == kEnd_Finished && !AnyAudio) End = kEnd_Error;
     return End;
 }
@@ -1082,6 +1237,45 @@ static bool NthSong(const char *pDir, size_t N, char *pName, size_t NameSize)
     return Found;
 }
 
+static char Folder[kPathSize];      // player task only (its stack is small)
+static char Name[256];
+
+// Path of the song at play position Pos ("" if there is none, or it can't
+// be found). Player task.
+static void SongPathAt(size_t Pos, char *pPath, size_t PathSize)
+{
+    pPath[0] = '\0';
+    Folder[0] = '\0';
+    size_t InFolder = 0;
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    if (Pos < PlaylistCount)
+    {
+        size_t Track = TrackAt(Pos);
+        if (Playlist != NULL)
+        {
+            const int n = snprintf(pPath, PathSize, "%s/%s", PlaylistDir, Playlist[Track]);
+            if (n < 0 || n >= (int)PathSize) pPath[0] = '\0';
+        }
+        else
+        {
+            for (size_t f = 0; f < FolderCount; ++f)
+            {
+                if (Track < Folders[f].Songs)
+                {
+                    snprintf(Folder, sizeof(Folder), "%s", Folders[f].pPath);
+                    InFolder = Track;
+                    break;
+                }
+                Track -= Folders[f].Songs;
+            }
+        }
+    }
+    xSemaphoreGive(Lock);
+    if (Folder[0] != '\0' &&
+        (!NthSong(Folder, InFolder, Name, sizeof(Name)) || snprintf(pPath, PathSize, "%s/%s", Folder, Name) >= (int)PathSize))
+        pPath[0] = '\0';
+}
+
 static void PlayerMain(void *pArg)
 {
     (void)pArg;
@@ -1182,8 +1376,6 @@ Start:
         portEXIT_CRITICAL(&CmdLock);
 
         char Path[2 * kPathSize];
-        static char Folder[kPathSize];      // static: the player task's stack is small
-        static char Name[256];
         Folder[0] = '\0';
         size_t Count, InFolder = 0;
         xSemaphoreTake(Lock, portMAX_DELAY);
@@ -1240,9 +1432,20 @@ Start:
             else Path[0] = '\0';     // the card changed since the scan: skipped
         }
 
+        // The next song, for sound check to measure meanwhile.
+        char *pNext = NULL;
+        if (SoundFx_GetSoundCheck() && (pNext = malloc(2 * kPathSize)) != NULL)
+        {
+            xSemaphoreTake(Lock, portMAX_DELAY);
+            const size_t NextPos = PlayPos + 1;
+            xSemaphoreGive(Lock);
+            SongPathAt(NextPos, pNext, 2 * kPathSize);
+        }
+
         printf("MUSIC playing %s\n", Path);
         AudioOut_SetActive(true);
-        const TrackEnd_t End = PlayFile(pB, Path);
+        const TrackEnd_t End = PlayFile(pB, Path, pNext);
+        free(pNext);
         printf("MUSIC track ended: %d (0=done 1=next 2=prev 3=stop 4=load 5=error) underruns=%lu\n",
                End, (unsigned long)AudioOut_GetUnderruns());
 
@@ -1776,9 +1979,19 @@ static int MusicCommand(int argc, char **argv)
                (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
     }
+    else if (strcmp(pVerb, "sound") == 0)
+    {
+        // SOUND settings (not saved from here: use the menu for that).
+        if (argc > 3 && strcmp(argv[2], "check") == 0) SoundFx_SetSoundCheck(strcmp(argv[3], "on") == 0);
+        else if (argc > 3 && strcmp(argv[2], "eq") == 0) SoundFx_SetEq((SoundEq_t)atoi(argv[3]));
+        else if (argc > 3 && strcmp(argv[2], "mono") == 0) SoundFx_SetMono(strcmp(argv[3], "on") == 0);
+        else if (argc > 3 && strcmp(argv[2], "speed") == 0) SoundFx_SetSpeed((uint16_t)atoi(argv[3]));
+        printf("SOUND check=%s eq=%s mono=%s speed=%u%%\n", SoundFx_GetSoundCheck() ? "on" : "off",
+               SoundFx_EqName(SoundFx_GetEq()), SoundFx_GetMono() ? "on" : "off", (unsigned)SoundFx_GetSpeed());
+    }
     else if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status|tags <n>|mem|debug on|off\n");
+        printf("usage: music ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status|tags <n>|mem|debug on|off|sound [check|eq|mono|speed <v>]\n");
         return 1;
     }
 
@@ -1804,7 +2017,7 @@ esp_err_t MusicPlayer_RegisterConsoleCommand(void)
 {
     const esp_console_cmd_t Command = {
         .command = "music",
-        .help = "MP3 player: ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status",
+        .help = "MP3 player: ls|cd <n>|up|play <n>|pause|resume|next|prev|stop|vol <0-16>|shuffle on|off|all|status|sound",
         .hint = NULL,
         .func = MusicCommand,
         .argtable = NULL,

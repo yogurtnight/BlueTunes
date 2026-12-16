@@ -3,8 +3,10 @@
 #include "legacy_cjk_tables.h"
 
 #include <ctype.h>
+#include <math.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 
 enum {
     kMaxFrameText = 512,        // bytes of a text frame looked at (longer ones are cut)
@@ -287,6 +289,80 @@ static void DecodeText(const uint8_t *p, size_t n, char *pOut, size_t OutSize)
     Finish(&o);
 }
 
+// TXXX / COMM: encoding, [COMM: 3-byte language,] description, 0, value.
+// Both strings to UTF-8.
+static void DecodeDescribed(const uint8_t *p, size_t n, bool Language, char *pDesc, size_t DescSize,
+                            char *pValue, size_t ValueSize)
+{
+    pDesc[0] = pValue[0] = '\0';
+    if (n < 1) return;
+    const uint8_t Enc = p[0];
+    size_t Start = 1 + (Language ? 3 : 0);
+    if (n <= Start) return;
+    const bool Wide = Enc == 1 || Enc == 2;
+    size_t End = Start;                         // end of the description
+    if (Wide) { while (End + 1 < n && (p[End] | p[End + 1]) != 0) End += 2; }
+    else { while (End < n && p[End] != 0) ++End; }
+    const size_t ValueAt = End + (Wide ? 2 : 1);
+    uint8_t Tmp[100];                           // enough for the first numbers (small stack)
+    size_t k = End - Start < sizeof(Tmp) - 1 ? End - Start : sizeof(Tmp) - 1;
+    Tmp[0] = Enc; memcpy(Tmp + 1, p + Start, k);
+    DecodeText(Tmp, k + 1, pDesc, DescSize);
+    if (ValueAt < n)
+    {
+        k = n - ValueAt < sizeof(Tmp) - 1 ? n - ValueAt : sizeof(Tmp) - 1;
+        Tmp[0] = Enc; memcpy(Tmp + 1, p + ValueAt, k);
+        DecodeText(Tmp, k + 1, pValue, ValueSize);
+    }
+}
+
+// iTunes Sound Check: ten hex numbers; the first two are each channel's
+// level in 1/1000 W (more is louder). (strtoul, not sscanf: this also runs
+// on the menu task, whose stack is small.)
+static bool ParseItunNorm(const char *pValue, int16_t *pCentiDb)
+{
+    char *pEnd = NULL;
+    const unsigned long Left = strtoul(pValue, &pEnd, 16);
+    if (pEnd == pValue) return false;
+    const char *pNext = pEnd;
+    const unsigned long Right = strtoul(pNext, &pEnd, 16);
+    if (pEnd == pNext) return false;
+    const unsigned long Max = Left > Right ? Left : Right;
+    if (Max == 0) return false;
+    double Db = -10.0 * log10((double)Max / 1000.0);
+    if (Db > 20.0) Db = 20.0;
+    if (Db < -20.0) Db = -20.0;
+    *pCentiDb = (int16_t)lrint(Db * 100.0);
+    return true;
+}
+
+// "-7.25 dB" -> -725 (no strtod: small stack).
+static bool ParseReplayGain(const char *p, int16_t *pCentiDb)
+{
+    while (*p == ' ') ++p;
+    const bool Negative = *p == '-';
+    if (*p == '-' || *p == '+') ++p;
+    long Whole = 0, Frac = 0;
+    int FracDigits = 0;
+    bool Any = false;
+    while (*p >= '0' && *p <= '9' && Whole < 100) { Whole = Whole * 10 + (*p++ - '0'); Any = true; }
+    if (*p == '.' || *p == ',')
+    {
+        ++p;
+        while (*p >= '0' && *p <= '9')
+        {
+            if (FracDigits < 3) { Frac = Frac * 10 + (*p - '0'); ++FracDigits; }
+            ++p;
+            Any = true;
+        }
+    }
+    if (!Any || Whole > 30) return false;
+    while (FracDigits < 3) { Frac *= 10; ++FracDigits; }       // thousandths
+    long Centi = Whole * 100 + (Frac + 5) / 10;
+    *pCentiDb = (int16_t)(Negative ? -Centi : Centi);
+    return true;
+}
+
 static uint16_t LeadingNumber(const char *p)
 {
     while (*p == ' ') ++p;
@@ -319,7 +395,8 @@ static size_t Resync(uint8_t *p, size_t n)
     return w;
 }
 
-typedef enum { kField_None, kField_Title, kField_Artist, kField_AlbumArtist, kField_Album, kField_Track, kField_Disc } Field_t;
+typedef enum { kField_None, kField_Title, kField_Artist, kField_AlbumArtist, kField_Album, kField_Track, kField_Disc,
+               kField_UserText, kField_Comment } Field_t;
 
 static Field_t FieldOf(const char *pId, int Version)
 {
@@ -331,6 +408,8 @@ static Field_t FieldOf(const char *pId, int Version)
         if (!memcmp(pId, "TAL", 3)) return kField_Album;
         if (!memcmp(pId, "TRK", 3)) return kField_Track;
         if (!memcmp(pId, "TPA", 3)) return kField_Disc;
+        if (!memcmp(pId, "TXX", 3)) return kField_UserText;
+        if (!memcmp(pId, "COM", 3)) return kField_Comment;
         return kField_None;
     }
     if (!memcmp(pId, "TIT2", 4)) return kField_Title;
@@ -339,6 +418,8 @@ static Field_t FieldOf(const char *pId, int Version)
     if (!memcmp(pId, "TALB", 4)) return kField_Album;
     if (!memcmp(pId, "TRCK", 4)) return kField_Track;
     if (!memcmp(pId, "TPOS", 4)) return kField_Disc;
+    if (!memcmp(pId, "TXXX", 4)) return kField_UserText;
+    if (!memcmp(pId, "COMM", 4)) return kField_Comment;
     return kField_None;
 }
 
@@ -420,6 +501,7 @@ static bool ReadV2(FILE *pFile, Id3Tags_t *pTags, long *pAudio, char *pAlbumArti
     uint8_t *pBuf = malloc(kMaxFrameText);
     if (pBuf == NULL) return false;
     bool Any = false;
+    bool HaveReplayGain = false;
     const size_t HeaderSize = Version == 2 ? 6 : 10;
     while (r.Raw + HeaderSize <= TagSize)
     {
@@ -470,6 +552,28 @@ static bool ReadV2(FILE *pFile, Id3Tags_t *pTags, long *pAudio, char *pAlbumArti
                 case kField_Album: DecodeText(pText, n, pTags->Album, sizeof(pTags->Album)); break;
                 case kField_Track: DecodeText(pText, n, Text, sizeof(Text)); pTags->Track = LeadingNumber(Text); break;
                 case kField_Disc: DecodeText(pText, n, Text, sizeof(Text)); pTags->Disc = LeadingNumber(Text); break;
+                case kField_UserText:
+                case kField_Comment:
+                {
+                    char Desc[32], Value[96];
+                    DecodeDescribed(pText, n, Field == kField_Comment, Desc, sizeof(Desc), Value, sizeof(Value));
+                    int16_t Gain;
+                    if (Field == kField_UserText && strcasecmp(Desc, "REPLAYGAIN_TRACK_GAIN") == 0 &&
+                        ParseReplayGain(Value, &Gain))
+                    {
+                        pTags->GainCentiDb = Gain;
+                        pTags->HasGain = true;
+                        pTags->GainIsReplayGain = true;
+                        HaveReplayGain = true;
+                    }
+                    else if (Field == kField_Comment && strcmp(Desc, "iTunNORM") == 0 && !HaveReplayGain &&
+                             ParseItunNorm(Value, &Gain))
+                    {
+                        pTags->GainCentiDb = Gain;
+                        pTags->HasGain = true;
+                    }
+                    break;
+                }
                 default: break;
             }
             Any = true;

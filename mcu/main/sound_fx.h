@@ -1,0 +1,75 @@
+#pragma once
+
+// Music sound settings and the processing behind them (BlueTunes v0.2):
+// SOUND CHECK (songs levelled to a common loudness), an equalizer with a few
+// presets, MONO, and tape-style SPEED (pitch follows). Plain C without
+// ESP-IDF, so it can be tested on a PC; the settings are saved by
+// audio_backend.c.
+
+#include <stdbool.h>
+#include <stddef.h>
+#include <stdint.h>
+
+typedef enum {
+    kEq_Off,
+    kEq_Bass,           // bass boost
+    kEq_Treble,         // treble boost
+    kEq_Vocal,          // voices forward
+    kEq_BassTreble,     // both ends up
+    kEq_Count,
+} SoundEq_t;
+
+enum {
+    kSoundFx_SpeedMin = 75,         // percent
+    kSoundFx_SpeedMax = 150,
+    kSoundFx_SpeedStep = 5,
+    // Loudness songs are levelled to, in this meter's units (dBFS, weighted
+    // mean square over both channels): about -16 LUFS, like Apple's Sound
+    // Check. ReplayGain tags aim at -18 LUFS, so they get kSoundFx_ReplayGainOffset.
+    kSoundFx_TargetCentiDb = -1830,
+    kSoundFx_ReplayGainOffsetCentiDb = 200,
+    kSoundFx_MaxGainCentiDb = 1200, // sound check never moves a song more than this
+};
+
+// Settings (any task may read them; set them from the menu).
+bool SoundFx_GetSoundCheck(void);
+void SoundFx_SetSoundCheck(bool On);
+SoundEq_t SoundFx_GetEq(void);
+void SoundFx_SetEq(SoundEq_t Eq);
+const char *SoundFx_EqName(SoundEq_t Eq);      // "OFF", "BASS", ...
+bool SoundFx_GetMono(void);
+void SoundFx_SetMono(bool On);
+uint16_t SoundFx_GetSpeed(void);               // percent, 100 = normal
+void SoundFx_SetSpeed(uint16_t Percent);       // rounded to the step, clamped
+
+// Music after resampling (interleaved stereo at Rate): sound check gain
+// (centi-dB, 0: none), equalizer, mono, then a limiter so boosts never clip.
+// One caller (the player task).
+void SoundFx_ProcessMusic(int16_t *pSamples, size_t Frames, uint32_t Rate, int32_t GainCentiDb);
+
+// Mono for a mixed output (music and game sound to Bluetooth). In place.
+void SoundFx_Mono(int16_t *pSamples, size_t Frames);
+
+// Loudness meter for SOUND CHECK: mean square after a filter that, like
+// ReplayGain 2 / EBU R128, counts deep bass less and the presence range more.
+typedef struct {
+    float x1[2], x2[2], y1[2], y2[2];   // high-pass state per channel
+    float s1[2], s2[2], t1[2], t2[2];   // high-shelf state
+    uint32_t Rate;
+    float Hp[5], Hs[5];
+    double Sum;                         // blocks louder than the silence gate
+    uint64_t Samples;
+    float BlockSum;                     // current 50 ms block (float: the ESP32 has no double FPU)
+    uint32_t BlockSamples;
+} SoundLoudness_t;
+
+void SoundLoudness_Reset(SoundLoudness_t *pL, uint32_t Rate);
+void SoundLoudness_Add(SoundLoudness_t *pL, const int16_t *pSamples, size_t Frames);
+// Measured loudness in centi-dB (dBFS); INT32_MIN if nothing (or silence) was measured.
+int32_t SoundLoudness_CentiDb(const SoundLoudness_t *pL);
+// The gain that brings a song of this loudness to the target, clamped.
+int32_t SoundFx_GainFor(int32_t LoudnessCentiDb);
+
+// Key for the loudness cache: the song's path (case folded: FAT ignores case)
+// and its size.
+uint32_t SoundFx_SongKey(const char *pPath, uint32_t Size);

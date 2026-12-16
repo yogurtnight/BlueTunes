@@ -115,6 +115,37 @@ int main(void)
     Id3_CopyUtf8(Long, 50, Utf8);
     assert(strlen(Long) == 48);
 
+    // Loudness tags: ReplayGain (TXXX) wins over iTunes Sound Check (COMM iTunNORM).
+    {
+        long At;
+        TagStart(3);
+        Frame(3, "TIT2", 0, "Gain", 4);
+        static const char Norm[] = "engiTunNORM\0 00000FA0 00000FA0 00002000 00002000 00000000 00000000 00007FFF 00007FFF 00000000 00000000";
+        Frame(3, "COMM", 0, Norm, sizeof(Norm) - 1);
+        TagEnd(); Audio();
+        Id3Tags_t T = Read(&At);
+        assert(T.HasGain && T.GainCentiDb == -602);         // 4000/1000 W: -6.02 dB
+        TagStart(4);
+        Frame(4, "COMM", 0, Norm, sizeof(Norm) - 1);
+        static const char Rg[] = "REPLAYGAIN_TRACK_GAIN\0-7.25 dB";
+        Frame(4, "TXXX", 3, Rg, sizeof(Rg) - 1);
+        TagEnd(); Audio();
+        T = Read(&At);
+        assert(T.HasGain && T.GainCentiDb == -725);
+        // UTF-16 with BOMs, lower-case name.
+        TagStart(3);
+        static const unsigned char Wide[] = {0xFF,0xFE,'r',0,'e',0,'p',0,'l',0,'a',0,'y',0,'g',0,'a',0,'i',0,'n',0,'_',0,
+            't',0,'r',0,'a',0,'c',0,'k',0,'_',0,'g',0,'a',0,'i',0,'n',0,0,0,0xFF,0xFE,'+',0,'2',0,'.',0,'5',0,0,0};
+        Frame(3, "TXXX", 1, Wide, sizeof(Wide));
+        TagEnd(); Audio();
+        T = Read(&At);
+        assert(T.HasGain && T.GainCentiDb == 250);
+        TagStart(3);
+        Frame(3, "TIT2", 0, "None", 4);
+        TagEnd(); Audio();
+        T = Read(&At);
+        assert(!T.HasGain);
+    }
     puts("PASS: ID3v2.3/2.4 encodings, album art skipped, legacy Japanese/Korean/Windows-1252, ID3v1");
     return 0;
 }

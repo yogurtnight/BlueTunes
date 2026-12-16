@@ -8,6 +8,10 @@
 typedef struct Mp3Decoder Mp3Decoder_t;
 
 Mp3Decoder_t *Mp3Decoder_Create(void);
+// A second decoder (~7 KB instead of ~23 KB) that borrows pBase's per-frame
+// working memory. Only for use on the same task as pBase, one frame at a
+// time; destroy it before pBase.
+Mp3Decoder_t *Mp3Decoder_CreateShared(Mp3Decoder_t *pBase);
 void Mp3Decoder_Destroy(Mp3Decoder_t *pDec);
 // Start of a new file.
 void Mp3Decoder_Reset(Mp3Decoder_t *pDec);

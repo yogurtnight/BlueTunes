@@ -106,6 +106,18 @@ typedef struct AudioUIBackend {
     void (*SetShuffle)(bool On);
     AudioUIOutput_t (*GetOutput)(void);
 
+    // SOUND screen (music): sound check, equalizer presets, mono, speed.
+    // NULL: not offered.
+    bool (*GetSoundCheck)(void);
+    void (*SetSoundCheck)(bool On);
+    int (*GetEq)(void);
+    void (*SetEq)(int Eq);
+    const char *(*EqName)(int Eq);          // NULL past the last preset
+    bool (*GetMono)(void);
+    void (*SetMono)(bool On);
+    uint16_t (*GetSpeed)(void);             // percent
+    void (*SetSpeed)(uint16_t Percent);     // 75..150, steps of 5
+
     // Playlists (see playlists.h; song paths are from the SD card's root)
     esp_err_t (*RefreshPlaylists)(size_t *pCount);
     const char *(*PlaylistName)(size_t Index);  // static buffer: copy it

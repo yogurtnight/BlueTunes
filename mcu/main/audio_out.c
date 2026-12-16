@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "fpga_audio.h"
+#include "sound_fx.h"
 
 #include "esp_heap_caps.h"
 #include "esp_log.h"
@@ -715,6 +716,9 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
             }
         }
     }
+
+    // MONO also covers game sound over Bluetooth (music is already mono).
+    if (SoundFx_GetMono()) SoundFx_Mono(pSamples, Frames);
 
     // Headphones that can't set their own volume: the wheel's level here.
     if (SoftwareMaster)

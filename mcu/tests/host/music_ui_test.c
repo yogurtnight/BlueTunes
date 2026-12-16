@@ -53,6 +53,19 @@ static void ForgetSavedAt(uint8_t Index) { Forgot = Index; }
 static AudioUIMusicStatus_t Music;
 static void GetMusicStatus(AudioUIMusicStatus_t *p) { *p = Music; }
 static bool GetShuffle(void) { return false; }
+static bool SoundCheck = true, Mono;
+static int Eq;
+static uint16_t Speed = 100;
+static const char *const kEqNames[] = {"OFF", "BASS", "TREBLE", "VOCAL", "BASS+TREBLE"};
+static bool GetSoundCheck(void) { return SoundCheck; }
+static void SetSoundCheck(bool On) { SoundCheck = On; }
+static int GetEq(void) { return Eq; }
+static void SetEq(int e) { Eq = e; }
+static const char *EqName(int e) { return e >= 0 && e < 5 ? kEqNames[e] : NULL; }
+static bool GetMono(void) { return Mono; }
+static void SetMono(bool On) { Mono = On; }
+static uint16_t GetSpeed(void) { return Speed; }
+static void SetSpeed(uint16_t p) { Speed = p; }
 
 static lv_color_t Frame[160 * 144], Buffer[160 * 144];
 static void Flush(lv_disp_drv_t *pDrv, const lv_area_t *pArea, lv_color_t *pPixels)
@@ -120,6 +133,8 @@ int main(void)
         .OpenLibrary = OpenLibrary, .NameAt = NameAt, .TitleAt = TitleAt, .IsDirectory = IsDirectory,
         .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .ReleaseSongTitles = ReleaseSongTitles, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle,
         .GetSavedName = GetSavedName, .ConnectSavedAt = ConnectSavedAt, .ForgetSavedAt = ForgetSavedAt,
+        .GetSoundCheck = GetSoundCheck, .SetSoundCheck = SetSoundCheck, .GetEq = GetEq, .SetEq = SetEq,
+        .EqName = EqName, .GetMono = GetMono, .SetMono = SetMono, .GetSpeed = GetSpeed, .SetSpeed = SetSpeed,
     };
     AudioUI_RegisterBackend(&Backend);
     Tab_DrawCtx_t Ctx = {.pScreen = Screen, .AccentColor = lv_color_hex(0x33ccff)};
@@ -217,6 +232,44 @@ int main(void)
     AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
     assert(Text(Screen, "SAVED DEVICES"));
-    puts("PASS: music lists and MUSIC MODE in the name font; saved devices");
+
+    // SOUND: sound check, equalizer presets, mono, speed. LEFT/RIGHT stay on the tab.
+    for (int k = 0; k < 9; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // SAVED DEVICES -> SOUND
+    AudioUI_Draw(&Ctx);
+    if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
+    assert(Text(Screen, "SOUND"));     // (the hint line still shows the CONNECTING toast)
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(AudioUI_ClaimedButtons() != 0);
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);                     // EQUALIZER
+    AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
+    assert(Eq == 2);
+    AudioUI_OnButton(kButton_Left, kButtonState_Pressed, NULL);
+    for (int k = 0; k < 3; ++k) AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
+    assert(Eq == 4);
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);                     // MONO
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(Mono);
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);                     // SPEED
+    for (int k = 0; k < 7; ++k) AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
+    assert(Speed == 135);
+    AudioUI_Draw(&Ctx);
+    if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
+    assert(Text(Screen, "SOUND CHECK") && Text(Screen, "ON") && Text(Screen, "BASS+TREBLE") && Text(Screen, "1.35X"));
+    Snapshot("audio-sound");
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    Snapshot("audio-sound-eq");
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // SPEED back to normal
+    assert(Speed == 100);
+    AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
+    assert(AudioUI_ClaimedButtons() == 0);
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "BASS+TREBLE"));        // the root row shows what's unusual
+    Snapshot("audio-root-sound");
+    puts("PASS: music lists and MUSIC MODE in the name font; saved devices; SOUND screen");
     return 0;
 }

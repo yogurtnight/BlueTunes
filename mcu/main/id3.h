@@ -16,6 +16,12 @@ typedef struct {
     char Album[64];
     uint16_t Track;     // 0: not tagged
     uint16_t Disc;      // 0: not tagged
+    // Loudness adjustment written by music software (ReplayGain track gain,
+    // else iTunes Sound Check's iTunNORM), in centi-dB.
+    int16_t GainCentiDb;
+    bool HasGain;
+    bool GainIsReplayGain;  // ReplayGain's reference is quieter than iTunes'
+
 } Id3Tags_t;
 
 // Reads the tags of an open MP3 (from its start). With ReadV1, an ID3v1 tag

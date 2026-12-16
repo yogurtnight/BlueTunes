@@ -10,6 +10,7 @@
 #include "music_player.h"
 #include "playlists.h"
 #include "sd_card.h"
+#include "sound_fx.h"
 
 #include "esp_console.h"
 #include "esp_heap_caps.h"
@@ -34,6 +35,11 @@ enum {
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyGameToHeadphones = "game_bt";
 static const char *const kNvsKeyMuteGame = "mute_game";
+// SOUND screen
+static const char *const kNvsKeySoundCheck = "snd_chk";
+static const char *const kNvsKeyEq = "eq";
+static const char *const kNvsKeyMono = "mono";
+static const char *const kNvsKeySpeed = "speed";
 
 static volatile bool GameToHeadphones = true;   // AUDIO > GAME SOUND
 static volatile bool MuteGameSetting = true;    // AUDIO > MUTE GAME (while music plays)
@@ -579,6 +585,25 @@ static void SetMuteGame(bool On)
     }
 }
 
+static void SaveU8(const char *pKey, uint8_t Value)
+{
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
+    {
+        (void)nvs_set_u8(Handle, pKey, Value);
+        (void)nvs_commit(Handle);
+        nvs_close(Handle);
+    }
+}
+
+// SOUND screen: the settings live in sound_fx.c, saved here.
+static void SetSoundCheck(bool On) { SoundFx_SetSoundCheck(On); SaveU8(kNvsKeySoundCheck, On ? 1 : 0); }
+static int GetEq(void) { return (int)SoundFx_GetEq(); }
+static void SetEq(int Eq) { SoundFx_SetEq((SoundEq_t)Eq); SaveU8(kNvsKeyEq, (uint8_t)SoundFx_GetEq()); }
+static const char *EqName(int Eq) { return Eq >= 0 && Eq < kEq_Count ? SoundFx_EqName((SoundEq_t)Eq) : NULL; }
+static void SetMono(bool On) { SoundFx_SetMono(On); SaveU8(kNvsKeyMono, On ? 1 : 0); }
+static void SetSpeed(uint16_t Percent) { SoundFx_SetSpeed(Percent); SaveU8(kNvsKeySpeed, (uint8_t)SoundFx_GetSpeed()); }
+
 static void SetGameToHeadphones(bool On)
 {
     GameToHeadphones = On;
@@ -679,6 +704,10 @@ esp_err_t AudioBackend_Init(void)
             uint8_t v;
             if (nvs_get_u8(Handle, kNvsKeyGameToHeadphones, &v) == ESP_OK) GameToHeadphones = v != 0;
             if (nvs_get_u8(Handle, kNvsKeyMuteGame, &v) == ESP_OK) MuteGameSetting = v != 0;
+            if (nvs_get_u8(Handle, kNvsKeySoundCheck, &v) == ESP_OK) SoundFx_SetSoundCheck(v != 0);
+            if (nvs_get_u8(Handle, kNvsKeyEq, &v) == ESP_OK) SoundFx_SetEq((SoundEq_t)v);
+            if (nvs_get_u8(Handle, kNvsKeyMono, &v) == ESP_OK) SoundFx_SetMono(v != 0);
+            if (nvs_get_u8(Handle, kNvsKeySpeed, &v) == ESP_OK) SoundFx_SetSpeed(v);
             nvs_close(Handle);
         }
     }
@@ -713,6 +742,15 @@ esp_err_t AudioBackend_Init(void)
         .Previous = MusicPlayer_Previous,
         .Stop = MusicPlayer_Stop,
         .Seek = MusicPlayer_Seek,
+        .GetSoundCheck = SoundFx_GetSoundCheck,
+        .SetSoundCheck = SetSoundCheck,
+        .GetEq = GetEq,
+        .SetEq = SetEq,
+        .EqName = EqName,
+        .GetMono = SoundFx_GetMono,
+        .SetMono = SetMono,
+        .GetSpeed = SoundFx_GetSpeed,
+        .SetSpeed = SetSpeed,
         .CatalogDir = MusicPlayer_CatalogDir,
         .GetShuffle = MusicPlayer_GetShuffle,
         .SetShuffle = MusicPlayer_SetShuffle,

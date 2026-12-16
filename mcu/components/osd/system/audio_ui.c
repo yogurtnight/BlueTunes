@@ -67,6 +67,7 @@ typedef enum {
     kScreen_Playlist,       // one playlist's songs
     kScreen_Rename,
     kScreen_NowPlaying,     // MUSIC MODE
+    kScreen_Sound,          // sound check, equalizer, mono, speed
 } Screen_t;
 
 typedef enum {
@@ -82,6 +83,7 @@ typedef enum {
     kRow_Next,
     kRow_StopMusic,
     kRow_Shuffle,
+    kRow_Sound,
     kRow_GameSound,
     kRow_MuteGame,
     kRow_Aggressive,
@@ -103,6 +105,7 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_Next]       = "NEXT TRACK",
     [kRow_StopMusic]  = "STOP MUSIC",
     [kRow_Shuffle]    = "SHUFFLE",
+    [kRow_Sound]      = "SOUND",
     [kRow_GameSound]  = "GAME SOUND",
     [kRow_MuteGame]   = "MUTE GAME",
     [kRow_Aggressive] = "AGGRESSIVE",
@@ -126,6 +129,7 @@ typedef struct {
     size_t RootSelected;
     size_t ScanSelected;
     size_t DevSelected;
+    size_t SoundSelected;
     size_t DevConfirm;              // device waiting for a second START (SIZE_MAX: none)
     size_t LibSelected;
     size_t LibResume;               // cursor to restore when a released list is read again
@@ -621,6 +625,15 @@ static void GetRootRow(size_t Index, char *pName, size_t NameSize, char *pValue,
         case kRow_Shuffle:
             snprintf(pValue, ValueSize, "%s", ShuffleOn() ? "ON" : "OFF");
             break;
+        case kRow_Sound:
+            // What's out of the ordinary.
+            if (Ctx.B.GetSpeed != NULL && Ctx.B.GetSpeed() != 100)
+                snprintf(pValue, ValueSize, "SPEED %u%%", (unsigned)Ctx.B.GetSpeed());
+            else if (Ctx.B.GetEq != NULL && Ctx.B.EqName != NULL && Ctx.B.GetEq() != 0 && Ctx.B.EqName(Ctx.B.GetEq()))
+                snprintf(pValue, ValueSize, "%s", Ctx.B.EqName(Ctx.B.GetEq()));
+            else if (Ctx.B.GetMono != NULL && Ctx.B.GetMono())
+                snprintf(pValue, ValueSize, "MONO");
+            break;
         case kRow_GameSound:
             if (Ctx.B.IsSpeakerLinkAvailable == NULL || !Ctx.B.IsSpeakerLinkAvailable())
                 snprintf(pValue, ValueSize, "%s", "SPEAKER");
@@ -709,6 +722,9 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
             return;
         case kRow_Shuffle:
             SetHint("PLAY SONGS IN A RANDOM ORDER");
+            return;
+        case kRow_Sound:
+            SetHint("SOUND CHECK, EQUALIZER, MONO, SPEED");
             return;
         case kRow_MuteGame:
             SetHint("ON: NO GAME SOUND WHILE MUSIC PLAYS. IT COMES BACK WHEN YOU PAUSE");
@@ -883,6 +899,12 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
             ToggleShuffle();
             break;
 
+        case kRow_Sound:
+            if (Ctx.B.GetSoundCheck == NULL) break;
+            Ctx.Screen = kScreen_Sound;
+            Ctx.SoundSelected = 0;
+            break;
+
         case kRow_GameSound:
             if (Ctx.B.IsSpeakerLinkAvailable != NULL && Ctx.B.IsSpeakerLinkAvailable() &&
                 Ctx.B.GetGameToHeadphones != NULL && Ctx.B.SetGameToHeadphones != NULL)
@@ -908,6 +930,100 @@ static void RootButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
             else if (pBt->HasSaved) Ctx.ConfirmForget = true;
             break;
 
+        default:
+            break;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// SOUND screen
+// ---------------------------------------------------------------------------
+enum { kSnd_Check, kSnd_Eq, kSnd_Mono, kSnd_Speed, kSnd_Count };
+
+static void GetSoundRow(size_t Index, char *pName, size_t NameSize, char *pValue, size_t ValueSize,
+                        const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *pMusic)
+{
+    (void)pBt; (void)pMusic;
+    static const char *const kNames[kSnd_Count] = {"SOUND CHECK", "EQUALIZER", "MONO", "SPEED"};
+    snprintf(pName, NameSize, "%s", kNames[Index]);
+    switch (Index)
+    {
+        case kSnd_Check:
+            snprintf(pValue, ValueSize, "%s", Ctx.B.GetSoundCheck() ? "ON" : "OFF");
+            break;
+        case kSnd_Eq:
+        {
+            const char *pEq = Ctx.B.EqName(Ctx.B.GetEq());
+            snprintf(pValue, ValueSize, "%s", pEq != NULL ? pEq : "?");
+            break;
+        }
+        case kSnd_Mono:
+            snprintf(pValue, ValueSize, "%s", Ctx.B.GetMono() ? "ON" : "OFF");
+            break;
+        case kSnd_Speed:
+        {
+            const unsigned s = Ctx.B.GetSpeed();
+            snprintf(pValue, ValueSize, "%u.%02uX", s / 100, s % 100);
+            break;
+        }
+        default:
+            break;
+    }
+}
+
+static void DrawSound(void)
+{
+    if (Ctx.SoundSelected >= kSnd_Count) Ctx.SoundSelected = 0;
+    ShowList(kSnd_Count, Ctx.SoundSelected, true, GetSoundRow, NULL, NULL);
+    switch (Ctx.SoundSelected)
+    {
+        case kSnd_Check: SetHint("EVERY SONG AT ABOUT THE SAME LOUDNESS. A: ON/OFF"); break;
+        case kSnd_Eq:    SetHint("LEFT/RIGHT: OFF, BASS, TREBLE, VOCAL, BASS+TREBLE"); break;
+        case kSnd_Mono:  SetHint("THE SAME SOUND IN BOTH EARS. A: ON/OFF"); break;
+        case kSnd_Speed: SetHint("TAPE STYLE: FASTER SOUNDS HIGHER. LEFT/RIGHT: CHANGE  A: NORMAL"); break;
+        default: break;
+    }
+}
+
+static void SoundButton(Button_t Button)
+{
+    if (Button == kButton_B)
+    {
+        Ctx.Screen = kScreen_Root;
+        Ctx.RootSelected = kRow_Sound;
+        return;
+    }
+    if (Button == kButton_Up || Button == kButton_Down)
+    {
+        Ctx.SoundSelected = Button == kButton_Up ? (Ctx.SoundSelected == 0 ? kSnd_Count - 1 : Ctx.SoundSelected - 1)
+                                                 : (Ctx.SoundSelected + 1) % kSnd_Count;
+        return;
+    }
+    const bool Left = Button == kButton_Left, Right = Button == kButton_Right, A = Button == kButton_A;
+    if (!Left && !Right && !A) return;
+    switch (Ctx.SoundSelected)
+    {
+        case kSnd_Check:
+            Ctx.B.SetSoundCheck(!Ctx.B.GetSoundCheck());
+            break;
+        case kSnd_Mono:
+            Ctx.B.SetMono(!Ctx.B.GetMono());
+            break;
+        case kSnd_Eq:
+        {
+            int Count = 0;
+            while (Ctx.B.EqName(Count) != NULL) ++Count;
+            if (Count == 0) break;
+            const int Eq = Ctx.B.GetEq();
+            Ctx.B.SetEq(Left ? (Eq + Count - 1) % Count : (Eq + 1) % Count);
+            break;
+        }
+        case kSnd_Speed:
+        {
+            const unsigned s = Ctx.B.GetSpeed();
+            Ctx.B.SetSpeed((uint16_t)(A ? 100 : Left ? (s > 75 ? s - 5 : 75) : (s < 150 ? s + 5 : 150)));
+            break;
+        }
         default:
             break;
     }
@@ -2002,6 +2118,7 @@ OSD_Result_t AudioUI_Draw(void *pArg)
         case kScreen_Playlist:   DrawPlaylist(); break;
         case kScreen_Rename:     DrawRename(); break;
         case kScreen_NowPlaying: DrawNowPlaying(&Music); break;
+        case kScreen_Sound:      DrawSound(); break;
     }
 
     if (Ctx.ScreenOff)
@@ -2041,13 +2158,15 @@ OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg)
         case kScreen_Playlist:   PlaylistButton(Button); break;
         case kScreen_Rename:     RenameButton(Button); break;
         case kScreen_NowPlaying: NowPlayingButton(Button, &Music); break;
+        case kScreen_Sound:      SoundButton(Button); break;
     }
     return kOSD_Result_Ok;
 }
 
 uint16_t AudioUI_ClaimedButtons(void)
 {
-    if (Ctx.Locked || Ctx.ScreenOff || Ctx.Screen == kScreen_NowPlaying || Ctx.Screen == kScreen_Rename)
+    if (Ctx.Locked || Ctx.ScreenOff || Ctx.Screen == kScreen_NowPlaying || Ctx.Screen == kScreen_Rename ||
+        Ctx.Screen == kScreen_Sound)
         return (uint16_t)((1u << kButton_Left) | (1u << kButton_Right));
     return 0;
 }

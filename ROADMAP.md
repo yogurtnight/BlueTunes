@@ -5,14 +5,14 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 ## v0.2 (ESP32 only, in progress)
 - ✅ More fast memory (IRAM) so music and game sound each keep a full-size buffer; `audio mem` memory gauge.
 - ✅ Several saved Bluetooth devices (headphones, speakers, car stereo): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
-- Equalizer.
-- Sound check (volume levelling between songs): use the loudness the songs' tags already carry (ReplayGain, or iTunes Sound Check's iTunNORM), with a limiter so nothing clips; songs without it play as they are. Later maybe: measure untagged songs on the console in the background and remember the result.
+- ✅ Equalizer presets (OFF, BASS, TREBLE, VOCAL, BASS+TREBLE) in AUDIO > SOUND.
+- ✅ Sound check (volume levelling between songs), with a limiter so nothing clips. Each song is measured once (the next song in the queue while the current one plays; a quick measurement if a song comes up unmeasured) and remembered in `MUSIC/.loudness.txt`; until then a ReplayGain or iTunes Sound Check (iTunNORM) tag is used if the song has one.
 - More Bluetooth controls (auto-off timer, volume steps).
 - Smarter music library: sort by artist and album, search, recently played, resume where you left off.
 - DMG mode (monochrome palettes) for SD games.
 - ✅ Skimming in MUSIC MODE (hold LEFT/RIGHT), song length shown.
-- Mono mode (both ears get the same sound).
-- Playback speed for music: faster/slower like a tape (pitch follows), and maybe speed without changing pitch (time-stretching) or pitch without changing speed.
+- ✅ Mono mode (both ears get the same sound): music, and game sound over Bluetooth.
+- ✅ Playback speed for music, 0.75x to 1.5x, like a tape (pitch follows). Maybe later: speed without changing pitch (time-stretching).
 
 ## v0.3
 - Memory audit and trimming.
