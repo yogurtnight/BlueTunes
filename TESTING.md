@@ -1,4 +1,4 @@
-# Testing ChroMagic BlueTunes
+# Testing BlueTunes
 
 Thanks for helping! You don't need to do everything here: pick what you can, and report what you find, good or bad. "It works with my headphones" is useful too.
 

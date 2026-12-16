@@ -1,8 +1,8 @@
-# ChroMagic BlueTunes
+# BlueTunes
 
 **Bluetooth headphones and an MP3 player for the [ModRetro Chromatic](https://modretro.com/).**
 
-ChroMagic BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.0.1 by cursedtoast2, the custom Chromatic firmware for backing up cartridges and playing backups from the SD card. It keeps all of that and adds:
+BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.0.1 by cursedtoast2, the custom Chromatic firmware for backing up cartridges and playing backups from the SD card. It keeps all of that and adds:
 
 - **Bluetooth headphones.** Pair once, and they reconnect when Bluetooth is on. Built and tested with AirPods 4 ANC; other Bluetooth headphones (A2DP) should work but haven't been tested yet.
 - **Game sound in your headphones**, from cartridges and SD games. The volume wheel sets the headphones' volume.
@@ -25,7 +25,7 @@ ChroMagic BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/Chr
 
 ## Install
 
-Download the files from the [latest release](https://github.com/yogurtnight/ChroMagic-BlueTunes/releases). BlueTunes has two parts and needs both: the ESP32 firmware (menus, Bluetooth, music) and the FPGA file 18.40 (the game hardware, with the audio link added).
+Download the files from the [latest release](https://github.com/yogurtnight/BlueTunes/releases). BlueTunes has two parts and needs both: the ESP32 firmware (menus, Bluetooth, music) and the FPGA file 18.40 (the game hardware, with the audio link added).
 
 1. **Start from ChroMagic.** Install ChroMagic 1.0.1 with ChroMagician as usual, and make sure it works. Close ChroMagician afterwards and anything else that uses the Chromatic's serial port.
 2. **Flash the ESP32 firmware.** Keep the Chromatic on and connected. Find its serial port (`COM…` on Windows, `/dev/ttyACM…` on Linux, `/dev/tty.usbmodem…` on macOS), then run this in the folder with the downloaded files:

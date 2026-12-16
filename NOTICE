@@ -18,7 +18,7 @@ TakWolf (https://github.com/TakWolf/fusion-pixel-font), built from Ark Pixel
 Font, Boutique Bitmap 9x9 and Galmuri, under the SIL Open Font License 1.1.
 See mcu/components/fonts/LICENSE-fusion-pixel.
 
-ChroMagic BlueTunes:
+BlueTunes:
 This is a modified version of ChroMagic 1.0.1, changed by yogurtnight in
 2026 (GPLv3 section 5). The changes add Bluetooth
 headphones (A2DP/AVRCP), game audio to Bluetooth, an MP3 player with ID3
