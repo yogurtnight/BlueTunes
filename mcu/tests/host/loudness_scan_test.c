@@ -13,7 +13,9 @@
 static int32_t Measure(Mp3Decoder_t *pMain, int16_t *pPcm, const char *pPath, unsigned Excerpts, unsigned Seconds,
                        uint32_t *pSeconds, unsigned *pSteps)
 {
-    LoudScan_t *s = LoudScan_Open(pPath, pMain, pPcm, Excerpts, Seconds);
+    // Alternate: a decoder of its own (sharing pMain's memory), or pMain itself.
+    static int Turn;
+    LoudScan_t *s = LoudScan_Open(pPath, pMain, (++Turn & 1) == 0, pPcm, Excerpts, Seconds);
     assert(s != NULL);
     unsigned Steps = 0;
     while (LoudScan_Step(s)) ++Steps;
@@ -49,7 +51,8 @@ int main(int argc, char **argv)
     assert(abs(QuietAfter - LoudAfter) < 100);
 
     // Missing file / too short.
-    assert(LoudScan_Open("/nonexistent.mp3", pMain, pPcm, 2, 2) == NULL);
+    assert(LoudScan_Open("/nonexistent.mp3", pMain, false, pPcm, 2, 2) == NULL);
+    assert(LoudScan_Open("/nonexistent.mp3", pMain, true, pPcm, 2, 2) == NULL);
 
     // Cache.
     const char *pCache = argv[3];

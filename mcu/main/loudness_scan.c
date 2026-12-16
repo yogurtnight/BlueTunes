@@ -9,6 +9,7 @@
 struct LoudScan {
     FILE *pFile;
     Mp3Decoder_t *pDec;
+    bool OwnsDec;
     int16_t *pPcm;
     uint8_t In[kLoudScan_InBytes];
     size_t Avail, Pos;
@@ -44,13 +45,14 @@ static void Seek(LoudScan_t *s)
     Mp3Decoder_Reset(s->pDec);
 }
 
-LoudScan_t *LoudScan_Open(const char *pPath, Mp3Decoder_t *pDecoder, int16_t *pPcm, unsigned Excerpts,
-                          unsigned Seconds)
+LoudScan_t *LoudScan_Open(const char *pPath, Mp3Decoder_t *pDecoder, bool Borrow, int16_t *pPcm,
+                          unsigned Excerpts, unsigned Seconds)
 {
     if (pPath == NULL || pPath[0] == '\0' || Excerpts == 0 || Seconds == 0) return NULL;
     LoudScan_t *s = calloc(1, sizeof(LoudScan_t));
     if (s == NULL) return NULL;
-    s->pDec = Mp3Decoder_CreateShared(pDecoder);
+    s->OwnsDec = !Borrow;
+    s->pDec = Borrow ? pDecoder : Mp3Decoder_CreateShared(pDecoder);
     s->pFile = s->pDec != NULL ? fopen(pPath, "rb") : NULL;
     if (s->pFile == NULL)
     {
@@ -139,7 +141,7 @@ void LoudScan_Close(LoudScan_t *s)
 {
     if (s == NULL) return;
     if (s->pFile != NULL) fclose(s->pFile);
-    Mp3Decoder_Destroy(s->pDec);
+    if (s->OwnsDec) Mp3Decoder_Destroy(s->pDec);
     free(s);
 }
 

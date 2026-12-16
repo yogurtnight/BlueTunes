@@ -67,8 +67,10 @@ enum {
     kQuickExcerpts = 4, kQuickSeconds = 1,
     kScanExcerpts = 6, kScanSeconds = 4,
     kScanStartAfter_s = 3,              // let the song get going first
-    kScanMinFree = 60 * 1024,           // RAM that must stay free for a background scan
+    kQuickMinFree = 24 * 1024,          // quick measurement: ~2.5 KB (it borrows the song's decoder)
+    kScanMinFree = 44 * 1024,           // background measurement of the next song: ~9.5 KB
     kScanMinBlock = 8 * 1024,
+    kScanStopBelow = 32 * 1024,         // free RAM this low: stop measuring, Bluetooth comes first
     kScanKeep_s = 8,                    // a scan cut short still counts if it heard this much
     kLearnMin_s = 30,                   // a song played through is remembered if this long
 };
@@ -908,8 +910,12 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         }
         else
         {
-            pFrom = "not measured (no memory)";
-            LoudScan_t *pQuick = LoudScan_Open(pPath, pB->pDec, pB->Pcm, kQuickExcerpts, kQuickSeconds);
+            // With the song's own decoder (idle until the song starts): the
+            // music is just starting, and so is the Bluetooth stream, which
+            // needs memory right now too.
+            pFrom = "not measured (low memory)";
+            LoudScan_t *pQuick = heap_caps_get_free_size(MALLOC_CAP_8BIT) >= kQuickMinFree
+                ? LoudScan_Open(pPath, pB->pDec, true, pB->Pcm, kQuickExcerpts, kQuickSeconds) : NULL;
             if (pQuick != NULL)
             {
                 unsigned Steps = 0;
@@ -928,8 +934,8 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             }
         }
         char t[16];
-        printf("MUSIC sound check: %s dB (%s)%s\n", DbText(SongGain, t, sizeof(t)), pFrom,
-               ScanNext ? ", will measure the next song" : "");
+        printf("MUSIC sound check: %s dB (%s)%s, free=%u\n", DbText(SongGain, t, sizeof(t)), pFrom,
+               ScanNext ? ", will measure the next song" : "", (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT));
     }
 
     Mp3Decoder_Reset(pB->pDec);
@@ -1103,11 +1109,15 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         if (ScanNext && Seconds >= kScanStartAfter_s && !Interrupted)
         {
             ScanNext = false;       // one try per song
-            if (heap_caps_get_free_size(MALLOC_CAP_8BIT) >= kScanMinFree &&
-                heap_caps_get_largest_free_block(MALLOC_CAP_8BIT) >= kScanMinBlock)
-                pScan = LoudScan_Open(pNextPath, pB->pDec, pB->Pcm, kScanExcerpts, kScanSeconds);
+            const unsigned Free = (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT);
+            const unsigned Largest = (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+            if (Free >= kScanMinFree && Largest >= kScanMinBlock)
+                pScan = LoudScan_Open(pNextPath, pB->pDec, false, pB->Pcm, kScanExcerpts, kScanSeconds);
             ScanUnderruns = AudioOut_GetUnderruns();
-            printf("MUSIC sound check: measuring the next song %s\n", pScan != NULL ? "now" : "failed (memory)");
+            printf("MUSIC sound check: measuring the next song: %s (free=%u largest=%u)\n",
+                   pScan != NULL ? "started" : Free >= kScanMinFree && Largest >= kScanMinBlock ? "couldn't open it"
+                                                                                          : "not enough memory",
+                   Free, Largest);
         }
         if (pScan != NULL && ++ScanTick % ScanEvery == 0)
         {
@@ -1118,7 +1128,12 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
                 printf("MUSIC sound check: measuring slower (every %u frames)\n", ScanEvery);
             }
             ScanUnderruns = Underruns;
-            if (!LoudScan_Step(pScan)) FinishScan(&pScan, 1);
+            if ((ScanTick & 31) == 0 && heap_caps_get_free_size(MALLOC_CAP_8BIT) < kScanStopBelow)
+            {
+                printf("MUSIC sound check: memory low, stopped measuring the next song\n");
+                FinishScan(&pScan, kScanKeep_s);
+            }
+            else if (!LoudScan_Step(pScan)) FinishScan(&pScan, 1);
         }
     }
 
