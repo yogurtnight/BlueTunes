@@ -3,8 +3,8 @@
 Ideas and plans, roughly in order. Want to help with one? Open an issue or a pull request (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## v0.2 (ESP32 only, in progress)
-- More fast memory (IRAM) so music and game sound each keep a full-size buffer; `audio mem` memory gauge.
-- Several saved Bluetooth devices (headphones, speakers, car stereo): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
+- ✅ More fast memory (IRAM) so music and game sound each keep a full-size buffer; `audio mem` memory gauge.
+- ✅ Several saved Bluetooth devices (headphones, speakers, car stereo): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
 - Equalizer.
 - Sound check (volume levelling between songs): use the loudness the songs' tags already carry (ReplayGain, or iTunes Sound Check's iTunNORM), with a limiter so nothing clips; songs without it play as they are. Later maybe: measure untagged songs on the console in the background and remember the result.
 - More Bluetooth controls (auto-off timer, volume steps).
