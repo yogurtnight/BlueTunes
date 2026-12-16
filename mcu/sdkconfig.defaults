@@ -59,3 +59,13 @@ CONFIG_BT_BLE_DYNAMIC_ENV_MEMORY=y
 # which the MP3 player needs.
 CONFIG_WL_SECTOR_SIZE_512=y
 CONFIG_FATFS_SECTOR_512=y
+
+# --- BlueTunes: free IRAM ----------------------------------------------------
+# The audio buffers want IRAM, and there was room for only one 16 KB buffer, so
+# music and game sound had to take turns. These move code that never runs with
+# the flash cache off out of IRAM (FreeRTOS keeps what its ISRs need), and drop
+# SPI slave code nothing uses.
+CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
+CONFIG_RINGBUF_PLACE_FUNCTIONS_INTO_FLASH=y
+CONFIG_SPI_SLAVE_ISR_IN_IRAM=n
+CONFIG_HAL_SPI_SLAVE_FUNC_IN_IRAM=n

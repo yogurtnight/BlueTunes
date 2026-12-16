@@ -774,9 +774,22 @@ static int AudioCommand(int argc, char **argv)
         printf("speaker music lowered by %u dB (saved)\n", AudioOut_GetSpeakerHeadroom());
         return 0;
     }
+    if (strcmp(pVerb, "mem") == 0)
+    {
+        // Memory now and at its lowest since power-on (DRAM: normal RAM;
+        // IRAM: the fast RAM the audio buffers prefer).
+        printf("MEM dram free=%u largest=%u lowest=%u | iram free=%u largest=%u\n",
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT),
+               (unsigned)heap_caps_get_free_size(MALLOC_CAP_EXEC | MALLOC_CAP_32BIT),
+               (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_EXEC | MALLOC_CAP_32BIT));
+        AudioBackend_PrintDiag("MEM audio");
+        return 0;
+    }
     if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: audio status|linktest|headroom [dB]\n");
+        printf("usage: audio status|mem|linktest|headroom [dB]\n");
         return 1;
     }
     static const char *const Sinks[] = { "none", "bluetooth", "speaker" };
@@ -799,7 +812,7 @@ esp_err_t AudioBackend_RegisterConsoleCommands(void)
     {
         const esp_console_cmd_t Command = {
             .command = "audio",
-            .help = "Audio routing: status, linktest (checks the FPGA audio link), headroom [dB] (lowers speaker music)",
+            .help = "Audio routing: status, mem (memory use), linktest (checks the FPGA audio link), headroom [dB] (lowers speaker music)",
             .hint = NULL,
             .func = AudioCommand,
         };

@@ -530,7 +530,9 @@ esp_err_t AudioOut_StartGame(void)
     TakeLendLock();
     // (Called with the game link stopped.) A small RAM ring left from before
     // makes way for the IRAM one.
-    if ((Game.p == NULL || !Game.InIram) && !MusicLent && Music.p != NULL && Music.InIram && !Active)
+    // Only when IRAM has no room of its own for a full-size game ring.
+    if ((Game.p == NULL || !Game.InIram) && !MusicLent && Music.p != NULL && Music.InIram && !Active &&
+        heap_caps_get_largest_free_block(MALLOC_CAP_EXEC | MALLOC_CAP_32BIT) < 4096u * 4u)
     {
         uint32_t *pSmall = RingDetach(&Game);
         if (pSmall != NULL) free(pSmall);
@@ -555,6 +557,20 @@ esp_err_t AudioOut_StartGame(void)
 bool AudioOut_UpgradeGame(void)
 {
     if (Game.p == NULL || Game.InIram || MusicLent || Music.p == NULL || !Music.InIram || Active) return false;
+    // IRAM has room of its own: give the game a fresh full-size ring there.
+    if (heap_caps_get_largest_free_block(MALLOC_CAP_EXEC | MALLOC_CAP_32BIT) >= 4096u * 4u)
+    {
+        uint32_t *pNew = heap_caps_malloc(4096u * 4u, MALLOC_CAP_EXEC | MALLOC_CAP_32BIT);
+        if (pNew == NULL) return false;
+        TakeLendLock();
+        uint32_t *pSmall = RingDetach(&Game);
+        GamePrimed = false;
+        RingAttach(&Game, pNew, 4095, true);
+        xSemaphoreGive(LendLock);
+        if (pSmall != NULL) free(pSmall);
+        printf("AUDIO game buffer: %lu ms in IRAM\n", (unsigned long)(4096u * 1000u / 44100u));
+        return true;
+    }
     bool Done = false;
     TakeLendLock();
     if (Game.p != NULL && !Game.InIram && !MusicLent && Music.p != NULL && Music.InIram && !Active)
