@@ -20,7 +20,7 @@ BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.
 
 - A ModRetro Chromatic with an SD card.
 - A computer with a USB cable to the Chromatic.
-- [ChroMagician](https://github.com/cursedtoast2/ChroMagician/releases) installed. It sets up the USB drivers, and it comes with the two tools that write the firmware (esptool and openFPGALoader). It can also put stock or ChroMagic firmware back at any time.
+- [ChroMagician](https://github.com/cursedtoast2/ChroMagician/releases) installed. It sets up the USB drivers, and it comes with the two tools that write the firmware (esptool and openFPGALoader). It can also put ChroMagic back at any time.
 
 ## Install
 
@@ -39,7 +39,7 @@ BlueTunes has two parts, and the installer writes both: the ESP32 firmware (menu
 
 The installer also writes a new partition table, because BlueTunes no longer fits in the old 1 MB app slot. Your settings are kept.
 
-**Going back:** open ChroMagician, then **Firmware**, and install ChroMagic or stock firmware. It replaces both parts.
+**Going back:** open ChroMagician, then **Firmware**, and install ChroMagic: it replaces both parts. For stock firmware, use ModRetro's own updater, [MRUpdater](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx). ChroMagician's stock install currently stops with "The stock MCU version could not be determined".
 
 **If the screen shows green lines or flickers** after installing, take the batteries out for a few seconds. The screen controller sometimes keeps a bad state until it loses power completely.
 
