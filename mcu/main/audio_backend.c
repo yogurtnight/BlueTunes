@@ -440,6 +440,17 @@ static void Route(TimerHandle_t Timer)
     static int64_t NotPlayingSince;
     if (M.State == kMusic_Playing) NotPlayingSince = 0;
     else if (NotPlayingSince == 0) NotPlayingSince = Now;
+    // MUTE GAME: music that starts without the player's start-up hook (a new
+    // song picked while paused) found game sound still running; park it now,
+    // as the hook would have, so its buffer goes back and the game gets the
+    // big one again when the music pauses.
+    if (!GameParked && MuteGameSetting && Headphones && GameToHeadphones && M.State == kMusic_Playing &&
+        FpgaAudio_RxRunning())
+    {
+        GameParkedAt = Now;
+        GameParked = true;
+        printf("AUDIO game sound off while music plays (MUTE GAME is on)\n");
+    }
     if (GameParked && (!MuteGameSetting || !Headphones ||
                        (NotPlayingSince != 0 && Now - NotPlayingSince > (int64_t)kGameUnparkAfter_ms * 1000 &&
                         Now - GameParkedAt > (int64_t)kGameParkGrace_ms * 1000)))
@@ -472,6 +483,12 @@ static void Route(TimerHandle_t Timer)
         AudioOut_StopGame();
     }
     if (GameParked && !FpgaAudio_RxRunning()) AudioOut_FreeGame();
+    // Game sound running on a small RAM buffer while the music (paused or
+    // stopped for a moment) keeps the big IRAM one: swap (small buffers
+    // warp Bluetooth game sound).
+    if (FpgaAudio_RxRunning() && NotPlayingSince != 0 &&
+        Now - NotPlayingSince > (int64_t)kGameUnparkAfter_ms * 1000)
+        (void)AudioOut_UpgradeGame();
     // MUTE GAME: silence the game while music plays; it comes back as soon as
     // the music is paused or stopped. Headphones: muted here and on the
     // speaker. Speaker: needs the FPGA's packet 0x11 (below), since music and

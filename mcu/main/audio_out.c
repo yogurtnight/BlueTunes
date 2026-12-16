@@ -552,6 +552,33 @@ esp_err_t AudioOut_StartGame(void)
     return Err;
 }
 
+bool AudioOut_UpgradeGame(void)
+{
+    if (Game.p == NULL || Game.InIram || MusicLent || Music.p == NULL || !Music.InIram || Active) return false;
+    bool Done = false;
+    TakeLendLock();
+    if (Game.p != NULL && !Game.InIram && !MusicLent && Music.p != NULL && Music.InIram && !Active)
+    {
+        const uint32_t Mask = Music.Mask;
+        uint32_t *pSmall = RingDetach(&Game);
+        GamePrimed = false;
+        if (pSmall != NULL) free(pSmall);
+        uint32_t *pBuffer = RingDetach(&Music);
+        if (pBuffer != NULL)
+        {
+            LentBuffer = pBuffer;
+            LentMask = Mask;
+            MusicLent = true;
+            RingAttach(&Game, pBuffer, Mask, true);
+            printf("AUDIO game buffer: %lu ms in IRAM (lent by the music player)\n",
+                   (unsigned long)((Mask + 1) * 1000u / 44100u));
+            Done = true;
+        }
+    }
+    xSemaphoreGive(LendLock);
+    return Done;
+}
+
 void AudioOut_StopGame(void)
 {
     RingFlush(&Game);
