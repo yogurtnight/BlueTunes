@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: ChroMagic (the original firmware)
+    url: https://github.com/cursedtoast2/ChroMagic
+    about: Problems that also happen on plain ChroMagic belong there. Please check before reporting here.

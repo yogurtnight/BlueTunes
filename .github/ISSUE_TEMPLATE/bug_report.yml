@@ -1,0 +1,46 @@
+name: Bug report
+description: Something doesn't work, freezes, crashes or sounds wrong.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: BlueTunes version
+      description: The release you installed, e.g. v0.1.0-beta.
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what happened, and what you expected instead. Step by step if you can make it happen again.
+    validations:
+      required: true
+  - type: input
+    id: headphones
+    attributes:
+      label: Headphones
+      description: Make and model, or "none" (speaker / wired).
+  - type: dropdown
+    id: game
+    attributes:
+      label: What was running?
+      options:
+        - Cartridge game
+        - SD game
+        - HOME menu / no game
+        - Not sure
+  - type: dropdown
+    id: often
+    attributes:
+      label: How often?
+      options:
+        - Every time
+        - Sometimes
+        - Once
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: The serial log (see TESTING.md, "Capturing the log"). Paste it here, or attach a .txt file if it's long.
+      render: text

@@ -1,3 +1,7 @@
+> **Development log.** These are the notes kept while the mod was built, in order. The early sections describe
+> stages that were later replaced (for example "Part 1 does not send game audio"); the later sections are current.
+> For installing and testing, see the [README](../README.md) and [TESTING.md](../TESTING.md).
+
 # ChroMagic audio mod — Part 1: Bluetooth headphones + MP3 player
 
 This adds an **AUDIO** tab to the ChroMagic 1.0.1 menu (to the right of BACKUPS) with:
@@ -200,7 +204,7 @@ This lasts until the Chromatic is switched off. Turning it off and on goes back 
 `sdkconfig.defaults` didn't change, so the usual is enough:
 
 ```
-cd C:\cm\ChroMagic-audio-part1\mcu
+cd mcu
 idf.py build
 idf.py -p COM4 flash monitor
 ```

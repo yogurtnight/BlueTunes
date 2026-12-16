@@ -1,0 +1,27 @@
+name: Test report
+description: Tell us what you tested and how it went, even if everything worked.
+labels: [test-report]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: BlueTunes version
+    validations:
+      required: true
+  - type: input
+    id: headphones
+    attributes:
+      label: Headphones
+      description: Make and model, or "none".
+  - type: textarea
+    id: tested
+    attributes:
+      label: What did you test?
+      description: Copy the parts of the TESTING.md checklist you went through, and tick what worked.
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else?
+      description: Battery times, sound quality, things that felt off, ideas.
