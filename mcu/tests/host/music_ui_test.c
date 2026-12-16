@@ -165,7 +165,7 @@ int main(void)
     snprintf(Music.Artist, sizeof(Music.Artist), "%s", "YOASOBI");
     snprintf(Music.Album, sizeof(Music.Album), "%s", "THE BOOK 2 — 初回盤");
     snprintf(Music.Source, sizeof(Music.Source), "%s", "YOASOBI");
-    Music.Track = 2; Music.TrackCount = 12; Music.Elapsed_s = 83; Music.Generation = 5;
+    Music.Track = 2; Music.TrackCount = 12; Music.Elapsed_s = 83; Music.Duration_s = 245; Music.Generation = 5;
     AudioUI_OpenMusicMode();
     AudioUI_Draw(&Ctx);
     assert(Text(Screen, "怪物 (Monster)") && Text(Screen, "YOASOBI") && Text(Screen, "FROM YOASOBI"));

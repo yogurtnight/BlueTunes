@@ -68,6 +68,7 @@ enum {
     kCmd_Prev   = 1u << 3,
     kCmd_Pause  = 1u << 4,
     kCmd_Resume = 1u << 5,
+    kCmd_Seek   = 1u << 6,      // amount in SeekDelta
     kCmd_Skip   = kCmd_Stop | kCmd_Load | kCmd_Next | kCmd_Prev,
 };
 
@@ -139,6 +140,7 @@ static const char *StopMessage = "";   // why playback stopped by itself (player
 
 static portMUX_TYPE CmdLock = portMUX_INITIALIZER_UNLOCKED;
 static uint32_t PendingCmd;
+static int32_t SeekDelta;           // seconds asked for by MusicPlayer_Seek, not done yet
 
 static MusicOutputReadyFn_t OutputReady;
 static int LastErrno;
@@ -582,6 +584,7 @@ static uint32_t WaitWhilePaused(const char *pReason)
         (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(500));
         const uint32_t Cmd = FetchCommands();
         if (Cmd & kCmd_Skip) return Cmd & kCmd_Skip;
+        if (Cmd & kCmd_Seek) return kCmd_Seek;      // seek, then pause again (still paused here)
         if (OutputReady == NULL || OutputReady())
         {
             NoOutputSince = xTaskGetTickCount();
@@ -738,6 +741,46 @@ static void ReportSpeed(Speed_t *pS, uint32_t Rate)
     memset(pS, 0, sizeof(*pS));
 }
 
+// Length of an MP3 from its first frame: the frame count in a Xing/Info or
+// VBRI header (VBR files), else the size at the first frame's bitrate (CBR).
+// Reads from the current position into pBuf and goes back there. *pKbps: the
+// first frame's bitrate (0: no frame found).
+static uint32_t Mp3Duration(FILE *pFile, long AudioBytes, uint8_t *pBuf, size_t BufSize, uint32_t *pKbps)
+{
+    static const uint16_t kKbps1[16] = {0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0};
+    static const uint16_t kKbps2[16] = {0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0};
+    static const uint32_t kRates[3][3] = {{44100, 48000, 32000}, {22050, 24000, 16000}, {11025, 12000, 8000}};
+    *pKbps = 0;
+    const long Start = ftell(pFile);
+    const size_t Got = fread(pBuf, 1, BufSize, pFile);
+    (void)fseek(pFile, Start, SEEK_SET);
+    for (size_t k = 0; k + 4 <= Got; ++k)
+    {
+        const uint8_t *h = pBuf + k;
+        if (h[0] != 0xFF || (h[1] & 0xE0) != 0xE0) continue;
+        const unsigned Version = (h[1] >> 3) & 3;      // 3: MPEG-1, 2: MPEG-2, 0: MPEG-2.5
+        const unsigned Layer = (h[1] >> 1) & 3;        // 1: Layer III
+        const unsigned BitrateIndex = h[2] >> 4, RateIndex = (h[2] >> 2) & 3;
+        if (Version == 1 || Layer != 1 || BitrateIndex == 0 || BitrateIndex == 15 || RateIndex == 3) continue;
+        const bool Mpeg1 = Version == 3;
+        const bool Mono = (h[3] >> 6) == 3;
+        const uint32_t Rate = kRates[Mpeg1 ? 0 : Version == 2 ? 1 : 2][RateIndex];
+        const uint32_t SamplesPerFrame = Mpeg1 ? 1152 : 576;
+        *pKbps = Mpeg1 ? kKbps1[BitrateIndex] : kKbps2[BitrateIndex];
+        const size_t Side = Mpeg1 ? (Mono ? 17 : 32) : (Mono ? 9 : 17);
+        uint32_t Frames = 0;
+        const uint8_t *x = h + 4 + Side;
+        if (k + 4 + Side + 12 <= Got && (memcmp(x, "Xing", 4) == 0 || memcmp(x, "Info", 4) == 0) && (x[7] & 1))
+            Frames = ((uint32_t)x[8] << 24) | ((uint32_t)x[9] << 16) | ((uint32_t)x[10] << 8) | x[11];
+        const uint8_t *v = h + 4 + 32;
+        if (Frames == 0 && k + 4 + 32 + 18 <= Got && memcmp(v, "VBRI", 4) == 0)
+            Frames = ((uint32_t)v[14] << 24) | ((uint32_t)v[15] << 16) | ((uint32_t)v[16] << 8) | v[17];
+        if (Frames != 0) return (uint32_t)((uint64_t)Frames * SamplesPerFrame / Rate);
+        return *pKbps != 0 ? (uint32_t)((uint64_t)AudioBytes * 8 / (*pKbps * 1000u)) : 0;
+    }
+    return 0;
+}
+
 static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 {
     Speed_t Speed = {0};
@@ -760,6 +803,27 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         ++Status.Generation;
         xSemaphoreGive(Lock);
     }
+    // Where the audio is (for skimming): after the tags, up to an ID3v1 tag.
+    const long AudioStart = ftell(pFile);
+    long AudioEnd = AudioStart;
+    if (fseek(pFile, 0, SEEK_END) == 0) AudioEnd = ftell(pFile);
+    if (AudioEnd - AudioStart >= 128 && fseek(pFile, AudioEnd - 128, SEEK_SET) == 0)
+    {
+        char Tag[3];
+        if (fread(Tag, 1, 3, pFile) == 3 && memcmp(Tag, "TAG", 3) == 0) AudioEnd -= 128;
+    }
+    (void)fseek(pFile, AudioStart, SEEK_SET);
+    uint32_t FirstKbps = 0;
+    const uint32_t HeaderDuration = Mp3Duration(pFile, AudioEnd - AudioStart, pB->In, kInBufBytes, &FirstKbps);
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    Status.Duration_s = HeaderDuration;
+    ++Status.Generation;
+    xSemaphoreGive(Lock);
+    uint64_t ConsumedBytes = 0;     // audio frames decoded, for the average bitrate
+    portENTER_CRITICAL(&CmdLock);   // skimming left over from the last song isn't for this one
+    SeekDelta = 0;
+    PendingCmd &= ~kCmd_Seek;
+    portEXIT_CRITICAL(&CmdLock);
     Mp3Decoder_Reset(pB->pDec);
 
     Resampler_t Resampler = {0};
@@ -773,18 +837,60 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
 
     for (;;)
     {
-        const uint32_t Cmd = FetchCommands();
+        uint32_t Cmd = FetchCommands();
         if (Cmd & kCmd_Skip) { End = CommandToEnd(Cmd); break; }
+        bool RePause = false;
         if (Cmd & kCmd_Pause)
         {
             const uint32_t Skip = WaitWhilePaused("");
-            if (Skip) { End = CommandToEnd(Skip); break; }
+            if (Skip & kCmd_Skip) { End = CommandToEnd(Skip); break; }
+            if (Skip & kCmd_Seek) { Cmd |= kCmd_Seek; RePause = true; }
         }
-        if (OutputReady != NULL && !OutputReady())
+        if (!(Cmd & kCmd_Seek) && OutputReady != NULL && !OutputReady())
         {
             AudioOut_Flush();
             const uint32_t Skip = WaitingToStart ? WaitForHeadphones() : WaitWhilePaused("HEADPHONES DISCONNECTED");
-            if (Skip) { End = CommandToEnd(Skip); break; }
+            if (Skip & kCmd_Skip) { End = CommandToEnd(Skip); break; }
+            if (Skip & kCmd_Seek) Cmd |= kCmd_Seek;     // (and waits again on the next turn)
+        }
+        if (Cmd & kCmd_Seek)
+        {
+            portENTER_CRITICAL(&CmdLock);
+            const int32_t Delta = SeekDelta;
+            SeekDelta = 0;
+            if (RePause) PendingCmd |= kCmd_Pause;      // seeking while paused: stay paused
+            portEXIT_CRITICAL(&CmdLock);
+            // Bytes per second: from the header's length, else the average so far, else the first frame.
+            const long AudioBytes = AudioEnd - AudioStart;
+            uint32_t Bps = HeaderDuration != 0 ? (uint32_t)(AudioBytes / HeaderDuration)
+                         : (Rate != 0 && DecodedFrames >= 2u * Rate) ? (uint32_t)(ConsumedBytes * Rate / DecodedFrames)
+                         : FirstKbps * 125u;
+            if (Rate != 0 && Delta != 0 && Bps != 0)
+            {
+                const int64_t Now_s = (int64_t)(DecodedFrames / Rate);
+                int64_t Target = Now_s + Delta;
+                if (Target < 0) Target = 0;
+                if ((long)(Target * Bps) >= AudioBytes - (long)Bps)
+                {
+                    if (Delta > 0) { End = kEnd_Next; break; }      // past the end: next song
+                    Target = 0;
+                }
+                (void)fseek(pFile, AudioStart + (long)(Target * Bps), SEEK_SET);
+                Avail = Pos = 0;
+                Eof = false;
+                ForceRefill = true;
+                Mp3Decoder_Reset(pB->pDec);
+                Resampler_Init(&Resampler, Rate, OutRate);
+                DecodedFrames = (uint64_t)Target * Rate;
+                ConsumedBytes = (uint64_t)Target * Bps;
+                AudioOut_Flush();                               // the old position's audio goes
+                ShownSeconds = (uint32_t)Target;
+                xSemaphoreTake(Lock, portMAX_DELAY);
+                Status.Elapsed_s = (uint32_t)Target;
+                ++Status.Generation;
+                xSemaphoreGive(Lock);
+            }
+            continue;
         }
 
         // Keep the input buffer topped up.
@@ -822,6 +928,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
         }
         Pos += (size_t)Info.frame_bytes;
         if (Samples <= 0 || Info.hz <= 0) continue;     // skipped non-audio data
+        ConsumedBytes += (uint64_t)Info.frame_bytes;
 
         if ((uint32_t)Info.hz != Rate || AudioOut_GetRate() != OutRate)
         {
@@ -861,6 +968,9 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath)
             ShownSeconds = Seconds;
             xSemaphoreTake(Lock, portMAX_DELAY);
             Status.Elapsed_s = Seconds;
+            // VBR without a header: the length from the average bitrate so far.
+            if (HeaderDuration == 0 && Seconds >= 10 && Seconds % 10 == 0 && ConsumedBytes != 0)
+                Status.Duration_s = (uint32_t)((uint64_t)(AudioEnd - AudioStart) * DecodedFrames / ConsumedBytes / Rate);
             ++Status.Generation;
             xSemaphoreGive(Lock);
         }
@@ -1112,6 +1222,7 @@ Start:
         Status.Track = (uint16_t)(PlayPos + 1);
         Status.TrackCount = (uint16_t)Count;
         Status.Elapsed_s = 0;
+        Status.Duration_s = 0;
         Status.State = kMusic_Playing;
         ++Status.Generation;
         xSemaphoreGive(Lock);
@@ -1532,6 +1643,15 @@ void MusicPlayer_Resume(void) { if (PlayerTask != NULL) SendCommand(kCmd_Resume)
 void MusicPlayer_Next(void)   { if (PlayerTask != NULL) SendCommand(kCmd_Next); }
 void MusicPlayer_Previous(void) { if (PlayerTask != NULL) SendCommand(kCmd_Prev); }
 void MusicPlayer_Stop(void)   { if (PlayerTask != NULL) SendCommand(kCmd_Stop); }
+
+void MusicPlayer_Seek(int Seconds)
+{
+    if (PlayerTask == NULL || Seconds == 0) return;
+    portENTER_CRITICAL(&CmdLock);
+    SeekDelta += Seconds;
+    portEXIT_CRITICAL(&CmdLock);
+    SendCommand(kCmd_Seek);
+}
 
 void MusicPlayer_TogglePause(void)
 {

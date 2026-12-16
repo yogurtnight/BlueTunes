@@ -10,6 +10,9 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - More Bluetooth controls (auto-off timer, volume steps).
 - Smarter music library: sort by artist and album, search, recently played, resume where you left off.
 - DMG mode (monochrome palettes) for SD games.
+- ✅ Skimming in MUSIC MODE (hold LEFT/RIGHT), song length shown.
+- Mono mode (both ears get the same sound).
+- Playback speed for music: faster/slower like a tape (pitch follows), and maybe speed without changing pitch (time-stretching) or pitch without changing speed.
 
 ## v0.3
 - Memory audit and trimming.

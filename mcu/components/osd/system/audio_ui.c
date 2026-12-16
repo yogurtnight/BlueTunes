@@ -38,7 +38,12 @@ enum {
 };
 
 enum {
-    kComboHold_ms = 3000,       // hold SELECT + START this long to lock / unlock
+    kComboHold_ms = 3000,
+    kSkimHold_ms = 450,             // LEFT/RIGHT held this long: skimming, not a tap
+    kSkimRepeat_ms = 350,           // one step this often while held
+    kSkimFast_ms = 2500,            // held longer: bigger steps
+    kSkimStep_s = 10,
+    kSkimFastStep_s = 30,       // hold SELECT + START this long to lock / unlock
     kClickMax_ms = 1000,        // longer presses of START / SELECT do nothing
     kToast_ms = 2500,
     kReopenAfter_ms = 600,      // locked: menu closed this long -> open it again
@@ -170,6 +175,11 @@ typedef struct {
     uint32_t ToastUntil;            // 0: none
 
     bool GameStopped;               // last value given to SetGameStopped
+
+    // MUSIC MODE: LEFT/RIGHT tapped = previous/next song, held = skim
+    int SkimDir;                    // -1 / +1 while LEFT / RIGHT is down, 0: not
+    uint32_t SkimDownAt, SkimNextAt;
+    bool Skimmed;                   // this press skimmed (so it's no tap)
 
     lv_obj_t *pNames[kVisibleRows];
     lv_obj_t *pValues[kVisibleRows];
@@ -1616,7 +1626,7 @@ static void RenameStart(void)
 // ---------------------------------------------------------------------------
 static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
 {
-    char Text[160], Clean[96];
+    char Text[200], Clean[96];
     const bool Stopped = pMusic->State == kAudioUI_MusicStopped;
 
     lv_label_set_text(Ctx.pNpHeader, "MUSIC MODE");
@@ -1655,10 +1665,19 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
         Sanitize(pMusic->Message, Text, sizeof(Text));
     else if (Stopped) snprintf(Text, sizeof(Text), "%s", "STOPPED");
     else
-        snprintf(Text, sizeof(Text), "%s   %lu:%02lu   %u/%u",
-                 pMusic->State == kAudioUI_MusicPlaying ? "> PLAYING" : "|| PAUSED",
-                 (unsigned long)(pMusic->Elapsed_s / 60), (unsigned long)(pMusic->Elapsed_s % 60),
+    {
+        char Time[24];
+        if (pMusic->Duration_s != 0)
+            snprintf(Time, sizeof(Time), "%lu:%02lu/%lu:%02lu",
+                     (unsigned long)(pMusic->Elapsed_s / 60), (unsigned long)(pMusic->Elapsed_s % 60),
+                     (unsigned long)(pMusic->Duration_s / 60), (unsigned long)(pMusic->Duration_s % 60));
+        else
+            snprintf(Time, sizeof(Time), "%lu:%02lu",
+                     (unsigned long)(pMusic->Elapsed_s / 60), (unsigned long)(pMusic->Elapsed_s % 60));
+        snprintf(Text, sizeof(Text), "%s  %s  %u/%u",
+                 pMusic->State == kAudioUI_MusicPlaying ? "> PLAYING" : "|| PAUSED", Time,
                  (unsigned)pMusic->Track, (unsigned)pMusic->TrackCount);
+    }
     lv_label_set_text(Ctx.pNpState, Text);
 
     const AudioUIOutput_t Out = Ctx.B.GetOutput != NULL ? Ctx.B.GetOutput() : kAudioUI_OutputNone;
@@ -1676,8 +1695,8 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
     else if (Stopped)
         snprintf(Text, sizeof(Text), "A: PICK MUSIC   B: BACK\nSTART: SHUFFLE ON/OFF\n\n%s", Last);
     else
-        snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   LEFT/RIGHT: TRACK\nSTART: SHUFFLE   DOWN: STOP\n"
-                                     "B: BACK   SELECT: SCREEN OFF\n%s", Last);
+        snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   DOWN: STOP\nLEFT/RIGHT: SONG   HOLD: SKIM\n"
+                                     "START: SHUFFLE   B: BACK   SELECT: SCREEN OFF\n%s", Last);
     lv_label_set_text(Ctx.pNpLegend, Text);
 }
 
@@ -1690,10 +1709,19 @@ static void NowPlayingButton(Button_t Button, const AudioUIMusicStatus_t *pMusic
             else Ctx.B.TogglePause();
             break;
         case kButton_Left:
-            if (Ctx.B.Previous != NULL) Ctx.B.Previous();
-            break;
         case kButton_Right:
-            Ctx.B.Next();
+            // Decided when it's let go (tap: previous/next) or held (skim):
+            // see HandleSkim.
+            if (pMusic->State == kAudioUI_MusicStopped || Ctx.B.Seek == NULL)
+            {
+                if (Button == kButton_Right) Ctx.B.Next();
+                else if (Ctx.B.Previous != NULL) Ctx.B.Previous();
+                break;
+            }
+            Ctx.SkimDir = Button == kButton_Right ? 1 : -1;
+            Ctx.SkimDownAt = Now_ms();
+            Ctx.SkimNextAt = Ctx.SkimDownAt + kSkimHold_ms;
+            Ctx.Skimmed = false;
             break;
         case kButton_Down:
             if (pMusic->State != kAudioUI_MusicStopped)
@@ -1765,6 +1793,35 @@ static void OnSelectClick(void)
         return;
     }
     if (Ctx.Screen == kScreen_NowPlaying) SetScreenOff(true);
+}
+
+// Held LEFT/RIGHT in MUSIC MODE skims: 10 seconds a step, 30 after holding a
+// while. Let go without skimming: previous/next song.
+static void HandleSkim(void)
+{
+    if (Ctx.SkimDir == 0) return;
+    const uint16_t Bit = (uint16_t)(1u << (Ctx.SkimDir > 0 ? kButton_Right : kButton_Left));
+    const bool Held = OSD_IsVisible() && (Button_GetHeld() & Bit) != 0 && Ctx.Screen == kScreen_NowPlaying &&
+                      !Ctx.Locked;
+    const uint32_t Now = Now_ms();
+    if (!Held)
+    {
+        if (!Ctx.Skimmed && Ctx.Screen == kScreen_NowPlaying)
+        {
+            if (Ctx.SkimDir > 0) Ctx.B.Next();
+            else if (Ctx.B.Previous != NULL) Ctx.B.Previous();
+        }
+        Ctx.SkimDir = 0;
+        Ctx.RenderValid = false;
+        return;
+    }
+    if ((int32_t)(Now - Ctx.SkimNextAt) < 0) return;
+    const int Step = Now - Ctx.SkimDownAt < kSkimFast_ms ? kSkimStep_s : kSkimFastStep_s;
+    Ctx.B.Seek(Ctx.SkimDir * Step);
+    Ctx.Skimmed = true;
+    Ctx.SkimNextAt = Now + kSkimRepeat_ms;
+    Toast(Ctx.SkimDir > 0 ? ">> SKIMMING" : "<< SKIMMING");
+    Ctx.RenderValid = false;
 }
 
 static void HandleStartSelect(void)
@@ -1903,6 +1960,7 @@ OSD_Result_t AudioUI_Draw(void *pArg)
 
     WatchMenu();
     HandleStartSelect();
+    HandleSkim();
 
     // The game waits while MUSIC MODE is on screen, and while locked.
     const bool StopGame = Ctx.Locked || (Ctx.Screen == kScreen_NowPlaying && OSD_IsVisible());

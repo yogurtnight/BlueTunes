@@ -106,6 +106,7 @@ static void GetMusicStatus(AudioUIMusicStatus_t *pOut)
     pOut->Track = S.Track;
     pOut->TrackCount = S.TrackCount;
     pOut->Elapsed_s = S.Elapsed_s;
+    pOut->Duration_s = S.Duration_s;
     snprintf(pOut->Message, sizeof(pOut->Message), "%s", S.Message);
     snprintf(pOut->Source, sizeof(pOut->Source), "%s", S.Source);
     pOut->Shuffle = S.Shuffle;
@@ -711,6 +712,7 @@ esp_err_t AudioBackend_Init(void)
         .Next = MusicPlayer_Next,
         .Previous = MusicPlayer_Previous,
         .Stop = MusicPlayer_Stop,
+        .Seek = MusicPlayer_Seek,
         .CatalogDir = MusicPlayer_CatalogDir,
         .GetShuffle = MusicPlayer_GetShuffle,
         .SetShuffle = MusicPlayer_SetShuffle,

@@ -31,6 +31,7 @@ typedef struct MusicStatus {
     uint16_t Track;         // 1-based position in the folder
     uint16_t TrackCount;
     uint32_t Elapsed_s;
+    uint32_t Duration_s;    // song length (estimated for VBR files without a header); 0: unknown
     char Message[32];       // last notable event, for the UI
     char Source[32];        // folder or playlist being played
     bool Shuffle;
@@ -74,6 +75,10 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index);
 #define MUSIC_START_ANY ((size_t)-1)
 esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Count, size_t Start,
                                const char *pSource);
+
+// Skims through the playing song: Seconds forward (or back, negative). Past
+// the end goes to the next song. Works while paused too.
+void MusicPlayer_Seek(int Seconds);
 
 // SHUFFLE ALL: every MP3 in every folder under MUSIC, in random order (turns
 // shuffle on). *pSongs: how many were found. ESP_ERR_NOT_FOUND: none.

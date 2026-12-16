@@ -55,6 +55,7 @@ typedef struct {
     uint16_t Track;
     uint16_t TrackCount;
     uint32_t Elapsed_s;
+    uint32_t Duration_s;                    // 0: unknown
     char Message[kAudioUI_NameLength];
     char Source[kAudioUI_NameLength];       // folder or playlist playing
     bool Shuffle;
@@ -99,6 +100,7 @@ typedef struct AudioUIBackend {
     void (*Next)(void);
     void (*Previous)(void);
     void (*Stop)(void);
+    void (*Seek)(int Seconds);              // skim within the song (negative: back)
     const char *(*CatalogDir)(void);        // full path of the folder shown
     bool (*GetShuffle)(void);
     void (*SetShuffle)(bool On);
