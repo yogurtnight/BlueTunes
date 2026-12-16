@@ -39,7 +39,7 @@ BlueTunes has two parts, and the installer writes both: the ESP32 firmware (menu
 
 The installer also writes a new partition table, because BlueTunes no longer fits in the old 1 MB app slot. Your settings are kept.
 
-**Going back:** open ChroMagician, then **Firmware**, and install ChroMagic: it replaces both parts. For stock firmware, use ModRetro's own updater, [MRUpdater](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx). ChroMagician's stock install currently stops with "The stock MCU version could not be determined".
+**Going back:** open ChroMagician, then **Firmware**, and install ChroMagic: it replaces both parts. For stock firmware, do that first, then install stock with ModRetro's own updater, [MRUpdater](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx). (ChroMagician's own stock install currently stops with "The stock MCU version could not be determined".) Always swap both parts together: with BlueTunes' FPGA but other ESP32 firmware, games start about 4 seconds late; with BlueTunes' ESP32 firmware but another FPGA, there's no game sound or speaker music through the audio link. The bootloader and partition table BlueTunes writes can stay: stock and ChroMagic run normally with them.
 
 **If the screen shows green lines or flickers** after installing, take the batteries out for a few seconds. The screen controller sometimes keeps a bad state until it loses power completely.
 
