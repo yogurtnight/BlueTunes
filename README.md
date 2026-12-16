@@ -41,7 +41,7 @@ openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.40
 
 **Going back:** open ChroMagician, then **Firmware**, and install ChroMagic: it replaces both parts. For stock firmware, do that first, then install stock with ModRetro's own updater, [MRUpdater](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx). (ChroMagician's own stock install currently stops with "The stock MCU version could not be determined".) Always swap both parts together: with BlueTunes' FPGA but other ESP32 firmware, games start about 4 seconds late; with BlueTunes' ESP32 firmware but another FPGA, there's no game sound or speaker music through the audio link. The bootloader and partition table BlueTunes writes can stay: stock and ChroMagic run normally with them.
 
-**If the screen shows green lines or flickers** after installing, take the batteries out for a few seconds. The screen controller sometimes keeps a bad state until it loses power completely.
+**If the screen shows green lines or flickers** after installing, take the batteries out for a minute or two. The screen controller sometimes keeps a bad state until it loses power completely. A little flicker left after that usually fades within about 5 to 10 minutes of play, as it does after ModRetro's own updates.
 
 ## Using it
 
