@@ -44,7 +44,7 @@ enum {
 
     // minimp3's 16 KB scratch space is a separate heap block now (patched at
     // build time), so the task itself needs only a modest stack.
-    kTaskStack = 6 * 1024 + 512,            // decoder scratch is on the heap, see minimp3_impl.c (+1 KB: sound check's file I/O)
+    kTaskStack = 5 * 1024 + 512,            // decoder scratch is on the heap, see minimp3_impl.c (sound check included: ~2.8 KB spare)
     kTaskPriority = 5,
     kTaskCore = 1,
 
@@ -68,9 +68,9 @@ enum {
     kScanExcerpts = 6, kScanSeconds = 4,
     kScanStartAfter_s = 3,              // let the song get going first
     kQuickMinFree = 24 * 1024,          // quick measurement: ~2.5 KB (it borrows the song's decoder)
-    kScanMinFree = 44 * 1024,           // background measurement of the next song: ~9.5 KB
+    kScanMinFree = 36 * 1024,           // background measurement of the next song: ~9.5 KB
     kScanMinBlock = 8 * 1024,
-    kScanStopBelow = 32 * 1024,         // free RAM this low: stop measuring, Bluetooth comes first
+    kScanStopBelow = 25 * 1024,         // free RAM this low: stop measuring, Bluetooth comes first
     kScanKeep_s = 8,                    // a scan cut short still counts if it heard this much
     kLearnMin_s = 30,                   // a song played through is remembered if this long
 };
@@ -943,6 +943,9 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
     Resampler_t Resampler = {0};
     uint16_t CurSpeed = SoundFx_GetSpeed();
     bool Seeked = false;
+    // Whole-song figures for the log (CPU shares, dropouts).
+    int64_t SongReadUs = 0, SongDecodeUs = 0, SongFxUs = 0, SongScanUs = 0;
+    const uint32_t SongStartUnderruns = AudioOut_GetUnderruns();
     uint32_t Rate = 0;
     uint32_t OutRate = 0;       // the output's rate (44.1 kHz Bluetooth, 43.69 kHz FPGA)
     uint64_t DecodedFrames = 0;
@@ -1020,6 +1023,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             const size_t Read = fread(pB->In + Avail, 1, kInBufBytes - Avail, pFile);
             const int64_t ReadUs = esp_timer_get_time() - ReadStart;
             Speed.ReadUs += ReadUs;
+            SongReadUs += ReadUs;
             if (ReadUs > Speed.SlowestReadUs) Speed.SlowestReadUs = ReadUs;
             if (Read == 0)
             {
@@ -1035,6 +1039,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         const int64_t DecodeStart = esp_timer_get_time();
         const int Samples = Mp3Decoder_Decode(pB->pDec, pB->In + Pos, (int)(Avail - Pos), pB->Pcm, &Info);
         Speed.DecodeUs += esp_timer_get_time() - DecodeStart;
+        SongDecodeUs += esp_timer_get_time() - DecodeStart;
         if (Info.frame_bytes == 0)
         {
             // Not enough data for a frame, or no frame in a full buffer.
@@ -1069,6 +1074,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             }
         }
         AnyAudio = true;
+        const int64_t FxStart = esp_timer_get_time();
         if (Learn)
         {
             if (Meter.Rate != Rate) SoundLoudness_Reset(&Meter, Rate);
@@ -1076,12 +1082,16 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         }
         const int32_t Gain = SoundFx_GetSoundCheck() ? SongGain : 0;
 
+        SongFxUs += esp_timer_get_time() - FxStart;     // the meter (resampling isn't counted)
+
         bool Interrupted = false;
         for (int Offset = 0; Offset < Samples && !Interrupted; Offset += kSliceFrames)
         {
             const size_t Frames = (size_t)(Samples - Offset) < kSliceFrames ? (size_t)(Samples - Offset) : kSliceFrames;
             const size_t Produced = Resampler_Process(&Resampler, pB->Pcm + Offset * 2, Frames, pB->Out, kOutFrames);
+            const int64_t ProcessStart = esp_timer_get_time();
             SoundFx_ProcessMusic(pB->Out, Produced, OutRate, Gain);     // sound check, equalizer, mono
+            SongFxUs += esp_timer_get_time() - ProcessStart;
             const int64_t WaitStart = esp_timer_get_time();
             Interrupted = !WriteOut(pB->Out, Produced);
             Speed.WaitUs += esp_timer_get_time() - WaitStart;
@@ -1133,19 +1143,42 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
                 printf("MUSIC sound check: memory low, stopped measuring the next song\n");
                 FinishScan(&pScan, kScanKeep_s);
             }
-            else if (!LoudScan_Step(pScan)) FinishScan(&pScan, 1);
+            else
+            {
+                const int64_t ScanStart = esp_timer_get_time();
+                const bool More = LoudScan_Step(pScan);
+                SongScanUs += esp_timer_get_time() - ScanStart;
+                if (!More) FinishScan(&pScan, 1);
+            }
         }
     }
 
     fclose(pFile);
     FinishScan(&pScan, kScanKeep_s);
+    const char *pLearned = !Learn ? "already" : End != kEnd_Finished ? "no (not played to the end)"
+                         : Seeked ? "no (skimmed)" : "no (too short)";
     if (Learn && SoundFx_GetSoundCheck() && End == kEnd_Finished && !Seeked && Rate != 0 &&
         Meter.Rate != 0 && DecodedFrames >= (uint64_t)kLearnMin_s * Rate)
     {
         const int32_t Db = SoundLoudness_CentiDb(&Meter);
         char t[16];
+        pLearned = "no (couldn't write MUSIC/.loudness.txt)";
         if (LoudCache_Store(LOUDNESS_CACHE, Key, Db, true))
+        {
             printf("MUSIC sound check: whole song measured, %s dB\n", DbText(Db, t, sizeof(t)));
+            pLearned = "yes";
+        }
+    }
+    if (Rate != 0 && DecodedFrames >= Rate)
+    {
+        // CPU shares are of the song time played (at normal speed).
+        const int64_t PlayedUs = (int64_t)(DecodedFrames * 1000000u / Rate);
+        printf("MUSIC song stats: %lu s, decode %d%%, read %d%%, sound %d%%, measuring %d%%, dropouts +%lu, "
+               "whole-song level saved: %s, stack left %u\n",
+               (unsigned long)(DecodedFrames / Rate), (int)(SongDecodeUs * 100 / PlayedUs),
+               (int)(SongReadUs * 100 / PlayedUs), (int)(SongFxUs * 100 / PlayedUs),
+               (int)(SongScanUs * 100 / PlayedUs), (unsigned long)(AudioOut_GetUnderruns() - SongStartUnderruns),
+               SoundFx_GetSoundCheck() ? pLearned : "off", (unsigned)uxTaskGetStackHighWaterMark(NULL));
     }
     if (End == kEnd_Finished && !AnyAudio) End = kEnd_Error;
     return End;
