@@ -128,6 +128,10 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
                 HeadphonePauseAt = esp_timer_get_time();
                 MusicPlayer_Pause();
             }
+            // Paused music while game sound keeps the stream going: the
+            // AirPods hear audio, think it's playing and send pause again on
+            // the next squeeze. That squeeze means "play".
+            else if (S.State == kMusic_Paused) MusicPlayer_Resume();
             break;
         case kBtRemote_PlayPause:
             if (S.State == kMusic_Playing) HeadphonePauseAt = esp_timer_get_time();
