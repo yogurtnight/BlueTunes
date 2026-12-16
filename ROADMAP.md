@@ -1,0 +1,30 @@
+# BlueTunes roadmap
+
+Ideas and plans, roughly in order. Want to help with one? Open an issue or a pull request (see [CONTRIBUTING.md](CONTRIBUTING.md)).
+
+## v0.2 (ESP32 only, in progress)
+- More fast memory (IRAM) so music and game sound each keep a full-size buffer; `audio mem` memory gauge.
+- Several saved Bluetooth devices (headphones, speakers, car stereo): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
+- Equalizer.
+- More Bluetooth controls (auto-off timer, volume steps).
+- Smarter music library: sort by artist and album, search, recently played, resume where you left off.
+- DMG mode (monochrome palettes) for SD games.
+
+## v0.3
+- Memory audit and trimming.
+- Smart game library: proper titles from a game database, per-game settings.
+- WiFi mode (WiFi and Bluetooth share one radio and memory, so it's one or the other at a time): clock sync for games with a clock, updates. Backport ChroMagic 2 features once its source is published.
+- Maybe: song titles on car stereos and headphones that show them (depends on the Bluetooth library).
+
+## Later: FPGA work
+- DMG mode for cartridges.
+- Achievements (our own, and maybe RetroAchievements): needs the ESP32 to read game memory every frame.
+- Wireless link cable between two Chromatics, and with PC emulators through BGB's documented network link protocol (phone emulators if they support it).
+
+## Separate track: other systems
+Each system is its own FPGA design, adapted from an open-source core and swapped in at load time. Small systems first:
+- Fairchild Channel F, Sega Master System and Game Gear, Atari 2600, Game & Watch, NES.
+- Arcade: one core per arcade board; small early boards first. Big boards (CPS, Neo Geo) need far more logic and memory than the FPGA has.
+
+## Not possible on this hardware
+- USB-C headphones and USB music in cars: the Chromatic's USB port only works as a device (for computers), not as a host, and the ESP32 has no USB. Use Bluetooth instead.

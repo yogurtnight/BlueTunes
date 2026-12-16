@@ -74,7 +74,7 @@ The firmware builds with ESP-IDF 5.3 (`cd mcu`, `idf.py build`), and the FPGA wi
 
 ## Make it yours
 
-The full source is here: the ESP32 firmware, the FPGA design, the installer and the development notes. Fork it, build on it and release your own version, with or without AI help. See [CONTRIBUTING.md](CONTRIBUTING.md) for where things are and the one rule (keep it open under GPLv3).
+The full source is here: the ESP32 firmware, the FPGA design, the installer and the development notes. Fork it, build on it and release your own version, with or without AI help. See [CONTRIBUTING.md](CONTRIBUTING.md) for where things are and the one rule (keep it open under GPLv3). What's planned is in [ROADMAP.md](ROADMAP.md).
 
 ## License and credits
 
