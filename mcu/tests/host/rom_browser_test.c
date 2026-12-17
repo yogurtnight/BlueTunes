@@ -1,4 +1,5 @@
 #include <assert.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
@@ -31,8 +32,22 @@ esp_err_t VirtualCart_Start(const char *pPath) {
     ++Starts; snprintf(StartedPath, sizeof(StartedPath), "%s", pPath);
     return ESP_OK;
 }
+bool Home_CanExitGame(void) { return false; }
+bool VirtualCart_IsBusy(void) { return false; }
+esp_err_t Home_ExitGame(void) { return ESP_OK; }
+void Home_BeforeGameStart(void) {}
 static void FileAt(const char *pName) {
     FILE *pFile = fopen(pName, "wb"); assert(pFile); assert(fclose(pFile) == 0);
+}
+static void RomAt(const char *pName, uint8_t Flag) {
+    uint8_t Rom[0x8000];
+    memset(Rom, 0xFF, sizeof(Rom));
+    const uint8_t Entry[4] = {0x00, 0xC3, 0x50, 0x01};
+    memcpy(Rom + 0x100, Entry, 4);
+    memcpy(Rom + 0x134, "TEST", 4);
+    Rom[0x143] = Flag;
+    FILE *pFile = fopen(pName, "wb"); assert(pFile);
+    assert(fwrite(Rom, sizeof(Rom), 1, pFile) == 1); assert(fclose(pFile) == 0);
 }
 static void Row(size_t Index, const char *pName, bool Directory) {
     assert(strcmp(Source.NameAt(Index), pName) == 0);
@@ -140,5 +155,45 @@ int main(void) {
     assert(rmdir(ROM_BROWSER_ROOT "/Japan.v1") == 0);
     assert(rmdir(ROM_BROWSER_ROOT) == 0);
     assert(Mounts == Unmounts && !Mounted);
-    puts("PASS: real folder enumeration, full ROM paths, back selection, SD ownership and path limits");
+
+    // GAME BOY MODE: SELECT on a game. Dual-mode Color games switch (and
+    // are remembered, in subfolders too); others say why not.
+    remove(GB_MODE_LIST);
+    assert(mkdir(ROM_BROWSER_ROOT, 0700) == 0);
+    assert(mkdir(ROM_BROWSER_ROOT "/Zelda", 0700) == 0);
+    RomAt(ROM_BROWSER_ROOT "/Silver.gbc", 0x80);
+    RomAt(ROM_BROWSER_ROOT "/Crystal.gbc", 0xC0);
+    RomAt(ROM_BROWSER_ROOT "/Tetris.gb", 0x00);
+    RomAt(ROM_BROWSER_ROOT "/Zelda/Links Awakening DX.gbc", 0x80);
+    FileAt(ROM_BROWSER_ROOT "/Empty.gbc");
+    assert(Source.Open(&Count) == ESP_OK && Count == 5 && Source.AtRoot());
+    Row(0, "Zelda", true); Row(1, "Crystal.gbc", false); Row(2, "Empty.gbc", false);
+    Row(3, "Silver.gbc", false); Row(4, "Tetris.gb", false);
+    assert(!Source.GbModeAt(3));
+    assert(Source.ToggleGbMode(3) == kRomGbMode_On && Source.GbModeAt(3));
+    assert(Source.ToggleGbMode(1) == kRomGbMode_ColorOnly && !Source.GbModeAt(1));
+    assert(Source.ToggleGbMode(4) == kRomGbMode_AlreadyGb);
+    assert(Source.ToggleGbMode(2) == kRomGbMode_Failed);
+    assert(Source.ToggleGbMode(0) == kRomGbMode_Failed);            // a folder
+    assert(Source.Enter(0, &Count) == ESP_OK && Count == 1);
+    assert(Source.ToggleGbMode(0) == kRomGbMode_On);
+    assert(Source.Parent(&Count, &Selected) == ESP_OK);
+    Source.Close();
+    assert(Source.Open(&Count) == ESP_OK && Source.GbModeAt(3) && !Source.GbModeAt(4));   // read back from the list
+    assert(Source.Enter(0, &Count) == ESP_OK && Source.GbModeAt(0));
+    {
+        FILE *f = fopen(GB_MODE_LIST, "r"); assert(f);
+        char Text[200] = {0}; assert(fread(Text, 1, sizeof(Text) - 1, f) > 0); fclose(f);
+        assert(strcmp(Text, "Silver.gbc\nZelda/Links Awakening DX.gbc\n") == 0);
+    }
+    assert(Source.ToggleGbMode(0) == kRomGbMode_Off && !Source.GbModeAt(0));
+    assert(Source.Parent(&Count, &Selected) == ESP_OK);
+    assert(Mounts == Unmounts && !Mounted);
+    Source.Close();
+    assert(unlink(ROM_BROWSER_ROOT "/Silver.gbc") == 0 && unlink(ROM_BROWSER_ROOT "/Crystal.gbc") == 0);
+    assert(unlink(ROM_BROWSER_ROOT "/Tetris.gb") == 0 && unlink(ROM_BROWSER_ROOT "/Empty.gbc") == 0);
+    assert(unlink(ROM_BROWSER_ROOT "/Zelda/Links Awakening DX.gbc") == 0 && rmdir(ROM_BROWSER_ROOT "/Zelda") == 0);
+    assert(rmdir(ROM_BROWSER_ROOT) == 0);
+    remove(GB_MODE_LIST);
+    puts("PASS: real folder enumeration, full ROM paths, back selection, SD ownership and path limits; GB MODE");
 }

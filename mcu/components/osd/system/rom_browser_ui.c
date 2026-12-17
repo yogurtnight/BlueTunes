@@ -1,15 +1,18 @@
 #include "rom_browser_ui.h"
 #include "pc_backup_mode.h"
 
+#include "button.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 #include "lvgl.h"
+#include "osd.h"
 #include "tab_shared.h"
 
 #include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
-enum { kVisibleRows = 5, kRowHeight = 12, kListX = 18, kListY = 44 };
+enum { kVisibleRows = 5, kRowHeight = 12, kListX = 18, kListY = 44, kMessage_ms = 2500, kClickMax_ms = 1000 };
 
 typedef enum {
     kRomBrowserIdle,
@@ -37,10 +40,23 @@ typedef struct {
     bool RenderedBlocked;
     char CurrentName[64];
     char Error[32];
+    // SELECT: GAME BOY MODE for the selected game. SELECT isn't reported as
+    // a button press, so it's read from the held buttons while drawing.
+    bool SelectWasHeld;
+    bool SelectSpoiled;
+    uint32_t SelectDownAt;
+    const char *pMessage;       // shown in the hint line for a moment
+    uint32_t MessageUntil;
 } RomBrowserContext_t;
 
 static RomBrowserContext_t Context;
 static portMUX_TYPE ContextLock = portMUX_INITIALIZER_UNLOCKED;
+
+static uint32_t Now_ms(void)
+{
+    const uint32_t t = (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
+    return t != 0 ? t : 1;      // 0 means "not set"
+}
 
 static void CloseCatalog(void)
 {
@@ -67,6 +83,61 @@ static bool IsDirectory(size_t Index)
 static bool IsMenuRow(const char *pName, bool Directory)
 {
     return !Directory && pName != NULL && strcmp(pName, "EXIT GAME") == 0;
+}
+
+// A game file (not a folder, not EXIT GAME) is selected.
+static bool GameSelected(void)
+{
+    if (Context.State != kRomBrowserSelecting || Context.Selected >= Context.Count) return false;
+    const bool Directory = IsDirectory(Context.Selected);
+    return !Directory && !IsMenuRow(Context.Source.NameAt(Context.Selected), Directory);
+}
+
+static bool GbModeOn(size_t Index)
+{
+    return Context.Source.GbModeAt != NULL && Context.Source.GbModeAt(Index);
+}
+
+static void ShowMessage(const char *pText)
+{
+    Context.pMessage = pText;
+    Context.MessageUntil = Now_ms() + kMessage_ms;
+    Context.RenderValid = false;
+}
+
+static void ToggleGbMode(void)
+{
+    if (!GameSelected() || Context.Source.ToggleGbMode == NULL) return;
+    switch (Context.Source.ToggleGbMode(Context.Selected))
+    {
+        case kRomGbMode_On:        ShowMessage("GB MODE: ON"); break;
+        case kRomGbMode_Off:       ShowMessage("GB MODE: OFF"); break;
+        case kRomGbMode_ColorOnly: ShowMessage("COLOR-ONLY GAME"); break;
+        case kRomGbMode_AlreadyGb: ShowMessage("ALREADY GB GAME"); break;
+        default:                   ShowMessage("COULDN'T CHANGE"); break;
+    }
+}
+
+// SELECT clicked (pressed and let go, nothing else pressed meanwhile).
+static void WatchSelect(void)
+{
+    if (!OSD_IsVisible())
+    {
+        Context.SelectWasHeld = false;
+        return;
+    }
+    const uint16_t Held = Button_GetHeld();
+    const bool Select = (Held & (1u << kButton_Select)) != 0;
+    if (Select && !Context.SelectWasHeld)
+    {
+        Context.SelectDownAt = Now_ms();
+        Context.SelectSpoiled = false;
+    }
+    if ((Held & ~(1u << kButton_Select) & 0xFFu) != 0) Context.SelectSpoiled = true;
+    if (!Select && Context.SelectWasHeld && !Context.SelectSpoiled &&
+        Now_ms() - Context.SelectDownAt < kClickMax_ms)
+        ToggleGbMode();
+    Context.SelectWasHeld = Select;
 }
 
 static void MakeDisplayName(const char *pName, bool Directory, char *pOutput, size_t OutSize)
@@ -221,6 +292,14 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
         Context.RenderValid = false;
     }
 
+    WatchSelect();
+    if (Context.MessageUntil != 0 && (int32_t)(Now_ms() - Context.MessageUntil) >= 0)
+    {
+        Context.MessageUntil = 0;
+        Context.pMessage = NULL;
+        Context.RenderValid = false;
+    }
+
     portENTER_CRITICAL(&ContextLock);
     const RomBrowserState_t State = Blocked ? kRomBrowserModeBlocked : Context.State;
     const uint8_t Progress = Context.Progress;
@@ -254,6 +333,12 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
             const bool Directory = IsDirectory(Index);
             const bool IsName = !IsMenuRow(pRaw, Directory);
             MakeDisplayName(pRaw, Directory, DisplayName, sizeof(DisplayName));
+            if (IsName && !Directory && GbModeOn(Index))
+            {
+                // Marked: shown in the name font, so plain ASCII.
+                const size_t n = strlen(DisplayName);
+                snprintf(DisplayName + n, sizeof(DisplayName) - n, " (GB)");
+            }
             const int RowY = kListY + (int)Row * kRowHeight;
             if (IsName)
             {
@@ -279,7 +364,9 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
                 lv_obj_set_height(Context.pSelection, IsName ? 13 : 11);
             }
         }
-        lv_label_set_text_static(Context.pHint, "");
+        lv_label_set_text_static(Context.pHint,
+            Context.pMessage != NULL ? Context.pMessage
+            : GameSelected() && Context.Source.ToggleGbMode != NULL ? "SELECT: GB MODE" : "");
         lv_label_set_text_fmt(Context.pPosition, "%u/%u", (unsigned)(Context.Selected + 1), (unsigned)Context.Count);
     }
     else

@@ -7,6 +7,15 @@
 #include <stddef.h>
 #include <stdint.h>
 
+// GAME BOY MODE (see gb_mode.h), as the list sees it.
+typedef enum {
+    kRomGbMode_Off,
+    kRomGbMode_On,
+    kRomGbMode_ColorOnly,       // can't: the game needs a Color
+    kRomGbMode_AlreadyGb,       // nothing to do: an original Game Boy game
+    kRomGbMode_Failed,          // couldn't read the game or save the setting
+} RomGbMode_t;
+
 typedef struct RomBrowserDataSource {
     esp_err_t (*Open)(size_t *pCount);
     const char *(*NameAt)(size_t Index);
@@ -16,6 +25,9 @@ typedef struct RomBrowserDataSource {
     esp_err_t (*Enter)(size_t Index, size_t *pCount);
     esp_err_t (*Parent)(size_t *pCount, size_t *pSelected);
     bool (*AtRoot)(void);
+    // Optional (NULL: not offered).
+    bool (*GbModeAt)(size_t Index);
+    RomGbMode_t (*ToggleGbMode)(size_t Index);
 } RomBrowserDataSource_t;
 
 OSD_Result_t RomBrowserUI_Draw(void *pArg);

@@ -11,6 +11,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "gb_mode.h"
 #include "pwrmgr.h"
 #include "pc_backup.h"
 #include "rom_browser.h"
@@ -79,6 +80,7 @@ typedef struct {
     uint8_t ConfigurationHigh;
     uint8_t MapperSelect;
     bool Mbc1m;
+    bool GbMode;            // GAME BOY MODE (gb_mode.h): load a patched copy of bank 0
     char Title[17];
 } VirtualCartInfo_t;
 
@@ -428,6 +430,14 @@ static esp_err_t UploadRom(FILE *pRom, const VirtualCartInfo_t *pInfo)
             {
                 Sum += TransferBuffer[i];
             }
+        }
+        if (Offset == 0 && pInfo->GbMode)
+        {
+            // After the checksum above: it's the file's, not the copy's.
+            const GbPatch_t Patch = GbMode_Patch(TransferBuffer, sizeof(TransferBuffer));
+            printf("VIRTUAL_CART_GB_MODE %s\n", Patch == kGbPatch_Ok ? "on"
+                   : Patch == kGbPatch_NotDual ? "skipped (not a dual-mode Color game)"
+                   : "skipped (unusual start code)");
         }
         ESP_RETURN_ON_ERROR(CartBulk_WritePSRAMBlock(kRomBase + Offset,
                                                      TransferBuffer),
@@ -1260,11 +1270,16 @@ static esp_err_t RunLoad(const char *pPath)
     }
     Result = DecodeHeader(pRom, &Info);
     if (Result != ESP_OK) goto Cleanup;
+    {
+        const size_t RootLength = strlen(RomDirectory);
+        Info.GbMode = strncasecmp(pPath, RomDirectory, RootLength) == 0 &&
+                      GbMode_IsOn(GB_MODE_LIST, pPath + RootLength);
+    }
 
-    printf("VIRTUAL_CART_START path=%s title=\"%s\" mapper=\"%s\" rom=%lu save=%lu mbc1m=%u\n",
+    printf("VIRTUAL_CART_START path=%s title=\"%s\" mapper=\"%s\" rom=%lu save=%lu mbc1m=%u gbmode=%u\n",
            pPath, Info.Title, CartMapper_TypeName(Info.Mapper.Type),
            (unsigned long)Info.RomSize, (unsigned long)Info.RamSize,
-           Info.Mbc1m ? 1u : 0u);
+           Info.Mbc1m ? 1u : 0u, Info.GbMode ? 1u : 0u);
 
     Result = CartBulk_Begin();
     if (Result != ESP_OK) goto Cleanup;

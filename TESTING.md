@@ -40,6 +40,12 @@ Start the log, reproduce the problem, then copy everything from the start of the
 - [ ] Disconnect the headphones mid-song (case closed, or out of range): music carries on through the speaker, and moves back to the headphones when they reconnect.
 - [ ] Long session: an hour of music while playing. Any dropouts or stutters?
 
+**C3. GAME BOY MODE (SD games)**
+- [ ] In BACKUPS, select a Color game that also runs on a Game Boy (Pokemon Gold/Silver, Link's Awakening DX, Wario Land II...) and press SELECT: the hint says `GB MODE: ON` and the game shows `(GB)`.
+- [ ] Start it: it plays as an original Game Boy game (Game Boy palette; the log says `VIRTUAL_CART_GB_MODE on`). Saving and loading work, and the save still works in color mode.
+- [ ] SELECT on a color-only game says `COLOR-ONLY GAME`; on a Game Boy game, `ALREADY GB GAME`.
+- [ ] SELECT again turns it off; the setting survives a restart (it's in `CHROMAGIC/GBMODE.TXT`).
+
 **C2. SOUND (AUDIO > SOUND)**
 - [ ] SOUND CHECK on: a quiet song and a loud song in a row end up at about the same volume. The log shows `MUSIC sound check:` lines (how each song's level was found, and the next song being measured).
 - [ ] No dropouts while the next song is being measured (the first ~30 seconds of each song).

@@ -12,6 +12,8 @@
 #include "freertos/task.h"
 
 #include <dirent.h>
+#include "gb_mode.h"
+
 #include <errno.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -30,6 +32,7 @@ static char CurrentDirectory[kPathSize] = ROM_BROWSER_ROOT;
 typedef struct {
     char *pName;
     bool Directory;
+    bool GbMode;            // in GAME BOY MODE (gb_mode.h)
 } RomEntry_t;
 
 typedef struct RomCatalog {
@@ -82,8 +85,38 @@ static esp_err_t AppendName(const char *pName, bool Directory)
     {
         return ESP_ERR_NO_MEM;
     }
+    Catalog.pEntries[Catalog.Count].GbMode = false;
     Catalog.pEntries[Catalog.Count++].Directory = Directory;
     return ESP_OK;
+}
+
+// The game's path below BACKUPS, as GBMODE.TXT lists it.
+static bool PathBelow(const char *pName, char *pOut, size_t Size)
+{
+    const size_t RootLength = strlen(RomDirectory);
+    const char *pSub = CurrentDirectory + RootLength;      // "" or "/Folder/..."
+    if (*pSub == '/') ++pSub;
+    const int n = *pSub != '\0' ? snprintf(pOut, Size, "%s/%s", pSub, pName) : snprintf(pOut, Size, "%s", pName);
+    return n > 0 && n < (int)Size;
+}
+
+// Marks the listed games set to GAME BOY MODE (one read of the list).
+static void MarkGbMode(void)
+{
+    FILE *f = fopen(GB_MODE_LIST, "r");
+    if (f == NULL) return;
+    char Line[kPathSize], Below[kPathSize];
+    while (fgets(Line, sizeof(Line), f) != NULL)
+    {
+        size_t n = strlen(Line);
+        while (n > 0 && (Line[n - 1] == '\n' || Line[n - 1] == '\r' || Line[n - 1] == ' ')) Line[--n] = '\0';
+        if (n == 0) continue;
+        for (size_t i = 0; i < Catalog.Count; ++i)
+            if (!Catalog.pEntries[i].Directory && PathBelow(Catalog.pEntries[i].pName, Below, sizeof(Below)) &&
+                strcasecmp(Below, Line) == 0)
+                Catalog.pEntries[i].GbMode = true;
+    }
+    fclose(f);
 }
 
 static bool AtRoot(void)
@@ -149,6 +182,7 @@ static esp_err_t ReadCatalog(size_t *pCount, bool ResumeLocation)
     {
         Result = ESP_FAIL;
     }
+    if (Result == ESP_OK) MarkGbMode();
 
 Cleanup:
     {
@@ -216,6 +250,48 @@ static esp_err_t ParentDirectory(size_t *pCount, size_t *pSelected)
             break;
         }
     }
+    return Result;
+}
+
+static bool GbModeAt(size_t Index)
+{
+    return Index < Catalog.Count && Catalog.pEntries[Index].GbMode;
+}
+
+static RomGbMode_t ToggleGbMode(size_t Index)
+{
+    if (Index >= Catalog.Count || Catalog.pEntries[Index].Directory) return kRomGbMode_Failed;
+    RomEntry_t *pEntry = &Catalog.pEntries[Index];
+    char Path[kPathSize], Below[kPathSize];
+    const int Length = snprintf(Path, sizeof(Path), "%s/%s", CurrentDirectory, pEntry->pName);
+    if (Length < 0 || Length >= (int)sizeof(Path) || !PathBelow(pEntry->pName, Below, sizeof(Below)))
+        return kRomGbMode_Failed;
+
+    sdmmc_card_t *pCard = NULL;
+    if (SDCard_Mount(&pCard) != ESP_OK) return kRomGbMode_Failed;
+    RomGbMode_t Result = kRomGbMode_Failed;
+    uint8_t Header[0x150];
+    FILE *pRom = fopen(Path, "rb");
+    const bool Read = pRom != NULL && fread(Header, sizeof(Header), 1, pRom) == 1;
+    if (pRom != NULL) fclose(pRom);
+    if (Read)
+    {
+        switch (GbMode_Kind(Header, sizeof(Header)))
+        {
+            case kGbMode_ColorOnly: Result = kRomGbMode_ColorOnly; break;
+            case kGbMode_GameBoy:   Result = kRomGbMode_AlreadyGb; break;
+            case kGbMode_Dual:
+                if (GbMode_Set(GB_MODE_LIST, Below, !pEntry->GbMode))
+                {
+                    pEntry->GbMode = !pEntry->GbMode;
+                    Result = pEntry->GbMode ? kRomGbMode_On : kRomGbMode_Off;
+                }
+                break;
+            default: break;
+        }
+    }
+    (void)SDCard_Unmount(pCard);
+    printf("ROM_BROWSER_GB_MODE name=\"%s\" result=%d\n", pEntry->pName, (int)Result);
     return Result;
 }
 
@@ -289,6 +365,18 @@ static esp_err_t MenuParent(size_t *pCount, size_t *pSelected)
     return Result;
 }
 
+static bool MenuGbModeAt(size_t Index)
+{
+    if (StopRow) { if (Index == 0) return false; --Index; }
+    return GbModeAt(Index);
+}
+
+static RomGbMode_t MenuToggleGbMode(size_t Index)
+{
+    if (StopRow) { if (Index == 0) return kRomGbMode_Failed; --Index; }
+    return ToggleGbMode(Index);
+}
+
 static esp_err_t MenuStart(const char *pName)
 {
     if (StopRow && pName != NULL && strcmp(pName, kStopName) == 0)
@@ -316,6 +404,8 @@ esp_err_t RomBrowser_Init(void)
         .Enter = MenuEnter,
         .Parent = MenuParent,
         .AtRoot = AtRoot,
+        .GbModeAt = MenuGbModeAt,
+        .ToggleGbMode = MenuToggleGbMode,
     };
     RomBrowserUI_RegisterDataSource(&Source);
     return ESP_OK;

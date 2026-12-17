@@ -10,6 +10,8 @@
 #include "fw.h"
 #include "home_ui.h"
 #include "audio_ui.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
 
 /* HOME and MUSIC MODE hooks in menu_mgr: not part of this test. */
 bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered) { (void)pScreen; (void)Accent; *pEntered = false; return false; }
@@ -48,6 +50,15 @@ static esp_err_t Parent(size_t *pCount, size_t *pSelected) {
     assert(Depth > 0); --Depth; *pSelected = Depth == 0 ? 1 : 0; return Open(pCount);
 }
 static void Close(void) { ++Closes; Depth = 0; }
+static bool GbModeAt(size_t Index) { return !FolderFixture && Index == 3; }
+static int GbToggles; static size_t GbToggledIndex;
+static RomGbMode_t ToggleGbMode(size_t Index) { ++GbToggles; GbToggledIndex = Index; return kRomGbMode_On; }
+/* SELECT is read from the held buttons (the GB MODE switch). */
+static uint16_t HeldButtons;
+uint16_t Button_GetHeld(void) { return HeldButtons; }
+bool OSD_IsVisible(void) { return true; }
+static TickType_t Ticks;
+TickType_t xTaskGetTickCount(void) { return Ticks += 1; }
 static esp_err_t Start(const char *pName) {
     ++Starts; snprintf(StartedName, sizeof(StartedName), "%s", pName);
     if (CompleteImmediately) assert(RomBrowserUI_SetComplete());
@@ -111,6 +122,7 @@ int main(void) {
     const RomBrowserDataSource_t Source = {
         .Open = Open, .NameAt = NameAt, .Close = Close, .Start = Start,
         .IsDirectory = IsDirectory, .Enter = Enter, .Parent = Parent, .AtRoot = AtRoot,
+        .GbModeAt = GbModeAt, .ToggleGbMode = ToggleGbMode,
     };
     RomBrowserUI_RegisterDataSource(&Source);
     OSD_Widget_t Menu = { .Name = "test" };
@@ -148,6 +160,15 @@ int main(void) {
     Snapshot("backups");
     CheckRows(Screen);
     assert(Text(Screen, "Bomberman") && Text(Screen, "Pokemon Crystal"));
+    assert(Text(Screen, "Mario (GB)") && Text(Screen, "SELECT: GB MODE"));   /* GAME BOY MODE */
+    HeldButtons = 1u << kButton_Select; Menu.fnDraw(Screen);
+    assert(GbToggles == 0);                                 /* on letting go, not on press */
+    HeldButtons = 0; Menu.fnDraw(Screen);
+    assert(GbToggles == 1 && GbToggledIndex == 0 && Text(Screen, "GB MODE: ON"));
+    HeldButtons = (1u << kButton_Select) | (1u << kButton_Start); Menu.fnDraw(Screen);
+    HeldButtons = 0; Menu.fnDraw(Screen);
+    assert(GbToggles == 1);                                 /* not with another button */
+    Snapshot("backups-gb-mode");
     Menu.fnDraw(Screen); assert(Opens == 1);
     Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Text(Screen, "7/7"));
