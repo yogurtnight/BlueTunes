@@ -52,7 +52,11 @@ static esp_err_t Parent(size_t *pCount, size_t *pSelected) {
 static void Close(void) { ++Closes; Depth = 0; }
 static bool GbModeAt(size_t Index) { return !FolderFixture && Index == 3; }
 static int GbToggles; static size_t GbToggledIndex;
-static RomGbMode_t ToggleGbMode(size_t Index) { ++GbToggles; GbToggledIndex = Index; return kRomGbMode_On; }
+static bool ColorOnlyFixture;
+static RomGbMode_t ToggleGbMode(size_t Index, bool Force) {
+    ++GbToggles; GbToggledIndex = Index;
+    return !ColorOnlyFixture ? kRomGbMode_On : Force ? kRomGbMode_Forced : kRomGbMode_ColorOnly;
+}
 /* SELECT is read from the held buttons (the GB MODE switch). */
 static uint16_t HeldButtons;
 uint16_t Button_GetHeld(void) { return HeldButtons; }
@@ -169,6 +173,16 @@ int main(void) {
     HeldButtons = 0; Menu.fnDraw(Screen);
     assert(GbToggles == 1);                                 /* not with another button */
     Snapshot("backups-gb-mode");
+    /* A color-only game: asks first, SELECT again forces it. */
+    ColorOnlyFixture = true;
+    HeldButtons = 1u << kButton_Select; Menu.fnDraw(Screen); HeldButtons = 0; Menu.fnDraw(Screen);
+    assert(GbToggles == 2 && Text(Screen, "COLOR ONLY: FORCE?") && !Text(Screen, "1/7"));
+    Snapshot("backups-gb-force");
+    HeldButtons = 1u << kButton_Select; Menu.fnDraw(Screen); HeldButtons = 0; Menu.fnDraw(Screen);
+    assert(GbToggles == 3 && Text(Screen, "GB MODE: FORCED"));
+    ColorOnlyFixture = false;
+    Ticks += 5000; Menu.fnDraw(Screen);                     /* the message goes, the position comes back */
+    assert(Text(Screen, "SELECT: GB MODE") && Text(Screen, "1/7"));
     Menu.fnDraw(Screen); assert(Opens == 1);
     Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Text(Screen, "7/7"));

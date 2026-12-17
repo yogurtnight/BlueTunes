@@ -32,14 +32,16 @@ typedef enum {
 
 typedef enum {
     kGbPatch_Ok,
-    kGbPatch_NotDual,       // see GbMode_Kind
+    kGbPatch_NotColor,      // already an original Game Boy game (or unreadable)
     kGbPatch_Entry,         // its first instructions aren't a jump we can redirect
 } GbPatch_t;
 
 // From the first 0x150 bytes of a ROM.
 GbModeKind_t GbMode_Kind(const uint8_t *pHeader, size_t Size);
 
-// Patches bank 0 (at least 0x150 bytes) in place.
+// Patches bank 0 (at least 0x150 bytes) in place. Color-only games are
+// patched too (forced, on request: they show their own "Color only" screen,
+// or whatever they do on a Game Boy); the menu asks before setting one.
 GbPatch_t GbMode_Patch(uint8_t *pBank0, size_t Size);
 
 // The list of games set to GAME BOY MODE: one ROM path per line, below the

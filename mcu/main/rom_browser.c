@@ -258,7 +258,7 @@ static bool GbModeAt(size_t Index)
     return Index < Catalog.Count && Catalog.pEntries[Index].GbMode;
 }
 
-static RomGbMode_t ToggleGbMode(size_t Index)
+static RomGbMode_t ToggleGbMode(size_t Index, bool Force)
 {
     if (Index >= Catalog.Count || Catalog.pEntries[Index].Directory) return kRomGbMode_Failed;
     RomEntry_t *pEntry = &Catalog.pEntries[Index];
@@ -278,13 +278,18 @@ static RomGbMode_t ToggleGbMode(size_t Index)
     {
         switch (GbMode_Kind(Header, sizeof(Header)))
         {
-            case kGbMode_ColorOnly: Result = kRomGbMode_ColorOnly; break;
             case kGbMode_GameBoy:   Result = kRomGbMode_AlreadyGb; break;
+            case kGbMode_ColorOnly:
+                // Turning one off needs no asking; turning it on does.
+                if (!pEntry->GbMode && !Force) { Result = kRomGbMode_ColorOnly; break; }
+                // fall through
             case kGbMode_Dual:
                 if (GbMode_Set(GB_MODE_LIST, Below, !pEntry->GbMode))
                 {
                     pEntry->GbMode = !pEntry->GbMode;
-                    Result = pEntry->GbMode ? kRomGbMode_On : kRomGbMode_Off;
+                    Result = !pEntry->GbMode ? kRomGbMode_Off
+                           : GbMode_Kind(Header, sizeof(Header)) == kGbMode_ColorOnly ? kRomGbMode_Forced
+                           : kRomGbMode_On;
                 }
                 break;
             default: break;
@@ -371,10 +376,10 @@ static bool MenuGbModeAt(size_t Index)
     return GbModeAt(Index);
 }
 
-static RomGbMode_t MenuToggleGbMode(size_t Index)
+static RomGbMode_t MenuToggleGbMode(size_t Index, bool Force)
 {
     if (StopRow) { if (Index == 0) return kRomGbMode_Failed; --Index; }
-    return ToggleGbMode(Index);
+    return ToggleGbMode(Index, Force);
 }
 
 static esp_err_t MenuStart(const char *pName)

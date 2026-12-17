@@ -75,7 +75,8 @@ static int FindTrampoline(const uint8_t *b)
 
 GbPatch_t GbMode_Patch(uint8_t *b, size_t Size)
 {
-    if (GbMode_Kind(b, Size) != kGbMode_Dual) return kGbPatch_NotDual;
+    const GbModeKind_t Kind = GbMode_Kind(b, Size);
+    if (Kind != kGbMode_Dual && Kind != kGbMode_ColorOnly) return kGbPatch_NotColor;
     uint16_t Target;
     if (!EntryTarget(b, &Target)) return kGbPatch_Entry;
     uint16_t JrTo = Target;

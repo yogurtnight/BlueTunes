@@ -67,11 +67,13 @@ int main(void)
     MakeRom(0x80, (const uint8_t[]){0x00, 0x18, 0x4D, 0x00});      // nop / jr $0150
     assert(GbMode_Patch(Rom, sizeof(Rom)) == kGbPatch_Ok && Follow(&A) == 0x150);
 
-    // Color only, already Game Boy, odd entry: not patched.
+    // Color only: patched the same way when asked (forced; the menu asks first).
     MakeRom(0xC0, (const uint8_t[]){0x00, 0xC3, 0x50, 0x01});
-    assert(GbMode_Kind(Rom, sizeof(Rom)) == kGbMode_ColorOnly && GbMode_Patch(Rom, sizeof(Rom)) == kGbPatch_NotDual);
+    assert(GbMode_Kind(Rom, sizeof(Rom)) == kGbMode_ColorOnly && GbMode_Patch(Rom, sizeof(Rom)) == kGbPatch_Ok);
+    assert(Rom[0x143] == 0x00 && HeaderChecksumOk() && Follow(&A) == 0x150 && A == 0x01);
+    // Already Game Boy, odd entry: not patched.
     MakeRom(0x00, (const uint8_t[]){0x00, 0xC3, 0x50, 0x01});
-    assert(GbMode_Kind(Rom, sizeof(Rom)) == kGbMode_GameBoy && GbMode_Patch(Rom, sizeof(Rom)) == kGbPatch_NotDual);
+    assert(GbMode_Kind(Rom, sizeof(Rom)) == kGbMode_GameBoy && GbMode_Patch(Rom, sizeof(Rom)) == kGbPatch_NotColor);
     MakeRom(0x80, (const uint8_t[]){0xF3, 0xC3, 0x50, 0x01});      // di / jp
     assert(GbMode_Patch(Rom, sizeof(Rom)) == kGbPatch_Entry);
     assert(GbMode_Kind(Rom, 0x100) == kGbMode_Unknown);
@@ -89,6 +91,6 @@ int main(void)
     assert(GbMode_Set(pList, "Zelda/Links Awakening DX.gbc", false));
     assert(!GbMode_IsOn(pList, "Zelda/Links Awakening DX.gbc"));
     remove(pList);
-    puts("PASS: GAME BOY MODE (header + entry patches, trampoline, refusals, list)");
+    puts("PASS: GAME BOY MODE (header + entry patches, trampoline, forced color-only, refusals, list)");
     return 0;
 }

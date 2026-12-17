@@ -12,7 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { kVisibleRows = 5, kRowHeight = 12, kListX = 18, kListY = 44, kMessage_ms = 2500, kClickMax_ms = 1000 };
+enum { kVisibleRows = 5, kRowHeight = 12, kListX = 18, kListY = 44, kMessage_ms = 2500, kClickMax_ms = 1000,
+       kHintW = 82, kWideHintW = 126 };
 
 typedef enum {
     kRomBrowserIdle,
@@ -47,6 +48,8 @@ typedef struct {
     uint32_t SelectDownAt;
     const char *pMessage;       // shown in the hint line for a moment
     uint32_t MessageUntil;
+    bool ForceOffered;          // a color-only game: SELECT again (while the message shows) forces it
+    size_t ForceIndex;
 } RomBrowserContext_t;
 
 static RomBrowserContext_t Context;
@@ -100,6 +103,7 @@ static bool GbModeOn(size_t Index)
 
 static void ShowMessage(const char *pText)
 {
+    Context.ForceOffered = false;
     Context.pMessage = pText;
     Context.MessageUntil = Now_ms() + kMessage_ms;
     Context.RenderValid = false;
@@ -108,11 +112,18 @@ static void ShowMessage(const char *pText)
 static void ToggleGbMode(void)
 {
     if (!GameSelected() || Context.Source.ToggleGbMode == NULL) return;
-    switch (Context.Source.ToggleGbMode(Context.Selected))
+    const bool Force = Context.ForceOffered && Context.ForceIndex == Context.Selected && Context.MessageUntil != 0;
+    switch (Context.Source.ToggleGbMode(Context.Selected, Force))
     {
         case kRomGbMode_On:        ShowMessage("GB MODE: ON"); break;
+        case kRomGbMode_Forced:    ShowMessage("GB MODE: FORCED"); break;
         case kRomGbMode_Off:       ShowMessage("GB MODE: OFF"); break;
-        case kRomGbMode_ColorOnly: ShowMessage("COLOR-ONLY GAME"); break;
+        case kRomGbMode_ColorOnly:
+            // For testers, or to see the game's own "Color only" screen.
+            ShowMessage("COLOR ONLY: FORCE?");
+            Context.ForceOffered = true;
+            Context.ForceIndex = Context.Selected;
+            break;
         case kRomGbMode_AlreadyGb: ShowMessage("ALREADY GB GAME"); break;
         default:                   ShowMessage("COULDN'T CHANGE"); break;
     }
@@ -275,7 +286,7 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
     {
         Context.pStatus = Label(pScreen, kListX, kListY, 126);
         lv_label_set_long_mode(Context.pStatus, LV_LABEL_LONG_WRAP);
-        Context.pHint = Label(pScreen, kListX, 103, 82);
+        Context.pHint = Label(pScreen, kListX, 103, kHintW);
         Context.pPosition = Label(pScreen, 101, 103, 43);
         lv_obj_set_style_text_align(Context.pPosition, LV_TEXT_ALIGN_RIGHT, 0);
         Context.pSelection = lv_obj_create(pScreen);
@@ -297,6 +308,7 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
     {
         Context.MessageUntil = 0;
         Context.pMessage = NULL;
+        Context.ForceOffered = false;
         Context.RenderValid = false;
     }
 
@@ -367,7 +379,10 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
         lv_label_set_text_static(Context.pHint,
             Context.pMessage != NULL ? Context.pMessage
             : GameSelected() && Context.Source.ToggleGbMode != NULL ? "SELECT: GB MODE" : "");
-        lv_label_set_text_fmt(Context.pPosition, "%u/%u", (unsigned)(Context.Selected + 1), (unsigned)Context.Count);
+        // A message gets the whole line (the position comes back after it).
+        lv_obj_set_width(Context.pHint, Context.pMessage != NULL ? kWideHintW : kHintW);
+        if (Context.pMessage != NULL) lv_label_set_text_static(Context.pPosition, "");
+        else lv_label_set_text_fmt(Context.pPosition, "%u/%u", (unsigned)(Context.Selected + 1), (unsigned)Context.Count);
     }
     else
     {

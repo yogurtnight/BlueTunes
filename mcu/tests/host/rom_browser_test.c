@@ -170,13 +170,15 @@ int main(void) {
     Row(0, "Zelda", true); Row(1, "Crystal.gbc", false); Row(2, "Empty.gbc", false);
     Row(3, "Silver.gbc", false); Row(4, "Tetris.gb", false);
     assert(!Source.GbModeAt(3));
-    assert(Source.ToggleGbMode(3) == kRomGbMode_On && Source.GbModeAt(3));
-    assert(Source.ToggleGbMode(1) == kRomGbMode_ColorOnly && !Source.GbModeAt(1));
-    assert(Source.ToggleGbMode(4) == kRomGbMode_AlreadyGb);
-    assert(Source.ToggleGbMode(2) == kRomGbMode_Failed);
-    assert(Source.ToggleGbMode(0) == kRomGbMode_Failed);            // a folder
+    assert(Source.ToggleGbMode(3, false) == kRomGbMode_On && Source.GbModeAt(3));
+    assert(Source.ToggleGbMode(1, false) == kRomGbMode_ColorOnly && !Source.GbModeAt(1));
+    assert(Source.ToggleGbMode(1, true) == kRomGbMode_Forced && Source.GbModeAt(1));     // asked twice
+    assert(Source.ToggleGbMode(1, false) == kRomGbMode_Off && !Source.GbModeAt(1));     // off: no asking
+    assert(Source.ToggleGbMode(4, false) == kRomGbMode_AlreadyGb && Source.ToggleGbMode(4, true) == kRomGbMode_AlreadyGb);
+    assert(Source.ToggleGbMode(2, false) == kRomGbMode_Failed);
+    assert(Source.ToggleGbMode(0, false) == kRomGbMode_Failed);            // a folder
     assert(Source.Enter(0, &Count) == ESP_OK && Count == 1);
-    assert(Source.ToggleGbMode(0) == kRomGbMode_On);
+    assert(Source.ToggleGbMode(0, false) == kRomGbMode_On);
     assert(Source.Parent(&Count, &Selected) == ESP_OK);
     Source.Close();
     assert(Source.Open(&Count) == ESP_OK && Source.GbModeAt(3) && !Source.GbModeAt(4));   // read back from the list
@@ -186,7 +188,7 @@ int main(void) {
         char Text[200] = {0}; assert(fread(Text, 1, sizeof(Text) - 1, f) > 0); fclose(f);
         assert(strcmp(Text, "Silver.gbc\nZelda/Links Awakening DX.gbc\n") == 0);
     }
-    assert(Source.ToggleGbMode(0) == kRomGbMode_Off && !Source.GbModeAt(0));
+    assert(Source.ToggleGbMode(0, false) == kRomGbMode_Off && !Source.GbModeAt(0));
     assert(Source.Parent(&Count, &Selected) == ESP_OK);
     assert(Mounts == Unmounts && !Mounted);
     Source.Close();

@@ -11,7 +11,8 @@
 typedef enum {
     kRomGbMode_Off,
     kRomGbMode_On,
-    kRomGbMode_ColorOnly,       // can't: the game needs a Color
+    kRomGbMode_Forced,          // on, for a color-only game (asked for twice)
+    kRomGbMode_ColorOnly,       // not without Force: the game needs a Color
     kRomGbMode_AlreadyGb,       // nothing to do: an original Game Boy game
     kRomGbMode_Failed,          // couldn't read the game or save the setting
 } RomGbMode_t;
@@ -27,7 +28,7 @@ typedef struct RomBrowserDataSource {
     bool (*AtRoot)(void);
     // Optional (NULL: not offered).
     bool (*GbModeAt)(size_t Index);
-    RomGbMode_t (*ToggleGbMode)(size_t Index);
+    RomGbMode_t (*ToggleGbMode)(size_t Index, bool Force);
 } RomBrowserDataSource_t;
 
 OSD_Result_t RomBrowserUI_Draw(void *pArg);

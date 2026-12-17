@@ -436,7 +436,7 @@ static esp_err_t UploadRom(FILE *pRom, const VirtualCartInfo_t *pInfo)
             // After the checksum above: it's the file's, not the copy's.
             const GbPatch_t Patch = GbMode_Patch(TransferBuffer, sizeof(TransferBuffer));
             printf("VIRTUAL_CART_GB_MODE %s\n", Patch == kGbPatch_Ok ? "on"
-                   : Patch == kGbPatch_NotDual ? "skipped (not a dual-mode Color game)"
+                   : Patch == kGbPatch_NotColor ? "skipped (already a Game Boy game)"
                    : "skipped (unusual start code)");
         }
         ESP_RETURN_ON_ERROR(CartBulk_WritePSRAMBlock(kRomBase + Offset,
