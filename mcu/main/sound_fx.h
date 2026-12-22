@@ -30,6 +30,8 @@ enum {
     kSoundFx_TargetCentiDb = -1830,
     kSoundFx_ReplayGainOffsetCentiDb = 200,
     kSoundFx_ItunesOffsetCentiDb = 0,
+    // Speaker/wired music with sound check on: this much louder than Bluetooth.
+    kSoundFx_SpeakerBoostCentiDb = 300,
     kSoundFx_MaxGainCentiDb = 1200, // sound check never moves a song more than this
 };
 

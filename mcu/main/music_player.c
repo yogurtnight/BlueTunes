@@ -1081,7 +1081,11 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             if (Meter.Rate != Rate) SoundLoudness_Reset(&Meter, Rate);
             SoundLoudness_Add(&Meter, pB->Pcm, (size_t)Samples);
         }
-        const int32_t Gain = SoundFx_GetSoundCheck() ? SongGain : 0;
+        // Speaker/wired: sound check a little louder (the limiter keeps it
+        // under full scale, and the 18 dB headroom keeps the top of the
+        // wheel clean).
+        const int32_t Gain = !SoundFx_GetSoundCheck() ? 0
+                             : SongGain + (AudioOut_GetSink() == kAudioSink_Fpga ? kSoundFx_SpeakerBoostCentiDb : 0);
 
         SongFxUs += esp_timer_get_time() - FxStart;     // the meter (resampling isn't counted)
 
