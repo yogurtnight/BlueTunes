@@ -322,7 +322,7 @@ static void GameStep(void)
         Game.Power = Game.Power == 0.0f ? P : 0.9f * Game.Power + 0.1f * P;
     }
     if (Game.Power == 0.0f) return;
-    int32_t Want = kSoundFx_TargetCentiDb - (int32_t)lrintf(1000.0f * log10f(Game.Power));
+    int32_t Want = kSoundFx_TargetCentiDb + kSoundFx_GameOffsetCentiDb - (int32_t)lrintf(1000.0f * log10f(Game.Power));
     if (Want > kGameMaxBoostCentiDb) Want = kGameMaxBoostCentiDb;
     if (Want < -kGameMaxCutCentiDb) Want = -kGameMaxCutCentiDb;
     int32_t Step = Want - Game.GainCentiDb;

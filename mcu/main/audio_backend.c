@@ -69,7 +69,9 @@ static volatile bool GbModeBoot;            // the next boot is in GAME BOY MODE
 // level ("audio gamecut <dB>"). When the game comes back after music it
 // starts at the bottom (-18 dB) and rises a step at a time, so it never jumps
 // in loud.
-enum { kGameCutDefault = 2, kGameCutStep_ms = 700 };
+// 3 (18 dB): by ear, a game unprocessed is about as loud as the music on
+// Bluetooth, and the speaker's music is 15 dB lower (headroom 18, +3 boost).
+enum { kGameCutDefault = 3, kGameCutStep_ms = 700 };
 static volatile bool GameCutSupport;
 static uint8_t GameCutSetting = kGameCutDefault;
 static volatile uint8_t GameCut = kGameCtl_CutMax;      // now
