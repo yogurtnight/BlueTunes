@@ -9,6 +9,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - ✅ Sound check (volume levelling between songs), with a limiter so nothing clips. Each song is measured once (the next song in the queue while the current one plays; a quick measurement if a song comes up unmeasured) and remembered in `MUSIC/.loudness.txt`; until then a ReplayGain or iTunes Sound Check (iTunNORM) tag is used if the song has one.
 - More Bluetooth controls (auto-off timer, volume steps).
 - Smarter music library: sort by artist and album, search, recently played, resume where you left off.
+- ✅ GAME BOY MODE for cartridges (FPGA 18.41): PLAY IN GB MODE on the HOME screen. The boot ROM reads a bit the console sets and starts the game as on an original Game Boy.
 - ✅ GAME BOY MODE for SD games: Color games that also run on the original Game Boy (Pokemon Gold/Silver, Link's Awakening DX...) can start as a Game Boy game, in the palette chosen for Game Boy games. SELECT on the game in the BACKUPS list. Color-only games can be forced (SELECT twice), to see their "Color only" screen or for testing.
 - ✅ Skimming in MUSIC MODE (hold LEFT/RIGHT), song length shown.
 - ✅ Mono mode (both ears get the same sound): music, and game sound over Bluetooth.

@@ -126,3 +126,9 @@ add_test(NAME loudness_scan COMMAND loudness_scan_test "${MP3_FIXTURES}/quiet.mp
 add_executable(gb_mode_test gb_mode_test.c "${FW_ROOT}/main/gb_mode.c")
 target_include_directories(gb_mode_test PRIVATE "${FW_ROOT}/main")
 add_test(NAME gb_mode COMMAND gb_mode_test)
+
+add_executable(home_ui_test home_ui_test.c "${FW_ROOT}/components/osd/system/home_ui.c"
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/fonts/fingfai.c"
+  "${FW_ROOT}/components/fonts/jf_dot_k14.c" "${FW_ROOT}/components/fonts/fusion10.c")
+target_link_libraries(home_ui_test PRIVATE lvgl_host m)
+add_test(NAME home_ui COMMAND home_ui_test)

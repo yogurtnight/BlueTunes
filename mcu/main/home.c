@@ -186,6 +186,7 @@ static esp_err_t StartIdle(void)
     if (Result == ESP_OK)
     {
         AudioBackend_SetGameSilenced(true);     // no start-up chime
+        AudioBackend_SetGbModeBoot(false);      // HOME itself boots normally
         AudioBackend_SetGameHeld(false);        // the load resets the core itself
         Result = VirtualCart_Start(kIdlePath);
     }
@@ -257,14 +258,22 @@ static void WaitForButtonsUp(void)
     vTaskDelay(pdMS_TO_TICKS(100));     // a last report, and the cartridge settles
 }
 
+static volatile bool CartridgeGbMode;
+
 static void CartridgeTask(void *pArg)
 {
     (void)pArg;
     IdleActive = false;
+    // GAME BOY MODE (FPGA 18.41+): the boot ROM reads it while the cartridge
+    // boots, so it's set before the switch. Any cartridge: a dual-mode game
+    // takes its Game Boy path, a color-only one shows its own "Color only"
+    // screen, a Game Boy game starts as on a real Game Boy.
+    AudioBackend_SetGbModeBoot(CartridgeGbMode);
+    if (CartridgeGbMode) vTaskDelay(pdMS_TO_TICKS(50));      // the packet reaches the FPGA first
     const esp_err_t Result = VirtualCart_IsActive() ? VirtualCart_Stop() : ESP_OK;
     AudioBackend_SetGameSilenced(false);
     AudioBackend_SetGameHeld(false);
-    printf("HOME play cartridge: %s\n", esp_err_to_name(Result));
+    printf("HOME play cartridge%s: %s\n", CartridgeGbMode ? " in GAME BOY MODE" : "", esp_err_to_name(Result));
     SoundFx_ResetGame();        // game sound check: a new game, a new level
     WaitForButtonsUp();
     (void)RomBrowser_CloseMenu();
@@ -274,6 +283,14 @@ static void CartridgeTask(void *pArg)
 
 static void PlayCartridge(void)
 {
+    CartridgeGbMode = false;
+    Busy = true;
+    if (xTaskCreate(CartridgeTask, "play_cart", 6 * 1024, NULL, 4, NULL) != pdPASS) Busy = false;
+}
+
+static void PlayCartridgeGbMode(void)
+{
+    CartridgeGbMode = true;
     Busy = true;
     if (xTaskCreate(CartridgeTask, "play_cart", 6 * 1024, NULL, 4, NULL) != pdPASS) Busy = false;
 }
@@ -334,6 +351,8 @@ esp_err_t Home_Init(void)
     static const HomeUIBackend_t Backend = {
         .IsGameHeld = IsIdle,
         .PlayCartridge = PlayCartridge,
+        .PlayCartridgeGbMode = PlayCartridgeGbMode,
+        .CanPlayGbMode = AudioBackend_CanBootGbMode,
         .GetBootMenu = GetBootMenu,
         .SetBootMenu = SetBootMenu,
         .ReopenMenu = ReopenMenu,

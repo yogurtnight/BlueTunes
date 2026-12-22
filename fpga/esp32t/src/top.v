@@ -327,7 +327,7 @@ module top #(parameter ISSIMU=0)
 
     wire [31:0] debug_system;
     wire [15:0] system_control;
-    wire [1:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] hold the game
+    wire [2:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot
     wire [17:0] LCD_DB_UVC;
     wire menuDisabled;
     wire slideOutActive;
@@ -1131,8 +1131,8 @@ module top #(parameter ISSIMU=0)
     // or after EXIT GAME); game mute silences the core's audio everywhere
     // (speaker, headphones, ESP32 feed) while music from the ESP32 plays.
     // Pausing the core instead broke the LCD picture.
-    (* ASYNC_REG = "TRUE" *) reg [1:0] game_control_meta = 2'b10;
-    (* ASYNC_REG = "TRUE" *) reg [1:0] game_control_h = 2'b10;
+    (* ASYNC_REG = "TRUE" *) reg [2:0] game_control_meta = 3'b010;
+    (* ASYNC_REG = "TRUE" *) reg [2:0] game_control_h = 3'b010;
     always @(posedge hClk) begin
         game_control_meta <= game_control;
         game_control_h    <= game_control_meta;
@@ -1141,6 +1141,7 @@ module top #(parameter ISSIMU=0)
     emu_system_top u_emu_system_top(
         .game_mute_h(game_control_h[0]),
         .game_hold_h(game_control_h[1]),
+        .gb_mode_h(game_control_h[2]),
         .hclk(hClk),
         .pclk(pClk),
         .xclk(xClk),

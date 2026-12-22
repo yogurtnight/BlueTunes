@@ -34,7 +34,7 @@ module system_monitor(
     output  reg         LED_Yellow,
     output  reg         LED_White,
     output  reg [15:0]  system_control,
-    output  reg [1:0]   game_control,     // packet 0x11: [0] game mute, [1] hold the game (see top.v)
+    output  reg [2:0]   game_control,     // packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot (see top.v)
     output  reg [31:0]  debug_system,
     output  reg [63:0]  paletteBGIn,
     output  reg [63:0]  paletteOBJ0In,
@@ -244,7 +244,7 @@ module system_monitor(
             system_control <= 16'd0;
             // The game starts held (in reset) so the ESP32 can show its boot
             // menu first; see gameHoldTimer below.
-            game_control   <= 2'b10;
+            game_control   <= 3'b010;
             gameHoldTimer  <= 3'd0;
             gameControlSeen <= 1'b0;
             MCU_buttons    <= 9'd0;
@@ -302,7 +302,7 @@ module system_monitor(
                 // Own address (stock firmware never sends it): rx_data is a
                 // shift register, so bits above a packet's length are stale.
                 if(rx_address == 7'h11) begin
-                    game_control    <=  rx_data[1:0];
+                    game_control    <=  rx_data[2:0];
                     gameControlSeen <=  1'b1;
                 end
                 if(rx_address == 7'd2) begin
@@ -551,7 +551,7 @@ module system_monitor(
     reg [13:0] version = {
         1'd0,  // 1 bit reserved
         1'd0,  // 1 bit debug,
-        6'd40, // 6 bits minor version (39: ESP32 audio link, 40: game hold)
+        6'd41, // 6 bits minor version (39: ESP32 audio link, 40: game hold, 41: GAME BOY MODE boot bit)
         6'd18  // 6 bits major version
     };
 

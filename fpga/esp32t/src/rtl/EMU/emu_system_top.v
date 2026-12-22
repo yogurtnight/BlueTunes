@@ -4,6 +4,7 @@ module emu_system_top
 (
     input               game_mute_h,    // hclk domain: silence the core's audio
     input               game_hold_h,    // hclk domain: hold the core in reset (no game)
+    input               gb_mode_h,      // hclk domain: GAME BOY MODE for the next boot (read by the boot ROM at $FF50 bit 2)
     input               hclk,
     input               pclk,
     input               xclk,
@@ -465,6 +466,7 @@ module emu_system_top
 
         .boot_gba_en(1'd0),
         .fast_boot_en(1'd0),
+        .gb_mode_en(gb_mode_h),
         // audio
         .audio_l(snd_l),
         .audio_r(snd_r),

@@ -46,6 +46,12 @@ Start the log, reproduce the problem, then copy everything from the start of the
 - [ ] SELECT on a color-only game asks `COLOR ONLY: FORCE?`; SELECT again within 2 seconds says `GB MODE: FORCED`, and the game starts as on a Game Boy (Pokemon Crystal shows its "please play on a Game Boy Color" screen). On a Game Boy game, SELECT says `ALREADY GB GAME`.
 - [ ] SELECT again turns it off; the setting survives a restart (it's in `CHROMAGIC/GBMODE.TXT`).
 
+**C4. GAME BOY MODE (cartridges, FPGA 18.41)**
+- [ ] HOME shows PLAY IN GB MODE under PLAY CARTRIDGE (only with FPGA 18.41).
+- [ ] With a dual-mode cartridge (Pokemon Gold/Silver, Link's Awakening DX), PLAY IN GB MODE starts it as a Game Boy game; the log says `HOME play cartridge in GAME BOY MODE`. Saves on the cartridge still work.
+- [ ] With a color-only cartridge (Pokemon Crystal) it shows the game's own "Game Boy Color only" screen.
+- [ ] After EXIT GAME, PLAY CARTRIDGE starts the same cartridge in color again, and HOME and SD games look normal.
+
 **C2. SOUND (AUDIO > SOUND)**
 - [ ] SOUND CHECK on: a quiet song and a loud song in a row end up at about the same volume. The log shows `MUSIC sound check:` lines (how each song's level was found, and the next song being measured).
 - [ ] No dropouts while the next song is being measured (the first ~30 seconds of each song).

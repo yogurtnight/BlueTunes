@@ -11,6 +11,7 @@
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "audio_backend.h"
 #include "gb_mode.h"
 #include "sound_fx.h"
 #include "pwrmgr.h"
@@ -1272,6 +1273,7 @@ static esp_err_t RunLoad(const char *pPath)
     Result = DecodeHeader(pRom, &Info);
     if (Result != ESP_OK) goto Cleanup;
     SoundFx_ResetGame();        // game sound check: a new game, a new level
+    AudioBackend_SetGbModeBoot(false);  // SD games: GAME BOY MODE is in the ROM copy (below)
     {
         const size_t RootLength = strlen(RomDirectory);
         Info.GbMode = strncasecmp(pPath, RomDirectory, RootLength) == 0 &&

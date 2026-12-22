@@ -22,6 +22,8 @@
 
 ; Note:
 ; rBANK ($ff50) is used as special MiSTer read-only register to add OSD boot options
+; BlueTunes: bit 2 of it asks for GAME BOY MODE (start a Color game the way an
+; original Game Boy would: Game Boy palettes, A = $01). Used for cartridges.
 
 INCLUDE	"hardware.inc"
 
@@ -220,7 +222,7 @@ ENDC
     jr z, .cgbmode
     inc b ; AGB mode set b = 1, reset z flag
 .cgbmode
-    ld a, $11
+    call HandoffA ; $11, or $01 in GAME BOY MODE
     jr BootGame
 
 HDMAData:
@@ -838,6 +840,7 @@ Preboot:
 
     ; Check cart CGB compatibility byte
     ld a, [$143]
+    call ForceDMGCheck ; GAME BOY MODE: as if it weren't a Color game
     bit 7, a
     call z, EmulateDMG
     bit 7, a
@@ -1035,6 +1038,7 @@ _ClearVRAMViaHDMA:
 ; clobbers AF and HL
 GetInputPaletteIndex:
     ld a, [$143]
+    call ForceDMGCheck ; GAME BOY MODE: palettes can be chosen too
     bit 7, a
     ret nz ; if CGB game, palette cannot be chosen
 
@@ -1182,6 +1186,29 @@ LoadDMGTilemap:
 CheckAGB:
     ldh a, [rBANK]
     bit 0, a
+    ret
+
+; BlueTunes GAME BOY MODE (rBANK bit 2, set by the console for this start).
+; In: A = the cart's CGB flag. Out: A = 0 in GAME BOY MODE, else unchanged.
+ForceDMGCheck:
+    push bc
+    ld b, a
+    ldh a, [rBANK]
+    and 4
+    ld a, b
+    pop bc
+    ret z
+    xor a
+    ret
+
+; The A register the game starts with: $11 (a Color), or $01 (an original
+; Game Boy) in GAME BOY MODE, so dual-mode games take their Game Boy path.
+HandoffA:
+    ldh a, [rBANK]
+    and 4
+    ld a, $11
+    ret z
+    ld a, $01
     ret
 
 CheckFastBoot:

@@ -30,6 +30,10 @@ void AudioBackend_SetGameHeld(bool Held);
 void AudioBackend_SetBootHeld(bool Held);
 // Mutes the game everywhere (packet 0x11 bit 0) while HOME's ROM runs.
 void AudioBackend_SetGameSilenced(bool Silenced);
+// GAME BOY MODE for the next game the console boots (cartridges; FPGA 18.41+:
+// the boot ROM reads it). Cleared before anything else boots.
+bool AudioBackend_CanBootGbMode(void);
+void AudioBackend_SetGbModeBoot(bool On);
 
 // Bits to OR into the system control word sent to the FPGA: bit 0 mutes the
 // speaker while game sound goes to Bluetooth headphones, bits 8 and 15 run

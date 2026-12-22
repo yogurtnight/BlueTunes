@@ -4,6 +4,7 @@
 // by the FPGA): at power-on with BOOT MENU on, and after EXIT GAME.
 //
 //   PLAY CARTRIDGE   boots the cartridge and closes the menu
+//   GB MODE CART     the same, in GAME BOY MODE (FPGA 18.41+; hidden otherwise)
 //   SD GAMES         the BACKUPS tab (picking a game starts it)
 //   MUSIC MODE       the AUDIO tab's full-screen player
 //   SETTINGS         the menu's first tab
@@ -22,6 +23,8 @@
 typedef struct HomeUIBackend {
     bool (*IsGameHeld)(void);           // no game running right now
     void (*PlayCartridge)(void);        // let the cartridge boot, close the menu
+    void (*PlayCartridgeGbMode)(void);  // the same, as on an original Game Boy (optional)
+    bool (*CanPlayGbMode)(void);        // optional: NULL or false hides that row
     bool (*GetBootMenu)(void);
     void (*SetBootMenu)(bool On);
     void (*ReopenMenu)(void);

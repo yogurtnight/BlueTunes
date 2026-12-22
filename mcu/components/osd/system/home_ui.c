@@ -11,16 +11,17 @@
 #include <stdint.h>
 
 enum {
-    kRows = 5,
+    kRows = 6,
     kRowX = 24,
-    kRowY = 42,
-    kRowHeight = 14,
+    kRowY = 40,
+    kRowHeight = 13,
     kReopenAfter_ms = 300,
     kReopenEvery_ms = 1000,
 };
 
 typedef enum {
     kRow_Cartridge,
+    kRow_CartridgeGb,       // GAME BOY MODE (shown only when the FPGA can)
     kRow_SdGames,
     kRow_Music,
     kRow_Settings,
@@ -57,6 +58,13 @@ void HomeUI_RegisterBackend(const HomeUIBackend_t *pBackend)
 bool HomeUI_IsActive(void)
 {
     return Ctx.Active;
+}
+
+static bool RowShown(size_t Row)
+{
+    if (Row != kRow_CartridgeGb) return true;
+    return Ctx.pB != NULL && Ctx.pB->PlayCartridgeGbMode != NULL && Ctx.pB->CanPlayGbMode != NULL &&
+           Ctx.pB->CanPlayGbMode();
 }
 
 static lv_obj_t *Label(lv_obj_t *pParent, int X, int Y, int Width)
@@ -122,13 +130,25 @@ static void Render(void)
     Ctx.RenderValid = true;
     static const char *const kNames[kRows] = {
         [kRow_Cartridge] = "PLAY CARTRIDGE",
+        [kRow_CartridgeGb] = "PLAY IN GB MODE",
         [kRow_SdGames] = "SD GAMES",
         [kRow_Music] = "MUSIC MODE",
         [kRow_Settings] = "SETTINGS",
         [kRow_BootMenu] = NULL,
     };
+    if (!RowShown(Ctx.Selected)) Ctx.Selected = kRow_Cartridge;
+    int Shown = 0, SelectedAt = 0;
     for (size_t Row = 0; Row < kRows; ++Row)
     {
+        if (!RowShown(Row))
+        {
+            lv_obj_add_flag(Ctx.pRows[Row], LV_OBJ_FLAG_HIDDEN);
+            continue;
+        }
+        lv_obj_clear_flag(Ctx.pRows[Row], LV_OBJ_FLAG_HIDDEN);
+        if (Row == Ctx.Selected) SelectedAt = Shown;
+        lv_obj_set_pos(Ctx.pRows[Row], kRowX, kRowY + Shown * kRowHeight);
+        ++Shown;
         const bool Selected = Row == Ctx.Selected;
         lv_obj_set_style_text_color(Ctx.pRows[Row], lv_color_hex(Selected ? 0xffffff : 0x999999), 0);
         if (Row == kRow_BootMenu)
@@ -137,7 +157,7 @@ static void Render(void)
         else
             lv_label_set_text(Ctx.pRows[Row], kNames[Row]);
     }
-    lv_obj_set_pos(Ctx.pSelection, kRowX - 3, kRowY - 2 + (int)Ctx.Selected * kRowHeight);
+    lv_obj_set_pos(Ctx.pSelection, kRowX - 3, kRowY - 2 + SelectedAt * kRowHeight);
 }
 
 bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered)
@@ -199,11 +219,13 @@ HomeUIGo_t HomeUI_OnButton(Button_t Button, ButtonState_t State)
     switch (Button)
     {
         case kButton_Up:
-            Ctx.Selected = Ctx.Selected == 0 ? kRows - 1 : Ctx.Selected - 1;
+            do Ctx.Selected = Ctx.Selected == 0 ? kRows - 1 : Ctx.Selected - 1;
+            while (!RowShown(Ctx.Selected));
             Ctx.RenderValid = false;
             return kHomeUI_GoNowhere;
         case kButton_Down:
-            Ctx.Selected = (Ctx.Selected + 1) % kRows;
+            do Ctx.Selected = (Ctx.Selected + 1) % kRows;
+            while (!RowShown(Ctx.Selected));
             Ctx.RenderValid = false;
             return kHomeUI_GoNowhere;
         case kButton_A:
@@ -216,6 +238,10 @@ HomeUIGo_t HomeUI_OnButton(Button_t Button, ButtonState_t State)
         case kRow_Cartridge:
             Leave();
             Ctx.pB->PlayCartridge();
+            return kHomeUI_GoNowhere;
+        case kRow_CartridgeGb:
+            Leave();
+            Ctx.pB->PlayCartridgeGbMode();
             return kHomeUI_GoNowhere;
         case kRow_SdGames:
             Leave();

@@ -65,7 +65,7 @@ typedef enum {
     kTxCmd_ReqBGPD          = 0xD,
     kTxCmd_CartMaintenance  = 0xE,
     kTxCmd_CartStreamAck    = 0x10,
-    kTxCmd_GameControl      = 0x11,     // audio mod: [0] mute the game, [1] pause it
+    kTxCmd_GameControl      = 0x11,     // audio mod: [0] mute the game, [1] pause it, [2] GAME BOY MODE boot
 
     kNumTxCmds,
 } TxIDs_t;
