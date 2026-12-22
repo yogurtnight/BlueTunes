@@ -1,1 +1,0 @@
-/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter -Wl,--gc-sections CMakeFiles/virtual_transition_test.dir/virtual_transition_test.c.o CMakeFiles/virtual_transition_test.dir/home/claude/work/ChroMagic/mcu/main/cart_rtc.c.o -o virtual_transition_test  liblvgl_host.a -lm 

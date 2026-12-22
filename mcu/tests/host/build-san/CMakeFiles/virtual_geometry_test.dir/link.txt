@@ -1,1 +1,0 @@
-/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter -Wl,--gc-sections CMakeFiles/virtual_geometry_test.dir/virtual_geometry_test.c.o CMakeFiles/virtual_geometry_test.dir/home/claude/work/ChroMagic/mcu/main/cart_mapper.c.o -o virtual_geometry_test  liblvgl_host.a -lm 

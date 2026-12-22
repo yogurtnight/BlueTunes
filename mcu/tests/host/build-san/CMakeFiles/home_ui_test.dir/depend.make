@@ -1,2 +1,0 @@
-# Empty dependencies file for home_ui_test.
-# This may be replaced when dependencies are built.

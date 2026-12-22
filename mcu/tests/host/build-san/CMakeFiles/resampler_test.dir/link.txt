@@ -1,1 +1,0 @@
-/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter CMakeFiles/resampler_test.dir/resampler_test.c.o CMakeFiles/resampler_test.dir/home/claude/work/ChroMagic/mcu/main/resampler.c.o -o resampler_test  -lm 

@@ -1,1 +1,0 @@
-/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter -Wl,--gc-sections CMakeFiles/pc_mode_test.dir/pc_mode_test.c.o CMakeFiles/pc_mode_test.dir/home/claude/work/ChroMagic/mcu/components/osd/system/pc_backup_mode.c.o -o pc_mode_test  liblvgl_host.a -lm 

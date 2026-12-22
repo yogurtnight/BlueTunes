@@ -4,3 +4,6 @@
 *.gbc
 *.sav
 *.rtc
+
+# host test build folders
+mcu/tests/host/build*/

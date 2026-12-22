@@ -1,1 +1,0 @@
-/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter CMakeFiles/sd_mount_test.dir/sd_mount_test.c.o -o sd_mount_test  liblvgl_host.a -lm 
