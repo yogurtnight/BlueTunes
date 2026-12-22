@@ -404,12 +404,14 @@ void app_main(void)
 
     Gfx_Start(scr);
 
-    // Core 0, below the music. On core 1 the menu (up to ~55% of the core
-    // with a name scrolling) and the music player (decoding, plus measuring
-    // the next song for SOUND CHECK) didn't both fit, and the music ran dry.
-    // Core 0 is mostly idle (Bluetooth runs there at higher priorities, so
-    // the menu only gets what Bluetooth leaves), and core 1 is the music's.
-    xTaskCreatePinnedToCore(lvglTimerTask, "lvgl Timer", kTimerTask_StackDepth, NULL, 4, NULL, 0);
+    // Core 1, one step below the music player (as upstream). At equal
+    // priority the menu (up to ~55% of the core with a name scrolling) took
+    // turns with the player and the music ran dry; below it, the music always
+    // gets what it needs and the menu the rest. (On core 0 the screen froze
+    // and faded during an SD game with the menu up: the screen and the SD
+    // game share the FPGA link, and the tasks that use it on core 0 can
+    // starve a low-priority menu holding it.)
+    xTaskCreatePinnedToCore(lvglTimerTask, "lvgl Timer", kTimerTask_StackDepth, NULL, 4, NULL, 1);
 
     // Prompt to be printed before each line.
     ReplConfig.prompt = "mcu> ";
