@@ -4,7 +4,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 
 ## v0.2 (beta released)
 - ✅ More fast memory (IRAM) so music and game sound each keep a full-size buffer; `audio mem` memory gauge.
-- ✅ Several saved Bluetooth devices (headphones, speakers, car stereo): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
+- ✅ Several saved Bluetooth devices (headphones, speakers): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
 - ✅ Equalizer presets (OFF, BASS, TREBLE, VOCAL, BASS+TREBLE) in AUDIO > SOUND.
 - ✅ Sound check (volume levelling between songs), with a limiter so nothing clips. Each song is measured once (the next song in the queue while the current one plays; a quick measurement if a song comes up unmeasured) and remembered in `MUSIC/.loudness.txt`; until then a ReplayGain or iTunes Sound Check (iTunNORM) tag is used if the song has one.
 - More Bluetooth controls (auto-off timer, volume steps).
@@ -22,6 +22,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - M4A support: AAC (and maybe Apple Lossless) in the MP4 container. Needs a GPL-compatible AAC decoder (FAAD2 is GPLv2-or-later; Espressif's own codec library is closed, so it can't ship in a GPL project) and an MP4 reader that streams the song's tables from the SD card instead of loading them. Depends on the memory audit: AAC decoding needs more RAM than MP3. Songs bought with old iTunes copy protection (.m4p) can't play.
 - Smart game library: proper titles from a game database, per-game settings.
 - WiFi mode (WiFi and Bluetooth share one radio and memory, so it's one or the other at a time): clock sync for games with a clock, updates. Backport ChroMagic 2 features once its source is published.
+- Car stereos (don't work yet).
 - Maybe: song titles on car stereos and headphones that show them (depends on the Bluetooth library).
 
 ## Later: FPGA work

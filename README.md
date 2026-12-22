@@ -12,7 +12,7 @@ BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.
   - MUSIC MODE: a now-playing screen that can turn the screen off and lock the buttons, for listening with the console in your pocket;
   - MUTE GAME (game sound off while music plays) and STOP MUSIC (game sound back to normal right away);
   - AirPods squeeze to play and pause. If the headphones disconnect, the music carries on through the speaker.
-  - several saved Bluetooth devices (headphones, speakers, car stereos), and skimming through songs (hold LEFT/RIGHT in MUSIC MODE);
+  - several saved Bluetooth headphones and speakers, and skimming through songs (hold LEFT/RIGHT in MUSIC MODE);
   - names too long for the screen scroll, like on a phone.
 - **SOUND settings** (AUDIO > SOUND): SOUND CHECK evens out the volume between songs, and between music and game sound (MUSIC+GAME, MUSIC ONLY or OFF); equalizer presets; mono; and playback speed from 0.75x to 1.5x.
 - **GAME BOY MODE:** Color games that also run on the original Game Boy (Pokemon Gold/Silver, Link's Awakening DX...) can start as a Game Boy game, from the SD card (SELECT in BACKUPS) or from a cartridge (PLAY IN GB MODE on HOME).
