@@ -40,6 +40,7 @@ static const char *const kNvsKeySoundCheck = "snd_chk";
 static const char *const kNvsKeyEq = "eq";
 static const char *const kNvsKeyMono = "mono";
 static const char *const kNvsKeySpeed = "speed";
+static const char *const kNvsKeyGameCut = "game_cut";
 
 static volatile bool GameToHeadphones = true;   // AUDIO > GAME SOUND
 static volatile bool MuteGameSetting = true;    // AUDIO > MUTE GAME (while music plays)
@@ -62,6 +63,17 @@ static volatile bool GameHeld;              // no game running (boot menu, EXIT 
 static volatile int8_t HoldSupport = -1;    // FPGA can hold the game: -1 not known yet, 0 no, 1 yes
 static volatile bool GbModeSupport;         // FPGA 18.41+: GAME BOY MODE for cartridges
 static volatile bool GbModeBoot;            // the next boot is in GAME BOY MODE
+// SOUND CHECK on the speaker/wired headphones (FPGA 18.42+): the game's sound
+// is mixed with the music inside the FPGA, so it can't be measured here; the
+// FPGA lowers it by GameCutSetting 6 dB steps instead, down to the music's
+// level ("audio gamecut <dB>"). When the game comes back after music it
+// starts at the bottom (-18 dB) and rises a step at a time, so it never jumps
+// in loud.
+enum { kGameCutDefault = 2, kGameCutStep_ms = 700 };
+static volatile bool GameCutSupport;
+static uint8_t GameCutSetting = kGameCutDefault;
+static volatile uint8_t GameCut = kGameCtl_CutMax;      // now
+static int64_t GameCutStepAt;
 static void SendGameControl(void);
 static volatile bool SpeakerMuted;              // game sound is on the headphones
 static volatile bool WaitForHeadphones;         // a song was picked to connect them
@@ -531,6 +543,22 @@ static void Route(TimerHandle_t Timer)
     // game held and lets it go at the first packet.
     (void)GameStopRequested;
     GameMuteBit = MuteGameSetting && M.State == kMusic_Playing && Want != kAudioSink_None;
+
+    // Game level on the speaker (see GameCutSetting): fade it back in
+    // after music, otherwise hold it at the setting.
+    const uint8_t CutTarget = SoundFx_GetGameSoundCheck() ? GameCutSetting : 0;
+    if (!GameCutSupport) GameCut = 0;
+    else if (GameMuteBit || GameSilenced || GameHeld)
+    {
+        GameCut = kGameCtl_CutMax;                  // silent now: come back quietly
+        GameCutStepAt = Now;
+    }
+    else if (GameCut > CutTarget && Now - GameCutStepAt >= (int64_t)kGameCutStep_ms * 1000)
+    {
+        --GameCut;
+        GameCutStepAt = Now;
+    }
+    else if (GameCut < CutTarget) GameCut = CutTarget;
     SendGameControl();
 }
 
@@ -541,6 +569,7 @@ static void SendGameControl(void)
     uint16_t Control = (GameMuteBit || GameSilenced) ? kGameCtl_Mute : 0;
     if (HoldSupport > 0 && GameHeld) Control |= kGameCtl_Hold;
     if (GbModeSupport && GbModeBoot) Control |= kGameCtl_GbMode;
+    if (GameCutSupport) Control |= (uint16_t)(GameCut << kGameCtl_CutShift);
     portENTER_CRITICAL(&GameControlLock);
     const bool Changed = Control != SentGameControl;
     SentGameControl = Control;
@@ -647,6 +676,7 @@ void AudioBackend_OnFpgaVersion(uint8_t Major, uint8_t Minor)
     FpgaAudio_SetFpgaVersion(Major, Minor);
     HoldSupport = (Major > 18 || (Major == 18 && Minor >= 40)) ? 1 : 0;
     GbModeSupport = Major > 18 || (Major == 18 && Minor >= 41);
+    GameCutSupport = Major > 18 || (Major == 18 && Minor >= 42);
     // Right away (not at the next routing check): with the boot menu off this
     // lets the game start as early as possible.
     SendGameControl();
@@ -735,6 +765,7 @@ esp_err_t AudioBackend_Init(void)
             if (nvs_get_u8(Handle, kNvsKeyEq, &v) == ESP_OK) SoundFx_SetEq((SoundEq_t)v);
             if (nvs_get_u8(Handle, kNvsKeyMono, &v) == ESP_OK) SoundFx_SetMono(v != 0);
             if (nvs_get_u8(Handle, kNvsKeySpeed, &v) == ESP_OK) SoundFx_SetSpeed(v);
+            if (nvs_get_u8(Handle, kNvsKeyGameCut, &v) == ESP_OK && v <= kGameCtl_CutMax) GameCutSetting = v;
             nvs_close(Handle);
         }
     }
@@ -851,6 +882,19 @@ static int AudioCommand(int argc, char **argv)
         printf("speaker music lowered by %u dB (saved)\n", AudioOut_GetSpeakerHeadroom());
         return 0;
     }
+    if (strcmp(pVerb, "gamecut") == 0)
+    {
+        // Game sound on the speaker/wired with SOUND CHECK: 0, 6, 12 or 18 dB lower.
+        if (argc > 2)
+        {
+            const int Db = atoi(argv[2]);
+            GameCutSetting = (uint8_t)(Db <= 0 ? 0 : Db >= 18 ? 3 : (Db + 3) / 6);
+            SaveU8(kNvsKeyGameCut, GameCutSetting);
+        }
+        printf("game sound on the speaker with sound check: %u dB lower (saved)%s\n", GameCutSetting * 6u,
+               GameCutSupport ? "" : " - needs FPGA 18.42");
+        return 0;
+    }
     if (strcmp(pVerb, "cpu") == 0)
     {
 #if configUSE_TRACE_FACILITY && configGENERATE_RUN_TIME_STATS
@@ -899,7 +943,7 @@ static int AudioCommand(int argc, char **argv)
     }
     if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: audio status|mem|cpu|linktest|headroom [dB]\n");
+        printf("usage: audio status|mem|cpu|linktest|headroom [dB]|gamecut [0|6|12|18]\n");
         return 1;
     }
     static const char *const Sinks[] = { "none", "bluetooth", "speaker" };

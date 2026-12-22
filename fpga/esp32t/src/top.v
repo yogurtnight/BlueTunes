@@ -327,7 +327,7 @@ module top #(parameter ISSIMU=0)
 
     wire [31:0] debug_system;
     wire [15:0] system_control;
-    wire [2:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot
+    wire [4:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot, [4:3] game level on the speaker
     wire [17:0] LCD_DB_UVC;
     wire menuDisabled;
     wire slideOutActive;
@@ -443,6 +443,7 @@ module top #(parameter ISSIMU=0)
         .right(right),
         .music_l(esp_music_l),
         .music_r(esp_music_r),
+        .game_cut(game_control[4:3]),     // gClk domain, like the mix
         .AUD_BCLK(AUD_BCLK),
         .AUD_DIN(AUD_DIN),
         .AUD_DOUT(),
@@ -1134,7 +1135,7 @@ module top #(parameter ISSIMU=0)
     (* ASYNC_REG = "TRUE" *) reg [2:0] game_control_meta = 3'b010;
     (* ASYNC_REG = "TRUE" *) reg [2:0] game_control_h = 3'b010;
     always @(posedge hClk) begin
-        game_control_meta <= game_control;
+        game_control_meta <= game_control[2:0];
         game_control_h    <= game_control_meta;
     end
 

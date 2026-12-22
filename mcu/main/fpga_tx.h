@@ -24,7 +24,10 @@ void FPGA_Tx_PokeButtons(void);
 // the picture, so it is only sent to 18.40 or newer.
 // [2] (FPGA 18.41+): the next game boots in GAME BOY MODE (the boot ROM
 // reads it at $FF50 bit 2; see BootROMs/cgb_boot.asm).
-enum { kGameCtl_Mute = 1u << 0, kGameCtl_Hold = 1u << 1, kGameCtl_GbMode = 1u << 2 };
+// [4:3] (FPGA 18.42+): the game's sound on the speaker/wired headphones is
+// lowered by 6 dB per step (0-3), to the music's level with SOUND CHECK.
+enum { kGameCtl_Mute = 1u << 0, kGameCtl_Hold = 1u << 1, kGameCtl_GbMode = 1u << 2,
+       kGameCtl_CutShift = 3, kGameCtl_CutMax = 3 };
 bool FPGA_Tx_SetGameControl(uint16_t Bits);   // false: not sent (TX task not up yet)
 void FPGA_Tx_WritePaletteStyle(void);
 esp_err_t FPGA_Tx_CartRequest(const uint8_t Request[8]);

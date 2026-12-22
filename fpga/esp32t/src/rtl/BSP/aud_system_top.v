@@ -8,6 +8,7 @@ module aud_system_top(
     input   [15:0]      right,
     input   [15:0]      music_l,        // from the ESP32 (esp_audio_link), 0 when unused
     input   [15:0]      music_r,
+    input   [1:0]       game_cut,       // from the ESP32: game sound lowered 0/6/12/18 dB here (speaker, wired)
     input               software_mute,
 
     output  [7:0]       volume,
@@ -41,8 +42,13 @@ module aud_system_top(
     // since 18.40, to fit the game hold: the ESP32 sends music 16-18 dB below
     // full scale ("audio headroom"), and MUTE GAME silences the game while
     // music plays, so the sum stays in range.
-    wire [15:0] mix_l = left + music_l;
-    wire [15:0] mix_r = right + music_r;
+    // SOUND CHECK on the speaker: the game is brought down to the music's
+    // level (the ESP32 picks the step, and steps it down slowly when the
+    // game comes back after music, so it never jumps in loud).
+    wire signed [15:0] game_l = $signed(left) >>> game_cut;
+    wire signed [15:0] game_r = $signed(right) >>> game_cut;
+    wire [15:0] mix_l = game_l + music_l;
+    wire [15:0] mix_r = game_r + music_r;
 
     wire [15:0] left_m =  mute ? 16'd0 : -mix_l;
     wire [15:0] right_m = mute ? 16'd0 : -mix_r;
