@@ -1,0 +1,1 @@
+/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter -Wl,--gc-sections CMakeFiles/sd_files_test.dir/sd_files_test.c.o CMakeFiles/sd_files_test.dir/tmp/fakecjson/cJSON.c.o CMakeFiles/sd_files_test.dir/home/claude/work/ChroMagic/mcu/main/sd_publish.c.o -o sd_files_test  liblvgl_host.a -lm 

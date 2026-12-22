@@ -13,7 +13,11 @@ Needs rgbds 0.7.0 and `hardware.inc` from SameBoy v0.15.8:
     # cgb_boot.mif.vmem = the first 0x800 bytes of boot.gb, one "XX " per line, CRLF
 
 The unchanged file assembles to exactly the old `cgb_boot.mif.vmem`, which is
-how the toolchain was checked.
+how the toolchain was checked. The changes keep every original byte in place
+(same-size `call`/`jp` in place of `ld a, [$143]` and `ld a, $11 / jr`, new code
+appended at the end): with the bit off, registers, mode, screen and memory at
+the game's first instruction match the original boot ROM in SameBoy. Only
+unused CGB palette bytes can differ, from the boot taking ~80 cycles longer.
 
 ## Testing in SameBoy
 

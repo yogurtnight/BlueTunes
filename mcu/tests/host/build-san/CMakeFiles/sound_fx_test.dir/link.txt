@@ -1,0 +1,1 @@
+/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter CMakeFiles/sound_fx_test.dir/sound_fx_test.c.o CMakeFiles/sound_fx_test.dir/home/claude/work/ChroMagic/mcu/main/sound_fx.c.o -o sound_fx_test  -lm 

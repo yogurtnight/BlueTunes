@@ -1,0 +1,1 @@
+/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter CMakeFiles/gb_mode_test.dir/gb_mode_test.c.o CMakeFiles/gb_mode_test.dir/home/claude/work/ChroMagic/mcu/main/gb_mode.c.o -o gb_mode_test 

@@ -1,0 +1,1 @@
+/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter CMakeFiles/id3_test.dir/id3_test.c.o CMakeFiles/id3_test.dir/home/claude/work/ChroMagic/mcu/main/id3.c.o -o id3_test  -lm 

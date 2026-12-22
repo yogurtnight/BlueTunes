@@ -347,7 +347,8 @@ void SoundFx_ProcessGame(int16_t *pSamples, size_t Frames, uint32_t Rate)
         Game.Limit = 1.0f;
     }
     // Measure (before the gain): every other frame, both ears together.
-    int16_t Mono[64];
+    // Static: this runs on a Bluetooth task, whose stack is small.
+    static int16_t Mono[64];
     size_t n = 0;
     for (size_t f = 0; f < Frames; ++f)
     {

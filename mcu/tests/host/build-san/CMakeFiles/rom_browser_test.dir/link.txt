@@ -1,0 +1,1 @@
+/usr/bin/cc -O2 -g -fsanitize=address,undefined -fno-sanitize-recover=undefined -Wall -Wextra -Wno-unused-parameter CMakeFiles/rom_browser_test.dir/rom_browser_test.c.o CMakeFiles/rom_browser_test.dir/home/claude/work/ChroMagic/mcu/main/rom_browser.c.o CMakeFiles/rom_browser_test.dir/home/claude/work/ChroMagic/mcu/main/gb_mode.c.o -o rom_browser_test  liblvgl_host.a -lm 

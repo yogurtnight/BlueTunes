@@ -222,8 +222,9 @@ ENDC
     jr z, .cgbmode
     inc b ; AGB mode set b = 1, reset z flag
 .cgbmode
-    call HandoffA ; $11, or $01 in GAME BOY MODE
-    jr BootGame
+    ; Same size as the original "ld a, $11 / jr BootGame", so nothing moves.
+    jp HandoffA ; A = $11, or $01 in GAME BOY MODE, then BootGame
+    nop
 
 HDMAData:
     db $D0, $00, $98, $A0, $12
@@ -839,8 +840,7 @@ Preboot:
     ld l, $0d
 
     ; Check cart CGB compatibility byte
-    ld a, [$143]
-    call ForceDMGCheck ; GAME BOY MODE: as if it weren't a Color game
+    call LoadCGBFlag ; ld a, [$143], or 0 in GAME BOY MODE (same size: nothing moves)
     bit 7, a
     call z, EmulateDMG
     bit 7, a
@@ -1037,8 +1037,7 @@ _ClearVRAMViaHDMA:
 
 ; clobbers AF and HL
 GetInputPaletteIndex:
-    ld a, [$143]
-    call ForceDMGCheck ; GAME BOY MODE: palettes can be chosen too
+    call LoadCGBFlag ; GAME BOY MODE: palettes can be chosen too
     bit 7, a
     ret nz ; if CGB game, palette cannot be chosen
 
@@ -1188,29 +1187,6 @@ CheckAGB:
     bit 0, a
     ret
 
-; BlueTunes GAME BOY MODE (rBANK bit 2, set by the console for this start).
-; In: A = the cart's CGB flag. Out: A = 0 in GAME BOY MODE, else unchanged.
-ForceDMGCheck:
-    push bc
-    ld b, a
-    ldh a, [rBANK]
-    and 4
-    ld a, b
-    pop bc
-    ret z
-    xor a
-    ret
-
-; The A register the game starts with: $11 (a Color), or $01 (an original
-; Game Boy) in GAME BOY MODE, so dual-mode games take their Game Boy path.
-HandoffA:
-    ldh a, [rBANK]
-    and 4
-    ld a, $11
-    ret z
-    ld a, $01
-    ret
-
 CheckFastBoot:
     ld a, 2
     bit 1, a
@@ -1235,6 +1211,28 @@ BootEnd:
 IF BootEnd > $900
     FAIL "BootROM overflowed: {BootEnd}"
 ENDC
+
+; At the very end of the code, so nothing above moves (some of the boot
+; ROM's data must stay where it is).
+; BlueTunes GAME BOY MODE (rBANK bit 2, set by the console for this start).
+; The cart's CGB flag, or 0 (an original Game Boy game) in GAME BOY MODE.
+LoadCGBFlag:
+    ldh a, [rBANK]
+    and 4
+    ld a, [$143]
+    ret z
+    xor a
+    ret
+
+; The A register the game starts with: $11 (a Color), or $01 (an original
+; Game Boy) in GAME BOY MODE, so dual-mode games take their Game Boy path.
+HandoffA:
+    ldh a, [rBANK]
+    and 4
+    ld a, $11
+    jp z, BootGame
+    ld a, $01
+    jp BootGame
 
 SECTION "HRAM", HRAM[$FF80]
 TitleChecksum:
