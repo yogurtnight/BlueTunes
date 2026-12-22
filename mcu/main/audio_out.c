@@ -80,11 +80,12 @@ static const char *const kNvsKeySpkHeadroom = "spk_hr";
 // Speaker/wired headphones: the codec's volume wheel goes up to +18 dB of
 // digital gain (enough for the quiet Game Boy sound), so full-scale music
 // clipped hard near the top of the wheel. Music to the FPGA is lowered by
-// this much ("audio headroom <dB>" changes it); 18 dB means it can't clip
-// even at the top of the wheel.
-enum { kSpkHeadroomDefault = 18, kSpkHeadroomMax = 36 };
+// this much ("audio headroom <dB>" changes it). 15 dB: a little louder than
+// the old 18; only a song peaking at full scale can touch the top step of
+// the wheel, and SOUND CHECK turns loud songs down well before that.
+enum { kSpkHeadroomDefault = 15, kSpkHeadroomMax = 36 };
 static uint8_t SpkHeadroomDb = kSpkHeadroomDefault;
-static uint16_t SpkHeadroomQ15 = 4125;
+static uint16_t SpkHeadroomQ15 = 5827;    // DbToQ15(15)
 
 static uint16_t DbToQ15(uint8_t Db)
 {

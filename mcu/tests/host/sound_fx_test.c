@@ -110,7 +110,7 @@ int main(void)
         int32_t PeakOut = 0;
         for (int Pass = 0; Pass < 2; ++Pass)
         {
-            const int Amp = Pass == 0 ? 1500 : 30000;
+            const int Amp = Pass == 0 ? 1000 : 30000;
             SoundFx_ResetGame();
             int32_t AfterTwo = 0;
             for (int Second = 0; Second < 40; ++Second)

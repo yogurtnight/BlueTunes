@@ -24,12 +24,12 @@ enum {
     kSoundFx_SpeedMax = 150,
     kSoundFx_SpeedStep = 5,
     // Loudness songs are levelled to, in this meter's units (dBFS, weighted
-    // mean square over both channels): about -14 LUFS, like Spotify and
-    // YouTube (a little louder than Apple's Sound Check, -16). Tags aim
-    // quieter, so they get an offset: ReplayGain -18 LUFS, iTunNORM ~-16.
-    kSoundFx_TargetCentiDb = -1630,
-    kSoundFx_ReplayGainOffsetCentiDb = 400,
-    kSoundFx_ItunesOffsetCentiDb = 200,
+    // mean square over both channels): about -16 LUFS, like Apple's Sound
+    // Check. ReplayGain tags aim at -18 LUFS, so they get an offset;
+    // iTunNORM already aims at about -16.
+    kSoundFx_TargetCentiDb = -1830,
+    kSoundFx_ReplayGainOffsetCentiDb = 200,
+    kSoundFx_ItunesOffsetCentiDb = 0,
     kSoundFx_MaxGainCentiDb = 1200, // sound check never moves a song more than this
 };
 
