@@ -13,6 +13,32 @@
 #include <string.h>
 
 // Layout matches the BACKUPS tab (rom_browser_ui.c).
+
+// Labels are refreshed on every draw (the music status changes every
+// second). Setting a label's text or long mode again, even to the same
+// value, restarts its scrolling from the start, so long names never got to
+// scroll: only change what changed.
+static void SetText(lv_obj_t *pLabel, const char *pText)
+{
+    const char *pNow = lv_label_get_text(pLabel);
+    if (pNow != NULL && pText != NULL && strcmp(pNow, pText) == 0) return;
+    lv_label_set_text(pLabel, pText);
+}
+
+static void SetLongMode(lv_obj_t *pLabel, lv_label_long_mode_t Mode)
+{
+    if (lv_label_get_long_mode(pLabel) == Mode) return;
+    lv_label_set_long_mode(pLabel, Mode);
+}
+
+// What each list row shows now. Restyling a label (font, color) also
+// restarts its scrolling, so a row that hasn't changed isn't touched.
+typedef struct {
+    bool Valid, Selected, IsName, WithValues;
+    char Name[128], Value[32];
+} ShownRow_t;
+static ShownRow_t ShownRows[8];
+
 enum {
     kVisibleRows = 5,
     kRowHeight = 12,
@@ -330,10 +356,10 @@ static lv_obj_t *BlackBox(lv_obj_t *pScreen)
 static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
 {
     Ctx.pStatus = Label(pScreen, kListX, kListY, kListW);
-    lv_label_set_long_mode(Ctx.pStatus, LV_LABEL_LONG_WRAP);
+    SetLongMode(Ctx.pStatus, LV_LABEL_LONG_WRAP);
 
     Ctx.pHint = Label(pScreen, kListX, kHintY, kListW);
-    lv_label_set_long_mode(Ctx.pHint, LV_LABEL_LONG_SCROLL_CIRCULAR);
+    SetLongMode(Ctx.pHint, LV_LABEL_LONG_SCROLL_CIRCULAR);
 
     Ctx.pSelection = lv_obj_create(pScreen);
     lv_obj_remove_style_all(Ctx.pSelection);
@@ -345,11 +371,11 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
     {
         Ctx.pNames[Row] = Label(pScreen, kListX, kListY + Row * kRowHeight, kListW);
         lv_obj_set_height(Ctx.pNames[Row], kRowHeight - 2);
-        lv_label_set_long_mode(Ctx.pNames[Row], LV_LABEL_LONG_DOT);
+        SetLongMode(Ctx.pNames[Row], LV_LABEL_LONG_DOT);
 
         Ctx.pValues[Row] = Label(pScreen, kValueX, kListY + Row * kRowHeight, kValueW);
         lv_obj_set_height(Ctx.pValues[Row], kRowHeight - 2);
-        lv_label_set_long_mode(Ctx.pValues[Row], LV_LABEL_LONG_DOT);
+        SetLongMode(Ctx.pValues[Row], LV_LABEL_LONG_DOT);
         lv_obj_set_style_text_align(Ctx.pValues[Row], LV_TEXT_ALIGN_RIGHT, 0);
     }
 
@@ -367,17 +393,17 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
         lv_obj_t *pLine = Label(pScreen, kNpX, kNpNameY + (int)k * kNpNameStep, kNpW);
         lv_obj_set_style_text_font(pLine, OSD_GetNameFont(), 0);
         lv_obj_set_height(pLine, kNpNameStep);
-        lv_label_set_long_mode(pLine, k == 0 ? LV_LABEL_LONG_SCROLL_CIRCULAR : LV_LABEL_LONG_DOT);
+        SetLongMode(pLine, LV_LABEL_LONG_SCROLL_CIRCULAR);     // title, artist, album, source: all scroll when too long
         lv_obj_set_style_text_color(pLine, lv_color_hex(k == 0 ? 0xffffff : k == 1 ? 0xcccccc : 0x999999), 0);
         *NameLines[k] = pLine;
     }
     Ctx.pNpState = Label(pScreen, kNpX, 68, kNpW);
-    lv_label_set_long_mode(Ctx.pNpState, LV_LABEL_LONG_DOT);
+    SetLongMode(Ctx.pNpState, LV_LABEL_LONG_DOT);
     Ctx.pNpInfo = Label(pScreen, kNpX, 78, kNpW);
-    lv_label_set_long_mode(Ctx.pNpInfo, LV_LABEL_LONG_DOT);
+    SetLongMode(Ctx.pNpInfo, LV_LABEL_LONG_DOT);
     lv_obj_set_style_text_color(Ctx.pNpInfo, lv_color_hex(0x999999), 0);
     Ctx.pNpLegend = Label(pScreen, kNpX, 92, kNpW);
-    lv_label_set_long_mode(Ctx.pNpLegend, LV_LABEL_LONG_WRAP);
+    SetLongMode(Ctx.pNpLegend, LV_LABEL_LONG_WRAP);
     lv_obj_set_style_text_color(Ctx.pNpLegend, lv_color_hex(0x999999), 0);
     lv_obj_t *NowPlaying[] = {Ctx.pNpHeader, Ctx.pNpBadge, Ctx.pNpTitle, Ctx.pNpArtist, Ctx.pNpAlbum,
                               Ctx.pNpSource, Ctx.pNpState, Ctx.pNpInfo, Ctx.pNpLegend};
@@ -402,6 +428,7 @@ static void DeleteObjects(void)
         if (Ctx.pNames[Row] != NULL) lv_obj_del(Ctx.pNames[Row]);
         if (Ctx.pValues[Row] != NULL) lv_obj_del(Ctx.pValues[Row]);
         Ctx.pNames[Row] = Ctx.pValues[Row] = NULL;
+        ShownRows[Row].Valid = false;
     }
 }
 
@@ -447,6 +474,19 @@ static void ShowList(size_t Count, size_t Selected, bool WithValues, GetRowFn_t 
         const bool IsSelected = Index == Selected;
         const lv_color_t Color = lv_color_hex(IsSelected ? 0xffffff : 0x999999);
         const int RowY = kListY + (int)Row * kRowHeight;
+        if (IsSelected)
+        {
+            lv_obj_set_pos(Ctx.pSelection, kListX - 3, RowY - (IsName ? kNameBoxTop : 2));
+            lv_obj_set_height(Ctx.pSelection, IsName ? kNameBoxH : 11);
+        }
+        ShownRow_t *pShown = &ShownRows[Row];
+        if (pShown->Valid && pShown->Selected == IsSelected && pShown->IsName == IsName &&
+            pShown->WithValues == WithValues && strcmp(pShown->Name, Name) == 0 &&
+            strcmp(pShown->Value, Value) == 0 && !lv_obj_has_flag(Ctx.pNames[Row], LV_OBJ_FLAG_HIDDEN))
+            continue;       // unchanged: leave it alone (and scrolling)
+        *pShown = (ShownRow_t){.Valid = true, .Selected = IsSelected, .IsName = IsName, .WithValues = WithValues};
+        snprintf(pShown->Name, sizeof(pShown->Name), "%s", Name);
+        snprintf(pShown->Value, sizeof(pShown->Value), "%s", Value);
 
         lv_obj_clear_flag(Ctx.pNames[Row], LV_OBJ_FLAG_HIDDEN);
         if (IsName)
@@ -462,27 +502,22 @@ static void ShowList(size_t Count, size_t Selected, bool WithValues, GetRowFn_t 
             lv_obj_set_height(Ctx.pNames[Row], kRowHeight - 2);
         }
         lv_obj_set_width(Ctx.pNames[Row], WithValues ? kNameW : kListW);
-        lv_label_set_long_mode(Ctx.pNames[Row],
+        SetLongMode(Ctx.pNames[Row],
             (IsSelected && !WithValues) ? LV_LABEL_LONG_SCROLL_CIRCULAR : LV_LABEL_LONG_DOT);
         lv_obj_set_style_text_color(Ctx.pNames[Row], Color, 0);
-        lv_label_set_text(Ctx.pNames[Row], Name);
+        SetText(Ctx.pNames[Row], Name);
 
         if (WithValues)
         {
             lv_obj_clear_flag(Ctx.pValues[Row], LV_OBJ_FLAG_HIDDEN);
             lv_obj_set_style_text_color(Ctx.pValues[Row], Color, 0);
-            lv_label_set_text(Ctx.pValues[Row], Value);
+            SetText(Ctx.pValues[Row], Value);
         }
         else
         {
             lv_obj_add_flag(Ctx.pValues[Row], LV_OBJ_FLAG_HIDDEN);
         }
 
-        if (IsSelected)
-        {
-            lv_obj_set_pos(Ctx.pSelection, kListX - 3, RowY - (IsName ? kNameBoxTop : 2));
-            lv_obj_set_height(Ctx.pSelection, IsName ? kNameBoxH : 11);
-        }
     }
 }
 
@@ -495,7 +530,7 @@ static void ShowMessage(const char *pText)
     }
     lv_obj_add_flag(Ctx.pSelection, LV_OBJ_FLAG_HIDDEN);
     lv_obj_clear_flag(Ctx.pStatus, LV_OBJ_FLAG_HIDDEN);
-    lv_label_set_text(Ctx.pStatus, pText);
+    SetText(Ctx.pStatus, pText);
 }
 
 // The hint line; a recent toast or the lock countdown takes its place.
@@ -524,7 +559,7 @@ static void SetHint(const char *pText)
     {
         Sanitize(pText, Clean, sizeof(Clean));
     }
-    lv_label_set_text(Ctx.pHint, Clean);
+    SetText(Ctx.pHint, Clean);
 }
 
 // Errors from the SD card, for messages.
@@ -753,7 +788,7 @@ static void RootHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
         snprintf(Line, sizeof(Line), "%s %lu:%02lu  %s", pMusic->State == kAudioUI_MusicPlaying ? "▶" : "‖",
                  (unsigned long)(pMusic->Elapsed_s / 60), (unsigned long)(pMusic->Elapsed_s % 60), Title);
         HintFont(true);
-        lv_label_set_text(Ctx.pHint, Line);
+        SetText(Ctx.pHint, Line);
         return;
     }
     if (pMusic->Message[0] != '\0') { SetHint(pMusic->Message); return; }
@@ -1754,35 +1789,35 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
     char Text[200], Clean[96];
     const bool Stopped = pMusic->State == kAudioUI_MusicStopped;
 
-    lv_label_set_text(Ctx.pNpHeader, "MUSIC MODE");
-    lv_label_set_text(Ctx.pNpBadge, Ctx.Locked ? "LOCKED" : "");
+    SetText(Ctx.pNpHeader, "MUSIC MODE");
+    SetText(Ctx.pNpBadge, Ctx.Locked ? "LOCKED" : "");
 
     // Title, then artist, album and source, each line only if there is one.
     lv_obj_t *Lines[] = {Ctx.pNpArtist, Ctx.pNpAlbum, Ctx.pNpSource};
     size_t Used = 0;
-    if (Stopped) lv_label_set_text(Ctx.pNpTitle, "NOTHING PLAYING");
+    if (Stopped) SetText(Ctx.pNpTitle, "NOTHING PLAYING");
     else
     {
         OSD_NameText(pMusic->Title, Text, sizeof(Text), false);
-        lv_label_set_text(Ctx.pNpTitle, Text);
+        SetText(Ctx.pNpTitle, Text);
         if (pMusic->Artist[0] != '\0')
         {
             OSD_NameText(pMusic->Artist, Text, sizeof(Text), false);
-            lv_label_set_text(Lines[Used++], Text);
+            SetText(Lines[Used++], Text);
         }
         if (pMusic->Album[0] != '\0')
         {
             OSD_NameText(pMusic->Album, Text, sizeof(Text), false);
-            lv_label_set_text(Lines[Used++], Text);
+            SetText(Lines[Used++], Text);
         }
         if (pMusic->Source[0] != '\0')
         {
             OSD_NameText(pMusic->Source, Clean, sizeof(Clean), true);
             snprintf(Text, sizeof(Text), "FROM %s", Clean);
-            lv_label_set_text(Lines[Used++], Text);
+            SetText(Lines[Used++], Text);
         }
     }
-    while (Used < ARRAY_SIZE(Lines)) lv_label_set_text(Lines[Used++], "");
+    while (Used < ARRAY_SIZE(Lines)) SetText(Lines[Used++], "");
 
     // State line: what's happening, or the last message / toast.
     if (Ctx.ToastUntil != 0) snprintf(Text, sizeof(Text), "%s", Ctx.Toast);
@@ -1803,12 +1838,12 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
                  pMusic->State == kAudioUI_MusicPlaying ? "> PLAYING" : "|| PAUSED", Time,
                  (unsigned)pMusic->Track, (unsigned)pMusic->TrackCount);
     }
-    lv_label_set_text(Ctx.pNpState, Text);
+    SetText(Ctx.pNpState, Text);
 
     const AudioUIOutput_t Out = Ctx.B.GetOutput != NULL ? Ctx.B.GetOutput() : kAudioUI_OutputNone;
     snprintf(Text, sizeof(Text), "SHUFFLE %s   %s", pMusic->Shuffle ? "ON" : "OFF",
              Out == kAudioUI_OutputHeadphones ? "HEADPHONES" : Out == kAudioUI_OutputSpeaker ? "SPEAKER" : "");
-    lv_label_set_text(Ctx.pNpInfo, Text);
+    SetText(Ctx.pNpInfo, Text);
 
     char Last[64];
     if (Ctx.ComboSince != 0)
@@ -1822,7 +1857,7 @@ static void DrawNowPlaying(const AudioUIMusicStatus_t *pMusic)
     else
         snprintf(Text, sizeof(Text), "A: PLAY/PAUSE   DOWN: STOP\nLEFT/RIGHT: SONG   HOLD: SKIM\n"
                                      "START: SHUFFLE   B: BACK   SELECT: SCREEN OFF\n%s", Last);
-    lv_label_set_text(Ctx.pNpLegend, Text);
+    SetText(Ctx.pNpLegend, Text);
 }
 
 static void NowPlayingButton(Button_t Button, const AudioUIMusicStatus_t *pMusic)

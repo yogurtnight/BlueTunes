@@ -155,6 +155,20 @@ int main(void)
     for (int k = 0; k < 4; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
     Snapshot("music-library-accents");
+    {
+        // The highlighted long title scrolls, and keeps scrolling through
+        // redraws (the music status changes every second): setting a label
+        // again, or restyling it, would restart its scroll every time.
+        lv_obj_t *pLabel = Text(Screen, "Déjà Vu “Café” ¡Olé! ¿Qué?");
+        assert(pLabel && lv_label_get_long_mode(pLabel) == LV_LABEL_LONG_SCROLL_CIRCULAR);
+        lv_anim_t *pAnim = lv_anim_get(pLabel, NULL);
+        assert(pAnim != NULL);              // it's too long: it scrolls
+        pAnim->act_time = 777;
+        ++Music.Generation; AudioUI_Draw(&Ctx);      // e.g. a second of music played
+        ++Music.Generation; AudioUI_Draw(&Ctx);
+        pAnim = lv_anim_get(pLabel, NULL);
+        assert(pAnim != NULL && pAnim->act_time == 777);
+    }
     AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
