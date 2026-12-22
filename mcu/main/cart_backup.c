@@ -805,7 +805,7 @@ static void RemoveObsoleteCopies(const CartInfo_t *pInfo,
         for (unsigned i = 0; i < Count; ++i)
         {
             char Path[kPathSize];
-            snprintf(Path, sizeof(Path), "%s/%s", BackupDirectory, Names[i]);
+            if (snprintf(Path, sizeof(Path), "%s/%s", BackupDirectory, Names[i]) >= (int)sizeof(Path)) continue;
             if (unlink(Path) == 0)
             {
                 printf("CARTBACKUP_REMOVED_OBSOLETE=%s\n", Path);

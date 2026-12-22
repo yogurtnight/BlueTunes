@@ -1888,7 +1888,8 @@ void MusicPlayer_SetMessage(const char *pMessage)
 
 void MusicPlayer_GetStatus(MusicStatus_t *pStatus)
 {
-    if (pStatus == NULL || Lock == NULL) return;
+    if (pStatus == NULL) return;
+    if (Lock == NULL) { memset(pStatus, 0, sizeof(*pStatus)); return; }     // not started: stopped
     xSemaphoreTake(Lock, portMAX_DELAY);
     *pStatus = Status;
     xSemaphoreGive(Lock);
