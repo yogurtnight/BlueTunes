@@ -1066,7 +1066,9 @@ always @(posedge clk_sys) begin
     else if (ce) begin 
         if((cpu_addr == 16'hff50) && !cpu_wr_n_edge)
         begin
-          if ((isGBC && cpu_do[7:0]==8'h11) || (!isGBC && cpu_do[0]))
+          // BlueTunes GAME BOY MODE: the boot ROM hands over with A=$01 (an
+          // original Game Boy), and A is what it writes here, so $01 counts too.
+          if ((isGBC && (cpu_do[7:0]==8'h11 || (gb_mode_en && cpu_do[7:0]==8'h01))) || (!isGBC && cpu_do[0]))
                   boot_rom_enabled <= 1'b0;
         end
     end

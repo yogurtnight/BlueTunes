@@ -6,6 +6,7 @@
 #include "gb.h"
 
 extern uint8_t bluetunes_ff50;
+extern int bluetunes_rule, bluetunes_unmapped;
 
 static uint32_t rgb(GB_gameboy_t *gb, uint8_t r, uint8_t g, uint8_t b) { (void)gb; return (r << 16) | (g << 8) | b; }
 static void vblank(GB_gameboy_t *gb, GB_vblank_type_t t) { (void)gb; (void)t; }
@@ -33,11 +34,12 @@ int main(int argc, char **argv)
     if (GB_load_boot_rom(&gb, argv[1])) { fprintf(stderr, "boot rom\n"); return 2; }
     if (GB_load_rom(&gb, "/tmp/boottest/t.gb")) { fprintf(stderr, "rom\n"); return 2; }
     bluetunes_ff50 = (uint8_t)strtol(argv[3], NULL, 0);
+    if (getenv("OLDRULE")) bluetunes_rule = 0;
     GB_reset(&gb);
     GB_registers_t *r = GB_get_registers(&gb);
     long steps = 0;
     while (!(r->pc == 0x100 && steps > 10) && steps < 200000000) { GB_run(&gb); ++steps; }
-    printf("flag=%s ff50=%s -> pc=%04x A=%02x F=%02x B=%02x cgb_mode=%d\n", argv[2], argv[3], r->pc, r->a, r->f, r->b,
-           GB_is_cgb_in_cgb_mode(&gb) ? 1 : 0);
+    printf("flag=%s ff50=%s -> pc=%04x A=%02x F=%02x B=%02x cgb_mode=%d boot_rom_unmapped=%d\n", argv[2], argv[3], r->pc, r->a, r->f, r->b,
+           GB_is_cgb_in_cgb_mode(&gb) ? 1 : 0, bluetunes_unmapped);
     return 0;
 }

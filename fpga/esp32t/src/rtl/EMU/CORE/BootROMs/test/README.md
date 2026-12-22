@@ -27,9 +27,23 @@ first instruction and prints what the game sees. Add this to the top of
 
     if (addr == 0xFF50 && !gb->boot_rom_finished) return bluetunes_ff50;
 
-(with `uint8_t bluetunes_ff50 = 0;` above it), then build the harness with the
-core's sources and run `harness boot.bin <cgb flag> <ff50>`. Expected:
+(with `uint8_t bluetunes_ff50 = 0; int bluetunes_rule = 1; int bluetunes_unmapped = 0;`
+above it). The Chromatic's core only unmaps the boot ROM in color mode when
+`$11` is written to `$FF50` (gb.v), and GAME BOY MODE hands over with `$01`, so
+gb.v also accepts `$01` while bit 2 is set. To model that, replace the
+`GB_IO_BANK` case in `GB_write_memory`'s IO switch with:
 
-    flag=0x80 ff50=0 -> A=11 cgb_mode=1    (normal)
-    flag=0x80 ff50=4 -> A=01 cgb_mode=0    (GAME BOY MODE)
-    flag=0xC0 ff50=4 -> A=01 cgb_mode=0    (forced: the game shows its own "Color only" screen)
+    case GB_IO_BANK:
+        if (value == 0x11 || (bluetunes_rule && (bluetunes_ff50 & 4) && value == 0x01)) {
+            gb->boot_rom_finished = true; bluetunes_unmapped = 1;
+        }
+        return;
+
+Build the harness with the core's sources and run
+`harness boot.bin <cgb flag> <ff50>` (`OLDRULE=1` models the core before the
+gb.v change). Expected:
+
+    flag=0x80 ff50=0 -> A=11 cgb_mode=1 boot_rom_unmapped=1    (normal)
+    flag=0x80 ff50=4 -> A=01 cgb_mode=0 boot_rom_unmapped=1    (GAME BOY MODE)
+    flag=0xC0 ff50=4 -> A=01 cgb_mode=0 boot_rom_unmapped=1    (forced: the game shows its own "Color only" screen)
+    OLDRULE=1, ff50=4 -> boot_rom_unmapped=0                    (the black screen: the boot ROM never unmaps)
