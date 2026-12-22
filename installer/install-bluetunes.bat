@@ -49,7 +49,7 @@ echo [1/2] ESP32 firmware...
 if errorlevel 1 goto :failed
 echo.
 echo [2/2] FPGA file (takes a minute or two)...
-"%TOOLS%\openFPGALoader.exe" --cable gwu2x --write-flash --verify --reset files\bluetunes-fpga-18.40.fs
+"%TOOLS%\openFPGALoader.exe" --cable gwu2x --write-flash --verify --reset files\bluetunes-fpga-18.42.fs
 if errorlevel 1 goto :failed_fpga
 echo.
 echo  Done! Turn the Chromatic off and on. The menu has a new AUDIO tab.

@@ -6,7 +6,7 @@ body:
     id: version
     attributes:
       label: BlueTunes version
-      description: The release you installed, e.g. v0.1.0-beta.
+      description: The release you installed, e.g. v0.2.0-beta.
     validations:
       required: true
   - type: textarea

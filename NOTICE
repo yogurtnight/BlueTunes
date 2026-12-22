@@ -22,8 +22,10 @@ BlueTunes:
 This is a modified version of ChroMagic 1.0.1, changed by yogurtnight in
 2026 (GPLv3 section 5). The changes add Bluetooth
 headphones (A2DP/AVRCP), game audio to Bluetooth, an MP3 player with ID3
-tags, playlists and MUSIC MODE, a HOME boot menu, and FPGA 18.40 (an audio
-link between the FPGA and the ESP32, game hold at power-on). The changes
+tags, playlists, MUSIC MODE and sound settings, a HOME boot menu, GAME BOY
+MODE (an SD game patch, and a boot ROM change for cartridges based on SameBoy's
+boot ROM sources), and FPGA 18.42 (an audio link between the FPGA and the
+ESP32, game hold at power-on, GAME BOY MODE boot bit, game sound level). The changes
 are listed file by file in the git history and in docs/DEV_NOTES.md.
 
 MP3 decoding:

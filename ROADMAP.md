@@ -2,7 +2,7 @@
 
 Ideas and plans, roughly in order. Want to help with one? Open an issue or a pull request (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
-## v0.2 (ESP32 only, in progress)
+## v0.2 (beta released)
 - ✅ More fast memory (IRAM) so music and game sound each keep a full-size buffer; `audio mem` memory gauge.
 - ✅ Several saved Bluetooth devices (headphones, speakers, car stereo): pick one in the AUDIO menu, reconnect to the last one or whichever is around, forget them one by one.
 - ✅ Equalizer presets (OFF, BASS, TREBLE, VOCAL, BASS+TREBLE) in AUDIO > SOUND.
@@ -14,6 +14,8 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - ✅ Skimming in MUSIC MODE (hold LEFT/RIGHT), song length shown.
 - ✅ Mono mode (both ears get the same sound): music, and game sound over Bluetooth.
 - ✅ Playback speed for music, 0.75x to 1.5x, like a tape (pitch follows). Maybe later: speed without changing pitch (time-stretching).
+- ✅ Sound check for game sound too (MUSIC+GAME): levelled as it plays over Bluetooth; on the speaker the FPGA lowers it to the music's level (FPGA 18.42) and eases it back in after music.
+- ✅ Long names scroll (wait, scroll, pause, repeat); smoother menus while music plays (240 MHz, optimized menu code, menu on the other core); no clicks when sounds start and stop.
 
 ## v0.3
 - Memory audit and trimming.
@@ -23,7 +25,6 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - Maybe: song titles on car stereos and headphones that show them (depends on the Bluetooth library).
 
 ## Later: FPGA work
-- DMG mode for cartridges.
 - Achievements (our own, and maybe RetroAchievements): needs the ESP32 to read game memory every frame.
 - Wireless link cable between two Chromatics, and with PC emulators through BGB's documented network link protocol (phone emulators if they support it).
 
