@@ -53,12 +53,15 @@ static void ForgetSavedAt(uint8_t Index) { Forgot = Index; }
 static AudioUIMusicStatus_t Music;
 static void GetMusicStatus(AudioUIMusicStatus_t *p) { *p = Music; }
 static bool GetShuffle(void) { return false; }
-static bool SoundCheck = true, Mono;
+static int SoundCheck = 1;
+static bool Mono;
 static int Eq;
 static uint16_t Speed = 100;
 static const char *const kEqNames[] = {"OFF", "BASS", "TREBLE", "VOCAL", "BASS+TREBLE"};
-static bool GetSoundCheck(void) { return SoundCheck; }
-static void SetSoundCheck(bool On) { SoundCheck = On; }
+static const char *const kCheckNames[] = {"OFF", "MUSIC+GAME", "MUSIC ONLY"};
+static int GetSoundCheck(void) { return SoundCheck; }
+static void SetSoundCheck(int m) { SoundCheck = m; }
+static const char *SoundCheckName(int m) { return m >= 0 && m < 3 ? kCheckNames[m] : NULL; }
 static int GetEq(void) { return Eq; }
 static void SetEq(int e) { Eq = e; }
 static const char *EqName(int e) { return e >= 0 && e < 5 ? kEqNames[e] : NULL; }
@@ -133,7 +136,7 @@ int main(void)
         .OpenLibrary = OpenLibrary, .NameAt = NameAt, .TitleAt = TitleAt, .IsDirectory = IsDirectory,
         .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .ReleaseSongTitles = ReleaseSongTitles, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle,
         .GetSavedName = GetSavedName, .ConnectSavedAt = ConnectSavedAt, .ForgetSavedAt = ForgetSavedAt,
-        .GetSoundCheck = GetSoundCheck, .SetSoundCheck = SetSoundCheck, .GetEq = GetEq, .SetEq = SetEq,
+        .GetSoundCheck = GetSoundCheck, .SetSoundCheck = SetSoundCheck, .SoundCheckName = SoundCheckName, .GetEq = GetEq, .SetEq = SetEq,
         .EqName = EqName, .GetMono = GetMono, .SetMono = SetMono, .GetSpeed = GetSpeed, .SetSpeed = SetSpeed,
     };
     AudioUI_RegisterBackend(&Backend);
@@ -240,6 +243,12 @@ int main(void)
     assert(Text(Screen, "SOUND"));     // (the hint line still shows the CONNECTING toast)
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(AudioUI_ClaimedButtons() != 0);
+    AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);                    // SOUND CHECK: MUSIC ONLY
+    assert(SoundCheck == 2);
+    AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);                    // OFF
+    AudioUI_OnButton(kButton_Left, kButtonState_Pressed, NULL);                     // MUSIC ONLY
+    AudioUI_OnButton(kButton_Left, kButtonState_Pressed, NULL);                     // MUSIC+GAME
+    assert(SoundCheck == 1);
     AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);                     // EQUALIZER
     AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
     AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
@@ -255,7 +264,7 @@ int main(void)
     assert(Speed == 135);
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
-    assert(Text(Screen, "SOUND CHECK") && Text(Screen, "ON") && Text(Screen, "BASS+TREBLE") && Text(Screen, "1.35X"));
+    assert(Text(Screen, "SOUND CHECK") && Text(Screen, "MUSIC+GAME") && Text(Screen, "BASS+TREBLE") && Text(Screen, "1.35X"));
     Snapshot("audio-sound");
     AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
     AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);

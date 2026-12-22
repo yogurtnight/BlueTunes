@@ -597,7 +597,17 @@ static void SaveU8(const char *pKey, uint8_t Value)
 }
 
 // SOUND screen: the settings live in sound_fx.c, saved here.
-static void SetSoundCheck(bool On) { SoundFx_SetSoundCheck(On); SaveU8(kNvsKeySoundCheck, On ? 1 : 0); }
+// Saved: 0 off, 1 music + game (what "on" was), 2 music only.
+static int GetSoundCheck(void) { return (int)SoundFx_GetSoundCheckMode(); }
+static void SetSoundCheck(int Mode)
+{
+    SoundFx_SetSoundCheckMode((SoundCheckMode_t)Mode);
+    SaveU8(kNvsKeySoundCheck, (uint8_t)SoundFx_GetSoundCheckMode());
+}
+static const char *SoundCheckName(int Mode)
+{
+    return Mode >= 0 && Mode < kSoundCheck_Count ? SoundFx_SoundCheckName((SoundCheckMode_t)Mode) : NULL;
+}
 static int GetEq(void) { return (int)SoundFx_GetEq(); }
 static void SetEq(int Eq) { SoundFx_SetEq((SoundEq_t)Eq); SaveU8(kNvsKeyEq, (uint8_t)SoundFx_GetEq()); }
 static const char *EqName(int Eq) { return Eq >= 0 && Eq < kEq_Count ? SoundFx_EqName((SoundEq_t)Eq) : NULL; }
@@ -704,7 +714,7 @@ esp_err_t AudioBackend_Init(void)
             uint8_t v;
             if (nvs_get_u8(Handle, kNvsKeyGameToHeadphones, &v) == ESP_OK) GameToHeadphones = v != 0;
             if (nvs_get_u8(Handle, kNvsKeyMuteGame, &v) == ESP_OK) MuteGameSetting = v != 0;
-            if (nvs_get_u8(Handle, kNvsKeySoundCheck, &v) == ESP_OK) SoundFx_SetSoundCheck(v != 0);
+            if (nvs_get_u8(Handle, kNvsKeySoundCheck, &v) == ESP_OK) SoundFx_SetSoundCheckMode((SoundCheckMode_t)v);
             if (nvs_get_u8(Handle, kNvsKeyEq, &v) == ESP_OK) SoundFx_SetEq((SoundEq_t)v);
             if (nvs_get_u8(Handle, kNvsKeyMono, &v) == ESP_OK) SoundFx_SetMono(v != 0);
             if (nvs_get_u8(Handle, kNvsKeySpeed, &v) == ESP_OK) SoundFx_SetSpeed(v);
@@ -742,8 +752,9 @@ esp_err_t AudioBackend_Init(void)
         .Previous = MusicPlayer_Previous,
         .Stop = MusicPlayer_Stop,
         .Seek = MusicPlayer_Seek,
-        .GetSoundCheck = SoundFx_GetSoundCheck,
+        .GetSoundCheck = GetSoundCheck,
         .SetSoundCheck = SetSoundCheck,
+        .SoundCheckName = SoundCheckName,
         .GetEq = GetEq,
         .SetEq = SetEq,
         .EqName = EqName,

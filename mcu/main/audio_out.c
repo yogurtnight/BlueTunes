@@ -705,6 +705,8 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
                 n = RingGet(&Game, Chunk, n);
                 if (n == 0) break;
                 GameFramesMixed += n;
+                // SOUND CHECK (MUSIC+GAME): the game at the music's loudness.
+                if (!GameMuted && SoundFx_GetGameSoundCheck()) SoundFx_ProcessGame(Chunk, n, kAudioOut_SampleRate);
                 for (uint32_t i = 0; i < 2 * n && !GameMuted; ++i)
                 {
                     int32_t v = (int32_t)pSamples[2 * Done + i] + Chunk[i];
@@ -753,11 +755,12 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
                    (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
             if (Game.p != NULL)
                 printf("AUDIO game: in=%lu dropped=%lu mixed=%lu (3 s at 44.1k = 132300) refills=%lu "
-                       "lowest=%lu fill=%lu/%lu muted=%d\n",
+                       "lowest=%lu fill=%lu/%lu muted=%d level=%+ld cB\n",
                        (unsigned long)GameFramesIn, (unsigned long)GameFramesDropped,
                        (unsigned long)GameFramesMixed, (unsigned long)GameRefills,
                        (unsigned long)(GameMinFill == UINT32_MAX ? 0 : GameMinFill),
-                       (unsigned long)RingFill(&Game), (unsigned long)(Game.Mask + 1), GameMuted ? 1 : 0);
+                       (unsigned long)RingFill(&Game), (unsigned long)(Game.Mask + 1), GameMuted ? 1 : 0,
+                       (long)SoundFx_GameGainCentiDb());
         }
         GameFramesIn = GameFramesDropped = GameFramesMixed = GameRefills = 0;
         GameMinFill = UINT32_MAX;

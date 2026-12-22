@@ -24,16 +24,23 @@ enum {
     kSoundFx_SpeedMax = 150,
     kSoundFx_SpeedStep = 5,
     // Loudness songs are levelled to, in this meter's units (dBFS, weighted
-    // mean square over both channels): about -16 LUFS, like Apple's Sound
-    // Check. ReplayGain tags aim at -18 LUFS, so they get kSoundFx_ReplayGainOffset.
-    kSoundFx_TargetCentiDb = -1830,
-    kSoundFx_ReplayGainOffsetCentiDb = 200,
+    // mean square over both channels): about -14 LUFS, like Spotify and
+    // YouTube (a little louder than Apple's Sound Check, -16). Tags aim
+    // quieter, so they get an offset: ReplayGain -18 LUFS, iTunNORM ~-16.
+    kSoundFx_TargetCentiDb = -1630,
+    kSoundFx_ReplayGainOffsetCentiDb = 400,
+    kSoundFx_ItunesOffsetCentiDb = 200,
     kSoundFx_MaxGainCentiDb = 1200, // sound check never moves a song more than this
 };
 
 // Settings (any task may read them; set them from the menu).
-bool SoundFx_GetSoundCheck(void);
-void SoundFx_SetSoundCheck(bool On);
+// SOUND CHECK: off, music + game sound (over Bluetooth), or music only.
+typedef enum { kSoundCheck_Off, kSoundCheck_All, kSoundCheck_MusicOnly, kSoundCheck_Count } SoundCheckMode_t;
+SoundCheckMode_t SoundFx_GetSoundCheckMode(void);
+void SoundFx_SetSoundCheckMode(SoundCheckMode_t Mode);
+const char *SoundFx_SoundCheckName(SoundCheckMode_t Mode);     // "OFF", "MUSIC+GAME", "MUSIC ONLY"
+bool SoundFx_GetSoundCheck(void);           // for music
+bool SoundFx_GetGameSoundCheck(void);
 SoundEq_t SoundFx_GetEq(void);
 void SoundFx_SetEq(SoundEq_t Eq);
 const char *SoundFx_EqName(SoundEq_t Eq);      // "OFF", "BASS", ...
@@ -65,6 +72,18 @@ typedef struct {
 
 void SoundLoudness_Reset(SoundLoudness_t *pL, uint32_t Rate);
 void SoundLoudness_Add(SoundLoudness_t *pL, const int16_t *pSamples, size_t Frames);
+// Mono samples (counted as the same sound in both ears).
+void SoundLoudness_AddMono(SoundLoudness_t *pL, const int16_t *pSamples, size_t Count);
+// Loudness of what was added since the last take (INT32_MIN: only
+// silence), then starts over (the filters keep going).
+int32_t SoundLoudness_Take(SoundLoudness_t *pL);
+
+// Game sound over Bluetooth, levelled like the music (when SOUND CHECK is
+// MUSIC+GAME): measured as it plays, the level follows slowly, and a
+// limiter stops it clipping. Bluetooth task only. Frames are stereo.
+void SoundFx_ProcessGame(int16_t *pSamples, size_t Frames, uint32_t Rate);
+void SoundFx_ResetGame(void);               // a new game: start from 0 dB
+int32_t SoundFx_GameGainCentiDb(void);      // for the log
 // Measured loudness in centi-dB (dBFS); INT32_MIN if nothing (or silence) was measured.
 int32_t SoundLoudness_CentiDb(const SoundLoudness_t *pL);
 // The gain that brings a song of this loudness to the target, clamped.

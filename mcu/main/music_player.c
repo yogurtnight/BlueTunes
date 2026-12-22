@@ -845,7 +845,8 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         static Id3Tags_t Tags;      // player task only
         (void)Id3_Read(pFile, &Tags, true);
         if (Tags.HasGain)
-            TagGain = Tags.GainCentiDb + (Tags.GainIsReplayGain ? kSoundFx_ReplayGainOffsetCentiDb : 0);
+            TagGain = Tags.GainCentiDb + (Tags.GainIsReplayGain ? kSoundFx_ReplayGainOffsetCentiDb
+                                                                : kSoundFx_ItunesOffsetCentiDb);
         xSemaphoreTake(Lock, portMAX_DELAY);
         if (Tags.Title[0] != '\0') Id3_CopyUtf8(Status.Title, sizeof(Status.Title), Tags.Title);
         Id3_CopyUtf8(Status.Artist, sizeof(Status.Artist), Tags.Artist);
@@ -2030,11 +2031,14 @@ static int MusicCommand(int argc, char **argv)
     else if (strcmp(pVerb, "sound") == 0)
     {
         // SOUND settings (not saved from here: use the menu for that).
-        if (argc > 3 && strcmp(argv[2], "check") == 0) SoundFx_SetSoundCheck(strcmp(argv[3], "on") == 0);
+        if (argc > 3 && strcmp(argv[2], "check") == 0)
+            SoundFx_SetSoundCheckMode(strcmp(argv[3], "off") == 0 ? kSoundCheck_Off
+                                      : strcmp(argv[3], "music") == 0 ? kSoundCheck_MusicOnly : kSoundCheck_All);
         else if (argc > 3 && strcmp(argv[2], "eq") == 0) SoundFx_SetEq((SoundEq_t)atoi(argv[3]));
         else if (argc > 3 && strcmp(argv[2], "mono") == 0) SoundFx_SetMono(strcmp(argv[3], "on") == 0);
         else if (argc > 3 && strcmp(argv[2], "speed") == 0) SoundFx_SetSpeed((uint16_t)atoi(argv[3]));
-        printf("SOUND check=%s eq=%s mono=%s speed=%u%%\n", SoundFx_GetSoundCheck() ? "on" : "off",
+        printf("SOUND check=%s (game level %+ld cB) eq=%s mono=%s speed=%u%%\n",
+               SoundFx_SoundCheckName(SoundFx_GetSoundCheckMode()), (long)SoundFx_GameGainCentiDb(),
                SoundFx_EqName(SoundFx_GetEq()), SoundFx_GetMono() ? "on" : "off", (unsigned)SoundFx_GetSpeed());
     }
     else if (strcmp(pVerb, "status") != 0)

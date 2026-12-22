@@ -1,3 +1,4 @@
+#include "sound_fx.h"
 #include "home.h"
 
 #include "esp_system.h"
@@ -264,6 +265,7 @@ static void CartridgeTask(void *pArg)
     AudioBackend_SetGameSilenced(false);
     AudioBackend_SetGameHeld(false);
     printf("HOME play cartridge: %s\n", esp_err_to_name(Result));
+    SoundFx_ResetGame();        // game sound check: a new game, a new level
     WaitForButtonsUp();
     (void)RomBrowser_CloseMenu();
     Busy = false;

@@ -108,8 +108,9 @@ typedef struct AudioUIBackend {
 
     // SOUND screen (music): sound check, equalizer presets, mono, speed.
     // NULL: not offered.
-    bool (*GetSoundCheck)(void);
-    void (*SetSoundCheck)(bool On);
+    int (*GetSoundCheck)(void);                 // a mode: 0 is off
+    void (*SetSoundCheck)(int Mode);
+    const char *(*SoundCheckName)(int Mode);    // NULL past the last mode
     int (*GetEq)(void);
     void (*SetEq)(int Eq);
     const char *(*EqName)(int Eq);          // NULL past the last preset

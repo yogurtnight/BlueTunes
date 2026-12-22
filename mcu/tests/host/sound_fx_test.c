@@ -102,6 +102,44 @@ int main(void)
     SoundLoudness_Reset(&L, kRate);
     assert(SoundLoudness_CentiDb(&L) == INT32_MIN && SoundFx_GainFor(INT32_MIN) == 0);
 
+    // Game sound (Bluetooth): a quiet square wave is turned up slowly, a
+    // loud one down, never clipping; a new game starts again from 0 dB.
+    {
+        static int16_t Chunk[64 * 2];
+        int Phase = 0;
+        int32_t PeakOut = 0;
+        for (int Pass = 0; Pass < 2; ++Pass)
+        {
+            const int Amp = Pass == 0 ? 1500 : 30000;
+            SoundFx_ResetGame();
+            int32_t AfterTwo = 0;
+            for (int Second = 0; Second < 40; ++Second)
+            {
+                for (int c = 0; c < kRate / 64; ++c)
+                {
+                    for (int f = 0; f < 64; ++f, ++Phase)
+                        Chunk[2 * f] = Chunk[2 * f + 1] = (int16_t)(((Phase / 50) & 1) ? Amp : -Amp);
+                    SoundFx_ProcessGame(Chunk, 64, kRate);
+                    for (int k = 0; k < 128; ++k) if (abs(Chunk[k]) > PeakOut) PeakOut = abs(Chunk[k]);
+                }
+                if (Second == 1) AfterTwo = SoundFx_GameGainCentiDb();
+            }
+            printf("game sound, square wave at %d: after 2 s %+.1f dB, after 40 s %+.1f dB\n", Amp,
+                   AfterTwo / 100.0, SoundFx_GameGainCentiDb() / 100.0);
+            if (Pass == 0) assert(AfterTwo <= 100 && SoundFx_GameGainCentiDb() >= 900);       // slowly, up to +10 dB
+            else assert(SoundFx_GameGainCentiDb() < -400);
+            assert(PeakOut <= 32767);
+        }
+        SoundFx_ResetGame();
+        for (int f = 0; f < 64; ++f) Chunk[2 * f] = Chunk[2 * f + 1] = 1000;
+        SoundFx_ProcessGame(Chunk, 64, kRate);
+        assert(SoundFx_GameGainCentiDb() == 0 && Chunk[0] == 1000);
+    }
+    SoundFx_SetSoundCheckMode(kSoundCheck_MusicOnly);
+    assert(SoundFx_GetSoundCheck() && !SoundFx_GetGameSoundCheck());
+    SoundFx_SetSoundCheckMode(kSoundCheck_All);
+    assert(SoundFx_GetSoundCheck() && SoundFx_GetGameSoundCheck());
+
     // Speed: clamped and rounded to 5 %.
     SoundFx_SetSpeed(103); assert(SoundFx_GetSpeed() == 105);
     SoundFx_SetSpeed(10); assert(SoundFx_GetSpeed() == 75);

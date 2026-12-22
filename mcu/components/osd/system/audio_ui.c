@@ -949,7 +949,10 @@ static void GetSoundRow(size_t Index, char *pName, size_t NameSize, char *pValue
     switch (Index)
     {
         case kSnd_Check:
-            snprintf(pValue, ValueSize, "%s", Ctx.B.GetSoundCheck() ? "ON" : "OFF");
+        {
+            const char *pMode = Ctx.B.SoundCheckName(Ctx.B.GetSoundCheck());
+            snprintf(pValue, ValueSize, "%s", pMode != NULL ? pMode : "?");
+        }
             break;
         case kSnd_Eq:
         {
@@ -977,7 +980,7 @@ static void DrawSound(void)
     ShowList(kSnd_Count, Ctx.SoundSelected, true, GetSoundRow, NULL, NULL);
     switch (Ctx.SoundSelected)
     {
-        case kSnd_Check: SetHint("EVERY SONG AT ABOUT THE SAME LOUDNESS. A: ON/OFF"); break;
+        case kSnd_Check: SetHint("SONGS (AND GAME SOUND ON BLUETOOTH) AT ONE LOUDNESS. LEFT/RIGHT: CHANGE"); break;
         case kSnd_Eq:    SetHint("LEFT/RIGHT: OFF, BASS, TREBLE, VOCAL, BASS+TREBLE"); break;
         case kSnd_Mono:  SetHint("THE SAME SOUND IN BOTH EARS. A: ON/OFF"); break;
         case kSnd_Speed: SetHint("TAPE STYLE: FASTER SOUNDS HIGHER. LEFT/RIGHT: CHANGE  A: NORMAL"); break;
@@ -1004,8 +1007,14 @@ static void SoundButton(Button_t Button)
     switch (Ctx.SoundSelected)
     {
         case kSnd_Check:
-            Ctx.B.SetSoundCheck(!Ctx.B.GetSoundCheck());
+        {
+            int Count = 0;
+            while (Ctx.B.SoundCheckName(Count) != NULL) ++Count;
+            if (Count == 0) break;
+            const int Mode = Ctx.B.GetSoundCheck();
+            Ctx.B.SetSoundCheck(Left ? (Mode + Count - 1) % Count : (Mode + 1) % Count);
             break;
+        }
         case kSnd_Mono:
             Ctx.B.SetMono(!Ctx.B.GetMono());
             break;

@@ -10,13 +10,21 @@
 // ---------------------------------------------------------------------------
 // Settings
 // ---------------------------------------------------------------------------
-static volatile bool SoundCheck = true;
+static volatile SoundCheckMode_t SoundCheck = kSoundCheck_All;
 static volatile SoundEq_t Eq = kEq_Off;
 static volatile bool Mono;
 static volatile uint16_t Speed = 100;
 
-bool SoundFx_GetSoundCheck(void) { return SoundCheck; }
-void SoundFx_SetSoundCheck(bool On) { SoundCheck = On; }
+SoundCheckMode_t SoundFx_GetSoundCheckMode(void) { return SoundCheck; }
+void SoundFx_SetSoundCheckMode(SoundCheckMode_t Mode) { SoundCheck = (unsigned)Mode < kSoundCheck_Count ? Mode : kSoundCheck_All; }
+bool SoundFx_GetSoundCheck(void) { return SoundCheck != kSoundCheck_Off; }
+bool SoundFx_GetGameSoundCheck(void) { return SoundCheck == kSoundCheck_All; }
+
+const char *SoundFx_SoundCheckName(SoundCheckMode_t Mode)
+{
+    static const char *const kNames[kSoundCheck_Count] = {"OFF", "MUSIC+GAME", "MUSIC ONLY"};
+    return (unsigned)Mode < kSoundCheck_Count ? kNames[Mode] : "?";
+}
 SoundEq_t SoundFx_GetEq(void) { return Eq; }
 void SoundFx_SetEq(SoundEq_t NewEq) { Eq = (unsigned)NewEq < kEq_Count ? NewEq : kEq_Off; }
 bool SoundFx_GetMono(void) { return Mono; }
@@ -217,6 +225,37 @@ void SoundLoudness_Add(SoundLoudness_t *pL, const int16_t *pSamples, size_t Fram
     }
 }
 
+void SoundLoudness_AddMono(SoundLoudness_t *pL, const int16_t *pSamples, size_t Count)
+{
+    if (pL->Rate == 0) return;
+    const uint32_t Block = pL->Rate / 20;
+    for (size_t k = 0; k < Count; ++k)
+    {
+        float x = (float)pSamples[k] / 32768.0f;
+        x = RunBiquad(pL->Hp, x, &pL->x1[0], &pL->x2[0], &pL->y1[0], &pL->y2[0]);
+        x = RunBiquad(pL->Hs, x, &pL->s1[0], &pL->s2[0], &pL->t1[0], &pL->t2[0]);
+        pL->BlockSum += 2.0f * x * x;
+        if (++pL->BlockSamples >= Block)
+        {
+            if (pL->BlockSum / (2.0f * (float)pL->BlockSamples) > 1e-6f)
+            {
+                pL->Sum += pL->BlockSum;
+                pL->Samples += 2u * pL->BlockSamples;
+            }
+            pL->BlockSum = 0;
+            pL->BlockSamples = 0;
+        }
+    }
+}
+
+int32_t SoundLoudness_Take(SoundLoudness_t *pL)
+{
+    const int32_t Db = SoundLoudness_CentiDb(pL);
+    pL->Sum = 0;
+    pL->Samples = 0;
+    return Db;
+}
+
 int32_t SoundLoudness_CentiDb(const SoundLoudness_t *pL)
 {
     if (pL->Samples == 0 || pL->Sum <= 0) return INT32_MIN;
@@ -242,4 +281,110 @@ uint32_t SoundFx_SongKey(const char *pPath, uint32_t Size)
     }
     for (int k = 0; k < 4; ++k) { h ^= (Size >> (8 * k)) & 0xFF; h *= 16777619u; }
     return h;
+}
+
+// ---------------------------------------------------------------------------
+// Game sound (Bluetooth task)
+// ---------------------------------------------------------------------------
+enum {
+    kGameMaxBoostCentiDb = 1000,
+    kGameMaxCutCentiDb = 1200,
+    kGameUpPerSecond = 50,              // 0.5 dB a second: no pumping
+    kGameDownPerSecond = 200,           // turns down faster (the limiter catches peaks meanwhile)
+};
+
+static struct {
+    SoundLoudness_t Meter;              // fed every other frame, mono
+    uint32_t Rate;
+    uint32_t Frames;                    // since the last step
+    float Power;                        // recent loudness (mean square), 0: none yet
+    int32_t GainCentiDb;
+    int32_t GainQ12;                    // 4096 = 0 dB
+    float Limit;                        // limiter gain, 1: none
+    bool Odd;
+} Game = {.GainQ12 = 4096, .Limit = 1.0f};
+
+void SoundFx_ResetGame(void)
+{
+    Game.Rate = 0;          // re-made on the next call
+}
+
+int32_t SoundFx_GameGainCentiDb(void) { return Game.GainCentiDb; }
+
+// Once a second: where the level should be, and a step towards it.
+static void GameStep(void)
+{
+    const int32_t Db = SoundLoudness_Take(&Game.Meter);
+    if (Db != INT32_MIN)
+    {
+        const float P = powf(10.0f, (float)Db / 1000.0f);
+        // About the last 10 seconds of sound (silence doesn't count).
+        Game.Power = Game.Power == 0.0f ? P : 0.9f * Game.Power + 0.1f * P;
+    }
+    if (Game.Power == 0.0f) return;
+    int32_t Want = kSoundFx_TargetCentiDb - (int32_t)lrintf(1000.0f * log10f(Game.Power));
+    if (Want > kGameMaxBoostCentiDb) Want = kGameMaxBoostCentiDb;
+    if (Want < -kGameMaxCutCentiDb) Want = -kGameMaxCutCentiDb;
+    int32_t Step = Want - Game.GainCentiDb;
+    if (Step > kGameUpPerSecond) Step = kGameUpPerSecond;
+    if (Step < -kGameDownPerSecond) Step = -kGameDownPerSecond;
+    if (Step == 0) return;
+    Game.GainCentiDb += Step;
+    Game.GainQ12 = (int32_t)lrintf(4096.0f * powf(10.0f, (float)Game.GainCentiDb / 2000.0f));
+}
+
+void SoundFx_ProcessGame(int16_t *pSamples, size_t Frames, uint32_t Rate)
+{
+    if (Rate != Game.Rate)
+    {
+        // New game or rate: measure afresh, start at 0 dB.
+        SoundLoudness_Reset(&Game.Meter, Rate / 2);
+        Game.Rate = Rate;
+        Game.Frames = 0;
+        Game.Power = 0.0f;
+        Game.GainCentiDb = 0;
+        Game.GainQ12 = 4096;
+        Game.Limit = 1.0f;
+    }
+    // Measure (before the gain): every other frame, both ears together.
+    int16_t Mono[64];
+    size_t n = 0;
+    for (size_t f = 0; f < Frames; ++f)
+    {
+        Game.Odd = !Game.Odd;
+        if (Game.Odd) continue;
+        Mono[n++] = (int16_t)(((int32_t)pSamples[2 * f] + pSamples[2 * f + 1]) / 2);
+        if (n == 64) { SoundLoudness_AddMono(&Game.Meter, Mono, n); n = 0; }
+    }
+    if (n > 0) SoundLoudness_AddMono(&Game.Meter, Mono, n);
+    Game.Frames += (uint32_t)Frames;
+    if (Game.Frames >= Rate)
+    {
+        Game.Frames -= Rate;
+        GameStep();
+    }
+    if (Game.GainQ12 == 4096 && Game.Limit >= 1.0f) return;
+
+    // Gain, then a limiter by the chunk (instant down, ~50 ms back up).
+    int32_t Peak = 0;
+    for (size_t k = 0; k < 2 * Frames; ++k)
+    {
+        const int32_t v = pSamples[k] < 0 ? -pSamples[k] : pSamples[k];
+        if (v > Peak) Peak = v;
+    }
+    const float Loud = (float)Peak * (float)Game.GainQ12 / 4096.0f;
+    if (Loud * Game.Limit > 30000.0f) Game.Limit = 30000.0f / Loud;
+    else if (Game.Limit < 1.0f)
+    {
+        Game.Limit += (float)Frames / (0.05f * (float)Rate);
+        if (Game.Limit > 1.0f) Game.Limit = 1.0f;
+    }
+    const int32_t G = (int32_t)((float)Game.GainQ12 * Game.Limit);
+    for (size_t k = 0; k < 2 * Frames; ++k)
+    {
+        int32_t v = ((int32_t)pSamples[k] * G) >> 12;
+        if (v > 32767) v = 32767;
+        if (v < -32768) v = -32768;
+        pSamples[k] = (int16_t)v;
+    }
 }
