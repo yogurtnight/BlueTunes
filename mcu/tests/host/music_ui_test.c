@@ -168,6 +168,25 @@ int main(void)
         ++Music.Generation; AudioUI_Draw(&Ctx);
         pAnim = lv_anim_get(pLabel, NULL);
         assert(pAnim != NULL && pAnim->act_time == 777);
+
+        // As on the console: LVGL runs (its clock in milliseconds: the
+        // firmware used to feed it microseconds, and the scroll looped
+        // between frames), the menu draws every 20 ms, and the music status
+        // changes every second. After 4 s the name has moved.
+        for (int Ms = 0; Ms < 4000; Ms += 20)
+        {
+            lv_tick_inc(20);
+            lv_timer_handler();
+            if (Ms % 1000 == 0) ++Music.Generation;
+            AudioUI_Draw(&Ctx);
+        }
+        pAnim = lv_anim_get(pLabel, NULL);
+        printf("scroll after 4 s: act_time %ld ms, offset %d px\n", (long)(pAnim ? pAnim->act_time : -1),
+               (int)((lv_label_t *)pLabel)->offset.x);
+        // (With the old clock the loop ends within each frame: act_time 0, and
+        // the offset is the loop's end, which looks just like its start.)
+        assert(pAnim != NULL && pAnim->act_time > 0 && ((lv_label_t *)pLabel)->offset.x < -20 &&
+               ((lv_label_t *)pLabel)->offset.x != pAnim->end_value);
     }
     AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);

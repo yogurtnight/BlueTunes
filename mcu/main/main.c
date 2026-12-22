@@ -134,8 +134,12 @@ static void example_lvgl_flush_cb(lv_disp_drv_t *drv, const lv_area_t *area, lv_
 
 static void lvgl_tick(void *arg)
 {
-    /* Tell LVGL how many milliseconds has elapsed */
-    lv_tick_inc(kLVGL_TickPeriod_us);
+    /* Tell LVGL how many milliseconds has elapsed. (It was given the period
+       in microseconds, so LVGL's clock ran 1000 times too fast: scrolling
+       text finished its loop between two frames and never seemed to move,
+       and gfx.c repainted the whole menu every frame instead of twice a
+       second.) */
+    lv_tick_inc(kLVGL_TickPeriod_us / 1000u);
 }
 
 static void lvglTimerTask(void* param)

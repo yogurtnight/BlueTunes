@@ -306,8 +306,8 @@ static void NameTitle(const char *pName, const char *pTitle, bool Directory, cha
     else snprintf(pOut, OutSize, "%s", Clean);
 }
 
-// Real milliseconds. (Not lv_tick_get: this firmware feeds LVGL's clock in
-// microseconds, so it runs 1000 times too fast.)
+// Real milliseconds (the FreeRTOS clock; LVGL's ran 1000 times too fast
+// before 0.2, and this doesn't depend on it).
 static uint32_t Now_ms(void)
 {
     const uint32_t t = (uint32_t)(xTaskGetTickCount() * portTICK_PERIOD_MS);
