@@ -163,6 +163,9 @@ int main(void)
         assert(pLabel && lv_label_get_long_mode(pLabel) == LV_LABEL_LONG_SCROLL_CIRCULAR);
         lv_anim_t *pAnim = lv_anim_get(pLabel, NULL);
         assert(pAnim != NULL);              // it's too long: it scrolls
+        // ...after a moment, and with a pause each time round.
+        assert(pAnim->act_time == -kOSD_ScrollStartDelay_ms && pAnim->repeat_delay == kOSD_ScrollPause_ms);
+        assert(((lv_label_t *)pLabel)->offset.x == 0);
         pAnim->act_time = 777;
         ++Music.Generation; AudioUI_Draw(&Ctx);      // e.g. a second of music played
         ++Music.Generation; AudioUI_Draw(&Ctx);

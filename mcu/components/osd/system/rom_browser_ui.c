@@ -266,6 +266,7 @@ static lv_obj_t *Label(lv_obj_t *pScreen, int X, int Y, int Width)
 {
     lv_obj_t *pLabel = lv_label_create(pScreen);
     lv_obj_add_style(pLabel, OSD_GetStyleTextWhite(), 0);
+    OSD_SetScrollStyle(pLabel);         // wait, scroll gently, pause, repeat
     lv_obj_set_pos(pLabel, X, Y);
     lv_obj_set_width(pLabel, Width);
     return pLabel;

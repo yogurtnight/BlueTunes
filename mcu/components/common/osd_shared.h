@@ -93,6 +93,17 @@ void OSD_MenuText(const char *pIn, char *pOut, size_t OutSize);
 // line's top (accents above that), the baseline 10 px below it.
 const lv_font_t *OSD_GetNameFont(void);
 
+// Scrolling for a label that may scroll (LV_LABEL_LONG_SCROLL_CIRCULAR): like
+// most music players, it waits a moment, scrolls at a readable pace, and
+// pauses again each time the name is back at its start. Call once, when the
+// label is made (changing a style later restarts the scroll).
+enum {
+    kOSD_ScrollSpeed_pxps = 25,         // LVGL's default here was 43
+    kOSD_ScrollStartDelay_ms = 1000,
+    kOSD_ScrollPause_ms = 1000,
+};
+void OSD_SetScrollStyle(lv_obj_t *pLabel);
+
 // UTF-8 text for the name font, kept as it is: valid characters pass through
 // (cut on a character boundary to fit), control characters become spaces and
 // malformed bytes U+FFFD. With FileName, '_' becomes a space too. Always

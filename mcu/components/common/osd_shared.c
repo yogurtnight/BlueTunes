@@ -211,6 +211,23 @@ const lv_font_t *OSD_GetNameFont(void)
     return &fusion10;
 }
 
+void OSD_SetScrollStyle(lv_obj_t *pLabel)
+{
+    // LVGL takes a circular scroll's start delay (a negative act_time) and its
+    // pause between loops (repeat_delay) from this template.
+    static lv_anim_t Template;
+    static bool Ready;
+    if (!Ready)
+    {
+        lv_anim_init(&Template);
+        Template.act_time = -kOSD_ScrollStartDelay_ms;
+        Template.repeat_delay = kOSD_ScrollPause_ms;
+        Ready = true;
+    }
+    lv_obj_set_style_anim(pLabel, &Template, 0);
+    lv_obj_set_style_anim_speed(pLabel, kOSD_ScrollSpeed_pxps, 0);
+}
+
 // Characters the name font lacks that stand for something it has: the
 // look-alikes download tools put in place of < > : / (Windows forbids those in
 // file names, and some tools do it in tags too), and emoji hearts.
