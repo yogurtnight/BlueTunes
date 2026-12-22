@@ -404,11 +404,12 @@ void app_main(void)
 
     Gfx_Start(scr);
 
-    // Priority 5, the music player's: the two take turns (FreeRTOS time
-    // slicing) instead of the menu waiting whenever the player has work,
-    // which made the menu lag while music played. The music buffer (92 ms)
-    // covers the menu's turns.
-    xTaskCreatePinnedToCore(lvglTimerTask, "lvgl Timer", kTimerTask_StackDepth, NULL, 5, NULL, 1);
+    // Core 0, below the music. On core 1 the menu (up to ~55% of the core
+    // with a name scrolling) and the music player (decoding, plus measuring
+    // the next song for SOUND CHECK) didn't both fit, and the music ran dry.
+    // Core 0 is mostly idle (Bluetooth runs there at higher priorities, so
+    // the menu only gets what Bluetooth leaves), and core 1 is the music's.
+    xTaskCreatePinnedToCore(lvglTimerTask, "lvgl Timer", kTimerTask_StackDepth, NULL, 4, NULL, 0);
 
     // Prompt to be printed before each line.
     ReplConfig.prompt = "mcu> ";
