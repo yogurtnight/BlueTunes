@@ -400,7 +400,11 @@ void app_main(void)
 
     Gfx_Start(scr);
 
-    xTaskCreatePinnedToCore(lvglTimerTask, "lvgl Timer", kTimerTask_StackDepth, NULL, 4, NULL, 1);
+    // Priority 5, the music player's: the two take turns (FreeRTOS time
+    // slicing) instead of the menu waiting whenever the player has work,
+    // which made the menu lag while music played. The music buffer (92 ms)
+    // covers the menu's turns.
+    xTaskCreatePinnedToCore(lvglTimerTask, "lvgl Timer", kTimerTask_StackDepth, NULL, 5, NULL, 1);
 
     // Prompt to be printed before each line.
     ReplConfig.prompt = "mcu> ";

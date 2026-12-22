@@ -834,6 +834,39 @@ static int AudioCommand(int argc, char **argv)
         printf("speaker music lowered by %u dB (saved)\n", AudioOut_GetSpeakerHeadroom());
         return 0;
     }
+    if (strcmp(pVerb, "cpu") == 0)
+    {
+#if configUSE_TRACE_FACILITY && configGENERATE_RUN_TIME_STATS
+        // Who used the processors over 3 seconds (100% = one core).
+        const UBaseType_t Max = uxTaskGetNumberOfTasks() + 4;
+        TaskStatus_t *pA = calloc(Max, sizeof(TaskStatus_t)), *pB = calloc(Max, sizeof(TaskStatus_t));
+        if (pA == NULL || pB == NULL) { free(pA); free(pB); printf("CPU: no memory\n"); return 1; }
+        configRUN_TIME_COUNTER_TYPE TotalA = 0, TotalB = 0;
+        const UBaseType_t nA = uxTaskGetSystemState(pA, Max, &TotalA);
+        vTaskDelay(pdMS_TO_TICKS(3000));
+        const UBaseType_t nB = uxTaskGetSystemState(pB, Max, &TotalB);
+        const uint64_t Span = (uint64_t)(configRUN_TIME_COUNTER_TYPE)(TotalB - TotalA);
+        printf("CPU over 3 s (%% of one core):\n");
+        for (UBaseType_t b = 0; b < nB && Span > 0; ++b)
+        {
+            configRUN_TIME_COUNTER_TYPE Before = 0;
+            for (UBaseType_t a = 0; a < nA; ++a)
+                if (pA[a].xHandle == pB[b].xHandle) Before = pA[a].ulRunTimeCounter;
+            const uint64_t Used = (uint64_t)(configRUN_TIME_COUNTER_TYPE)(pB[b].ulRunTimeCounter - Before);
+            const unsigned Tenths = (unsigned)(Used * 1000u / Span);
+            if (Tenths == 0) continue;
+            const BaseType_t Core = xTaskGetCoreID(pB[b].xHandle);
+            printf("  %-16s %3u.%u%%  prio %2u  core %s\n", pB[b].pcTaskName, Tenths / 10, Tenths % 10,
+                   (unsigned)pB[b].uxCurrentPriority, Core == tskNO_AFFINITY ? "any" : Core == 0 ? "0" : "1");
+        }
+        free(pA);
+        free(pB);
+        return 0;
+#else
+        printf("CPU: needs CONFIG_FREERTOS_USE_TRACE_FACILITY and CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS\n");
+        return 1;
+#endif
+    }
     if (strcmp(pVerb, "mem") == 0)
     {
         // Memory now and at its lowest since power-on (DRAM: normal RAM;
@@ -849,7 +882,7 @@ static int AudioCommand(int argc, char **argv)
     }
     if (strcmp(pVerb, "status") != 0)
     {
-        printf("usage: audio status|mem|linktest|headroom [dB]\n");
+        printf("usage: audio status|mem|cpu|linktest|headroom [dB]\n");
         return 1;
     }
     static const char *const Sinks[] = { "none", "bluetooth", "speaker" };
@@ -872,7 +905,7 @@ esp_err_t AudioBackend_RegisterConsoleCommands(void)
     {
         const esp_console_cmd_t Command = {
             .command = "audio",
-            .help = "Audio routing: status, mem (memory use), linktest (checks the FPGA audio link), headroom [dB] (lowers speaker music)",
+            .help = "Audio routing: status, mem (memory use), cpu (who uses the processors), linktest (checks the FPGA audio link), headroom [dB] (lowers speaker music)",
             .hint = NULL,
             .func = AudioCommand,
         };

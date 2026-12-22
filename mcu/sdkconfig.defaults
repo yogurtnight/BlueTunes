@@ -74,3 +74,11 @@ CONFIG_HAL_SPI_SLAVE_FUNC_IN_IRAM=n
 # pulses and cart requests timed out then, and the menu could get stuck.
 # (The ring buffer's ISR functions stay in IRAM, as this needs.)
 CONFIG_UART_ISR_IN_IRAM=y
+
+# BlueTunes: speed (menus lagged while music played, worse with Bluetooth).
+# 240 MHz instead of 160 (a little more battery while the ESP32 is busy; it
+# still naps whenever the menu is closed).
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# "audio cpu": which tasks use the processors.
+CONFIG_FREERTOS_USE_TRACE_FACILITY=y
+CONFIG_FREERTOS_GENERATE_RUN_TIME_STATS=y
