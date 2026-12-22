@@ -1,4 +1,3 @@
-#include "sound_fx.h"
 #include "home.h"
 
 #include "esp_system.h"
@@ -6,6 +5,7 @@
 #include "audio_backend.h"
 #include "audio_ui.h"
 #include "button.h"
+#include "sound_fx.h"
 #include "fpga_tx.h"
 #include "home_ui.h"
 #include "osd.h"
