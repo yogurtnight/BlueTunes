@@ -5,6 +5,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 enum { kRate = 44100, kFrames = kRate };    // one second
 
@@ -134,6 +135,21 @@ int main(void)
         for (int f = 0; f < 64; ++f) Chunk[2 * f] = Chunk[2 * f + 1] = 1000;
         SoundFx_ProcessGame(Chunk, 64, kRate);
         assert(SoundFx_GameGainCentiDb() == 0 && Chunk[0] == 1000);
+    }
+    // A sound cut off (or starting) joins the previous output smoothly.
+    {
+        static int16_t Block[2 * 512];
+        memset(Block, 0, sizeof(Block));                    // the game stopped: silence
+        SoundFx_SmoothJoin(Block, 512, 20000, -20000);      // after a loud sample
+        assert(Block[0] == 20000 && Block[1] == -20000);
+        int MaxStep = 0;
+        for (int f = 1; f < 512; ++f)
+        {
+            const int d = abs(Block[2 * f] - Block[2 * (f - 1)]);
+            if (d > MaxStep) MaxStep = d;
+        }
+        assert(MaxStep <= 20000 / kSoundFx_SmoothFrames + 1);
+        assert(Block[2 * kSoundFx_SmoothFrames] == 0 && Block[2 * 511 + 1] == 0);
     }
     SoundFx_SetSoundCheckMode(kSoundCheck_MusicOnly);
     assert(SoundFx_GetSoundCheck() && !SoundFx_GetGameSoundCheck());

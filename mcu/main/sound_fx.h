@@ -63,6 +63,11 @@ void SoundFx_ProcessMusic(int16_t *pSamples, size_t Frames, uint32_t Rate, int32
 
 // Mono for a mixed output (music and game sound to Bluetooth). In place.
 void SoundFx_Mono(int16_t *pSamples, size_t Frames);
+// No click where a sound starts or stops (the game cut off as music starts,
+// music running dry): the stereo block is shifted to start at the previous
+// output (FromL, FromR), and the shift fades out over ~3 ms.
+enum { kSoundFx_SmoothFrames = 128 };
+void SoundFx_SmoothJoin(int16_t *pSamples, size_t Frames, int16_t FromL, int16_t FromR);
 
 // Loudness meter for SOUND CHECK: mean square after a filter that, like
 // ReplayGain 2 / EBU R128, counts deep bass less and the presence range more.

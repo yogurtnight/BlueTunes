@@ -683,6 +683,7 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
     for (uint32_t i = 0; i < 2 * Got; ++i) pSamples[i] = Scale(pSamples[i], MusicGain);
 
     // Game audio mixed in, once enough is buffered.
+    bool GameHeard = false;
     if (Game.p != NULL)
     {
         const uint32_t Fill = RingFill(&Game);
@@ -696,6 +697,7 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
             GamePrimed = false;
             ++GameRefills;
         }
+        if (GamePrimed && !GameMuted) GameHeard = true;
         if (GamePrimed)
         {
             int16_t Chunk[2 * 64];
@@ -729,6 +731,22 @@ void AudioOut_Read(int16_t *pSamples, size_t Bytes)
         const uint32_t G = kGainQ15[Master <= kAudioOut_MaxVolume ? Master : kAudioOut_MaxVolume];
         if (G < 32767)
             for (uint32_t i = 0; i < 2 * Frames; ++i) pSamples[i] = Scale(pSamples[i], G);
+    }
+
+    // A sound starting or stopping (the game cut off as music starts, music
+    // running dry or starting) joins smoothly instead of clicking.
+    static int16_t LastL, LastR;
+    static bool HadMusic, HadGame;
+    const bool HasMusic = Got > 0;
+    if (Got > 0 && Got < Frames)        // music ran out partway through this block
+        SoundFx_SmoothJoin(pSamples + 2 * Got, Frames - Got, pSamples[2 * Got - 2], pSamples[2 * Got - 1]);
+    if (HasMusic != HadMusic || GameHeard != HadGame) SoundFx_SmoothJoin(pSamples, Frames, LastL, LastR);
+    HadMusic = HasMusic;
+    HadGame = GameHeard;
+    if (Frames > 0)
+    {
+        LastL = pSamples[2 * (Frames - 1)];
+        LastR = pSamples[2 * (Frames - 1) + 1];
     }
 
     // Measurements for the log ("music debug on").

@@ -178,6 +178,24 @@ void SoundFx_ProcessMusic(int16_t *pSamples, size_t Frames, uint32_t Rate, int32
     }
 }
 
+void SoundFx_SmoothJoin(int16_t *pSamples, size_t Frames, int16_t FromL, int16_t FromR)
+{
+    if (Frames == 0) return;
+    const int32_t dL = (int32_t)FromL - pSamples[0], dR = (int32_t)FromR - pSamples[1];
+    const size_t n = Frames < kSoundFx_SmoothFrames ? Frames : kSoundFx_SmoothFrames;
+    for (size_t f = 0; f < n; ++f)
+    {
+        const int32_t Left = (int32_t)(kSoundFx_SmoothFrames - f);     // of kSoundFx_SmoothFrames
+        for (int ch = 0; ch < 2; ++ch)
+        {
+            int32_t v = pSamples[2 * f + ch] + (ch == 0 ? dL : dR) * Left / kSoundFx_SmoothFrames;
+            if (v > 32767) v = 32767;
+            if (v < -32768) v = -32768;
+            pSamples[2 * f + ch] = (int16_t)v;
+        }
+    }
+}
+
 void SoundFx_Mono(int16_t *pSamples, size_t Frames)
 {
     for (size_t f = 0; f < Frames; ++f)
