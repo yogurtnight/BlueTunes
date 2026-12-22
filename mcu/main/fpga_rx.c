@@ -1,5 +1,6 @@
 #include "fpga_rx.h"
 #include "audio_backend.h"
+#include "audio_out.h"
 
 #include "battery.h"
 #include "brightness.h"
@@ -429,7 +430,7 @@ static void ProcessMessage(const RxMsg_t *const pMsg)
             const uint8_t headphone = (rxdata >> 7) & 0x1;
             const uint8_t lcd_brightness = rxdata >> 8;
 
-            (void)headphone;
+            AudioOut_SetHeadphoneJack(headphone != 0);
             AudioBackend_OnVolumeWheel((uint8_t)volume);
 
             // Ignore this when the OSD is active since the MCU always has the latest brightness value.

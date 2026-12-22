@@ -30,6 +30,9 @@ esp_err_t AudioOut_Init(void);
 // Set by the audio backend. Producers write at AudioOut_GetRate().
 void AudioOut_SetSink(AudioSink_t Sink);
 AudioSink_t AudioOut_GetSink(void);
+// Wired headphones in the jack (the FPGA reports it with the volume wheel).
+void AudioOut_SetHeadphoneJack(bool In);
+bool AudioOut_HeadphoneJack(void);
 uint32_t AudioOut_GetRate(void);
 
 // Allocates the PCM buffer if it doesn't exist yet. Producers call this

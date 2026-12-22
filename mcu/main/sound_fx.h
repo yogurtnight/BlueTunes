@@ -30,8 +30,10 @@ enum {
     kSoundFx_TargetCentiDb = -1830,
     kSoundFx_ReplayGainOffsetCentiDb = 200,
     kSoundFx_ItunesOffsetCentiDb = 0,
-    // Speaker/wired music with sound check on: this much louder than Bluetooth.
+    // Speaker/wired music with sound check on: this much louder than
+    // Bluetooth (wired headphones play quieter than the speaker, so more).
     kSoundFx_SpeakerBoostCentiDb = 300,
+    kSoundFx_WiredBoostCentiDb = 600,
     // Game sound sounds louder than music the meter calls equally loud
     // (bright square waves, no quiet parts): MUSIC+GAME made it much louder
     // than the music. By ear on the console, a game left as it is (it came

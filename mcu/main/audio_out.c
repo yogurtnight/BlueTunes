@@ -99,6 +99,15 @@ static const uint16_t kGainQ15[kAudioOut_MaxVolume + 1] = {
 };
 
 static volatile AudioSink_t Sink = kAudioSink_None;
+static volatile bool JackIn;
+
+void AudioOut_SetHeadphoneJack(bool In)
+{
+    if (In != JackIn) printf("AUDIO headphone jack: %s\n", In ? "headphones in" : "out (speaker)");
+    JackIn = In;
+}
+
+bool AudioOut_HeadphoneJack(void) { return JackIn; }
 static volatile bool Active;
 static volatile uint8_t Volume = kDefaultVolume;     // music level (menu)
 static volatile uint8_t Master = kAudioOut_MaxVolume; // wheel, for headphones without remote volume

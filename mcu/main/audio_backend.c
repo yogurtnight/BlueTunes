@@ -548,7 +548,10 @@ static void Route(TimerHandle_t Timer)
 
     // Game level on the speaker (see GameCutSetting): fade it back in
     // after music, otherwise hold it at the setting.
-    const uint8_t CutTarget = SoundFx_GetGameSoundCheck() ? GameCutSetting : 0;
+    // Wired headphones: the music is 3 dB louder there, so the game one step
+    // (6 dB) less lowered, to stay level with it.
+    uint8_t CutTarget = SoundFx_GetGameSoundCheck() ? GameCutSetting : 0;
+    if (CutTarget > 0 && AudioOut_HeadphoneJack()) --CutTarget;
     if (!GameCutSupport) GameCut = 0;
     else if (GameMuteBit || GameSilenced || GameHeld)
     {

@@ -1085,7 +1085,9 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         // under full scale, and the 18 dB headroom keeps the top of the
         // wheel clean).
         const int32_t Gain = !SoundFx_GetSoundCheck() ? 0
-                             : SongGain + (AudioOut_GetSink() == kAudioSink_Fpga ? kSoundFx_SpeakerBoostCentiDb : 0);
+                             : SongGain + (AudioOut_GetSink() != kAudioSink_Fpga ? 0
+                                           : AudioOut_HeadphoneJack() ? kSoundFx_WiredBoostCentiDb
+                                           : kSoundFx_SpeakerBoostCentiDb);
 
         SongFxUs += esp_timer_get_time() - FxStart;     // the meter (resampling isn't counted)
 
