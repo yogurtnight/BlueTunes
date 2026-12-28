@@ -1,5 +1,6 @@
 #include "music_player.h"
 
+#include "alarm_sound.h"
 #include "audio_out.h"
 #include "id3.h"
 #include "library.h"
@@ -175,6 +176,9 @@ static uint32_t PendingCmd;
 static int32_t SeekDelta;           // seconds asked for by MusicPlayer_Seek, not done yet
 
 static MusicOutputReadyFn_t OutputReady;
+static volatile bool AlarmOn;       // the timer's beeps
+static volatile bool AlarmAlone;    // without a song
+static AlarmTone_t AlarmTone;       // on headphones; the speaker's are made in audio_out
 static int LastErrno;
 
 static const char *const kNvsNamespace = "cm_audio";
@@ -606,6 +610,50 @@ esp_err_t MusicPlayer_Parent(size_t *pCount, size_t *pSelected)
 // ---------------------------------------------------------------------------
 // Playback task
 // ---------------------------------------------------------------------------
+static bool CommandPending(void)
+{
+    portENTER_CRITICAL(&CmdLock);
+    const bool Pending = PendingCmd != 0;
+    portEXIT_CRITICAL(&CmdLock);
+    return Pending;
+}
+
+static void PutAlarm(int16_t *pSamples, size_t Frames)
+{
+    const bool On = AlarmOn, Speaker = AudioOut_IsOnSpeaker();
+    AlarmSound_Duck(pSamples, Frames, On, Speaker);
+    if (On && !Speaker) AlarmSound_Add(&AlarmTone, pSamples, Frames, AudioOut_GetRate(), kAlarm_HeadphonePeak, false);
+}
+
+// The timer's beeps by themselves, until they end or a command comes.
+static void PlayAlarm(void)
+{
+    enum { kFrames = 64 };
+    int16_t Out[kFrames * 2];
+    AlarmTone = (AlarmTone_t){0};
+    AudioOut_SetActive(true);
+    while (AlarmOn && !CommandPending())
+    {
+        if (OutputReady != NULL && !OutputReady())
+        {
+            vTaskDelay(pdMS_TO_TICKS(100));
+            continue;
+        }
+        memset(Out, 0, sizeof(Out));
+        PutAlarm(Out, kFrames);
+        size_t Sent = 0;
+        while (Sent < sizeof(Out) && AlarmOn && !CommandPending())
+        {
+            const size_t Now = AudioOut_Write((const int16_t *)((const uint8_t *)Out + Sent), sizeof(Out) - Sent, kWriteTimeout_ms);
+            if (Now == 0 && !AudioOut_IsReady()) { vTaskDelay(pdMS_TO_TICKS(100)); break; }
+            if (Now == 0 && OutputReady != NULL && !OutputReady()) break;
+            Sent += Now;
+        }
+    }
+    AudioOut_SetActive(false);
+    AudioOut_Flush();
+}
+
 // Waits while paused. Returns any skip commands that arrived; 0 means resume.
 static uint32_t WaitWhilePaused(const char *pReason)
 {
@@ -615,6 +663,7 @@ static uint32_t WaitWhilePaused(const char *pReason)
     for (;;)
     {
         (void)ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(500));
+        if (AlarmOn) PlayAlarm();
         const uint32_t Cmd = FetchCommands();
         if (Cmd & kCmd_Skip) return Cmd & kCmd_Skip;
         if (Cmd & kCmd_Seek) return kCmd_Seek;      // seek, then pause again (still paused here)
@@ -736,8 +785,9 @@ static bool PausePending(void)
 // Pushes resampled audio out. Gives up early (returning false) if a command
 // arrives or the output goes away: if the headphones disconnect nothing drains
 // the buffer, so waiting for space would otherwise block forever.
-static bool WriteOut(const int16_t *pSamples, size_t Frames)
+static bool WriteOut(int16_t *pSamples, size_t Frames)
 {
+    if (AlarmOn || AlarmSound_IsBusy()) PutAlarm(pSamples, Frames);
     const uint8_t *pBytes = (const uint8_t *)pSamples;
     size_t Left = Frames * 4;
     while (Left > 0)
@@ -1426,9 +1476,49 @@ static void NextPos(void)
     PlayPos = 0;
 }
 
+// The task was started for the timer's beeps, with no music around. Returns
+// true when a song was picked meanwhile, else the task is over.
+static bool AlarmOnly(void)
+{
+    if (MemoryHook != NULL) MemoryHook();
+    const bool Ok = AudioOut_EnsureBuffer() == ESP_OK;
+    printf("MUSIC alarm%s\n", Ok ? "" : ": not enough memory");
+    if (Ok)
+    {
+        xSemaphoreTake(Lock, portMAX_DELAY);
+        snprintf(Status.Title, sizeof(Status.Title), "%s", "Timer");
+        Status.Artist[0] = Status.Album[0] = Status.Source[0] = '\0';
+        Status.Track = Status.TrackCount = 0;
+        Status.Elapsed_s = Status.Duration_s = 0;
+        xSemaphoreGive(Lock);
+        AlarmAlone = true;
+        UpdateStatus(kMusic_Playing, "");
+        PlayAlarm();
+    }
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    portENTER_CRITICAL(&CmdLock);
+    const bool Load = (PendingCmd & kCmd_Load) != 0;
+    AlarmAlone = false;
+    if (!Load && PendingCmd != 0) AlarmOn = false;      // stopped from the headphones
+    if (!Load) PendingCmd = 0;
+    portEXIT_CRITICAL(&CmdLock);
+    if (!Load)
+    {
+        PlayerTask = NULL;
+        Status.State = kMusic_Stopped;
+        ++Status.Generation;
+    }
+    xSemaphoreGive(Lock);
+    return Load;
+}
+
 static void PlayerMain(void *pArg)
 {
-    (void)pArg;
+    if (pArg != NULL && !AlarmOnly())
+    {
+        vTaskDelete(NULL);
+        return;
+    }
     Buffers_t *pB = NULL;
     sdmmc_card_t *pCard = NULL;
     bool Mounted = false;
@@ -1783,6 +1873,17 @@ static void SaveSetting(const char *pKey, uint8_t Value)
 }
 
 // Starts (or redirects) the player for the queue just set up. Lock held.
+static BaseType_t StartTask(bool Alarm)
+{
+    // FreeRTOS fills in the handle before the new task can run, and the
+    // task cannot reach its exit path without taking Lock, which we hold.
+    static char ForAlarm;
+    const BaseType_t Created = xTaskCreatePinnedToCore(PlayerMain, "music", kTaskStack, Alarm ? &ForAlarm : NULL,
+                                                       kTaskPriority, &PlayerTask, kTaskCore);
+    if (Created != pdPASS) PlayerTask = NULL;
+    return Created;
+}
+
 static BaseType_t StartQueue(bool NotConnected, const char *pSource)
 {
     snprintf(Status.Source, sizeof(Status.Source), "%s", pSource != NULL ? pSource : "");
@@ -1805,12 +1906,7 @@ static BaseType_t StartQueue(bool NotConnected, const char *pSource)
         xTaskNotifyGive(PlayerTask);
         return pdPASS;
     }
-    // FreeRTOS fills in the handle before the new task can run, and the
-    // task cannot reach its exit path without taking Lock, which we hold.
-    const BaseType_t Created = xTaskCreatePinnedToCore(PlayerMain, "music", kTaskStack, NULL,
-                                                       kTaskPriority, &PlayerTask, kTaskCore);
-    if (Created != pdPASS) PlayerTask = NULL;
-    return Created;
+    return StartTask(false);
 }
 
 const char *MusicPlayer_CatalogDir(void)
@@ -2103,6 +2199,42 @@ void MusicPlayer_GetStatus(MusicStatus_t *pStatus)
     *pStatus = Status;
     pStatus->Waiting = WaitingToStart;
     xSemaphoreGive(Lock);
+}
+
+bool MusicPlayer_KeepAlarm(void)
+{
+    if (!AlarmOn || Lock == NULL) return false;
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    if (PlayerTask == NULL)
+    {
+        portENTER_CRITICAL(&CmdLock);
+        PendingCmd = 0;                 // (nothing left over from the last song)
+        portEXIT_CRITICAL(&CmdLock);
+        (void)StartTask(true);
+    }
+    else
+    {
+        // Music that plays is paused, and stays so after the alarm.
+        if (!AlarmAlone && Status.State == kMusic_Playing)
+        {
+            portENTER_CRITICAL(&CmdLock);
+            PendingCmd |= kCmd_Pause;
+            portEXIT_CRITICAL(&CmdLock);
+        }
+        xTaskNotifyGive(PlayerTask);    // (paused: it's waiting)
+    }
+    xSemaphoreGive(Lock);
+    return true;
+}
+
+bool MusicPlayer_IsAlarmOn(void) { return AlarmOn; }
+bool MusicPlayer_IsAlarmAlone(void) { return AlarmAlone; }
+
+void MusicPlayer_SetAlarm(bool On)
+{
+    AlarmOn = On;
+    if (On) (void)MusicPlayer_KeepAlarm();
+    else AudioOut_SetSpeakerAlarm(false);       // at once (audio_backend turns it on)
 }
 
 void MusicPlayer_Pause(void)  { if (PlayerTask != NULL) SendCommand(kCmd_Pause); }

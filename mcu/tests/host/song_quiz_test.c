@@ -165,6 +165,9 @@ int main(void)
     for (int r = 2; r <= 10; ++r) { CHECK(PlayRound(100, 1)->Round == r); if (r < 10) Step(3000); }
     SongQuiz_Pause();                                   // the last answer counts
     CHECK(Q.State == kAudioUI_QuizOver && Q.Score == 100 && !Q.NewBest && Saved == Sum);
+    CHECK(SongQuiz_GetBest() == Sum);
+    SongQuiz_EraseBest();
+    CHECK(SongQuiz_GetBest() == 0 && Q.Best == 0 && Saved == 0);
 
     // Waiting for headphones isn't an interruption; giving up is.
     SongQuiz_Start(); Step(30);

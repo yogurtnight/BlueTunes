@@ -35,8 +35,38 @@ static int Peak(void)
     return p;
 }
 
+#include "../../main/alarm_sound.h"
+// The timer's beeps: loud on the speaker wherever the wheel is, no overflow; the headphones' stay as they are.
+static double Rms(const int16_t *p, size_t Frames) { double s = 0; for (size_t k = 0; k < Frames; ++k) s += (double)p[2 * k] * p[2 * k]; return sqrt(s / (double)Frames); }
+static void TestAlarm(void)
+{
+    enum { kN = 43690 };
+    static int16_t New[2 * kN], Old[2 * kN];
+    for (int Game = 0; Game <= kSoundFx_GamePeak; Game += kSoundFx_GamePeak / 8)
+        for (int Raw = 0; Raw < 128; ++Raw)
+        {
+            const int Peak = SoundFx_AlarmPeak((uint8_t)Raw, (uint16_t)Game);
+            assert(Peak > 0 && Peak + Game + 900 <= 32767 && Peak * pow(10, (18 - 0.5 * (Raw & 0x7E)) / 20) <= kSoundFx_AlarmTop * 1.001);
+        }
+    memset(Old, 0, sizeof(Old));
+    AlarmSound_Add(&(AlarmTone_t){0}, Old, kN, kN, kAlarm_HeadphonePeak, false);
+    int Top = 0; for (int k = 0; k < 2 * kN; ++k) if (abs(Old[k]) > Top) Top = abs(Old[k]);
+    assert(Top > 8900 && Top <= 9000);
+    for (int Raw = 19; Raw <= 99; Raw += 20)
+    {
+        const double Wheel = pow(10, (18 - 0.5 * (Raw & 0x7E)) / 20);
+        const int Peak = SoundFx_AlarmPeak((uint8_t)Raw, 0);
+        memset(New, 0, sizeof(New));
+        AlarmSound_Add(&(AlarmTone_t){0}, New, kN, kN, (uint16_t)Peak, true);
+        const double Before = Rms(Old, kN) * SoundFx_SpeakerGainQ15(12, (uint8_t)Raw, 0) / 32768 * Wheel, Now = Rms(New, kN) * Wheel;
+        printf("speaker alarm, wheel %+.1f dB: %.1f dB louder than before, average %.1f dB of full\n", 20 * log10(Wheel), 20 * log10(Now / Before), 20 * log10(Now / 32768));
+        assert(Now > 3.5 * Before && Now < 32768 * 0.45);
+    }
+}
+
 int main(void)
 {
+    TestAlarm();
     // Off: untouched.
     SoundFx_SetEq(kEq_Off); SoundFx_SetMono(false);
     Sine(1000, 0.25, 0.25);

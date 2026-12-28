@@ -79,6 +79,18 @@ static void SaveBest(uint16_t Best)
     nvs_close(Handle);
 }
 
+uint16_t SongQuiz_GetBest(void)
+{
+    return LoadBest();
+}
+
+void SongQuiz_EraseBest(void)
+{
+    SaveBest(0);
+    Q.Best = 0;
+    printf("QUIZ best score erased\n");
+}
+
 static void Finish(void)
 {
     MusicPlayer_Stop();

@@ -10,13 +10,15 @@ BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.
   - browse by artist, album, song, genre, year or folder, read from the songs' tags (ID3), including Japanese, Korean, Chinese and accented characters. Artists are sorted by last name, bands by their own name, and LEFT/RIGHT jumps from letter to letter;
   - albums in track order;
   - shuffle (everything, or just one artist, album, folder, playlist...), repeat (all or one song) and playlists, made on the Chromatic or on a computer;
-  - Song Quiz: hear a few seconds of one of your songs and pick the right title, faster for more points;
   - Now Playing: a full-screen player that can turn the screen off and lock the buttons, for listening with the console in your pocket. Hold LEFT/RIGHT to skim through a song;
   - Mute Game (game sound off while music plays), Stop Music (game sound back to normal right away) and Auto-Pause (when headphones are unplugged or disconnect);
   - AirPods squeeze to play and pause.
 - **Playback settings:** Sound Check evens out the volume between songs, and between music and game sound; equalizer presets; mono; and playback speed from 0.75x to 1.5x.
 - **Your music in your stream:** songs on the speaker or wired headphones are in the USB webcam's sound, together with the game.
 - **Safer SD games:** bad memory reads that could freeze a game are caught and read again, saves reach the card within seconds, and a message shows while a save is being written.
+- **Extras**, in the SYSTEM tab:
+  - Games: Song Quiz (hear a few seconds of one of your songs and pick the right title), Ping-Pong, Bricks, and a High Scores page;
+  - Applications: a calculator, a stopwatch with lap times, and a timer with an alarm.
 - **17 menu languages:** English, Español, Português, Français, Deutsch, Italiano, Svenska, Polski, Tagalog, Українська, Русский, Ελληνικά, 日本語 (kanji, or kana only), 한국어, 简体中文 and 繁體中文.
 - **GB mode:** Color games that also run on the original Game Boy (Pokemon Gold/Silver, Link's Awakening DX...) can start as a Game Boy game, from the SD card (SELECT in BACKUPS) or from a cartridge (Play in GB Mode on HOME).
 - **A HOME menu at power-on** (optional): Play Cartridge, SD Games, Now Playing or Settings, plus Exit Game to leave a game without turning the console off. It works without an SD card too.
@@ -36,18 +38,18 @@ BlueTunes has two parts, and the installer writes both: the ESP32 firmware (menu
 
 **Windows**
 
-1. Download `bluetunes-v0.4.0-beta.zip` from the [latest release](https://github.com/yogurtnight/BlueTunes/releases). Right-click it, choose **Extract All**, and open the extracted folder.
+1. Download `bluetunes-v0.5.0-beta.zip` from the [latest release](https://github.com/yogurtnight/BlueTunes/releases). Right-click it, choose **Extract All**, and open the extracted folder.
 2. Turn the Chromatic on and connect it by USB. Close ChroMagician and MR Updater.
 3. Double-click **install-bluetunes.bat** and follow the window. It finds the Chromatic by itself, checks it can reach it before changing anything, then writes the ESP32 firmware and the FPGA file. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
 4. When it says **Installed!**, turn the Chromatic off and on with the cable still in, and press MENU. The installer then checks that the new FPGA file is running and shows which board you have. In the menu there's a new **AUDIO** tab after BACKUPS.
 
-**macOS / Linux:** easy installers are planned. If you're comfortable with a terminal, you can already use esptool (`pip install esptool`) and openFPGALoader (ChroMagician's or your own) in the `files` folder of the unzipped download, with your port:
+**macOS / Linux:** easy installers are being tested and will be added later. If you're comfortable with a terminal, you can already use esptool (`pip install esptool`) and openFPGALoader (ChroMagician's or your own) in the `files` folder of the unzipped download, with your port:
 ```
 esptool.py --chip esp32 --port PORT --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 bluetunes-mcu.bin
 openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.52.fs
 ```
 
-**Updating from an earlier BlueTunes:** run the new installer the same way, and let it finish both parts. Your settings, paired headphones and playlists are kept. (From v0.3, only the ESP32 firmware is new; the FPGA file is the same 18.52.) SYSTEM → Firmware shows which BlueTunes version you have.
+**Updating from an earlier BlueTunes:** run the new installer the same way, and let it finish both parts. Your settings, paired headphones and playlists are kept. (From v0.3 or v0.4, only the ESP32 firmware is new; the FPGA file is the same 18.52.) SYSTEM → Firmware shows which BlueTunes version you have.
 
 **Going back:** open ChroMagician, then **Firmware**, and install ChroMagic: it replaces both parts. For stock firmware, do that first, then install stock with ModRetro's own updater, [MRUpdater](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx). (ChroMagician's own stock install currently stops with "The stock MCU version could not be determined".) Always swap both parts together: with BlueTunes' FPGA but other ESP32 firmware, games start about 4 seconds late; with BlueTunes' ESP32 firmware but another FPGA, there's no game sound or speaker music through the audio link. The bootloader and partition table BlueTunes writes can stay: stock and ChroMagic run normally with them.
 
@@ -61,7 +63,14 @@ openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.52
 - **Artists by last name:** "Taylor Swift" is under S, and "Pink Floyd" under P. BlueTunes has a list of artists and guesses the rest. If one is wrong, press START on it in Artists to switch between first and last name. Your choices are saved in `MUSIC/artists.txt` on the SD card.
 - **Shuffle:** press SELECT on an artist, album, genre, year or folder, or on a playlist's Play All, to shuffle just that one. Shuffle All plays everything.
 - **Repeat:** AUDIO → Music → Repeat, or UP in Now Playing. All starts the album, playlist or folder over when it ends; One repeats the song.
-- **Song Quiz** (AUDIO → Music): 10 songs, five titles each, 10 seconds to pick. B pauses. Your best score is saved.
+- **Games** (SYSTEM → Extras → Games):
+  - Song Quiz: 10 songs, five titles each, 10 seconds to pick. B pauses.
+  - Ping-Pong: UP/DOWN moves your paddle, and the first to 7 points wins. Easy, Normal or Hard.
+  - Bricks: LEFT/RIGHT moves the paddle, A launches the ball. You have 3 balls, and it gets faster with every level.
+  - High Scores shows your best scores in Song Quiz and Bricks. START, twice, erases them.
+  - Leaving the menu in the middle of a game can end it.
+- **Timer** (SYSTEM → Extras → Applications): it goes on when you leave it, also while you play. SELECT turns the screen off while it runs. When the time is up, the alarm rings for up to 5 minutes, until you press a button (in a game, open the menu). Music is paused and stays paused. The alarm plays wherever music would: in connected headphones, else on the speaker, where it's loud. The volume wheel still counts, so **try it at your volume before you rely on it to wake you up**. Switching the console off ends the timer.
+- **Stopwatch:** it also goes on when you leave it. START takes a lap time.
 - **Playlists** are saved in `PLAYLISTS` on the SD card. To add songs, press START on a song, or on a folder in Folders. Playlists from a computer (`.m3u8`) can have any name the font can show.
 - **Game Sound** (AUDIO → Playback Settings) chooses where game sound goes while headphones are connected: headphones or speaker.
 - **Sound Check** is there too, and on by default. So is **Mute Game**; turn it off to hear the game and your music together. On the speaker and wired headphones, the game's sound is lowered to the music's level in steps; if it's too quiet or too loud for you, the serial command `audio gamecut 0|6|12|18` (dB lower, default 18) changes it.
@@ -77,6 +86,7 @@ See **[TESTING.md](TESTING.md)** for what to test and how to send a useful repor
 
 - **1st edition Chromatics:** not tried yet. The installer shows which board you have; please include that.
 - **Music lists:** are your artists, albums and years right? Artists in the wrong place are worth reporting too, so they can go in the built-in list.
+- **The timer's alarm:** is it loud enough on the speaker, and does it reach your headphones?
 - **Translations:** no native speaker has checked them yet.
 - **Other headphones and earbuds** (Sony, Bose, Galaxy Buds, cheap ones…): pairing, sound, volume, buttons.
 - **Saves** in SD games while Bluetooth and music are in use.

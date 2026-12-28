@@ -612,3 +612,69 @@ One
 	Jeden
 All: the album, playlist, folder or group again. One: the same song
 	Wszystko: znów album, playlista, folder lub grupa. Jeden: ten sam utwór
+Extras
+	Dodatki
+Games
+	Gry
+Applications
+	Aplikacje
+A: Open
+	A: Otwórz
+A: Open   B: Back
+	A: Otwórz   B: Wróć
+Calculator
+	Kalkulator
+Easy
+	Łatwy
+Normal
+	Normalny
+Hard
+	Trudny
+You win!
+	Wygrana!
+You lose
+	Przegrana
+A: Play   B: Back
+	A: Graj   B: Wróć
+B: Delete   START: =
+	B: Usuń   START: =
+Up/Down: Move. First to 7 points wins
+	Góra/Dół: ruch. Wygrywa, kto pierwszy zdobędzie 7 punktów
+High Scores
+	Rekordy
+See and erase the best scores
+	Zobacz i usuń rekordy
+START: Erase\nB: Back
+	START: Usuń\nB: Wróć
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	Usunąć rekordy?\nJeszcze raz START: Usuń\nB: Zachowaj
+Stopwatch
+	Stoper
+Timer
+	Minutnik
+Goes on counting when you leave it
+	Liczy dalej po wyjściu
+Goes on when you leave it, and beeps when the time is up
+	Działa dalej po wyjściu i piszczy, gdy czas minie
+Left/Right: Move. Hit all the bricks with the ball
+	Lewo/Prawo: ruch. Zbij piłką wszystkie cegły
+A: Start\nB: Back
+	A: Start\nB: Wróć
+A: Start\nSTART: Reset
+	A: Start\nSTART: Zeruj
+A: Stop\nSTART: Lap
+	A: Stop\nSTART: Okrążenie
+Up/Down: Change\nA: Start\nB: Back
+	Góra/Dół: Zmień\nA: Start\nB: Wróć
+A: Pause\nB: Back\nSELECT: Screen off
+	A: Pauza\nB: Wróć\nSELECT: Wygaś ekran
+A: Continue\nSTART: Reset
+	A: Dalej\nSTART: Zeruj
+Press any button
+	Naciśnij przycisk
+Level %u
+	Poziom %u
+A: Launch the ball
+	A: Wypuść piłkę
+Game over
+	Koniec gry

@@ -1,5 +1,4 @@
 #include "audio_ui.h"
-#include "quiz_ui.h"
 
 #include "brightness.h"
 #include "button.h"
@@ -103,7 +102,6 @@ typedef enum {
     kScreen_Playlist,       // one playlist's songs
     kScreen_Rename,
     kScreen_NowPlaying,     // NOW PLAYING
-    kScreen_Quiz,           // SONG QUIZ (quiz_ui.c)
 } Screen_t;
 
 typedef enum {
@@ -125,7 +123,6 @@ typedef enum {
     kRow_ShuffleAll,
     kRow_Shuffle,
     kRow_Repeat,
-    kRow_Quiz,
     // Bluetooth
     kRow_Bluetooth,
     kRow_Headphones,
@@ -160,7 +157,6 @@ static const char *const kRowNames[kNumRows] = {
     [kRow_ShuffleAll] = "Shuffle All",
     [kRow_Shuffle]    = "Shuffle",
     [kRow_Repeat]     = "Repeat",
-    [kRow_Quiz]       = "Song Quiz",
     [kRow_Bluetooth]  = "Bluetooth",
     [kRow_Headphones] = "Device",
     [kRow_Devices]    = "Saved Devices",
@@ -178,7 +174,7 @@ static const char *const kRowNames[kNumRows] = {
 // A menu's rows are consecutive in Row_t. B in it goes back to its Parent row.
 static const struct { uint8_t First, Count, Parent; } kMenus[kNumMenus] = {
     [kScreen_Root]      = {kRow_PlayPause, kRow_SoundMenu - kRow_PlayPause + 1, kRow_PlayPause},
-    [kScreen_MusicMenu] = {kRow_Artists,   kRow_Quiz - kRow_Artists + 1,         kRow_MusicMenu},
+    [kScreen_MusicMenu] = {kRow_Artists,   kRow_Repeat - kRow_Artists + 1,       kRow_MusicMenu},
     [kScreen_BtMenu]    = {kRow_Bluetooth, kRow_Aggressive - kRow_Bluetooth + 1, kRow_BtMenu},
     [kScreen_SoundMenu] = {kRow_GameSound, kRow_AutoPause - kRow_GameSound + 1,      kRow_SoundMenu},
 };
@@ -303,6 +299,11 @@ void AudioUI_RegisterBackend(const AudioUIBackend_t *pBackend)
     if (pBackend == NULL) return;
     Ctx.B = *pBackend;
     Ctx.HaveBackend = true;
+}
+
+const AudioUIBackend_t *AudioUI_GetBackend(void)
+{
+    return Ctx.HaveBackend ? &Ctx.B : NULL;
 }
 
 // ---------------------------------------------------------------------------
@@ -861,7 +862,6 @@ static void MenuHint(const AudioUIBtStatus_t *pBt, const AudioUIMusicStatus_t *p
         case kRow_ShuffleAll:  pHint = "Every song in every folder, in random order"; break;
         case kRow_Shuffle:     pHint = "On: folders and playlists you play go in random order"; break;
         case kRow_Repeat:      pHint = "All: the album, playlist, folder or group again. One: the same song"; break;
-        case kRow_Quiz:        pHint = "Guess the song: 10 songs, 10 seconds each. Stops the music"; break;
         case kRow_Headphones:
             if (pBt->Power != kAudioUI_BtOn || !pBt->HasSaved) break;
             if (pBt->Link == kAudioUI_LinkIdle) pHint = "A: Connect now (takes them from other devices)";
@@ -1067,12 +1067,6 @@ static void MenuButton(Button_t Button, const AudioUIBtStatus_t *pBt, const Audi
 
         case kRow_Playlists:
             OpenPlaylistsScreen();
-            break;
-
-        case kRow_Quiz:
-            if (Ctx.B.QuizStart == NULL) break;
-            Ctx.B.QuizStart();
-            Ctx.Screen = kScreen_Quiz;
             break;
 
         case kRow_NowPlaying:
@@ -2391,13 +2385,6 @@ static void HandleStartSelect(void)
     }
     const uint32_t Now = Now_ms();
     const uint16_t Held = Button_GetHeld();
-    if (Ctx.Screen == kScreen_Quiz)
-    {
-        // Not used there. (Keys still down when it closes don't count, either.)
-        Ctx.PrevHeld = Held;
-        Ctx.StartSpoiled = Ctx.SelectSpoiled = true;
-        return;
-    }
     const bool Start = (Held & kBit_Start) != 0, Select = (Held & kBit_Select) != 0;
     const bool WasStart = (Ctx.PrevHeld & kBit_Start) != 0, WasSelect = (Ctx.PrevHeld & kBit_Select) != 0;
     Ctx.PrevHeld = Held;
@@ -2497,14 +2484,6 @@ static void WatchMenu(void)
 // ---------------------------------------------------------------------------
 // OSD callbacks
 // ---------------------------------------------------------------------------
-static void LeaveQuiz(void)
-{
-    Ctx.B.QuizStop();
-    QuizUI_Close();
-    GoToRow(kRow_Quiz);
-    Ctx.RenderValid = false;
-}
-
 static bool NeedsLoading(void)
 {
     return (Ctx.Screen == kScreen_Library && !Ctx.LibOpen) || BrowseMoved() ||
@@ -2533,14 +2512,6 @@ OSD_Result_t AudioUI_Draw(void *pArg)
     HandleStartSelect();
     HandleSkim();
     HandleScroll();
-
-    if (Ctx.Screen == kScreen_Quiz)
-    {
-        // Menu closed: the quiz waits (and its music stops).
-        if (Ctx.HiddenSince != 0 && Now_ms() - Ctx.HiddenSince >= kReopenAfter_ms) Ctx.B.QuizPause();
-        QuizUI_Draw(pScreen, pDraw->AccentColor, Ctx.B.QuizUpdate());
-        return kOSD_Result_Ok;
-    }
 
     // The game waits while NOW PLAYING is on screen, and while locked.
     const bool StopGame = Ctx.Locked || (Ctx.Screen == kScreen_NowPlaying && OSD_IsVisible());
@@ -2586,7 +2557,6 @@ OSD_Result_t AudioUI_Draw(void *pArg)
         case kScreen_Playlist:   DrawPlaylist(); break;
         case kScreen_Rename:     DrawRename(); break;
         case kScreen_NowPlaying: DrawNowPlaying(&Music); break;
-        case kScreen_Quiz:       break;     // (above)
     }
 
     if (Ctx.ScreenOff)
@@ -2610,12 +2580,6 @@ OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg)
         return kOSD_Result_Ok;
     }
 
-    if (Ctx.Screen == kScreen_Quiz)
-    {
-        if (!QuizUI_OnButton(Button, &Ctx.B)) LeaveQuiz();
-        return kOSD_Result_Ok;
-    }
-
     AudioUIBtStatus_t Bt;
     AudioUIMusicStatus_t Music;
     Ctx.B.GetBtStatus(&Bt);
@@ -2636,7 +2600,6 @@ OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg)
         case kScreen_Playlist:   PlaylistButton(Button); break;
         case kScreen_Rename:     RenameButton(Button); break;
         case kScreen_NowPlaying: NowPlayingButton(Button, &Music); break;
-        case kScreen_Quiz:       break;     // (above)
     }
     return kOSD_Result_Ok;
 }
@@ -2644,7 +2607,7 @@ OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg)
 uint16_t AudioUI_ClaimedButtons(void)
 {
     if (Ctx.Locked || Ctx.ScreenOff || Ctx.Screen == kScreen_NowPlaying || Ctx.Screen == kScreen_Rename ||
-        Ctx.Screen == kScreen_SoundMenu || Ctx.Screen == kScreen_Browse || Ctx.Screen == kScreen_Quiz)
+        Ctx.Screen == kScreen_SoundMenu || Ctx.Screen == kScreen_Browse)
         return (uint16_t)((1u << kButton_Left) | (1u << kButton_Right));
     return 0;
 }
@@ -2652,7 +2615,6 @@ uint16_t AudioUI_ClaimedButtons(void)
 OSD_Result_t AudioUI_OnTransition(void *pArg)
 {
     (void)pArg;
-    if (Ctx.Screen == kScreen_Quiz) LeaveQuiz();
     if (Ctx.HaveBackend)
     {
         if (Ctx.LibOpen) Ctx.B.CloseLibrary();

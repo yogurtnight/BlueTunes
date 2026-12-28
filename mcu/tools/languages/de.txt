@@ -612,3 +612,69 @@ One
 	Titel
 All: the album, playlist, folder or group again. One: the same song
 	Alles: Album, Playlist, Ordner oder Gruppe von vorn. Titel: derselbe Titel
+Extras
+	Extras
+Games
+	Spiele
+Applications
+	Anwendungen
+A: Open
+	A: Öffnen
+A: Open   B: Back
+	A: Öffnen   B: Zurück
+Calculator
+	Taschenrechner
+Easy
+	Leicht
+Normal
+	Normal
+Hard
+	Schwer
+You win!
+	Gewonnen!
+You lose
+	Verloren
+A: Play   B: Back
+	A: Spielen   B: Zurück
+B: Delete   START: =
+	B: Löschen   START: =
+Up/Down: Move. First to 7 points wins
+	Oben/Unten: bewegen. Wer zuerst 7 Punkte hat, gewinnt
+High Scores
+	Rekorde
+See and erase the best scores
+	Rekorde ansehen und löschen
+START: Erase\nB: Back
+	START: Löschen\nB: Zurück
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	Alle Rekorde löschen?\nNochmal START: Löschen\nB: Behalten
+Stopwatch
+	Stoppuhr
+Timer
+	Timer
+Goes on counting when you leave it
+	Zählt weiter, wenn du sie verlässt
+Goes on when you leave it, and beeps when the time is up
+	Läuft weiter, wenn du ihn verlässt, und piept am Ende
+Left/Right: Move. Hit all the bricks with the ball
+	Links/Rechts: bewegen. Triff alle Steine mit dem Ball
+A: Start\nB: Back
+	A: Start\nB: Zurück
+A: Start\nSTART: Reset
+	A: Start\nSTART: Auf null
+A: Stop\nSTART: Lap
+	A: Stopp\nSTART: Runde
+Up/Down: Change\nA: Start\nB: Back
+	Oben/Unten: Ändern\nA: Start\nB: Zurück
+A: Pause\nB: Back\nSELECT: Screen off
+	A: Pause\nB: Zurück\nSELECT: Bildschirm aus
+A: Continue\nSTART: Reset
+	A: Weiter\nSTART: Auf null
+Press any button
+	Drück eine Taste
+Level %u
+	Level %u
+A: Launch the ball
+	A: Ball starten
+Game over
+	Spiel vorbei

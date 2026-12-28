@@ -164,6 +164,17 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
         printf("AUDIO auto-pause: headphones button ignored, they're disconnecting\n");
         return;
     }
+    if (MusicPlayer_IsAlarmOn() && !BtAudio_IsReady())
+    {
+        printf("AUDIO alarm: headphones button ignored, they're disconnecting\n");
+        return;
+    }
+    // Any button on them ends the alarm, and does nothing else.
+    if (MusicPlayer_IsAlarmOn())
+    {
+        MusicPlayer_SetAlarm(false);
+        return;
+    }
     switch (Command)
     {
         case kBtRemote_Play:
@@ -493,7 +504,9 @@ static void Route(TimerHandle_t Timer)
     bool HoldSink = false;
     if (Was == kAudioSink_Bluetooth && Want != Was && PauseChecks == 0)
         printf("AUDIO Bluetooth lost: auto-pause %s, music state %d\n", AutoPause ? "on" : "off", (int)M.State);
-    if (AutoPause && Was == kAudioSink_Bluetooth && Want != Was && M.State == kMusic_Playing && PauseChecks < 8)
+    // (Not the timer's alarm: it has to go on, through the speaker.)
+    if (AutoPause && Was == kAudioSink_Bluetooth && Want != Was && M.State == kMusic_Playing && PauseChecks < 8 &&
+        !MusicPlayer_IsAlarmAlone())
     {
         if (PauseChecks++ == 0)
         {
@@ -619,7 +632,10 @@ static void Route(TimerHandle_t Timer)
     // sent before the FPGA's version is known: an 18.40 FPGA starts with the
     // game held and lets it go at the first packet.
     (void)GameStopRequested;
-    GameMuteBit = MuteGameSetting && M.State == kMusic_Playing && Want != kAudioSink_None;
+    // The timer's alarm on the speaker: also without MUTE GAME, so there's room for it.
+    const bool SpeakerAlarm = MusicPlayer_IsAlarmOn() && Want == kAudioSink_Fpga && !AudioOut_HeadphoneJack();
+    AudioOut_SetSpeakerAlarm(SpeakerAlarm);
+    GameMuteBit = (MuteGameSetting && M.State == kMusic_Playing && Want != kAudioSink_None) || SpeakerAlarm;
 
     // Game level on the speaker (see GameCutSetting): fade it back in
     // after music, otherwise hold it at the setting.
@@ -857,7 +873,7 @@ void AudioBackend_OnHeadphoneJack(bool In)
     printf("AUDIO jack out: auto-pause %s, music state %d, sink %d\n", AutoPause ? "on" : "off", (int)M.State,
            (int)AudioOut_GetSink());
     if (!AutoPause || AudioOut_GetSink() != kAudioSink_Fpga || Now - InSince < 500 * 1000) return;
-    if (M.State != kMusic_Playing) return;
+    if (M.State != kMusic_Playing || MusicPlayer_IsAlarmAlone()) return;
     printf("AUDIO headphones pulled out: music paused\n");
     MusicPlayer_Pause();
 }
@@ -997,6 +1013,10 @@ esp_err_t AudioBackend_Init(void)
         .QuizNext = SongQuiz_Next,
         .QuizPause = SongQuiz_Pause,
         .QuizStop = SongQuiz_Stop,
+        .QuizBest = SongQuiz_GetBest,
+        .QuizEraseBest = SongQuiz_EraseBest,
+        .SetAlarm = MusicPlayer_SetAlarm,
+        .KeepAlarm = MusicPlayer_KeepAlarm,
 
         .MaxPlaylistName = kPlaylists_MaxName,
 

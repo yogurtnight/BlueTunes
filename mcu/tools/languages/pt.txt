@@ -612,3 +612,69 @@ One
 	Uma
 All: the album, playlist, folder or group again. One: the same song
 	Tudo: de novo o álbum, playlist, pasta ou grupo. Uma: a mesma música
+Extras
+	Extras
+Games
+	Jogos
+Applications
+	Aplicativos
+A: Open
+	A: Abrir
+A: Open   B: Back
+	A: Abrir   B: Voltar
+Calculator
+	Calculadora
+Easy
+	Fácil
+Normal
+	Normal
+Hard
+	Difícil
+You win!
+	Você venceu!
+You lose
+	Você perdeu
+A: Play   B: Back
+	A: Jogar   B: Voltar
+B: Delete   START: =
+	B: Apagar   START: =
+Up/Down: Move. First to 7 points wins
+	Cima/Baixo: mover. Vence quem fizer 7 pontos
+High Scores
+	Recordes
+See and erase the best scores
+	Ver e apagar os recordes
+START: Erase\nB: Back
+	START: Apagar\nB: Voltar
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	Apagar os recordes?\nSTART de novo: Apagar\nB: Manter
+Stopwatch
+	Cronômetro
+Timer
+	Temporizador
+Goes on counting when you leave it
+	Continua contando ao sair
+Goes on when you leave it, and beeps when the time is up
+	Continua ao sair e apita quando o tempo acaba
+Left/Right: Move. Hit all the bricks with the ball
+	Esq./Dir.: mover. Acerte todos os tijolos com a bola
+A: Start\nB: Back
+	A: Iniciar\nB: Voltar
+A: Start\nSTART: Reset
+	A: Iniciar\nSTART: Zerar
+A: Stop\nSTART: Lap
+	A: Parar\nSTART: Volta
+Up/Down: Change\nA: Start\nB: Back
+	Cima/Baixo: Mudar\nA: Iniciar\nB: Voltar
+A: Pause\nB: Back\nSELECT: Screen off
+	A: Pausar\nB: Voltar\nSELECT: Apagar a tela
+A: Continue\nSTART: Reset
+	A: Continuar\nSTART: Zerar
+Press any button
+	Aperte um botão
+Level %u
+	Nível %u
+A: Launch the ball
+	A: Lançar a bola
+Game over
+	Fim de jogo

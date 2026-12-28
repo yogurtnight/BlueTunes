@@ -416,4 +416,18 @@ What decides, in this order: START on the artist (saved in `MUSIC/artists.txt` o
 
 ## Song Quiz and Repeat
 
+(Since 0.5 Song Quiz is under SYSTEM > Extras > Games.)
+
 `main/song_quiz.c` has the rules and picks the songs from the index, `components/osd/system/quiz_ui.c` draws it, and `MusicPlayer_PlayClip` in `main/music_player.c` plays from somewhere in a song, skipping quiet spots. The timer starts when the clip is heard. An interruption (menu closed, headphones gone) pauses the game, and the round goes on with another song. The best score and the Repeat setting are in NVS.
+
+# Version 0.5
+
+Only the ESP32 firmware changed: 0.5 uses the same FPGA 18.52 as 0.3 and 0.4.
+
+## Extras
+
+`components/osd/system/extras.c` has the table of categories (Games, Applications) and what is in them. An entry is an `ExtrasApp_t` (`extras.h`): it covers the whole screen while it's open and gets the button presses. A new game or application is one file and one line in that table. `px_draw.c` has the shared drawing parts. The best scores are in NVS (`high_scores.c`; Song Quiz saves its own).
+
+## The timer's alarm
+
+`Countdown_Poll` (`countdown.c`) runs on every pass of the menu task, so the timer goes on whatever is on the screen. The alarm is a sound of the music player's output (`main/alarm_sound.c`), so it goes where music would go; a playing song is paused. On Bluetooth and wired headphones it has a fixed, moderate level. On the speaker it's higher pitched and much louder: `AudioOut_SetSpeakerAlarm` adds it after the headroom that music gets, just below clipping (`SoundFx_AlarmPeak`). The volume wheel still counts. If the headphones go away while it rings, it moves to the speaker.

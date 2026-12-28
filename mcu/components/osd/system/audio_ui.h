@@ -221,6 +221,11 @@ typedef struct AudioUIBackend {
     void (*QuizNext)(void);         // after an answer, or a pause
     void (*QuizPause)(void);
     void (*QuizStop)(void);
+    uint16_t (*QuizBest)(void);     // the saved one (0: none)
+    void (*QuizEraseBest)(void);
+    // The timer's beeps (see MusicPlayer_SetAlarm).
+    void (*SetAlarm)(bool On);
+    bool (*KeepAlarm)(void);
 
     uint8_t MaxPlaylistName;
 
@@ -255,6 +260,7 @@ typedef struct AudioUIBackend {
 } AudioUIBackend_t;
 
 void AudioUI_RegisterBackend(const AudioUIBackend_t *pBackend);
+const AudioUIBackend_t *AudioUI_GetBackend(void);       // NULL: none (for Song Quiz)
 
 OSD_Result_t AudioUI_Draw(void *pArg);
 OSD_Result_t AudioUI_OnButton(Button_t Button, ButtonState_t State, void *pArg);

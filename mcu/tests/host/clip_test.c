@@ -46,6 +46,7 @@ bool Library_QueuePath(const LibraryQueue_t *q, size_t Index, char *pPath, size_
 
 // The task and its surroundings
 static void (*Task)(void *);
+static void *TaskArg;
 static bool OutputOk = true;
 static int Blocks, FirstFrame = -1, LastFrame, PeakOut, FirstPeak;
 static void (*Story)(void);
@@ -53,10 +54,11 @@ static uint32_t Tick;
 int64_t esp_timer_get_time(void) { return Tick * 1000ll; }
 TickType_t xTaskGetTickCount(void) { return Tick; }
 uint32_t ulTaskNotifyTake(int a, TickType_t t) { Tick += t; if (Story != NULL) Story(); return 0; }
-void vTaskDelay(TickType_t t) { Tick += t; }
+static bool OnSpeaker, Moving;
+void vTaskDelay(TickType_t t) { Tick += t; if (Moving) { Moving = false; OutputOk = OnSpeaker = true; PeakOut = 0; } }
 void vTaskDelete(TaskHandle_t t) {}
 void xTaskNotifyGive(TaskHandle_t t) {}
-BaseType_t xTaskCreatePinnedToCore(void (*p)(void *), const char *n, unsigned s, void *a, unsigned o, TaskHandle_t *h, int c) { Task = p; *h = (TaskHandle_t)1; return pdPASS; }
+BaseType_t xTaskCreatePinnedToCore(void (*p)(void *), const char *n, unsigned s, void *a, unsigned o, TaskHandle_t *h, int c) { Task = p; TaskArg = a; *h = (TaskHandle_t)1; return pdPASS; }
 UBaseType_t uxTaskGetStackHighWaterMark(TaskHandle_t t) { return 0; }
 SemaphoreHandle_t xSemaphoreCreateMutex(void) { static StaticSemaphore_t s; return &s; }
 int xSemaphoreTake(SemaphoreHandle_t s, TickType_t t) { CHECK(!s->held); s->held = 1; return 1; }
@@ -75,6 +77,8 @@ esp_err_t SDCard_Mount(sdmmc_card_t **p) { return ESP_OK; }
 esp_err_t SDCard_Unmount(sdmmc_card_t *p) { return ESP_OK; }
 AudioSink_t AudioOut_GetSink(void) { return kAudioSink_Fpga; }
 bool AudioOut_HeadphoneJack(void) { return false; }
+void AudioOut_SetSpeakerAlarm(bool On) { CHECK(!On); }
+bool AudioOut_IsOnSpeaker(void) { return OnSpeaker; }
 uint32_t AudioOut_GetRate(void) { return 43690; }
 esp_err_t AudioOut_EnsureBuffer(void) { return ESP_OK; }
 bool AudioOut_IsReady(void) { return true; }
@@ -98,7 +102,7 @@ static void Run(void (*pStory)(void))
     Story = pStory; Blocks = PeakOut = FirstPeak = 0; FirstFrame = -1;
     CHECK(Task != NULL);
     void (*p)(void *) = Task; Task = NULL;
-    p(NULL);
+    p(TaskArg);
     CHECK(Status.State == kMusic_Stopped && PlayerTask == NULL);
 }
 
@@ -140,6 +144,57 @@ static void WholeSongs(void)
 {
     MusicStatus_t S; MusicPlayer_GetStatus(&S);
     if (S.Track != PrevSong) { ++Songs3; PrevSong = S.Track; char t[32]; snprintf(t, sizeof(t), "clip%d", S.Track - 1); CHECK(strcmp(S.Title, t) == 0); }
+}
+// The timer's beeps
+static int Before;
+static void AlarmByItself(void)
+{
+    MusicPlayer_GetStatus(&Seen);
+    if (Blocks == 1) CHECK(Seen.State == kMusic_Playing && strcmp(Seen.Title, "Timer") == 0);
+    if (Blocks % 700 == 0) CHECK(MusicPlayer_KeepAlarm());
+    if (Blocks == 2000) MusicPlayer_SetAlarm(false);            // 3 seconds
+    CHECK(Blocks <= 2000);
+}
+// Headphones gone while it beeps in them: it goes on, on the speaker.
+static void AlarmMoves(void)
+{
+    CHECK(MusicPlayer_IsAlarmAlone());
+    if (Blocks == 1000) { CHECK(PeakOut > 8000); OutputOk = false; Moving = true; }
+    if (Blocks == 3000) { CHECK(!Moving && PeakOut == 0 && MusicPlayer_IsAlarmOn()); MusicPlayer_SetAlarm(false); }
+    CHECK(Blocks <= 3000);
+}
+static void AlarmStopped(void) { if (Blocks == 100) MusicPlayer_Pause(); CHECK(Blocks <= 100); }
+static void AlarmThenSongs(void)
+{
+    if (Blocks == 100 && Before == 0) { Before = 1; CHECK(MusicPlayer_PlayLibrary(&(LibraryQueue_t){1, 0, 3}, 0, "All songs", false) == ESP_OK); }
+    if (Blocks == 200) MusicPlayer_SetAlarm(false);
+    if (Blocks > 110) WholeSongs();
+}
+static int PausedAt, Stage, Quiet;
+// The alarm goes off during a song: it pauses, only beeps, and stays paused until it's resumed.
+static void AlarmInSong(void)
+{
+    const bool IsPaused = Status.State == kMusic_Paused;
+    if (Stage == 0 && Blocks == 100) { Stage = 1; PausedAt = Decoded; MusicPlayer_SetAlarm(true); return; }
+    if (Stage == 1 && IsPaused) { Stage = 2; PeakOut = 0; return; }
+    if (Stage == 2 && Blocks % 300 == 0) CHECK(MusicPlayer_KeepAlarm());
+    if (Stage == 2 && Blocks == 1500)
+    {
+        CHECK(IsPaused && Decoded <= PausedAt + 1 && (OnSpeaker ? PeakOut == 0 : PeakOut > 8000 && PeakOut < 9100));
+        PausedAt = Decoded; Quiet = 0; Stage = 3; MusicPlayer_SetAlarm(false); return;
+    }
+    if (Stage == 3) { CHECK(IsPaused && Blocks == 1500); if (++Quiet == 20) { Stage = 4; MusicPlayer_Resume(); } return; }
+    if (Stage == 4 && !IsPaused) { CHECK(Decoded <= PausedAt + 1); Stage = 5; }
+    if (Stage == 5 && Blocks == 1700) { CHECK(PeakOut > 8000 && Decoded > PausedAt); MusicPlayer_Stop(); }
+}
+static void AlarmInPause(void)
+{
+    if (Blocks == 50 && Before == 0) { Before = 1; MusicPlayer_Pause(); return; }
+    if (Status.State == kMusic_Paused && Before == 1) { Before = 2; PausedAt = Decoded; MusicPlayer_SetAlarm(true); PeakOut = 0; return; }
+    if (Before == 2 && Blocks == 1000) { Before = 3; CHECK(PeakOut > 8000 && PeakOut < 9100 && Decoded == PausedAt && Status.State == kMusic_Paused); MusicPlayer_SetAlarm(false); return; }
+    if (Before == 3 && Status.State == kMusic_Paused) { CHECK(Blocks == 1000); Before = 4; MusicPlayer_Resume(); return; }
+    if (Before == 4 && Status.State == kMusic_Playing) { CHECK(Decoded <= PausedAt + 1); Before = 5; }
+    if (Before == 5 && Blocks == 1200) MusicPlayer_Stop();
 }
 static int Paused;
 static void PauseIt(void)
@@ -236,6 +291,24 @@ int main(void)
     NextAt = 3; PlayOrder(1, false, 8); NextAt = 0;
     static const int kOne[] = {8, 8, 8, 9, 9, 9, 9, 9};
     CHECK(memcmp(Order, kOne, sizeof(kOne)) == 0);
+    MusicPlayer_SetRepeat(kRepeat_Off);
+    // The timer: alone, stopped from the headphones, with a song picked meanwhile, over a song, in a pause
+    CHECK(!MusicPlayer_KeepAlarm());
+    MusicPlayer_SetAlarm(true); CHECK(TaskArg != NULL); Run(AlarmByItself);
+    CHECK(PeakOut > 8000 && PeakOut < 9100 && Blocks == 2000 && !MusicPlayer_KeepAlarm() && Task == NULL);
+    MusicPlayer_SetAlarm(true); Run(AlarmStopped); CHECK(Blocks == 100 && !MusicPlayer_KeepAlarm() && Task == NULL);
+    Songs3 = PrevSong = Before = 0; MusicPlayer_SetAlarm(true); Run(AlarmThenSongs); CHECK(Songs3 == 3 && !MusicPlayer_KeepAlarm());
+    CHECK(MusicPlayer_PlayLibrary(&(LibraryQueue_t){1, 0, 3}, 0, "All songs", false) == ESP_OK && TaskArg == NULL);
+    Stage = 0; Run(AlarmInSong); CHECK(Stage == 5);
+    Before = 0; CHECK(MusicPlayer_PlayLibrary(&(LibraryQueue_t){1, 0, 3}, 0, "All songs", false) == ESP_OK);
+    Run(AlarmInPause); CHECK(Before == 5);
+    MusicPlayer_SetAlarm(true); Run(AlarmMoves); CHECK(Blocks == 3000 && !MusicPlayer_IsAlarmAlone()); OnSpeaker = false;
+    // On the speaker the player only makes room: the beeps are added after the volume.
+    OnSpeaker = true;
+    MusicPlayer_SetAlarm(true); Run(AlarmByItself); CHECK(PeakOut == 0 && Blocks == 2000);
+    CHECK(MusicPlayer_PlayLibrary(&(LibraryQueue_t){1, 0, 3}, 0, "All songs", false) == ESP_OK);
+    Stage = 0; Run(AlarmInSong); CHECK(Stage == 5);
+    OnSpeaker = false;
     // Only files that don't play: gives up, also with repeat.
     for (int m = 0; m < kNumRepeats; ++m)
     {

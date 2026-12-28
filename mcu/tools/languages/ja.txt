@@ -612,3 +612,69 @@ One
 	1曲
 All: the album, playlist, folder or group again. One: the same song
 	全曲: アルバム・プレイリスト・フォルダなどを繰り返す　1曲: 同じ曲を繰り返す
+Extras
+	その他
+Games
+	ゲーム
+Applications
+	アプリ
+A: Open
+	A: 開く
+A: Open   B: Back
+	A: 開く   B: 戻る
+Calculator
+	電卓
+Easy
+	やさしい
+Normal
+	ふつう
+Hard
+	むずかしい
+You win!
+	あなたの勝ち！
+You lose
+	あなたの負け
+A: Play   B: Back
+	A: プレイ   B: 戻る
+B: Delete   START: =
+	B: 削除   START: =
+Up/Down: Move. First to 7 points wins
+	上/下：移動。先に7点取ると勝ち
+High Scores
+	ハイスコア
+See and erase the best scores
+	ハイスコアの確認と削除
+START: Erase\nB: Back
+	START: 削除\nB: 戻る
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	ハイスコアを削除しますか？\nもう一度START: 削除\nB: 残す
+Stopwatch
+	ストップウォッチ
+Timer
+	タイマー
+Goes on counting when you leave it
+	画面を離れても計測を続けます
+Goes on when you leave it, and beeps when the time is up
+	画面を離れても動き、時間になると音が鳴ります
+Left/Right: Move. Hit all the bricks with the ball
+	左/右：移動。ボールで全部のブロックを消そう
+A: Start\nB: Back
+	A: スタート\nB: 戻る
+A: Start\nSTART: Reset
+	A: スタート\nSTART: リセット
+A: Stop\nSTART: Lap
+	A: ストップ\nSTART: ラップ
+Up/Down: Change\nA: Start\nB: Back
+	上/下: 変更\nA: スタート\nB: 戻る
+A: Pause\nB: Back\nSELECT: Screen off
+	A: 一時停止\nB: 戻る\nSELECT: 画面オフ
+A: Continue\nSTART: Reset
+	A: 再開\nSTART: リセット
+Press any button
+	ボタンを押してください
+Level %u
+	レベル %u
+A: Launch the ball
+	A: ボールを打つ
+Game over
+	ゲームオーバー

@@ -118,6 +118,11 @@ int32_t SoundFx_GainFor(int32_t LoudnessCentiDb);
 // loudest sound (GamePeak) clip together. That limit doesn't go below 18 dB.
 enum { kSoundFx_GamePeak = 8192, kSoundFx_SafeHeadroomDb = 18 };
 uint16_t SoundFx_SpeakerGainQ15(uint8_t HeadroomDb, uint8_t WheelRaw, uint16_t GamePeak);
+// The timer's beeps on the speaker: their peak before the wheel, so that after
+// it they are at kSoundFx_AlarmTop if there is room. (That is what the loudest
+// game sound reaches at the wheel's top: nothing new for the speaker.)
+enum { kSoundFx_AlarmTop = 22000 };
+uint16_t SoundFx_AlarmPeak(uint8_t WheelRaw, uint16_t GamePeak);
 
 // Key for the loudness cache: the song's path (case folded: FAT ignores case)
 // and its size.

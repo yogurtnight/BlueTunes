@@ -25,6 +25,14 @@ idf_component_register(SRCS
                         "system/quiz_ui.c"
                         "system/home_ui.c"
                         "system/about.c"
+                        "system/extras.c"
+                        "system/px_draw.c"
+                        "system/ping_pong.c"
+                        "system/high_scores.c"
+                        "system/bricks.c"
+                        "system/stopwatch.c"
+                        "system/countdown.c"
+                        "system/calculator.c"
                     INCLUDE_DIRS
                         "."
                         "controls/"
@@ -33,4 +41,4 @@ idf_component_register(SRCS
                         "display/"
                         "system/"
                     REQUIRES battery common dlist menu_mgr
-                    PRIV_REQUIRES esp_app_format settings console efuse)
+                    PRIV_REQUIRES esp_app_format settings console efuse nvs_flash)

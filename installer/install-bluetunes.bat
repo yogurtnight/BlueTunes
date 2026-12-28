@@ -1,5 +1,5 @@
 @echo off
-title BlueTunes v0.4.0-beta installer
+title BlueTunes v0.5.0-beta installer
 rem BlueTunes installer for Windows. Double-click it.
 rem Made for older and newer Chromatic boards, with stock firmware, ChroMagic
 rem or an earlier BlueTunes: it writes everything
@@ -9,7 +9,7 @@ setlocal
 cd /d "%~dp0"
 
 echo.
-echo  BlueTunes v0.4.0-beta installer
+echo  BlueTunes v0.5.0-beta installer
 echo  ==============================
 echo  1. Turn the Chromatic on and connect it to this computer by USB.
 echo  2. Close ChroMagician, MR Updater and any serial monitor.

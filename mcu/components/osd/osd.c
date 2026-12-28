@@ -6,6 +6,8 @@
 #include "osd_shared.h"
 
 #include "esp_log.h"
+#include "lvgl.h"
+#include "countdown.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -18,6 +20,7 @@ typedef struct OSD {
 
 static const char* TAG = "OSD";
 static OSD_t OSD;
+static bool Fast;
 
 OSD_Result_t OSD_Initialize(void)
 {
@@ -102,6 +105,7 @@ void OSD_HandleInputs(void)
                 const Button_t b = (Button_t)i;
                 const ButtonState_t s = Button_GetState(b);
 
+                if (s == kButtonState_Pressed && Countdown_TakesPress()) continue;     // it stops the alarm
                 if (s != kButtonState_None)
                 {
                     //ESP_LOGD(TAG, "%s is %s", Button_GetNameStr(b), Button_GetStateStr(s));
@@ -116,6 +120,20 @@ void OSD_HandleInputs(void)
             }
         }
     }
+}
+
+void OSD_SetFast(bool On)
+{
+    if (On == Fast) return;
+    Fast = On;
+    lv_disp_t *const pDisplay = lv_disp_get_default();
+    lv_timer_t *const pRefresh = pDisplay != NULL ? _lv_disp_get_refr_timer(pDisplay) : NULL;
+    if (pRefresh != NULL) lv_timer_set_period(pRefresh, On ? 15 : LV_DISP_DEF_REFR_PERIOD);
+}
+
+bool OSD_IsFast(void)
+{
+    return Fast;
 }
 
 bool OSD_IsVisible(void)

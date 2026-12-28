@@ -31,10 +31,13 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - ✅ Repeat: all or one song.
 - ✅ About page with credits, and the BlueTunes version on the Firmware page.
 
+## v0.5 (beta)
+- ✅ Extras in SYSTEM. Games: Song Quiz (moved here), Ping-Pong, Bricks and High Scores. Applications: calculator, stopwatch and timer.
+
 ## Next
-- Installers for Mac and Linux.
-- An Extras section in SYSTEM: a few small games, and maybe a calculator, a stopwatch and a timer.
-- A sleep timer for falling asleep to music.
+- Installers for Mac and Linux (being tested).
+- A sleep mode for falling asleep to music.
+- More small games.
 - Other systems, starting with NES, Game Gear, Master System, Lynx and Channel F (see below).
 - Audiobooks (M4B) that remember where you left off.
 - An app for copying files and updating, for phones and computers, with faster music copying.

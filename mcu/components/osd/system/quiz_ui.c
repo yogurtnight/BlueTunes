@@ -1,5 +1,6 @@
 #include "quiz_ui.h"
 
+#include "audio_ui.h"
 #include "lang.h"
 #include "osd.h"
 #include "osd_shared.h"
@@ -17,6 +18,7 @@ enum {
     kStatusW = 106,
     kHintY = 121,
     kFirstChoice = kAudioUI_QuizChoices / 2,    // at most two presses to any title
+    kHidden_ms = 600,                           // menu closed this long: pause
 
     // After the game
     kRow_Again = 3, kRow_Back,
@@ -30,6 +32,8 @@ static AudioUIQuizState_t Shown;        // the state Selected is for
 static uint32_t ShownGeneration;
 static size_t ShownSelected;
 static int ShownBar;
+static const AudioUIBackend_t *pB;      // while it's open
+static uint32_t HiddenSince;            // menu closed since (0: open)
 
 static lv_obj_t *Label(int X, int Y, int Width, bool NameFont)
 {
@@ -95,11 +99,21 @@ static void Create(lv_obj_t *pScreen, lv_color_t Accent)
     ShownBar = -1;
 }
 
-void QuizUI_Close(void)
+static void Close(void)
 {
+    pB->QuizStop();
     if (pBox != NULL) lv_obj_del(pBox);
     pBox = NULL;
     Shown = kAudioUI_QuizOff;
+}
+
+static bool Open(void)
+{
+    pB = AudioUI_GetBackend();
+    if (pB == NULL || pB->QuizStart == NULL) return false;
+    HiddenSince = 0;
+    pB->QuizStart();
+    return true;
 }
 
 static void Show(lv_obj_t *p, bool On)
@@ -185,8 +199,13 @@ static bool LibraryBroken(const AudioUIQuiz_t *q)
     return q->State == kAudioUI_QuizLibrary && (q->Library == kAudioUI_BrowseEmpty || q->Library == kAudioUI_BrowseFailed);
 }
 
-void QuizUI_Draw(lv_obj_t *pScreen, lv_color_t Accent, const AudioUIQuiz_t *q)
+static void Draw(lv_obj_t *pScreen, lv_color_t Accent)
 {
+    // Menu closed: the quiz waits (and its music stops).
+    if (OSD_IsVisible()) HiddenSince = 0;
+    else if (HiddenSince == 0) HiddenSince = lv_tick_get() | 1;
+    else if (lv_tick_elaps(HiddenSince) >= kHidden_ms) pB->QuizPause();
+    const AudioUIQuiz_t *const q = pB->QuizUpdate();
     const bool New = pBox == NULL;
     if (New) Create(pScreen, Accent);
     const bool Playing = q->State == kAudioUI_QuizPlaying, Answer = q->State == kAudioUI_QuizAnswer;
@@ -273,7 +292,7 @@ void QuizUI_Draw(lv_obj_t *pScreen, lv_color_t Accent, const AudioUIQuiz_t *q)
     SetText(pHint, pHintText);
 }
 
-bool QuizUI_OnButton(Button_t Button, const AudioUIBackend_t *pB)
+static bool OnButton(Button_t Button)
 {
     const AudioUIQuiz_t *q = pB->QuizUpdate();
     const bool Up = Button == kButton_Up, Down = Button == kButton_Down;
@@ -306,3 +325,12 @@ bool QuizUI_OnButton(Button_t Button, const AudioUIBackend_t *pB)
             return Button != kButton_B;
     }
 }
+
+const ExtrasApp_t QuizUI_App = {
+    .pName = "Song Quiz",
+    .pHint = "Guess the song: 10 songs, 10 seconds each. Stops the music",
+    .Open = Open,
+    .Draw = Draw,
+    .OnButton = OnButton,
+    .Close = Close,
+};

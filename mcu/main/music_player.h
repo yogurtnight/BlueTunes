@@ -126,6 +126,14 @@ void MusicPlayer_Stop(void);
 
 void MusicPlayer_GetStatus(MusicStatus_t *pStatus);
 
+// The timer's beeps. Music that plays is paused for them, and stays paused.
+// KeepAlarm: call about once a second while they should go on; false: ended.
+void MusicPlayer_SetAlarm(bool On);
+bool MusicPlayer_KeepAlarm(void);
+bool MusicPlayer_IsAlarmOn(void);
+// The beeps are all that plays (a pause would end them, not pause a song).
+bool MusicPlayer_IsAlarmAlone(void);
+
 // Shows a message in the music status line (e.g. why a song didn't start).
 void MusicPlayer_SetMessage(const char *pMessage);
 

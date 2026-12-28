@@ -179,7 +179,7 @@ Stopped
 > Playing
 	> なってるよ
 || Paused
-	|| おやすみ
+	|| とまってる
 Shuffle on
 	まぜる: オン
 Shuffle off
@@ -257,7 +257,7 @@ Waiting
 Playing
 	なってるよ
 Paused
-	おやすみ
+	とまってる
 Full-screen player with screen off and lock
 	おおきな がめんで きく。がめんオフと ロックも できるよ
 Ends the music: game sound back to normal
@@ -612,3 +612,69 @@ One
 	1きょく
 All: the album, playlist, folder or group again. One: the same song
 	ぜんぶ: アルバムや リストを さいしょから また ならすよ。 1きょく: おなじ きょくを ならすよ
+Extras
+	そのほか
+Games
+	ゲーム
+Applications
+	アプリ
+A: Open
+	A: ひらく
+A: Open   B: Back
+	A: ひらく   B: もどる
+Calculator
+	でんたく
+Easy
+	やさしい
+Normal
+	ふつう
+Hard
+	むずかしい
+You win!
+	あなたの かち！
+You lose
+	あなたの まけ
+A: Play   B: Back
+	A: あそぶ   B: もどる
+B: Delete   START: =
+	B: けす   START: =
+Up/Down: Move. First to 7 points wins
+	うえ/した：うごかす。さきに 7てん とると かち
+High Scores
+	ハイスコア
+See and erase the best scores
+	ハイスコアを みる・けす
+START: Erase\nB: Back
+	START: けす\nB: もどる
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	ハイスコアを けしますか？\nもういちど START: けす\nB: のこす
+Stopwatch
+	ストップウォッチ
+Timer
+	タイマー
+Goes on counting when you leave it
+	がめんを はなれても うごきつづけます
+Goes on when you leave it, and beeps when the time is up
+	がめんを はなれても うごき、じかんに なると おとが なります
+Left/Right: Move. Hit all the bricks with the ball
+	ひだり/みぎ：うごかす。ボールで ブロックを ぜんぶ けそう
+A: Start\nB: Back
+	A: スタート\nB: もどる
+A: Start\nSTART: Reset
+	A: スタート\nSTART: リセット
+A: Stop\nSTART: Lap
+	A: ストップ\nSTART: ラップ
+Up/Down: Change\nA: Start\nB: Back
+	うえ/した: かえる\nA: スタート\nB: もどる
+A: Pause\nB: Back\nSELECT: Screen off
+	A: とめる\nB: もどる\nSELECT: がめんを けす
+A: Continue\nSTART: Reset
+	A: つづける\nSTART: リセット
+Press any button
+	ボタンを おしてね
+Level %u
+	レベル %u
+A: Launch the ball
+	A: ボールを うつ
+Game over
+	ゲームオーバー

@@ -15,6 +15,8 @@ typedef struct TabCollection {
     TabItem_t* pCurrent;
     lv_obj_t* pDividerObj;
     lv_obj_t* pSelectedObj;
+    lv_obj_t* pArrows[2];       // more rows above / below
+    size_t First;               // the row on top
 } TabCollection_t;
 
 typedef struct Tab_DrawCtx {

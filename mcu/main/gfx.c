@@ -1,6 +1,7 @@
 #include "gfx.h"
 
 #include "osd.h"
+#include "countdown.h"
 
 static lv_style_t Background;
 static lv_obj_t *pDisplayObj;
@@ -30,6 +31,7 @@ static void anim_timer_cb(lv_timer_t *timer)
 
     OSD_HandleInputs();
     OSD_Draw(pScreen);
+    Countdown_Poll(lv_layer_top());
 
     const bool Visible = OSD_IsVisible();
     static uint8_t NextStrip;

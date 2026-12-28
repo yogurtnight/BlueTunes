@@ -149,7 +149,7 @@ static void lvglTimerTask(void* param)
     {
         // The task running lv_timer_handler should have lower priority than that running `lv_tick_inc`
         lv_timer_handler();
-        vTaskDelay(pdMS_TO_TICKS(30));
+        vTaskDelay(OSD_IsFast() ? 1 : pdMS_TO_TICKS(30));
     }
 }
 

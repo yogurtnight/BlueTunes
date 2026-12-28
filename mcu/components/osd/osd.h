@@ -24,4 +24,8 @@ OSD_Result_t OSD_AddWidget(OSD_Widget_t *const pWidget);
 void OSD_Draw(void* arg);
 void OSD_HandleInputs(void);
 bool OSD_IsVisible(void);
+// Draws about 50 times a second instead of 30, for games. Costs power and
+// time: only while something moves.
+void OSD_SetFast(bool Fast);
+bool OSD_IsFast(void);
 void OSD_SetVisiblityState(const bool IsVisible);

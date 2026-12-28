@@ -612,3 +612,69 @@ One
 	Одна
 All: the album, playlist, folder or group again. One: the same song
 	Усе: альбом, плейлист, папка чи група знову. Одна: та сама пісня
+Extras
+	Додатки
+Games
+	Ігри
+Applications
+	Програми
+A: Open
+	A: Відкрити
+A: Open   B: Back
+	A: Відкрити   B: Назад
+Calculator
+	Калькулятор
+Easy
+	Легко
+Normal
+	Нормально
+Hard
+	Важко
+You win!
+	Перемога!
+You lose
+	Поразка
+A: Play   B: Back
+	A: Грати   B: Назад
+B: Delete   START: =
+	B: Стерти   START: =
+Up/Down: Move. First to 7 points wins
+	Вгору/Вниз: рух. Перемагає той, хто першим набере 7 очок
+High Scores
+	Рекорди
+See and erase the best scores
+	Переглянути та видалити рекорди
+START: Erase\nB: Back
+	START: Видалити\nB: Назад
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	Видалити рекорди?\nЩе раз START: Видалити\nB: Залишити
+Stopwatch
+	Секундомір
+Timer
+	Таймер
+Goes on counting when you leave it
+	Рахує далі, коли ви виходите
+Goes on when you leave it, and beeps when the time is up
+	Працює далі, коли ви виходите, і пищить наприкінці
+Left/Right: Move. Hit all the bricks with the ball
+	Вліво/Вправо: рух. Збийте м'ячем усі цеглини
+A: Start\nB: Back
+	A: Почати\nB: Назад
+A: Start\nSTART: Reset
+	A: Почати\nSTART: Скинути
+A: Stop\nSTART: Lap
+	A: Зупинити\nSTART: Коло
+Up/Down: Change\nA: Start\nB: Back
+	Вгору/Вниз: Змінити\nA: Почати\nB: Назад
+A: Pause\nB: Back\nSELECT: Screen off
+	A: Пауза\nB: Назад\nSELECT: Вимкнути екран
+A: Continue\nSTART: Reset
+	A: Далі\nSTART: Скинути
+Press any button
+	Натисніть кнопку
+Level %u
+	Рівень %u
+A: Launch the ball
+	A: Запустити м'яч
+Game over
+	Гру закінчено

@@ -612,3 +612,69 @@ One
 	Одна
 All: the album, playlist, folder or group again. One: the same song
 	Всё: альбом, плейлист, папка или группа снова. Одна: та же песня
+Extras
+	Дополн.
+Games
+	Игры
+Applications
+	Приложения
+A: Open
+	A: Открыть
+A: Open   B: Back
+	A: Открыть   B: Назад
+Calculator
+	Калькулятор
+Easy
+	Легко
+Normal
+	Нормально
+Hard
+	Сложно
+You win!
+	Победа!
+You lose
+	Поражение
+A: Play   B: Back
+	A: Играть   B: Назад
+B: Delete   START: =
+	B: Стереть   START: =
+Up/Down: Move. First to 7 points wins
+	Вверх/Вниз: движение. Побеждает тот, кто первым наберёт 7 очков
+High Scores
+	Рекорды
+See and erase the best scores
+	Посмотреть и удалить рекорды
+START: Erase\nB: Back
+	START: Удалить\nB: Назад
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	Удалить рекорды?\nЕщё раз START: Удалить\nB: Оставить
+Stopwatch
+	Секундомер
+Timer
+	Таймер
+Goes on counting when you leave it
+	Считает дальше, когда вы выходите
+Goes on when you leave it, and beeps when the time is up
+	Работает дальше, когда вы выходите, и пищит в конце
+Left/Right: Move. Hit all the bricks with the ball
+	Влево/Вправо: движение. Сбейте мячом все кирпичи
+A: Start\nB: Back
+	A: Старт\nB: Назад
+A: Start\nSTART: Reset
+	A: Старт\nSTART: Сброс
+A: Stop\nSTART: Lap
+	A: Стоп\nSTART: Круг
+Up/Down: Change\nA: Start\nB: Back
+	Вверх/Вниз: Изменить\nA: Старт\nB: Назад
+A: Pause\nB: Back\nSELECT: Screen off
+	A: Пауза\nB: Назад\nSELECT: Погасить экран
+A: Continue\nSTART: Reset
+	A: Дальше\nSTART: Сброс
+Press any button
+	Нажмите кнопку
+Level %u
+	Уровень %u
+A: Launch the ball
+	A: Запустить мяч
+Game over
+	Игра окончена

@@ -215,6 +215,16 @@ uint16_t SoundFx_SpeakerGainQ15(uint8_t HeadroomDb, uint8_t WheelRaw, uint16_t G
     return (uint16_t)lrintf(32767.0f * Gain);
 }
 
+uint16_t SoundFx_AlarmPeak(uint8_t WheelRaw, uint16_t GamePeak)
+{
+    const float Wheel = powf(10.0f, (18.0f - 0.5f * (float)(WheelRaw & 0x7E)) / 20.0f);
+    // The FPGA adds the game without a limit: the sum has to stay in 16 bits
+    // (with the lowered music, below 900).
+    const float Room = 32767.0f - 900.0f - (float)GamePeak;
+    const float Peak = (float)kSoundFx_AlarmTop / Wheel;
+    return (uint16_t)lrintf(Peak < Room ? Peak : Room);
+}
+
 void SoundFx_Mono(int16_t *pSamples, size_t Frames)
 {
     for (size_t f = 0; f < Frames; ++f)

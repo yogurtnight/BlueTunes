@@ -612,3 +612,69 @@ One
 	單曲
 All: the album, playlist, folder or group again. One: the same song
 	全部: 從頭循環專輯、播放清單、資料夾或分組。單曲: 重複同一首
+Extras
+	附加功能
+Games
+	遊戲
+Applications
+	應用程式
+A: Open
+	A: 開啟
+A: Open   B: Back
+	A: 開啟   B: 返回
+Calculator
+	計算機
+Easy
+	簡單
+Normal
+	普通
+Hard
+	困難
+You win!
+	你贏了！
+You lose
+	你輸了
+A: Play   B: Back
+	A: 開始   B: 返回
+B: Delete   START: =
+	B: 刪除   START: =
+Up/Down: Move. First to 7 points wins
+	上/下：移動。先得7分者獲勝
+High Scores
+	最高分
+See and erase the best scores
+	查看和刪除最高分
+START: Erase\nB: Back
+	START: 刪除\nB: 返回
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	刪除所有最高分？\n再按START: 刪除\nB: 保留
+Stopwatch
+	碼錶
+Timer
+	計時器
+Goes on counting when you leave it
+	離開後繼續計時
+Goes on when you leave it, and beeps when the time is up
+	離開後繼續執行，時間到時會響
+Left/Right: Move. Hit all the bricks with the ball
+	左/右：移動。用球打掉所有磚塊
+A: Start\nB: Back
+	A: 開始\nB: 返回
+A: Start\nSTART: Reset
+	A: 開始\nSTART: 重設
+A: Stop\nSTART: Lap
+	A: 停止\nSTART: 計圈
+Up/Down: Change\nA: Start\nB: Back
+	上/下: 變更\nA: 開始\nB: 返回
+A: Pause\nB: Back\nSELECT: Screen off
+	A: 暫停\nB: 返回\nSELECT: 關閉螢幕
+A: Continue\nSTART: Reset
+	A: 繼續\nSTART: 重設
+Press any button
+	按任意鍵
+Level %u
+	第%u關
+A: Launch the ball
+	A: 發球
+Game over
+	遊戲結束

@@ -373,3 +373,43 @@ All
 	64
 One
 	64
+Extras
+	55
+Games
+	108
+Applications
+	108
+A: Open
+	70
+A: Open   B: Back
+	126
+Calculator
+	108
+Easy
+	100
+Normal
+	100
+Hard
+	100
+You win!
+	130
+You lose
+	130
+A: Play   B: Back
+	130
+B: Delete   START: =
+	148
+High Scores
+	108
+Stopwatch
+	108
+Timer
+	108
+Press any button
+	126
+Level %u
+	132
+A: Launch the ball
+	132
+Game over
+	132

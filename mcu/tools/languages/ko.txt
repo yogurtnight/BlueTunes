@@ -612,3 +612,69 @@ One
 	한 곡
 All: the album, playlist, folder or group again. One: the same song
 	전체: 앨범, 재생목록, 폴더, 그룹을 처음부터 다시. 한 곡: 같은 노래
+Extras
+	부가 기능
+Games
+	게임
+Applications
+	앱
+A: Open
+	A: 열기
+A: Open   B: Back
+	A: 열기   B: 뒤로
+Calculator
+	계산기
+Easy
+	쉬움
+Normal
+	보통
+Hard
+	어려움
+You win!
+	이겼습니다!
+You lose
+	졌습니다
+A: Play   B: Back
+	A: 시작   B: 뒤로
+B: Delete   START: =
+	B: 지우기   START: =
+Up/Down: Move. First to 7 points wins
+	위/아래: 이동. 먼저 7점을 얻으면 승리
+High Scores
+	최고 기록
+See and erase the best scores
+	최고 기록 보기와 삭제
+START: Erase\nB: Back
+	START: 삭제\nB: 뒤로
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	최고 기록을 삭제할까요?\nSTART 한 번 더: 삭제\nB: 유지
+Stopwatch
+	스톱워치
+Timer
+	타이머
+Goes on counting when you leave it
+	화면을 나가도 계속 잽니다
+Goes on when you leave it, and beeps when the time is up
+	화면을 나가도 계속되고, 시간이 되면 소리가 납니다
+Left/Right: Move. Hit all the bricks with the ball
+	왼쪽/오른쪽: 이동. 공으로 벽돌을 모두 맞히세요
+A: Start\nB: Back
+	A: 시작\nB: 뒤로
+A: Start\nSTART: Reset
+	A: 시작\nSTART: 초기화
+A: Stop\nSTART: Lap
+	A: 정지\nSTART: 랩
+Up/Down: Change\nA: Start\nB: Back
+	위/아래: 변경\nA: 시작\nB: 뒤로
+A: Pause\nB: Back\nSELECT: Screen off
+	A: 일시정지\nB: 뒤로\nSELECT: 화면 끄기
+A: Continue\nSTART: Reset
+	A: 계속\nSTART: 초기화
+Press any button
+	아무 버튼이나 누르세요
+Level %u
+	레벨 %u
+A: Launch the ball
+	A: 공 발사
+Game over
+	게임 오버

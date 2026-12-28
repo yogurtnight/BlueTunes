@@ -82,6 +82,14 @@ Start the log, reproduce the problem, then copy everything from the start of the
 - [ ] SYSTEM > Firmware shows the BlueTunes version, and SYSTEM > About shows the credits.
 - [ ] A big library (1,000 songs or more): how many songs, and how long did reading them take the first time?
 
+**C7. New in v0.5**
+- [ ] SYSTEM > Extras > Games: Ping-Pong and Bricks run smoothly, also with music playing. A new best score in Bricks is still there after a restart.
+- [ ] High Scores shows the best scores. START twice erases them, B keeps them.
+- [ ] Calculator: a few sums you know the answer to.
+- [ ] Stopwatch and Timer go on when you leave them, and during a game.
+- [ ] The timer's alarm: on the speaker, with wired headphones and with Bluetooth headphones. Music pauses and stays paused.
+- [ ] Unplug or disconnect the headphones while the alarm rings: it goes on, on the speaker.
+
 **D. Battery**
 - [ ] Same game, full batteries: how long with Bluetooth off, and with Bluetooth streaming? Approximate times are fine.
 

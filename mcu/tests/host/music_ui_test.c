@@ -87,15 +87,6 @@ static size_t BrowseJump(size_t Index, bool Forward) { return Forward ? Index + 
 static esp_err_t BrowsePlay(size_t Index, bool Shuffle, size_t *pSongs) { BrPlayed = Index; *pSongs = 104; ++*(Shuffle ? &BrShuffles : &BrPlays); return ESP_OK; }
 static esp_err_t BrowseSongPath(size_t Index, char *pPath, size_t Size) { snprintf(pPath, Size, "/sdcard/MUSIC/YOASOBI/song%u.mp3", (unsigned)Index); return ESP_OK; }
 static void BrowseRelease(void) { ++BrReleases; }
-static AudioUIQuiz_t Quiz;
-static int QuizStarts, QuizStops, QuizNexts, QuizPauses, QuizAnswered;
-static void SetQuiz(AudioUIQuizState_t State) { Quiz.State = State; ++Quiz.Generation; }
-static void QuizStart(void) { ++QuizStarts; memset(&Quiz, 0, offsetof(AudioUIQuiz_t, Generation)); Quiz.Rounds = 10; Quiz.Right = Quiz.Picked = -1; SetQuiz(kAudioUI_QuizLibrary); }
-static const AudioUIQuiz_t *QuizUpdate(void) { return &Quiz; }
-static void QuizAnswer(int Choice) { QuizAnswered = Choice; }
-static void QuizNext(void) { ++QuizNexts; }
-static void QuizPause(void) { ++QuizPauses; }
-static void QuizStop(void) { ++QuizStops; Quiz.State = kAudioUI_QuizOff; }
 static int Repeat;
 static int GetRepeat(void) { return Repeat; }
 static void SetRepeat(int Mode) { Repeat = Mode; ++Music.Generation; }
@@ -214,7 +205,6 @@ int main(void)
         .BrowseIsSongs = BrowseIsSongs, .BrowseEnter = BrowseEnter, .BrowseBack = BrowseBack, .BrowseJump = BrowseJump,
         .BrowsePlay = BrowsePlay, .BrowseSongPath = BrowseSongPath, .BrowseCanSwapName = BrowseCanSwapName, .BrowseSwapName = BrowseSwapName, .BrowseRelease = BrowseRelease,
         .GetRepeat = GetRepeat, .SetRepeat = SetRepeat,
-        .QuizStart = QuizStart, .QuizUpdate = QuizUpdate, .QuizAnswer = QuizAnswer, .QuizNext = QuizNext, .QuizPause = QuizPause, .QuizStop = QuizStop,
         .RefreshPlaylists = RefreshPlaylists, .PlaylistName = PlaylistName, .PlaylistSongCount = PlaylistSongCount, .AddToPlaylist = AddToPlaylist,
         .EqName = EqName, .GetMono = GetMono, .SetMono = SetMono, .GetSpeed = GetSpeed, .SetSpeed = SetSpeed,
     };
@@ -583,7 +573,7 @@ int main(void)
         Music.State = kAudioUI_MusicStopped; ++Music.Generation;
         Ticks += 3000; AudioUI_Draw(&Ctx);
         Press(kButton_A, 1, &Ctx);                                                  // Music
-        Press(kButton_Up, 2, &Ctx);
+        Press(kButton_Up, 1, &Ctx);
         assert(Text(Screen, Tr("Repeat")) && Text(Screen, Tr("Off")));
         Press(kButton_A, 1, &Ctx); assert(Repeat == 1 && Text(Screen, Tr("All")));
         snprintf(Shot, sizeof(Shot), "r-menu-%d", (int)l); Snapshot(Shot);
@@ -598,79 +588,8 @@ int main(void)
         Press(kButton_B, 1, &Ctx); Press(kButton_B, 1, &Ctx);
     }
 
-    // Song Quiz: the last row in Music.
-    Music.State = kAudioUI_MusicStopped; ++Music.Generation;
-    static const Lang_t kLangs[] = {kLang_English, kLang_German, kLang_Greek, kLang_Russian, kLang_JapaneseKana, kLang_ChineseSimplified};
-    for (size_t l = 0; l < sizeof(kLangs) / sizeof(kLangs[0]); ++l)
-    {
-        char Name[40];
-        const char *const Prefix = l == 0 ? "en" : l == 1 ? "de" : l == 2 ? "el" : l == 3 ? "ru" : l == 4 ? "kana" : "zh";
-#define SHOT(What) (snprintf(Name, sizeof(Name), "q-%s-%s", What, Prefix), Snapshot(Name))
-        OSD_SetLanguage(kLangs[l]);
-        Ticks += 3000; AudioUI_Draw(&Ctx);
-        Press(kButton_A, 1, &Ctx);
-        Press(kButton_Up, 1, &Ctx);
-        assert(Text(Screen, Tr("Song Quiz")));
-        SHOT("0menu");
-        const int Starts = QuizStarts, Stops = QuizStops;
-        Press(kButton_A, 1, &Ctx);
-        assert(QuizStarts == Starts + 1 && AudioUI_ClaimedButtons() != 0);
-        Quiz.Library = kAudioUI_BrowseReading; Quiz.Done = 120; Quiz.Total = 299; ++Quiz.Generation;
-        AudioUI_Draw(&Ctx); SHOT("1reading");
-        SetQuiz(kAudioUI_QuizTooFew); AudioUI_Draw(&Ctx); SHOT("2toofew");
-        Quiz.Round = 3; Quiz.Score = 175;
-        SetQuiz(kAudioUI_QuizStarting); AudioUI_Draw(&Ctx); SHOT("3ready");
-        static const char *const kTitles[] = {"The Feels", "\u591c\u306b\u99c6\u3051\u308b", "Supercalifragilisticexpialidocious (Reprise)", "\u00bfQu\u00e9? \u2013 D\u00e9j\u00e0 Vu", "\ubd04\ub0a0"};
-        for (int k = 0; k < 5; ++k) snprintf(Quiz.Titles[k], sizeof(Quiz.Titles[k]), "%s", kTitles[k]);
-        Quiz.TimeLeft = 640;
-        SetQuiz(kAudioUI_QuizPlaying);
-        AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                    // not drawn yet: doesn't count
-        assert(QuizAnswered == 0);
-        AudioUI_Draw(&Ctx);
-        assert(Text(Screen, "The Feels") && Text(Screen, "3/10") && Text(Screen, "175"));
-        SHOT("4playing");
-        Press(kButton_A, 1, &Ctx); assert(QuizAnswered == 2);
-        Press(kButton_Down, 2, &Ctx); Press(kButton_A, 1, &Ctx); assert(QuizAnswered == 4);
-        Press(kButton_Down, 2, &Ctx); Press(kButton_A, 1, &Ctx); assert(QuizAnswered == 1);
-        QuizAnswered = 0;
-        Click(kButton_Start, &Ctx); Click(kButton_Select, &Ctx);                    // nothing
-        Held = (1u << kButton_Start) | (1u << kButton_Select); for (int k = 0; k < 400; ++k) AudioUI_Draw(&Ctx);
-        Held = 0; AudioUI_Draw(&Ctx);
-        assert(!AudioUI_IsLocked() && Quiz.State == kAudioUI_QuizPlaying && Text(Screen, "The Feels"));
-        const int Pauses = QuizPauses;
-        Press(kButton_B, 1, &Ctx); assert(QuizPauses == Pauses + 1 && QuizStops == Stops);
-        Quiz.Right = 1; Quiz.Picked = 1; Quiz.Points = 85; Quiz.Score = 260; snprintf(Quiz.Artist, sizeof(Quiz.Artist), "YOASOBI");
-        SetQuiz(kAudioUI_QuizAnswer); AudioUI_Draw(&Ctx); SHOT("5right");
-        assert(Text(Screen, "YOASOBI") && Text(Screen, "260"));
-        const int Nexts = QuizNexts;
-        Press(kButton_A, 1, &Ctx); assert(QuizNexts == Nexts + 1);
-        Quiz.Picked = 0; Quiz.Points = 0; ++Quiz.Generation; AudioUI_Draw(&Ctx); SHOT("6wrong");
-        assert(Text(Screen, Tr("Wrong")));
-        Quiz.Picked = -1; Quiz.TimeLeft = 0; ++Quiz.Generation; AudioUI_Draw(&Ctx); SHOT("7time");
-        assert(Text(Screen, Tr("Time's up")));
-        snprintf(Quiz.Message, sizeof(Quiz.Message), "Headphones disconnected");
-        SetQuiz(kAudioUI_QuizPaused); AudioUI_Draw(&Ctx); SHOT("8paused");
-        Press(kButton_A, 1, &Ctx); assert(QuizNexts == Nexts + 2);
-        // The menu closed: paused, and still there afterwards.
-        Visible = false; for (int k = 0; k < 100; ++k) AudioUI_Draw(&Ctx);
-        assert(QuizPauses > Pauses + 1 && QuizStops == Stops);
-        Visible = true;
-        Quiz.Score = Quiz.Best = 680; Quiz.Correct = 8; Quiz.NewBest = l % 2 == 0; Quiz.Best = l % 2 ? 720 : 680;
-        SetQuiz(kAudioUI_QuizOver); AudioUI_Draw(&Ctx); SHOT("9over");
-        assert(Text(Screen, "8/10") && !Text(Screen, "3/10"));
-        const int Before = QuizStarts;
-        Press(kButton_A, 1, &Ctx); assert(QuizStarts == Before + 1);
-        SetQuiz(kAudioUI_QuizOver); AudioUI_Draw(&Ctx);
-        Press(kButton_Down, 1, &Ctx); Press(kButton_A, 1, &Ctx);                    // Back
-        assert(QuizStops == Stops + 1 && Text(Screen, Tr("Song Quiz")) && AudioUI_ClaimedButtons() == 0);
-        // Leaving the tab in the middle of it
-        Press(kButton_A, 1, &Ctx);
-        AudioUI_OnTransition(NULL);
-        assert(QuizStops == Stops + 2);
-        AudioUI_Draw(&Ctx);
-    }
     OSD_SetLanguage(kLang_English);
-    puts("PASS: menus, song lists and Now Playing; saved devices; sound settings; Song Quiz");
+    puts("PASS: menus, song lists and Now Playing; saved devices; sound settings");
     return 0;
 }
 

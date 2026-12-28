@@ -33,6 +33,11 @@ AudioSink_t AudioOut_GetSink(void);
 // Wired headphones in the jack (the FPGA reports it with the volume wheel).
 void AudioOut_SetHeadphoneJack(bool In);
 bool AudioOut_HeadphoneJack(void);
+bool AudioOut_IsOnSpeaker(void);
+// The timer's beeps on the speaker (nothing in the jack): as loud as the
+// loudest game sound with the volume wheel at its top, also with it lower, as
+// far as that goes.
+void AudioOut_SetSpeakerAlarm(bool On);
 uint32_t AudioOut_GetRate(void);
 
 // Allocates the PCM buffer if it doesn't exist yet. Producers call this

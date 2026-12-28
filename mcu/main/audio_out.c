@@ -3,6 +3,7 @@
 #include <math.h>
 
 #include "fpga_audio.h"
+#include "alarm_sound.h"
 #include "sound_fx.h"
 
 #include "esp_heap_caps.h"
@@ -128,6 +129,10 @@ void AudioOut_SetHeadphoneJack(bool In)
 }
 
 bool AudioOut_HeadphoneJack(void) { return JackIn; }
+bool AudioOut_IsOnSpeaker(void) { return Sink == kAudioSink_Fpga && !JackIn; }
+
+static volatile bool SpkAlarm;
+void AudioOut_SetSpeakerAlarm(bool On) { SpkAlarm = On; }
 static volatile bool Active;
 static volatile uint8_t Volume = kDefaultVolume;     // music level (menu)
 static volatile uint8_t Master = kAudioOut_MaxVolume; // wheel, for headphones without remote volume
@@ -477,6 +482,9 @@ static void SpkFeeder(void *pArg)
             Chunk[2 * i + 1] = Scale(Chunk[2 * i + 1], g);
         }
         WasGain = Gain;
+        static AlarmTone_t Alarm;
+        if (SpkAlarm && !JackIn) AlarmSound_Add(&Alarm, Chunk, n, AudioOut_GetRate(), SoundFx_AlarmPeak(WheelRaw, SpkGamePeak), true);
+        else Alarm = (AlarmTone_t){0};
         // The ESP32's I2S sometimes sends a frame of all zeros in place of a
         // sample. The audio FPGA ignores frames whose first sample is exactly
         // 0 (it keeps playing the previous one), so music never sends a 0.

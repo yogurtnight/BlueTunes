@@ -3,6 +3,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include "about.h"
+#include "extras.h"
+#include "nvs.h"
 #include "bluetunes_version.h"
 #include "tab_shared.h"
 #include "lvgl.h"
@@ -21,6 +23,17 @@ bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered, HomeUIG
 bool HomeUI_IsActive(void) { return false; }
 HomeUIGo_t HomeUI_OnButton(Button_t Button, ButtonState_t State) { (void)Button; (void)State; return kHomeUI_GoNowhere; }
 void AudioUI_OpenMusicMode(void) {}
+// The saved high score of Bricks
+static uint16_t SavedScore;
+esp_err_t nvs_open(const char *a, int b, nvs_handle_t *c) { (void)a; (void)b; *c = 1; return ESP_OK; }
+void nvs_close(nvs_handle_t h) { (void)h; }
+esp_err_t nvs_commit(nvs_handle_t h) { (void)h; return ESP_OK; }
+esp_err_t nvs_get_u16(nvs_handle_t h, const char *k, uint16_t *p) { (void)h; assert(strcmp(k, "bricks") == 0); *p = SavedScore; return ESP_OK; }
+esp_err_t nvs_set_u16(nvs_handle_t h, const char *k, uint16_t v) { (void)h; assert(strcmp(k, "bricks") == 0); SavedScore = v; return ESP_OK; }
+void Brightness_SetScreenOff(bool Off) { (void)Off; }
+/* Extras: see extras_test. */
+const AudioUIBackend_t *AudioUI_GetBackend(void) { return NULL; }
+void OSD_SetFast(bool Fast) { (void)Fast; }
 
 LV_IMG_DECLARE(menu_system);
 static const char *Names[] = {"Bomberman.gb", "Kirby.gb", "Links_Awakening_DX_An_Extra_Long_Backup_Name.gbc", "Mario.gb", "Pokemon_Crystal.gbc", "Pokemon_Gold.gbc", "Zelda_An_Extra_Long_Backup_Filename_For_Scrolling.gbc"};
@@ -114,9 +127,10 @@ static void Snapshot(const char *Name) {
 }
 /* The SYSTEM list as in osd_default.c, with the most items it can have. */
 static TabCollection_t SystemList;
-static TabItem_t SystemItems[6] = {
+static TabItem_t SystemItems[7] = {
     { .Widget = { .Name = "Firmware", .fnDraw = Firmware_Draw, .fnOnTransition = Firmware_OnTransition, .fnOnButton = Firmware_OnButton } },
     { .Widget = { .Name = "Player #" } }, { .Widget = { .Name = "Cart Backup" } }, { .Widget = { .Name = "C. Magician" } }, { .Widget = { .Name = "Serial #" } },
+    { .Widget = { .Name = "Extras", .fnDraw = Extras_Draw, .fnOnButton = Extras_OnButton, .fnOnTransition = Extras_OnTransition } },
     { .Widget = { .Name = "About", .fnDraw = About_Draw, .fnOnButton = About_OnButton, .fnOnTransition = About_OnTransition } },
 };
 static const char *LongestText(lv_obj_t *pObj) {
@@ -126,6 +140,44 @@ static const char *LongestText(lv_obj_t *pObj) {
         if (strlen(pText) > strlen(pLongest)) pLongest = pText;
     }
     return pLongest;
+}
+/* Seven items: the list scrolls. */
+static void TestExtras(OSD_Widget_t *pMenu, lv_obj_t *Screen) {
+    MenuMgr_SelectTab(kTabID_System); pMenu->fnDraw(Screen);
+    const uint32_t Before = lv_obj_get_child_cnt(Screen);
+    for (int k = 0; k < 7; ++k) {
+        lv_obj_t *pRow = Text(Screen, SystemItems[k].Widget.Name);
+        assert(pRow && lv_obj_has_flag(pRow, LV_OBJ_FLAG_HIDDEN) == (k == 6));
+    }
+    for (int k = 0; k < 5; ++k) { pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen); }
+    assert(!Shown(Screen, "About") && Shown(Screen, "Firmware") && Shown(Screen, "A: Open"));
+    Snapshot("system-extras");
+    pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+    assert(Shown(Screen, "About") && !Shown(Screen, "Firmware") && Shown(Screen, "A: Credits"));
+    for (int k = 0; k < 5; ++k) { pMenu->fnOnButton(kButton_Up, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen); }
+    assert(Shown(Screen, "About") && !Shown(Screen, "Firmware"));
+    pMenu->fnOnButton(kButton_Up, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+    assert(!Shown(Screen, "About") && Shown(Screen, "Firmware") && lv_obj_get_child_cnt(Screen) == Before);
+    pMenu->fnOnButton(kButton_Up, kButtonState_Pressed, NULL); pMenu->fnOnButton(kButton_Up, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+    for (int Lang = 0; Lang < kNumLangs; ++Lang) {
+        OSD_SetLanguage(Lang); MenuMgr_Refresh(); pMenu->fnDraw(Screen);
+        char Name[30]; snprintf(Name, sizeof(Name), "sys-extras-%02d", Lang); Snapshot(Name);
+    }
+    OSD_SetLanguage(kLang_English); MenuMgr_Refresh(); pMenu->fnDraw(Screen);
+    for (int Round = 0; Round < 3; ++Round) {
+        pMenu->fnOnButton(kButton_A, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+        assert(!Text(Screen, "Firmware") && Shown(Screen, "Games") && Shown(Screen, "Applications")); Snapshot("menu-extras");
+        pMenu->fnOnButton(kButton_A, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+        pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
+        pMenu->fnOnButton(kButton_A, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+        pMenu->fnOnButton(kButton_Left, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);     /* the level, not another tab */
+        assert(!Text(Screen, "Firmware") && !Text(Screen, "Games")); Snapshot("menu-pingpong");
+        if (Round == 2) { MenuMgr_SelectTab(kTabID_System); pMenu->fnDraw(Screen); }
+        else for (int k = 0; k < 3; ++k) { pMenu->fnOnButton(kButton_B, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen); }
+        assert(Shown(Screen, "Extras") && !Text(Screen, "Games"));
+    }
+    pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+    MenuMgr_SelectTab(kTabID_Backups);
 }
 static void TestAbout(OSD_Widget_t *pMenu, lv_obj_t *Screen) {
     MenuMgr_SelectTab(kTabID_System); pMenu->fnDraw(Screen);
@@ -213,13 +265,13 @@ int main(void) {
         pTab->Accent = lv_color_hex(0xff3399);
         if (i == kTabID_System) {
             sys_dlist_init(&SystemList.WidgetList);
-            for (int k = 0; k < 6; ++k) Tab_AddItem(&SystemList, &SystemItems[k], Screen);
-            MenuTab_t System = { .pImageDesc = &menu_system, .Menu = &SystemList, .fnClaimedButtons = About_ClaimedButtons };
+            for (int k = 0; k < 7; ++k) Tab_AddItem(&SystemList, &SystemItems[k], Screen);
+            MenuTab_t System = { .pImageDesc = &menu_system, .Menu = &SystemList, .fnClaimedButtons = Extras_ClaimedButtons };
             memcpy(pTab, &System, sizeof(*pTab));
             pTab->Accent = lv_color_hex(0xff3399);
-            pTab->Widget.fnDraw = About_DrawTab;
-            pTab->Widget.fnOnTransition = About_OnTabTransition;
-            pTab->Widget.fnOnButton = About_OnTabButton;
+            pTab->Widget.fnDraw = Extras_DrawTab;
+            pTab->Widget.fnOnTransition = Extras_OnTabTransition;
+            pTab->Widget.fnOnButton = Extras_OnTabButton;
         }
         if (i == kTabID_Backups) {
             pTab->Accent = lv_color_hex(0x66ff66);
@@ -230,6 +282,7 @@ int main(void) {
         assert(MenuMgr_AddTab(i, pTab) == kOSD_Result_Ok);
     }
     TestAbout(&Menu, Screen);
+    TestExtras(&Menu, Screen);
     MenuMgr_SelectTab(kTabID_First);
     for (int i = 0; i < kTabID_Backups; ++i)
         Menu.fnOnButton(kButton_Right, kButtonState_Pressed, NULL);

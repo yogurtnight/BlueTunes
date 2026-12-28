@@ -612,3 +612,69 @@ One
 	Ένα
 All: the album, playlist, folder or group again. One: the same song
 	Όλα: ξανά το άλμπουμ, η λίστα, ο φάκελος ή η ομάδα. Ένα: το ίδιο κομμάτι
+Extras
+	Έξτρα
+Games
+	Παιχνίδια
+Applications
+	Εφαρμογές
+A: Open
+	A: Άνοιγμα
+A: Open   B: Back
+	A: Άνοιγμα   B: Πίσω
+Calculator
+	Αριθμομηχανή
+Easy
+	Εύκολο
+Normal
+	Κανονικό
+Hard
+	Δύσκολο
+You win!
+	Κέρδισες!
+You lose
+	Έχασες
+A: Play   B: Back
+	A: Παίξε   B: Πίσω
+B: Delete   START: =
+	B: Σβήσιμο   START: =
+Up/Down: Move. First to 7 points wins
+	Πάνω/Κάτω: κίνηση. Κερδίζει όποιος φτάσει πρώτος τους 7 πόντους
+High Scores
+	Ρεκόρ
+See and erase the best scores
+	Δες και διάγραψε τα ρεκόρ
+START: Erase\nB: Back
+	START: Διαγραφή\nB: Πίσω
+Erase all high scores?\nSTART again: Erase\nB: Keep them
+	Διαγραφή των ρεκόρ;\nΞανά START: Διαγραφή\nB: Κράτησέ τα
+Stopwatch
+	Χρονόμετρο
+Timer
+	Αντίστροφη μέτρηση
+Goes on counting when you leave it
+	Συνεχίζει να μετράει όταν βγεις
+Goes on when you leave it, and beeps when the time is up
+	Συνεχίζει όταν βγεις και χτυπάει στο τέλος
+Left/Right: Move. Hit all the bricks with the ball
+	Αριστερά/Δεξιά: κίνηση. Χτύπα όλα τα τούβλα με την μπάλα
+A: Start\nB: Back
+	A: Έναρξη\nB: Πίσω
+A: Start\nSTART: Reset
+	A: Έναρξη\nSTART: Μηδενισμός
+A: Stop\nSTART: Lap
+	A: Στοπ\nSTART: Γύρος
+Up/Down: Change\nA: Start\nB: Back
+	Πάνω/Κάτω: Αλλαγή\nA: Έναρξη\nB: Πίσω
+A: Pause\nB: Back\nSELECT: Screen off
+	A: Παύση\nB: Πίσω\nSELECT: Σβήσιμο οθόνης
+A: Continue\nSTART: Reset
+	A: Συνέχεια\nSTART: Μηδενισμός
+Press any button
+	Πάτα ένα κουμπί
+Level %u
+	Επίπεδο %u
+A: Launch the ball
+	A: Ρίξε την μπάλα
+Game over
+	Τέλος παιχνιδιού

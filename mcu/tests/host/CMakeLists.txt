@@ -15,7 +15,8 @@ add_executable(osd_test osd_test.c
   "${FW_ROOT}/components/osd/system/rom_browser_ui.c"
   "${FW_ROOT}/components/osd/system/cart_backup_ui.c"
   "${FW_ROOT}/components/osd/status/fw.c"
-  "${FW_ROOT}/components/osd/system/about.c"
+  "${FW_ROOT}/components/osd/system/about.c" "${FW_ROOT}/components/osd/system/extras.c" "${FW_ROOT}/components/osd/system/high_scores.c" "${FW_ROOT}/components/osd/system/px_draw.c"
+  "${FW_ROOT}/components/osd/system/quiz_ui.c" "${FW_ROOT}/components/osd/system/ping_pong.c" "${FW_ROOT}/components/osd/system/bricks.c" "${FW_ROOT}/components/osd/system/stopwatch.c" "${FW_ROOT}/components/osd/system/countdown.c" "${FW_ROOT}/components/osd/system/calculator.c"
   "${FW_ROOT}/components/tab/tab_shared.c" "${FW_ROOT}/components/tab/tab_list/tab_list.c"
   "${FW_ROOT}/components/images/img_arrow_up.c" "${FW_ROOT}/components/images/img_arrow_down.c"
   "${FW_ROOT}/components/menu_mgr/menu_mgr.c"
@@ -95,7 +96,7 @@ target_link_libraries(resampler_test PRIVATE m)
 
 # Audio mod: MUSIC tab in the name font (tags, Japanese, Korean, accents)
 add_executable(music_ui_test music_ui_test.c
-  "${FW_ROOT}/components/osd/system/audio_ui.c" "${FW_ROOT}/components/osd/system/quiz_ui.c"
+  "${FW_ROOT}/components/osd/system/audio_ui.c"
   "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
   "${FW_ROOT}/components/fonts/fingfai.c"
   "${FW_ROOT}/components/fonts/jf_dot_k14.c"
@@ -104,13 +105,39 @@ target_include_directories(music_ui_test PRIVATE "${FW_ROOT}/components/osd/stat
 target_link_libraries(music_ui_test PRIVATE lvgl_host m)
 add_test(NAME music_ui COMMAND music_ui_test)
 
+# SYSTEM: Extras (ping_pong.c and calculator.c are included by their tests)
+add_executable(extras_test extras_test.c
+  "${FW_ROOT}/components/osd/system/extras.c" "${FW_ROOT}/components/osd/system/high_scores.c" "${FW_ROOT}/components/osd/system/bricks.c" "${FW_ROOT}/components/osd/system/stopwatch.c" "${FW_ROOT}/components/osd/system/countdown.c" "${FW_ROOT}/components/osd/system/px_draw.c" "${FW_ROOT}/components/osd/system/quiz_ui.c" "${FW_ROOT}/components/osd/system/calculator.c"
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
+  "${FW_ROOT}/components/fonts/fingfai.c"
+  "${FW_ROOT}/components/fonts/jf_dot_k14.c"
+  "${FW_ROOT}/components/fonts/fusion10.c" "${FW_ROOT}/components/fonts/fusion10_zhs.c" "${FW_ROOT}/components/fonts/fusion10_zht.c")
+target_link_libraries(extras_test PRIVATE lvgl_host m)
+add_test(NAME extras COMMAND extras_test)
+add_executable(calculator_test calculator_test.c
+  "${FW_ROOT}/components/osd/system/px_draw.c"
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
+  "${FW_ROOT}/components/fonts/fingfai.c"
+  "${FW_ROOT}/components/fonts/jf_dot_k14.c"
+  "${FW_ROOT}/components/fonts/fusion10.c" "${FW_ROOT}/components/fonts/fusion10_zhs.c" "${FW_ROOT}/components/fonts/fusion10_zht.c")
+target_link_libraries(calculator_test PRIVATE lvgl_host m)
+add_test(NAME calculator COMMAND calculator_test)
+add_executable(bricks_test bricks_test.c
+  "${FW_ROOT}/components/osd/system/px_draw.c" "${FW_ROOT}/components/osd/system/high_scores.c"
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
+  "${FW_ROOT}/components/fonts/fingfai.c"
+  "${FW_ROOT}/components/fonts/jf_dot_k14.c"
+  "${FW_ROOT}/components/fonts/fusion10.c" "${FW_ROOT}/components/fonts/fusion10_zhs.c" "${FW_ROOT}/components/fonts/fusion10_zht.c")
+target_link_libraries(bricks_test PRIVATE lvgl_host m)
+add_test(NAME bricks COMMAND bricks_test)
+
 # Audio mod: MP3 tags
 add_executable(id3_test id3_test.c "${FW_ROOT}/main/id3.c")
 target_include_directories(id3_test PRIVATE "${FW_ROOT}/main")
 target_link_libraries(id3_test PRIVATE m)
 add_test(NAME id3_tags COMMAND id3_test)
 
-add_executable(sound_fx_test sound_fx_test.c "${FW_ROOT}/main/sound_fx.c")
+add_executable(sound_fx_test sound_fx_test.c "${FW_ROOT}/main/sound_fx.c" "${FW_ROOT}/main/alarm_sound.c")
 target_include_directories(sound_fx_test PRIVATE "${FW_ROOT}/main")
 target_link_libraries(sound_fx_test PRIVATE m)
 add_test(NAME sound_fx COMMAND sound_fx_test)

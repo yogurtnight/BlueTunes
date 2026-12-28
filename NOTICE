@@ -35,7 +35,8 @@ This is a modified version of ChroMagic 1.0.1, changed by yogurtnight in
 2026 (GPLv3 section 5). The changes add Bluetooth
 headphones (A2DP/AVRCP), game audio to Bluetooth, an MP3 player with ID3
 tags, a music library (by artist, album, song, genre and year), playlists, a
-song quiz, a now-playing screen and sound settings, menus in 17 languages,
+song quiz and other small games, a calculator, a stopwatch and a timer,
+a now-playing screen and sound settings, menus in 17 languages,
 faster saving for SD games, a HOME boot menu, GAME BOY
 MODE (an SD game patch, and a boot ROM change for cartridges based on SameBoy's
 boot ROM sources), and FPGA 18.52 (an audio link between the FPGA and the

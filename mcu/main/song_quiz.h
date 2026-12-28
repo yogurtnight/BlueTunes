@@ -17,4 +17,6 @@ const AudioUIQuiz_t *SongQuiz_Update(void); // moves it on; call often
 void SongQuiz_Answer(int Choice);
 void SongQuiz_Next(void);                   // don't wait after an answer; go on after a pause
 void SongQuiz_Pause(void);                  // the same question comes again with another song
-void SongQuiz_Stop(void);                   // and frees what it uses
+void SongQuiz_Stop(void);
+uint16_t SongQuiz_GetBest(void);        // the saved best score (0: none)
+void SongQuiz_EraseBest(void);                   // and frees what it uses
