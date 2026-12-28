@@ -14,6 +14,7 @@ idf_component_register(SRCS
                         "osd_default.c"
                         "status/brightness.c"
                         "status/fw.c"
+                        "status/language.c"
                         "system/silent.c"
                         "system/serial_num.c"
                         "system/player_num.c"

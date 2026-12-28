@@ -6,6 +6,7 @@ module vid_system_top #(parameter ISSIMU=0)
     input               hClk,
     input               pClk,
     input               reset,
+    input               switched_off,
 
     input               BTN_MENU,
     output reg          slideOutActive,
@@ -30,6 +31,7 @@ module vid_system_top #(parameter ISSIMU=0)
     input               colorCorrectionEnableUVC,
     input               voltageLow,
     input [1:0]         lowBattDispMode,
+    input [1:0]         showSaving,     // [0] SAVING..., [1] SAVED
     input               showTimer,
     input               runTimer,
     input               resetTimer,
@@ -183,6 +185,21 @@ module vid_system_top #(parameter ISSIMU=0)
        .overlayActive (overlayActive_TimerBack)
     ); 
     
+    // One clean copy of the bits per frame.
+    reg [1:0] showSaving_h;
+    always@(posedge hClk)
+        if (hVsync&~hVsync_r1) showSaving_h <= showSaving;
+
+    wire overlayActive_savingArea;
+    wire overlayActive_saving;
+    overlaySaving u_overlaySaving
+    (
+       .saved         (showSaving_h[1]),
+       .screenX       (screenX),
+       .screenY       (screenY),
+       .overlayArea   (overlayActive_savingArea),
+       .overlayActive (overlayActive_saving)
+    );
     reg [3:0] timePL = 4'd0;
     reg [3:0] timePH = 4'd0;
     reg [3:0] timeSL = 4'd0;
@@ -370,6 +387,9 @@ module vid_system_top #(parameter ISSIMU=0)
             end else if (debug_system_on && screenX <= 31 && screenY >= 136) begin
                overlayColor  <= {6'h3F, 6'h3F, 6'h3F}; // white
                overlayActive <= 1'b1;            
+            end else if ((|showSaving_h) && overlayActive_savingArea) begin
+               overlayColor  <= overlayActive_saving ? 18'h3FFFF : 18'h00000;
+               overlayActive <= 1'b1;
             end else if (voltageLow && showLowBatt && overlayActive_batteryFront) begin
                overlayColor  <= {6'h00, 6'h00, 6'h3F}; // red
                overlayActive <= 1'b1;
@@ -425,6 +445,7 @@ module vid_system_top #(parameter ISSIMU=0)
 
         .lcd_on(gb_lcd_on),
         .LCD_EN(LCD_EN),
+        .switched_off(switched_off),
         .LCD_DE(LCD_ENABLE),
         .LCD_HSYNC(LCD_HSYNC),
         .LCD_VSYNC(LCD_VSYNC),

@@ -1,0 +1,526 @@
+HOME
+	主页
+DISPLAY
+	显示
+CONTROLS
+	控制
+PALETTE
+	调色板
+SYSTEM
+	系统
+BACKUPS
+	备份
+AUDIO
+	音频
+Brightness
+	亮度
+Silent Mode
+	静音
+Language
+	语言
+Frame Blend
+	帧混合
+LCD Color
+	屏幕色彩
+Streaming
+	直播
+Transitions
+	过渡效果
+Low Battery
+	低电量
+D-Pad
+	方向键
+HotKeys
+	快捷键
+Firmware
+	固件
+Player #
+	玩家编号
+Cart Backup
+	卡带备份
+C. Magician
+	C. Magician
+Serial #
+	序列号
+Default
+	默认
+Brown
+	棕色
+Blue
+	蓝色
+Pastel
+	粉彩
+Green
+	绿色
+Red
+	红色
+Dark Blue
+	深蓝
+Orange
+	橙色
+Dark Green
+	深绿
+Dark Brown
+	深棕
+Grayscale
+	灰阶
+Yellow
+	黄色
+Negative
+	反色
+8 directions
+	8方向
+4 directions
+	4方向
+Hot\nkeys
+	快捷\n键
+Reset Game
+	重置游戏
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	原始色彩
+Corrected
+	校正色彩
+Off
+	关
+On      1:1
+	开   1:1
+Always show
+	始终显示
+Blink
+	闪烁
+Hide
+	隐藏
+Classic
+	经典
+Smooth
+	平滑
+This game\nhas its own\ncolors
+	此游戏有\n自己的\n颜色
+Hotkey
+	快捷键
+Power save on:\nnew batteries
+	省电已开启:\n请换新电池
+Keep holding: unlock in %d
+	继续按住: %d秒后解锁
+Keep holding: lock in %d
+	继续按住: %d秒后锁定
+No SD card installed
+	没有SD卡
+SD card not responding
+	SD卡没有响应
+Not enough memory
+	内存不足
+Could not read SD card
+	无法读取SD卡
+On
+	开
+Connected: %s
+	已连接: %s
+Shuffling %u song
+	随机播放%u首歌曲
+Shuffling %u songs
+	随机播放%u首歌曲
+Connecting: %s
+	正在连接: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: 打开  SELECT: 随机播放文件夹  START: 加入播放列表
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: 播放  SELECT: 随机播放文件夹  START: 加入播放列表
++ New playlist
+	+ 新建播放列表
+Delete?
+	删除?
+Deleted %s
+	已删除%s
+Could not delete %s
+	无法删除%s
+Add folder %s to...  A: Add  B: Cancel
+	将文件夹 %s 加入...  A: 加入  B: 取消
+Add %s to...  A: Add  B: Cancel
+	将 %s 加入...  A: 加入  B: 取消
+Added %u song to %s
+	已将%u首歌曲加入%s
+Added %u songs to %s
+	已将%u首歌曲加入%s
+No new songs for %s
+	%s没有新歌曲
+Already in %s
+	已在%s中
+%s is full
+	%s已满
+Could not save %s
+	无法保存%s
+Play all (%u) shuffled
+	全部播放 (%u) 随机
+Play all (%u)
+	全部播放 (%u)
+Rename
+	重命名
+Remove? %s
+	移除? %s
+%s is empty: add songs in Songs with START
+	%s是空的: 请在歌曲中按START添加
+%s  A: Play  SELECT: Shuffle
+	%s  A: 播放  SELECT: 随机
+New name:\n\n
+	新名称:\n\n
+Now Playing
+	播放界面
+Locked
+	已锁定
+Nothing playing
+	没有播放内容
+From %s
+	来自 %s
+Stopped
+	已停止
+> Playing
+	> 播放中
+|| Paused
+	|| 已暂停
+Shuffle on
+	随机: 开
+Shuffle off
+	随机: 关
+Headphones
+	耳机
+Speaker
+	扬声器
+Hold SELECT+START: Unlock
+	SELECT+START 3秒: 解锁
+Hold SELECT+START: Lock
+	SELECT+START 3秒: 锁定
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	按键已锁定 (音量滚轮可用)\nSELECT: 关闭屏幕\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: 选择音乐  B: 返回\nSTART: 随机 开/关\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: 播放/暂停  下: 停止\n←/→: 切歌 (长按快进)  B: 返回\nSTART: 随机  SELECT: 关闭屏幕\n%s
+Play/Pause
+	播放/暂停
+Stop Music
+	停止音乐
+Music
+	音乐
+Bluetooth Settings
+	蓝牙设置
+Playback Settings
+	播放设置
+Songs
+	歌曲
+Playlists
+	播放列表
+Shuffle All
+	全部随机播放
+Shuffle
+	随机播放
+Bluetooth
+	蓝牙
+Device
+	设备
+Saved Devices
+	已保存设备
+Pair New
+	配对新设备
+Aggressive
+	优先连接
+Game Sound
+	游戏声音
+Mute Game
+	游戏静音
+Sound Check
+	音量均衡
+Equalizer
+	均衡器
+Speed
+	速度
+Auto-Pause
+	自动暂停
+Turning on
+	正在开启
+Turning off
+	正在关闭
+Saved
+	已保存
+None
+	无
+Connected
+	已连接
+Connecting
+	连接中
+Searching
+	搜索中
+Waiting
+	等待中
+Playing
+	播放中
+Paused
+	已暂停
+Full-screen player with screen off and lock
+	全屏播放器,可关闭屏幕和锁定按键
+Ends the music: game sound back to normal
+	结束音乐: 恢复游戏声音
+Game sound, sound check, equalizer, speed, auto-pause
+	游戏声音、音量均衡、均衡器、速度、自动暂停
+Browse folders. SELECT there: Shuffle a folder
+	浏览文件夹。按SELECT: 随机播放文件夹
+Make and play playlists
+	创建和播放播放列表
+Every song in every folder, in random order
+	随机播放所有文件夹中的所有歌曲
+On: folders and playlists you play go in random order
+	开: 文件夹和播放列表按随机顺序播放
+A: Connect now (takes them from other devices)
+	A: 立即连接 (会断开其他设备)
+A: Disconnect
+	A: 断开连接
+Headphones, speakers, car: switch or forget
+	耳机、音箱、汽车: 切换或删除
+Add headphones, a speaker or a car stereo
+	添加耳机、音箱或车载音响
+On: Bluetooth on = take headphones from other devices
+	开: 开启蓝牙时从其他设备接管耳机
+Off: reconnect only if Chromatic was last used
+	关: 仅当上次使用的是Chromatic时才重新连接
+Needs the audio FPGA update (18.39)
+	需要更新音频FPGA (18.39)
+Where game sound goes while headphones are connected
+	连接耳机时游戏声音从哪里播放
+On: no game sound while music plays. It comes back when you pause
+	开: 播放音乐时游戏静音。暂停后恢复
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	歌曲 (以及蓝牙上的游戏声音) 音量一致。左/右: 更改
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	左/右: 关、低音、高音、人声、低音+高音
+The same sound in both ears. A: On/Off
+	两只耳朵听到相同的声音。A: 开/关
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	像磁带一样: 越快音调越高。左/右: 更改  A: 正常
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	开: 拔下耳机或蓝牙断开时暂停音乐
+No songs in the music folder
+	音乐文件夹中没有歌曲
+No songs in this folder
+	此文件夹中没有歌曲
+Music stopped
+	音乐已停止
+Searching...  A: Pair
+	搜索中...  A: 配对
+A: Pair   B: Back
+	A: 配对   B: 返回
+Bluetooth is off
+	蓝牙已关闭
+A: Try again   B: Back
+	A: 重试   B: 返回
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	搜索中...\n将AirPods放入充电盒,\n打开盒盖,\n按住背面的按钮
+until the light flashes white
+	直到指示灯闪烁白光
+No headphones found
+	未找到耳机
+A: Search again   B: Back
+	A: 重新搜索   B: 返回
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	没有已保存的设备\n使用「配对新设备」\n添加耳机、音箱\n或车载音响
+B: Back
+	B: 返回
+START again: Forget it   B: Keep it
+	再按START: 删除   B: 保留
+Connected   START: Forget   B: Back
+	已连接   START: 删除   B: 返回
+Connecting...   START: Forget
+	正在连接...   START: 删除
+A: Connect   START: Forget   B: Back
+	A: 连接   START: 删除   B: 返回
+Device forgotten
+	已删除设备
+A: Retry   B: Back
+	A: 重试   B: 返回
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	还没有音乐\n请将MP3文件放入\nSD卡上名为MUSIC\n的文件夹
+Empty folder
+	空文件夹
+A: Refresh   B: Back
+	A: 刷新   B: 返回
+Name too long
+	名称太长
+START again: Delete it   B: Keep it
+	再按START: 删除   B: 保留
+No playlists yet. A: Make one
+	还没有播放列表。A: 新建
+A: Make a new playlist
+	A: 新建播放列表
+A: Open   START: Delete
+	A: 打开   START: 删除
+Too many playlists
+	播放列表太多
+Could not make a playlist
+	无法创建播放列表
+START again: Remove it   B: Keep it
+	再按START: 移除   B: 保留
+A: Give it a new name
+	A: 更改名称
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: 从这里播放   SELECT: 随机   START: 移除
+The playlist is empty
+	播放列表是空的
+Could not play the playlist
+	无法播放此播放列表
+Could not save the playlist
+	无法保存播放列表
+Removed
+	已移除
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	上/下: 字母  SELECT: 大写/小写  左/右: 移动  START: 删除  A: 保存  B: 取消
+START erases this one
+	按START删除此字
+That name is already used
+	该名称已被使用
+Type a name first
+	请先输入名称
+Could not rename it
+	无法重命名
+Renamed
+	已重命名
+Small letters
+	小写字母
+Capitals
+	大写字母
+Unlocked
+	已解锁
+>> Skimming
+	>> 快进
+<< Skimming
+	<< 快退
+Audio not available
+	音频不可用
+Done\n%s
+	完成\n%s
+Failed\n%s\nA: Retry
+	失败\n%s\nA: 重试
+Disable\nC. Magician\nin system\nsettings
+	请在系统中\n关闭\nC. Magician
+Back up\nto SD card
+	备份到\nSD卡
+No game running
+	没有运行游戏
+A: Select\nMENU: Settings
+	A: 选择\nMENU: 设置
+Boot Menu: On
+	启动菜单: 开
+Boot Menu: Off
+	启动菜单: 关
+Play Cartridge
+	玩卡带游戏
+Play in GB Mode
+	用GB模式玩
+SD Games
+	SD卡游戏
+Settings
+	设置
+Not ready
+	未就绪
+Could not load\n%s
+	无法加载\n%s
+B: Refresh
+	B: 刷新
+SELECT: GB mode
+	SELECT: GB模式
+A: Refresh
+	A: 刷新
+No backups\non SD card
+	SD卡上\n没有备份
+Loading\n%s\n%u%%
+	正在加载\n%s\n%u%%
+Disable C. Magician\nin system settings
+	请在系统设置中\n关闭C. Magician
+GB mode: On
+	GB模式: 开
+GB mode: Forced
+	GB模式: 强制
+GB mode: Off
+	GB模式: 关
+Color only: Force?
+	仅限彩色: 强制开启?
+Already GB game
+	本来就是GB游戏
+Couldn't change
+	无法更改
+Connect failed
+	连接失败
+Paired, connecting
+	已配对,正在连接
+Bluetooth error
+	蓝牙错误
+Waiting for headphones
+	正在等待耳机
+Headphones forgotten
+	已删除耳机
+Scan failed
+	搜索失败
+Paired, but no music link
+	已配对,但没有音乐连接
+Could not pair
+	无法配对
+Headphones not found
+	未找到耳机
+Disconnected
+	已断开连接
+Headphones left
+	耳机已离开
+Out of range
+	超出范围
+Reconnecting
+	正在重新连接
+Bluetooth off: nothing played
+	蓝牙已关闭: 没有播放
+Bluetooth off: not in use
+	蓝牙已关闭: 未使用
+Pair headphones first
+	请先配对耳机
+Music+Game
+	音乐+游戏
+Music only
+	仅音乐
+Bass
+	低音
+Treble
+	高音
+Vocal
+	人声
+Bass+Treble
+	低音+高音
+Connect headphones
+	请连接耳机
+Connecting headphones
+	正在连接耳机
+Headphones didn't connect
+	耳机未能连接
+Headphones disconnected
+	耳机已断开
+Could not play files
+	无法播放文件
+Skipped a bad file
+	已跳过损坏的文件
+All songs
+	所有歌曲
+Playlist
+	播放列表
+Reading ROM
+	读取ROM
+Reading save
+	读取存档
+Checking SD
+	检查SD卡
+Checking cart
+	检查卡带
+Starting
+	正在开始
+Unknown
+	未知
+Exit Game
+	退出游戏
+Pairing failed (%d)
+	配对失败 (%d)

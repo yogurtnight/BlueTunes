@@ -1,0 +1,526 @@
+HOME
+	ГОЛОВНА
+DISPLAY
+	ЕКРАН
+CONTROLS
+	КЕРУВАННЯ
+PALETTE
+	ПАЛІТРА
+SYSTEM
+	СИСТЕМА
+BACKUPS
+	КОПІЇ
+AUDIO
+	ЗВУК
+Brightness
+	Яскравість
+Silent Mode
+	Без звуку
+Language
+	Мова
+Frame Blend
+	Змішування
+LCD Color
+	Колір LCD
+Streaming
+	Стримінг
+Transitions
+	Переходи
+Low Battery
+	Батарея
+D-Pad
+	Хрестовина
+HotKeys
+	Клавіші
+Firmware
+	Прошивка
+Player #
+	Гравець №
+Cart Backup
+	Копія гри
+C. Magician
+	C. Magician
+Serial #
+	Серійний №
+Default
+	Звичайна
+Brown
+	Бура
+Blue
+	Синя
+Pastel
+	Пастель
+Green
+	Зелена
+Red
+	Червона
+Dark Blue
+	Т.-синя
+Orange
+	Оранжева
+Dark Green
+	Т.-зелена
+Dark Brown
+	Т.-корич.
+Grayscale
+	Сіра
+Yellow
+	Жовта
+Negative
+	Негатив
+8 directions
+	8 напрямків
+4 directions
+	4 напрямки
+Hot\nkeys
+	Кла-\nвіші
+Reset Game
+	Скинути гру
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	Без змін
+Corrected
+	Виправлені
+Off
+	Ні
+On      1:1
+	Так      1:1
+Always show
+	Завжди
+Blink
+	Блимати
+Hide
+	Сховати
+Classic
+	Звичні
+Smooth
+	Плавні
+This game\nhas its own\ncolors
+	Ця гра має\nвласні\nкольори
+Hotkey
+	Клавіша
+Power save on:\nnew batteries
+	Економія:\nнові батарейки
+Keep holding: unlock in %d
+	Тримайте: розблокується за %d
+Keep holding: lock in %d
+	Тримайте: заблокується за %d
+No SD card installed
+	Немає SD-картки
+SD card not responding
+	SD-картка не відповідає
+Not enough memory
+	Бракує пам'яті
+Could not read SD card
+	Не вдалося прочитати SD-картку
+On
+	Так
+Connected: %s
+	Підключено: %s
+Shuffling %u song
+	Усуміш, пісень: %u
+Shuffling %u songs
+	Усуміш, пісень: %u
+Connecting: %s
+	Підключення: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Відкрити  SELECT: Папка всуміш  START: До плейлиста
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Грати  SELECT: Папка всуміш  START: До плейлиста
++ New playlist
+	+ Новий плейлист
+Delete?
+	Видалити?
+Deleted %s
+	Видалено %s
+Could not delete %s
+	Не вдалося видалити %s
+Add folder %s to...  A: Add  B: Cancel
+	Додати папку %s до...  A: Додати  B: Скасувати
+Add %s to...  A: Add  B: Cancel
+	Додати %s до...  A: Додати  B: Скасувати
+Added %u song to %s
+	Додано пісень: %u до %s
+Added %u songs to %s
+	Додано пісень: %u до %s
+No new songs for %s
+	Нічого нового для %s
+Already in %s
+	Уже є в %s
+%s is full
+	%s: заповнено
+Could not save %s
+	Не вдалося зберегти %s
+Play all (%u) shuffled
+	Грати все (%u) усуміш
+Play all (%u)
+	Грати все (%u)
+Rename
+	Перейменувати
+Remove? %s
+	Прибрати? %s
+%s is empty: add songs in Songs with START
+	%s порожній: додайте пісні в розділі Пісні кнопкою START
+%s  A: Play  SELECT: Shuffle
+	%s  A: Грати  SELECT: Усуміш
+New name:\n\n
+	Нова назва:\n\n
+Now Playing
+	Зараз грає
+Locked
+	Заблоковано
+Nothing playing
+	Нічого не грає
+From %s
+	Із %s
+Stopped
+	Зупинено
+> Playing
+	> Грає
+|| Paused
+	|| Пауза
+Shuffle on
+	Усуміш: так
+Shuffle off
+	Усуміш: ні
+Headphones
+	Навушники
+Speaker
+	Динамік
+Hold SELECT+START: Unlock
+	SELECT+START 3 с: Відкрити
+Hold SELECT+START: Lock
+	SELECT+START 3 с: Замкнути
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	Кнопки заблоковано\nКоліщатко гучності працює\nSELECT: Вимкнути екран\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: Вибрати музику  B: Назад\nSTART: Усуміш так/ні\n\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: Грати/Пауза  Вниз: Стоп\n←/→: Пісня (довго: мотати)\nSTART: Усуміш  B: Назад\nSELECT: Вимкнути екран\n%s
+Play/Pause
+	Грати/Пауза
+Stop Music
+	Зупинити
+Music
+	Музика
+Bluetooth Settings
+	Bluetooth
+Playback Settings
+	Параметри звуку
+Songs
+	Пісні
+Playlists
+	Плейлисти
+Shuffle All
+	Усе всуміш
+Shuffle
+	Усуміш
+Bluetooth
+	Bluetooth
+Device
+	Пристрій
+Saved Devices
+	Збережені
+Pair New
+	Додати новий
+Aggressive
+	Пріоритет
+Game Sound
+	Звук гри
+Mute Game
+	Гра без звуку
+Sound Check
+	Рівна гучн.
+Equalizer
+	Еквалайзер
+Speed
+	Швидкість
+Auto-Pause
+	Автопауза
+Turning on
+	Вмикається
+Turning off
+	Вимикається
+Saved
+	Збережено
+None
+	Немає
+Connected
+	Підключено
+Connecting
+	З'єднання
+Searching
+	Пошук
+Waiting
+	Очікування
+Playing
+	Грає
+Paused
+	Пауза
+Full-screen player with screen off and lock
+	Плеєр на весь екран, з вимкненням екрана й блокуванням
+Ends the music: game sound back to normal
+	Завершує музику: звук гри повертається
+Game sound, sound check, equalizer, speed, auto-pause
+	Звук гри, рівна гучність, еквалайзер, швидкість, автопауза
+Browse folders. SELECT there: Shuffle a folder
+	Перегляд папок. Там SELECT: Папка всуміш
+Make and play playlists
+	Створюйте й слухайте плейлисти
+Every song in every folder, in random order
+	Усі пісні з усіх папок у випадковому порядку
+On: folders and playlists you play go in random order
+	Так: папки й плейлисти грають у випадковому порядку
+A: Connect now (takes them from other devices)
+	A: Підключити зараз (забирає в інших пристроїв)
+A: Disconnect
+	A: Відключити
+Headphones, speakers, car: switch or forget
+	Навушники, колонки, авто: змінити або забути
+Add headphones, a speaker or a car stereo
+	Додайте навушники, колонку або автомагнітолу
+On: Bluetooth on = take headphones from other devices
+	Так: увімкнення Bluetooth забирає навушники в інших пристроїв
+Off: reconnect only if Chromatic was last used
+	Ні: підключається, лише якщо Chromatic був останнім
+Needs the audio FPGA update (18.39)
+	Потрібне оновлення звуку FPGA (18.39)
+Where game sound goes while headphones are connected
+	Куди йде звук гри, коли підключено навушники
+On: no game sound while music plays. It comes back when you pause
+	Так: гра мовчить, поки грає музика. На паузі звук повертається
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	Пісні (і гра через Bluetooth) однаково гучні. Вліво/Вправо: Змінити
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	Вліво/Вправо: Ні, Баси, Високі, Голос, Баси+Високі
+The same sound in both ears. A: On/Off
+	Однаковий звук в обох вухах. A: Так/Ні
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	Як касета: швидше звучить вище. Вліво/Вправо: Змінити  A: Звичайна
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	Так: пауза, коли від'єднано навушники або зник Bluetooth
+No songs in the music folder
+	У папці з музикою немає пісень
+No songs in this folder
+	У цій папці немає пісень
+Music stopped
+	Музику зупинено
+Searching...  A: Pair
+	Пошук...  A: Підключити
+A: Pair   B: Back
+	A: Підключити   B: Назад
+Bluetooth is off
+	Bluetooth вимкнено
+A: Try again   B: Back
+	A: Ще раз   B: Назад
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	Пошук...\n\nПокладіть AirPods у\nфутляр, відкрийте його й\nтримайте кнопку ззаду,
+until the light flashes white
+	доки світло не заблимає білим
+No headphones found
+	Навушників не знайдено
+A: Search again   B: Back
+	A: Шукати ще   B: Назад
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	Немає пристроїв\n\nВиберіть Додати новий для\nнавушників, колонки або\nавтомагнітоли
+B: Back
+	B: Назад
+START again: Forget it   B: Keep it
+	Ще раз START: Забути   B: Лишити
+Connected   START: Forget   B: Back
+	Підключено   START: Забути   B: Назад
+Connecting...   START: Forget
+	З'єднання...   START: Забути
+A: Connect   START: Forget   B: Back
+	A: Підключити   START: Забути   B: Назад
+Device forgotten
+	Пристрій забуто
+A: Retry   B: Back
+	A: Ще раз   B: Назад
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	Музики ще немає\n\nПокладіть MP3 у папку\nMUSIC на SD-картці
+Empty folder
+	Порожня папка
+A: Refresh   B: Back
+	A: Оновити   B: Назад
+Name too long
+	Назва задовга
+START again: Delete it   B: Keep it
+	Ще раз START: Видалити   B: Лишити
+No playlists yet. A: Make one
+	Плейлистів ще немає. A: Створити
+A: Make a new playlist
+	A: Створити новий плейлист
+A: Open   START: Delete
+	A: Відкрити   START: Видалити
+Too many playlists
+	Забагато плейлистів
+Could not make a playlist
+	Не вдалося створити плейлист
+START again: Remove it   B: Keep it
+	Ще раз START: Прибрати   B: Лишити
+A: Give it a new name
+	A: Дати нову назву
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: Грати звідси   SELECT: Усуміш   START: Прибрати
+The playlist is empty
+	Плейлист порожній
+Could not play the playlist
+	Не вдалося відтворити плейлист
+Could not save the playlist
+	Не вдалося зберегти плейлист
+Removed
+	Прибрано
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	Вгору/Вниз: Літера  SELECT: Велика/мала  Вліво/Вправо: Рух  START: Стерти  A: Зберегти  B: Скасувати
+START erases this one
+	START стирає цей знак
+That name is already used
+	Така назва вже є
+Type a name first
+	Спершу введіть назву
+Could not rename it
+	Не вдалося перейменувати
+Renamed
+	Перейменовано
+Small letters
+	Малі літери
+Capitals
+	Великі літери
+Unlocked
+	Розблоковано
+>> Skimming
+	>> Перемотка
+<< Skimming
+	<< Перемотка
+Audio not available
+	Звук недоступний
+Done\n%s
+	Готово\n%s
+Failed\n%s\nA: Retry
+	Помилка\n%s\nA: Ще раз
+Disable\nC. Magician\nin system\nsettings
+	Вимкніть\nC. Magician\nу Системі
+Back up\nto SD card
+	Копіювати\nна SD-картку
+No game running
+	Гру не запущено
+A: Select\nMENU: Settings
+	A: Вибрати\nMENU: Параметри
+Boot Menu: On
+	Меню запуску: Так
+Boot Menu: Off
+	Меню запуску: Ні
+Play Cartridge
+	Грати з картриджа
+Play in GB Mode
+	Грати в режимі GB
+SD Games
+	Ігри з SD
+Settings
+	Параметри
+Not ready
+	Не готово
+Could not load\n%s
+	Не вдалося завантажити\n%s
+B: Refresh
+	B: Оновити
+SELECT: GB mode
+	SELECT: Реж. GB
+A: Refresh
+	A: Оновити
+No backups\non SD card
+	Немає копій\nна SD-картці
+Loading\n%s\n%u%%
+	Завантаження\n%s\n%u%%
+Disable C. Magician\nin system settings
+	Вимкніть C. Magician\nу параметрах Системи
+GB mode: On
+	Режим GB: Так
+GB mode: Forced
+	Режим GB: Примусово
+GB mode: Off
+	Режим GB: Ні
+Color only: Force?
+	Лише кольорова: Примусити?
+Already GB game
+	Це вже гра для GB
+Couldn't change
+	Не вдалося змінити
+Connect failed
+	Помилка підключення
+Paired, connecting
+	Додано, підключення
+Bluetooth error
+	Помилка Bluetooth
+Waiting for headphones
+	Очікування навушників
+Headphones forgotten
+	Навушники забуто
+Scan failed
+	Помилка пошуку
+Paired, but no music link
+	Додано, але музика не підключена
+Could not pair
+	Не вдалося підключити
+Headphones not found
+	Навушників не знайдено
+Disconnected
+	Відключено
+Headphones left
+	Навушники зникли
+Out of range
+	Поза зоною дії
+Reconnecting
+	Повторне з'єднання
+Bluetooth off: nothing played
+	Bluetooth вимкнено: нічого не грало
+Bluetooth off: not in use
+	Bluetooth вимкнено: не потрібен
+Pair headphones first
+	Спершу додайте навушники
+Music+Game
+	Музика+Гра
+Music only
+	Лише музика
+Bass
+	Баси
+Treble
+	Високі
+Vocal
+	Голос
+Bass+Treble
+	Баси+Вис.
+Connect headphones
+	Підключіть навушники
+Connecting headphones
+	Підключення навушників
+Headphones didn't connect
+	Навушники не підключилися
+Headphones disconnected
+	Навушники відключено
+Could not play files
+	Не вдалося відтворити
+Skipped a bad file
+	Пропущено зіпсований файл
+All songs
+	Усі пісні
+Playlist
+	Плейлист
+Reading ROM
+	Читання ROM
+Reading save
+	Читання збереж.
+Checking SD
+	Перевірка SD
+Checking cart
+	Перевірка гри
+Starting
+	Запуск
+Unknown
+	Невідомо
+Exit Game
+	Вийти з гри
+Pairing failed (%d)
+	Помилка сполучення (%d)

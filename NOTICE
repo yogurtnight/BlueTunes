@@ -13,7 +13,7 @@ https://github.com/LIJI32/SameBoy/
 Their MIT license notices are retained in the source files.
 
 Fonts:
-The name font (mcu/components/fonts/fusion10.c) is Fusion Pixel Font by
+The menu and name font (mcu/components/fonts/fusion10*.c) is Fusion Pixel Font by
 TakWolf (https://github.com/TakWolf/fusion-pixel-font), built from Ark Pixel
 Font, Boutique Bitmap 9x9 and Galmuri, under the SIL Open Font License 1.1.
 See mcu/components/fonts/LICENSE-fusion-pixel.
@@ -22,10 +22,14 @@ BlueTunes:
 This is a modified version of ChroMagic 1.0.1, changed by yogurtnight in
 2026 (GPLv3 section 5). The changes add Bluetooth
 headphones (A2DP/AVRCP), game audio to Bluetooth, an MP3 player with ID3
-tags, playlists, MUSIC MODE and sound settings, a HOME boot menu, GAME BOY
+tags, playlists, a now-playing screen and sound settings, menus in 17 languages,
+faster saving for SD games, a HOME boot menu, GAME BOY
 MODE (an SD game patch, and a boot ROM change for cartridges based on SameBoy's
-boot ROM sources), and FPGA 18.42 (an audio link between the FPGA and the
-ESP32, game hold at power-on, GAME BOY MODE boot bit, game sound level). The changes
+boot ROM sources), and FPGA 18.52 (an audio link between the FPGA and the
+ESP32, game hold at power-on, GAME BOY MODE boot bit, game sound level, SD
+game memory read twice, a saving message, music in the webcam sound, and
+support for newer Chromatic boards, following ModRetro's published FPGA code:
+https://github.com/ModRetro/oss-chromatic-console-fpga). The changes
 are listed file by file in the git history and in docs/DEV_NOTES.md.
 
 MP3 decoding:

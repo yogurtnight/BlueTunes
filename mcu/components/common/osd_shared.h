@@ -3,6 +3,7 @@
 #include "dlist.h"
 #include "lvgl.h"
 #include "button.h"
+#include "lang.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -75,13 +76,30 @@ typedef struct OSD_Widget {
 } OSD_Widget_t;
 
 OSD_Result_t OSD_Common_Init(void);
+
+// The menus' language, with the line heights its letters need. Pages already
+// on screen have to be made anew (MenuMgr_Refresh).
+void OSD_SetLanguage(Lang_t Lang);
+
+// The menus' draw functions run on every pass (~30 a second). LVGL marks the
+// screen as changed whenever something is set, even to what it already was,
+// so use these there: they do nothing when nothing changes.
+void OSD_SetImage(lv_obj_t *pImage, const void *pSource);
+void OSD_SetPos(lv_obj_t *pObj, lv_coord_t X, lv_coord_t Y);
+void OSD_SetText(lv_obj_t *pLabel, const char *pText);          // copies the text
+// The word on a toggle picture (at 77, 55): in English where the caller put it,
+// in other languages centered in its half (words differ in length).
+void OSD_ToggleText(lv_obj_t *pLabel, const char *pEnglish, bool On);
+// On top of whatever overlaps it; the order of the rest doesn't matter.
+void OSD_Raise(lv_obj_t *pObj);
 lv_style_t* OSD_GetStyleTextWhite(void);
+const lv_font_t *OSD_GetSmallLineFont(void);     // menu font with 8 px lines (tables)
 lv_style_t* OSD_GetStyleTextGrey(void);
 lv_style_t* OSD_GetStyleTextBlack(void);
 lv_style_t* OSD_GetStyleTextWhite_L(void);
 
-// Converts UTF-8 text (file names, Bluetooth device names) into what the menu
-// fonts can show: upper case ASCII. Curly quotes and apostrophes, dashes and
+// Converts UTF-8 text into plain upper case ASCII (for the letters a playlist
+// can be renamed with). Curly quotes and apostrophes, dashes and
 // ellipses become their plain versions, accented letters lose the accent
 // (E for e-acute, SS for sharp s), '_' becomes a space, and anything else that
 // can't be shown becomes one '?'. Always terminates pOut (OutSize > 0).

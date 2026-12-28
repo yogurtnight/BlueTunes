@@ -1,0 +1,526 @@
+HOME
+	ACCUEIL
+DISPLAY
+	ÉCRAN
+CONTROLS
+	CONTRÔLES
+PALETTE
+	PALETTE
+SYSTEM
+	SYSTÈME
+BACKUPS
+	COPIES
+AUDIO
+	AUDIO
+Brightness
+	Luminosité
+Silent Mode
+	Silencieux
+Language
+	Langue
+Frame Blend
+	Mélange
+LCD Color
+	Couleur LCD
+Streaming
+	Streaming
+Transitions
+	Transitions
+Low Battery
+	Pile faible
+D-Pad
+	Croix
+HotKeys
+	Touches
+Firmware
+	Firmware
+Player #
+	Joueur n°
+Cart Backup
+	Copie cart.
+C. Magician
+	C. Magician
+Serial #
+	N° de série
+Default
+	Défaut
+Brown
+	Marron
+Blue
+	Bleu
+Pastel
+	Pastel
+Green
+	Vert
+Red
+	Rouge
+Dark Blue
+	Bleu nuit
+Orange
+	Orange
+Dark Green
+	Vert foncé
+Dark Brown
+	Brun foncé
+Grayscale
+	Gris
+Yellow
+	Jaune
+Negative
+	Négatif
+8 directions
+	8 directions
+4 directions
+	4 directions
+Hot\nkeys
+	Tou-\nches
+Reset Game
+	Redémarrer
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	Brute
+Corrected
+	Corrigée
+Off
+	Non
+On      1:1
+	Oui      1:1
+Always show
+	Toujours
+Blink
+	Clignote
+Hide
+	Masquer
+Classic
+	Normale
+Smooth
+	Douce
+This game\nhas its own\ncolors
+	Ce jeu a\nses propres\ncouleurs
+Hotkey
+	Touche
+Power save on:\nnew batteries
+	Mode éco actif :\npiles neuves
+Keep holding: unlock in %d
+	Gardez appuyé : déverrouillé dans %d
+Keep holding: lock in %d
+	Gardez appuyé : verrouillé dans %d
+No SD card installed
+	Pas de carte SD
+SD card not responding
+	La carte SD ne répond pas
+Not enough memory
+	Mémoire insuffisante
+Could not read SD card
+	Carte SD illisible
+On
+	Oui
+Connected: %s
+	Connecté : %s
+Shuffling %u song
+	Lecture aléatoire : %u titre
+Shuffling %u songs
+	Lecture aléatoire : %u titres
+Connecting: %s
+	Connexion : %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Ouvrir  SELECT: Dossier en aléatoire  START: Ajouter à une playlist
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Lire  SELECT: Dossier en aléatoire  START: Ajouter à une playlist
++ New playlist
+	+ Nouvelle playlist
+Delete?
+	Effacer ?
+Deleted %s
+	%s effacée
+Could not delete %s
+	Impossible d'effacer %s
+Add folder %s to...  A: Add  B: Cancel
+	Ajouter le dossier %s à...  A: Ajouter  B: Annuler
+Add %s to...  A: Add  B: Cancel
+	Ajouter %s à...  A: Ajouter  B: Annuler
+Added %u song to %s
+	%u titre ajouté à %s
+Added %u songs to %s
+	%u titres ajoutés à %s
+No new songs for %s
+	Rien de nouveau pour %s
+Already in %s
+	Déjà dans %s
+%s is full
+	%s est pleine
+Could not save %s
+	Impossible d'enregistrer %s
+Play all (%u) shuffled
+	Tout lire (%u) en aléatoire
+Play all (%u)
+	Tout lire (%u)
+Rename
+	Renommer
+Remove? %s
+	Retirer ? %s
+%s is empty: add songs in Songs with START
+	%s est vide : ajoutez des titres dans Titres avec START
+%s  A: Play  SELECT: Shuffle
+	%s  A: Lire  SELECT: Aléatoire
+New name:\n\n
+	Nouveau nom :\n\n
+Now Playing
+	À l'écoute
+Locked
+	Verrouillé
+Nothing playing
+	Rien en lecture
+From %s
+	De %s
+Stopped
+	Arrêté
+> Playing
+	> Lecture
+|| Paused
+	|| En pause
+Shuffle on
+	Mélange : oui
+Shuffle off
+	Mélange : non
+Headphones
+	Casque
+Speaker
+	Haut-parleur
+Hold SELECT+START: Unlock
+	SELECT+START 3 s : Déverrou.
+Hold SELECT+START: Lock
+	SELECT+START 3 s : Verrou.
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	Boutons verrouillés\nLa molette de volume fonctionne\nSELECT: Éteindre l'écran\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: Choisir la musique  B: Retour\nSTART: Aléatoire oui/non\n\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: Lecture/Pause  Bas: Arrêt\n←/→: Titre (tenir: défiler)\nSTART: Aléatoire  B: Retour\nSELECT: Éteindre l'écran\n%s
+Play/Pause
+	Lecture/Pause
+Stop Music
+	Arrêter
+Music
+	Musique
+Bluetooth Settings
+	Réglages Bluetooth
+Playback Settings
+	Réglages du son
+Songs
+	Titres
+Playlists
+	Playlists
+Shuffle All
+	Tout mélanger
+Shuffle
+	Aléatoire
+Bluetooth
+	Bluetooth
+Device
+	Appareil
+Saved Devices
+	Enregistrés
+Pair New
+	Associer
+Aggressive
+	Prioritaire
+Game Sound
+	Son du jeu
+Mute Game
+	Jeu muet
+Sound Check
+	Égaliser vol.
+Equalizer
+	Égaliseur
+Speed
+	Vitesse
+Auto-Pause
+	Pause auto
+Turning on
+	Allumage
+Turning off
+	Extinction
+Saved
+	Enregistré
+None
+	Aucun
+Connected
+	Connecté
+Connecting
+	Connexion
+Searching
+	Recherche
+Waiting
+	En attente
+Playing
+	Lecture
+Paused
+	En pause
+Full-screen player with screen off and lock
+	Lecteur plein écran, avec écran éteint et verrouillage
+Ends the music: game sound back to normal
+	Arrête la musique : le son du jeu revient
+Game sound, sound check, equalizer, speed, auto-pause
+	Son du jeu, volume égal, égaliseur, vitesse, pause auto
+Browse folders. SELECT there: Shuffle a folder
+	Parcourir les dossiers. Là, SELECT : dossier en aléatoire
+Make and play playlists
+	Créer et écouter des playlists
+Every song in every folder, in random order
+	Tous les titres de tous les dossiers, dans le désordre
+On: folders and playlists you play go in random order
+	Oui : dossiers et playlists sont lus dans le désordre
+A: Connect now (takes them from other devices)
+	A: Connecter (le prend aux autres appareils)
+A: Disconnect
+	A: Déconnecter
+Headphones, speakers, car: switch or forget
+	Casque, enceintes, voiture : changer ou oublier
+Add headphones, a speaker or a car stereo
+	Ajouter un casque, une enceinte ou un autoradio
+On: Bluetooth on = take headphones from other devices
+	Oui : allumer le Bluetooth prend le casque aux autres appareils
+Off: reconnect only if Chromatic was last used
+	Non : se reconnecte seulement si le Chromatic était le dernier
+Needs the audio FPGA update (18.39)
+	Nécessite la mise à jour audio du FPGA (18.39)
+Where game sound goes while headphones are connected
+	Où va le son du jeu quand un casque est connecté
+On: no game sound while music plays. It comes back when you pause
+	Oui : le jeu est muet pendant la musique. Le son revient en pause
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	Titres (et jeu en Bluetooth) au même volume. Gauche/Droite: Changer
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	Gauche/Droite: Non, Graves, Aigus, Voix, Graves+Aigus
+The same sound in both ears. A: On/Off
+	Le même son dans les deux oreilles. A: Oui/Non
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	Comme une cassette : plus vite, plus aigu. Gauche/Droite: Changer  A: Normal
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	Oui : pause quand le casque est débranché ou le Bluetooth coupé
+No songs in the music folder
+	Aucun titre dans le dossier de musique
+No songs in this folder
+	Aucun titre dans ce dossier
+Music stopped
+	Musique arrêtée
+Searching...  A: Pair
+	Recherche...  A: Associer
+A: Pair   B: Back
+	A: Associer   B: Retour
+Bluetooth is off
+	Le Bluetooth est éteint
+A: Try again   B: Back
+	A: Réessayer   B: Retour
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	Recherche...\n\nAirPods dans le boîtier,\nouvrez le couvercle et\ntenez le bouton arrière
+until the light flashes white
+	jusqu'à ce que la lumière clignote en blanc
+No headphones found
+	Aucun casque trouvé
+A: Search again   B: Back
+	A: Chercher encore   B: Retour
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	Aucun appareil enregistré\n\nChoisissez Associer pour\najouter un casque, une\nenceinte ou un autoradio
+B: Back
+	B: Retour
+START again: Forget it   B: Keep it
+	START encore : Oublier   B: Garder
+Connected   START: Forget   B: Back
+	Connecté   START: Oublier   B: Retour
+Connecting...   START: Forget
+	Connexion...   START: Oublier
+A: Connect   START: Forget   B: Back
+	A: Connecter   START: Oublier   B: Retour
+Device forgotten
+	Appareil oublié
+A: Retry   B: Back
+	A: Réessayer   B: Retour
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	Pas encore de musique\n\nMettez des MP3 dans un\ndossier nommé MUSIC\nsur la carte SD
+Empty folder
+	Dossier vide
+A: Refresh   B: Back
+	A: Actualiser   B: Retour
+Name too long
+	Nom trop long
+START again: Delete it   B: Keep it
+	START encore : Effacer   B: Garder
+No playlists yet. A: Make one
+	Pas encore de playlist. A: En créer une
+A: Make a new playlist
+	A: Créer une playlist
+A: Open   START: Delete
+	A: Ouvrir   START: Effacer
+Too many playlists
+	Trop de playlists
+Could not make a playlist
+	Impossible de créer la playlist
+START again: Remove it   B: Keep it
+	START encore : Retirer   B: Garder
+A: Give it a new name
+	A: Donner un autre nom
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: Lire d'ici   SELECT: Aléatoire   START: Retirer
+The playlist is empty
+	La playlist est vide
+Could not play the playlist
+	Impossible de lire la playlist
+Could not save the playlist
+	Impossible d'enregistrer la playlist
+Removed
+	Retiré
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	Haut/Bas: Lettre  SELECT: Maj./min.  Gauche/Droite: Déplacer  START: Effacer  A: Enregistrer  B: Annuler
+START erases this one
+	START efface celle-ci
+That name is already used
+	Ce nom existe déjà
+Type a name first
+	Entrez d'abord un nom
+Could not rename it
+	Impossible de renommer
+Renamed
+	Renommée
+Small letters
+	Minuscules
+Capitals
+	Majuscules
+Unlocked
+	Déverrouillé
+>> Skimming
+	>> Défilement
+<< Skimming
+	<< Défilement
+Audio not available
+	Audio indisponible
+Done\n%s
+	Terminé\n%s
+Failed\n%s\nA: Retry
+	Échec\n%s\nA: Réessayer
+Disable\nC. Magician\nin system\nsettings
+	Désactivez\nC. Magician\ndans Système
+Back up\nto SD card
+	Copier sur\nla carte SD
+No game running
+	Aucun jeu en cours
+A: Select\nMENU: Settings
+	A: Choisir\nMENU: Réglages
+Boot Menu: On
+	Menu au démarrage : Oui
+Boot Menu: Off
+	Menu au démarrage : Non
+Play Cartridge
+	Jouer la cartouche
+Play in GB Mode
+	Jouer en mode GB
+SD Games
+	Jeux SD
+Settings
+	Réglages
+Not ready
+	Pas prêt
+Could not load\n%s
+	Impossible de charger\n%s
+B: Refresh
+	B: Actualiser
+SELECT: GB mode
+	SELECT: Mode GB
+A: Refresh
+	A: Actualiser
+No backups\non SD card
+	Aucune copie\nsur la carte SD
+Loading\n%s\n%u%%
+	Chargement\n%s\n%u%%
+Disable C. Magician\nin system settings
+	Désactivez C. Magician\ndans les réglages Système
+GB mode: On
+	Mode GB : Oui
+GB mode: Forced
+	Mode GB : Forcé
+GB mode: Off
+	Mode GB : Non
+Color only: Force?
+	Couleur seulement : Forcer ?
+Already GB game
+	C'est déjà un jeu GB
+Couldn't change
+	Impossible de changer
+Connect failed
+	Échec de connexion
+Paired, connecting
+	Associé, connexion
+Bluetooth error
+	Erreur Bluetooth
+Waiting for headphones
+	En attente du casque
+Headphones forgotten
+	Casque oublié
+Scan failed
+	Échec de la recherche
+Paired, but no music link
+	Associé, mais pas de lien musical
+Could not pair
+	Association impossible
+Headphones not found
+	Casque introuvable
+Disconnected
+	Déconnecté
+Headphones left
+	Le casque est parti
+Out of range
+	Hors de portée
+Reconnecting
+	Reconnexion
+Bluetooth off: nothing played
+	Bluetooth éteint : rien n'était lu
+Bluetooth off: not in use
+	Bluetooth éteint : inutilisé
+Pair headphones first
+	Associez d'abord un casque
+Music+Game
+	Musique+Jeu
+Music only
+	Musique
+Bass
+	Graves
+Treble
+	Aigus
+Vocal
+	Voix
+Bass+Treble
+	Grav.+Aig.
+Connect headphones
+	Connectez un casque
+Connecting headphones
+	Connexion du casque
+Headphones didn't connect
+	Le casque ne s'est pas connecté
+Headphones disconnected
+	Casque déconnecté
+Could not play files
+	Lecture impossible
+Skipped a bad file
+	Fichier illisible ignoré
+All songs
+	Tous les titres
+Playlist
+	Playlist
+Reading ROM
+	Lecture ROM
+Reading save
+	Lecture sauvegarde
+Checking SD
+	Vérif. SD
+Checking cart
+	Vérif. cartouche
+Starting
+	Démarrage
+Unknown
+	Inconnu
+Exit Game
+	Quitter le jeu
+Pairing failed (%d)
+	Échec de l'association (%d)

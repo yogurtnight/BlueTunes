@@ -44,7 +44,7 @@ module emu_system_top
     output  [7:0]       CART_D_OUT,
     output              CART_D_OE,
     output              CART_RD,
-    inout               CART_RST,
+    input               CART_RST,
     output              CART_WR,
 
     input               virtual_enable,
@@ -76,6 +76,7 @@ module emu_system_top
     input   [15:0]      virtual_snapshot_sequence,
     output              virtual_snapshot_ready,
     output  [15:0]      virtual_snapshot_ready_sequence,
+    output  [3:0]       virtual_reread_count,
     input               virtual_snapshot_qclk,
     input   [9:0]       virtual_snapshot_qaddress,
     output  [7:0]       virtual_snapshot_qdata,
@@ -84,6 +85,7 @@ module emu_system_top
     output              IR_LED,
 
     inout               LINK_CLK,
+    output              LINK_CLK_OUT,       // this Chromatic drives the link clock
     input               LINK_IN,
     output              LINK_OUT,
 
@@ -202,6 +204,12 @@ module emu_system_top
     wire [2:0] TSTATEo;
     wire sleep_savestate;
 
+    // An SD game's byte is late: stop the game's clock (see speedcontrol).
+    // The CPU looks at WAIT_n in T2; a DMA needs its byte on every tick.
+    wire virtual_clock_hold;
+    wire virtual_write_hold = TSTATEo[2] || TSTATEo[1:0] == 2'b11; // T3, T4
+    wire virtual_cart_wait;
+
     speedcontrol u_speedcontrol
     (
         .clk_sys     (hclk),
@@ -209,6 +217,10 @@ module emu_system_top
         .speedup     (),
         .cart_act    (rd | wr),
         .DMA_on      (),
+        .hold        (virtual_clock_hold),
+        .hold_write  (virtual_write_hold),
+        .hold_clear  (!virtual_enable),
+        .double_speed(cpu_speed),
         .ce          (ce),
         .ce_2x       (ce_2x),
         .refresh     (),
@@ -218,7 +230,6 @@ module emu_system_top
     wire sel_cram = a[15:13] == 3'b101;           // 8k cart ram at $a000
     wire cart_oe = (rd & ~a[15]) | (sel_cram & rd);
 
-    assign CART_RST = 1'bZ;
 
     reg gbreset;
     reg gbreset_ungated;
@@ -271,6 +282,34 @@ module emu_system_top
         virtual_attempt_reset_h |
         virtual_mode_reset | (virtual_enable && !virtual_initialized);
     assign virtual_core_reset_h = gbreset_effective;
+    assign virtual_clock_hold = virtual_enable && virtual_cart_wait &&
+        (DMA_on || TSTATEo == 3'd2 || virtual_write_hold) && !virtual_quiesce_h && !gbreset_effective;
+
+    // The game is paused for a save copy. The CPU then stands still in T2,
+    // often in the middle of a cartridge access. Remember that it got there:
+    // core_quiesced also looks at cart_wait, and the copy itself causes a
+    // cart_wait. Used directly the two cancelled each other endlessly and the
+    // copy never finished, so no other game could be started.
+    // A DMA can still run (HDMA), it gets its bytes as in a running game.
+    wire core_quiesced;
+    reg  quiesced_latched;
+    always @(posedge hclk)
+        quiesced_latched <= virtual_quiesce_h &&
+                            (quiesced_latched || core_quiesced);
+    assign virtual_quiesced_h = quiesced_latched && !DMA_on;
+
+    // The last pixels of a line leave the core one or two ce ticks after mode 3
+    // has ended. The screen driver and the frame buffers waited a fixed time
+    // for them, but an SD game's clock can stand still right there: the late
+    // pixels then counted for the next line, and everything below was shifted
+    // sideways for the rest of the frame. So end the line four ticks later;
+    // ticks stand still together with the pixels. The start does not move.
+    wire [1:0] core_lcd_mode;
+    reg  [3:0] line_tail;
+    always @(posedge hclk)
+        if (ce) line_tail <= {line_tail[2:0], core_lcd_mode[1]};
+    assign gb_lcd_mode = {core_lcd_mode[1] | (|line_tail), core_lcd_mode[0]};
+
     cart u_cart
     (
        .hclk            (hclk           ),
@@ -321,6 +360,7 @@ module emu_system_top
     end
 
     assign LINK_CLK = sc_int_clock2_r1 ? serial_clk_out_r1 : 1'bZ;
+    assign LINK_CLK_OUT = sc_int_clock2_r1;
     assign serial_clk_in = LINK_CLK_r1;
 
     wire serial_data_in = LINK_IN_r1;
@@ -350,7 +390,6 @@ module emu_system_top
 
     wire [7:0] virtual_cart_do;
     wire virtual_cart_oe;
-    wire virtual_cart_wait;
     wire cart_wr_pulse;
     wire [31:0] virtual_rtc_timestamp;
     wire [47:0] virtual_rtc_saved_time;
@@ -402,6 +441,7 @@ module emu_system_top
         .xsnapshot_sequence(virtual_snapshot_sequence),
         .xsnapshot_ready(virtual_snapshot_ready),
         .xsnapshot_ready_sequence(virtual_snapshot_ready_sequence),
+        .xreread_count(virtual_reread_count),
         .qclk(virtual_snapshot_qclk),
         .qsnapshot_address(virtual_snapshot_qaddress),
         .qsnapshot_data(virtual_snapshot_qdata),
@@ -446,7 +486,7 @@ module emu_system_top
         .cart_wait(virtual_enable && virtual_cart_wait),
         .virtual_cart_mode(virtual_enable),
         .virtual_quiesce(virtual_quiesce_h),
-        .virtual_quiesced(virtual_quiesced_h),
+        .virtual_quiesced(core_quiesced),
         .TSTATEo(TSTATEo),
         .TSTATE1(TSTATE1),
         .TSTATE2(TSTATE2),
@@ -481,7 +521,7 @@ module emu_system_top
         .lcd_clkena(gb_lcd_clkena),
         .lcd_data(gb_lcd_data),
         //      .lcd_data_gb(),
-        .lcd_mode(gb_lcd_mode),
+        .lcd_mode(core_lcd_mode),
         .lcd_on(gb_lcd_on),
         .lcd_vsync(gb_lcd_vsync),
 

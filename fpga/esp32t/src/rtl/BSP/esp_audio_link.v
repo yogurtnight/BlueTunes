@@ -39,7 +39,10 @@ module esp_audio_link (
     output reg         bclk,
     output reg         ws,
     output wire        sd_to_esp,
-    input  wire        sd_from_esp
+    input  wire        sd_from_esp,
+
+    output wire [2:0]  sub_o,          // timing for webcam_mix.v
+    output wire [4:0]  slot_o
 );
 
     // ------------------------------------------------------------------
@@ -48,6 +51,8 @@ module esp_audio_link (
     // ------------------------------------------------------------------
     reg [2:0] sub;
     reg [4:0] slot;
+    assign    sub_o  = sub;
+    assign    slot_o = slot;
     wire      slot_end   = (sub == 3'd5);
     wire [4:0] next_slot = slot + 5'd1;
 

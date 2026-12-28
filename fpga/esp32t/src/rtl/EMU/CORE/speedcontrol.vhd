@@ -10,6 +10,11 @@ entity speedcontrol is
       speedup     : in     std_logic;
       cart_act    : in     std_logic;
       DMA_on      : in     std_logic;
+      -- SD games: the next CPU tick needs a byte that has not arrived yet.
+      hold        : in     std_logic := '0';
+      hold_write  : in     std_logic := '0'; -- it is a write that has not landed yet
+      hold_clear  : in     std_logic := '1';
+      double_speed: in     std_logic := '0';
       ce          : out    std_logic := '0';
       ce_2x       : buffer std_logic := '0';
       refresh     : out    std_logic := '0';
@@ -40,7 +45,24 @@ architecture arch of speedcontrol is
    );
    signal state : tstate := NORMAL;
 
+   -- Clocks the game is behind. Instead of letting the CPU alone wait for the
+   -- memory, the whole core (CPU, video, sound, timers) stands still, so the
+   -- game cannot tell. Afterwards ce comes every 3 clocks instead of 4 (every 2
+   -- in double speed) until the time is made up. When it is a full 1023 clocks
+   -- (61 us, about half a video line) behind, the core runs on and only the CPU waits, as before:
+   -- the screen has 1.4 lines to spare, and a stuck memory cannot stop video.
+   -- The last 15 are kept for late writes: they are done in a few clocks, but
+   -- must be done before the next access starts, and that comes sooner now.
+   signal owed        : unsigned(9 downto 0) := (others => '0');
+   signal tick_due    : std_logic;
+   signal hold_now    : std_logic;
+
 begin
+
+   tick_due <= '1' when clkdiv = "00" or (clkdiv = "10" and double_speed = '1') else '0';
+
+   hold_now <= '1' when hold = '1' and tick_due = '1' and owed /= 1023 and
+                        (hold_write = '1' or owed(9 downto 4) /= 63) else '0';
 
    process(clk_sys)
    begin
@@ -65,8 +87,14 @@ begin
                elsif (speedup = '1' and pause = '0' and DMA_on = '0' and clkdiv = "00") then
                   state           <= FASTFORWARDSTART;
                   fastforward_cnt <= 0;
+               elsif (hold_now = '1') then
+                  owed <= owed + 1;
                else
                   clkdiv <= clkdiv + 1;
+                  if (tick_due = '1' and owed /= 0) then
+                     clkdiv <= clkdiv + 2; -- leave out an idle clock
+                     owed   <= owed - 1;
+                  end if;
                   if (clkdiv = "00") then
                      ce <= '1';
                   end if;
@@ -135,6 +163,10 @@ begin
                end if;
          
          end case;
+
+         if (hold_clear = '1') then
+            owed <= (others => '0');
+         end if;
          
       end if;
    end process;

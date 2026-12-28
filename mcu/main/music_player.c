@@ -134,7 +134,7 @@ static TextChunk_t *CatalogText;
 // entry) or, for SHUFFLE ALL, the whole library: the folders under MUSIC and
 // how many MP3s each holds; a song's file name is looked up when it starts,
 // so a big library costs a few bytes per folder, not per song.
-// With shuffle on, the play order is a keyed permutation (no table).
+// Shuffled, the play order is a keyed permutation (no table).
 typedef struct {
     char *pPath;
     uint32_t Songs;
@@ -147,7 +147,9 @@ static Folder_t *Folders;       // library queue
 static size_t FolderCount;
 static size_t PlaylistCount;    // songs in the queue
 static size_t PlayPos;          // position in the play order
-static bool ShuffleOn;
+static bool ShuffleOn;          // the setting
+static bool QueueShuffled;      // the queue's order now
+static bool QueueOwnShuffle;    // it was started shuffled (SHUFFLE ALL, a folder): the setting doesn't apply
 static uint32_t ShuffleKey;
 static size_t ShuffleOffset;
 static MusicStatus_t Status;
@@ -613,7 +615,7 @@ static uint32_t WaitWhilePaused(const char *pReason)
         if (Cmd & kCmd_Resume)
         {
             if (OutputReady == NULL || OutputReady()) break;
-            UpdateStatus(kMusic_Paused, "CONNECT HEADPHONES");
+            UpdateStatus(kMusic_Paused, "Connect headphones");
         }
     }
     AudioOut_SetActive(true);
@@ -626,7 +628,7 @@ static uint32_t WaitWhilePaused(const char *pReason)
 static uint32_t WaitForHeadphones(void)
 {
     AudioOut_SetActive(false);
-    UpdateStatus(kMusic_Paused, "CONNECTING HEADPHONES");
+    UpdateStatus(kMusic_Paused, "Connecting headphones");
     const TickType_t Since = xTaskGetTickCount();
     for (;;)
     {
@@ -642,7 +644,7 @@ static uint32_t WaitForHeadphones(void)
         if (xTaskGetTickCount() - Since > pdMS_TO_TICKS(kConnectWait_ms))
         {
             WaitingToStart = false;
-            StopMessage = "HEADPHONES DIDN'T CONNECT";
+            StopMessage = "Headphones didn't connect";
             return kCmd_Stop;
         }
     }
@@ -969,7 +971,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         if (!(Cmd & kCmd_Seek) && OutputReady != NULL && !OutputReady())
         {
             AudioOut_Flush();
-            const uint32_t Skip = WaitingToStart ? WaitForHeadphones() : WaitWhilePaused("HEADPHONES DISCONNECTED");
+            const uint32_t Skip = WaitingToStart ? WaitForHeadphones() : WaitWhilePaused("Headphones disconnected");
             if (Skip & kCmd_Skip) { End = CommandToEnd(Skip); break; }
             if (Skip & kCmd_Seek) Cmd |= kCmd_Seek;     // (and waits again on the next turn)
         }
@@ -1000,7 +1002,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
                 Eof = false;
                 ForceRefill = true;
                 Mp3Decoder_Reset(pB->pDec);
-                Resampler_Init(&Resampler, Rate * CurSpeed / 100u, OutRate);
+                Resampler_Init(&Resampler, Rate * CurSpeed / 1000u, OutRate);
                 Seeked = true;
                 DecodedFrames = (uint64_t)Target * Rate;
                 ConsumedBytes = (uint64_t)Target * Bps;
@@ -1063,7 +1065,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             // SPEED: tape style. Played as if recorded at a different rate,
             // so pitch moves with it; the song's own clock (elapsed time,
             // skimming) is unchanged.
-            Resampler_Init(&Resampler, Rate * CurSpeed / 100u, OutRate);
+            Resampler_Init(&Resampler, Rate * CurSpeed / 1000u, OutRate);
         }
         if (Info.channels == 1)
         {
@@ -1082,10 +1084,12 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             SoundLoudness_Add(&Meter, pB->Pcm, (size_t)Samples);
         }
         // Speaker/wired: sound check a little louder (the limiter keeps it
-        // under full scale, and the 18 dB headroom keeps the top of the
-        // wheel clean).
-        const int32_t Gain = !SoundFx_GetSoundCheck() ? 0
-                             : SongGain + (AudioOut_GetSink() != kAudioSink_Fpga ? 0
+        // under full scale, and the headroom keeps the top of the wheel
+        // clean). Bluetooth: a touch lower,
+        // and lower with sound check off too (loud songs are at full level).
+        const int32_t Gain = !SoundFx_GetSoundCheck()
+                             ? (AudioOut_GetSink() == kAudioSink_Bluetooth ? kSoundFx_BluetoothOffTrimCentiDb : 0)
+                             : SongGain + (AudioOut_GetSink() != kAudioSink_Fpga ? kSoundFx_BluetoothTrimCentiDb
                                            : AudioOut_HeadphoneJack() ? kSoundFx_WiredBoostCentiDb
                                            : kSoundFx_SpeakerBoostCentiDb);
 
@@ -1260,7 +1264,7 @@ static size_t Unpermute(size_t y, size_t N, uint32_t Key)
 // Index in the queue of the song at play position Pos (Lock held).
 static size_t TrackAt(size_t Pos)
 {
-    if (!ShuffleOn || PlaylistCount < 2) return Pos;
+    if (!QueueShuffled || PlaylistCount < 2) return Pos;
     return Permute((Pos + ShuffleOffset) % PlaylistCount, PlaylistCount, ShuffleKey);
 }
 
@@ -1344,7 +1348,7 @@ static void PlayerMain(void *pArg)
     if (WaitingToStart && OutputReady != NULL && !OutputReady())
     {
         printf("MUSIC waiting for headphones\n");
-        UpdateStatus(kMusic_Paused, "CONNECTING HEADPHONES");
+        UpdateStatus(kMusic_Paused, "Connecting headphones");
         const TickType_t Since = xTaskGetTickCount();
         const char *pGiveUp = NULL;
         while (!OutputReady())
@@ -1357,7 +1361,7 @@ static void PlayerMain(void *pArg)
             if (Stop) { pGiveUp = ""; break; }
             if (xTaskGetTickCount() - Since > pdMS_TO_TICKS(kConnectWait_ms))
             {
-                pGiveUp = "HEADPHONES DIDN'T CONNECT";
+                pGiveUp = "Headphones didn't connect";
                 break;
             }
         }
@@ -1384,7 +1388,7 @@ static void PlayerMain(void *pArg)
                (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT),
                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_DMA));
-        UpdateStatus(kMusic_Stopped, "NO SD CARD");
+        UpdateStatus(kMusic_Stopped, "No SD card");
         goto Exit;
     }
     Mounted = true;
@@ -1410,7 +1414,7 @@ static void PlayerMain(void *pArg)
                pB == NULL ? "failed" : "ok, audio buffer failed",
                (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
                (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
-        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
+        UpdateStatus(kMusic_Stopped, "Not enough memory");
         goto Exit;
     }
     Ready = true;
@@ -1542,10 +1546,10 @@ Start:
             ESP_LOGW(TAG, "could not play %s", Path);
             if (GiveUp)
             {
-                UpdateStatus(kMusic_Stopped, "COULD NOT PLAY FILES");
+                UpdateStatus(kMusic_Stopped, "Could not play files");
                 goto Exit;
             }
-            UpdateStatus(kMusic_Playing, "SKIPPED A BAD FILE");
+            UpdateStatus(kMusic_Playing, "Skipped a bad file");
         }
     }
 
@@ -1589,6 +1593,7 @@ esp_err_t MusicPlayer_Init(MusicOutputReadyFn_t Ready)
     {
         uint8_t v;
         if (nvs_get_u8(Handle, kNvsKeyShuffle, &v) == ESP_OK) ShuffleOn = v != 0;
+        QueueShuffled = ShuffleOn;
         nvs_close(Handle);
     }
     Status.Shuffle = ShuffleOn;
@@ -1668,7 +1673,7 @@ static BaseType_t StartQueue(bool NotConnected, const char *pSource)
     if (NotConnected)
     {
         WaitingToStart = true;
-        snprintf(Status.Message, sizeof(Status.Message), "%s", "CONNECTING HEADPHONES");
+        snprintf(Status.Message, sizeof(Status.Message), "%s", "Connecting headphones");
     }
     ++Status.Generation;
 
@@ -1696,7 +1701,7 @@ const char *MusicPlayer_CatalogDir(void)
 }
 
 esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Count, size_t Start,
-                               const char *pSource)
+                               const char *pSource, bool Shuffle)
 {
     if (Lock == NULL || pPrefix == NULL || ppEntries == NULL || Count == 0 || Count > UINT16_MAX ||
         (Start != MUSIC_START_ANY && Start >= Count))
@@ -1715,7 +1720,10 @@ esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Cou
     Playlist = ppEntries;
     PlaylistCount = Count;
     snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", pPrefix);
-    if (ShuffleOn)
+    QueueOwnShuffle = Shuffle;
+    QueueShuffled = Shuffle || ShuffleOn;
+    Status.Shuffle = QueueShuffled;
+    if (QueueShuffled)
     {
         ShuffleFrom(Start == MUSIC_START_ANY ? esp_random() % Count : Start);
         PlayPos = 0;
@@ -1729,14 +1737,16 @@ esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Cou
 
     if (Created != pdPASS)
     {
-        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
+        UpdateStatus(kMusic_Stopped, "Not enough memory");
         return ESP_ERR_NO_MEM;
     }
     return ESP_OK;
 }
 
-esp_err_t MusicPlayer_PlayAll(size_t *pSongs)
+esp_err_t MusicPlayer_ShuffleFolder(const char *pDir, size_t *pSongs)
 {
+    const bool All = pDir == NULL || strcmp(pDir, MUSIC_ROOT) == 0;
+    if (All) pDir = MUSIC_ROOT;
     if (pSongs != NULL) *pSongs = 0;
     if (Lock == NULL) return ESP_ERR_INVALID_STATE;
     const bool NotConnected = OutputReady != NULL && !OutputReady();
@@ -1745,17 +1755,17 @@ esp_err_t MusicPlayer_PlayAll(size_t *pSongs)
     esp_err_t Result = SDCard_Mount(&pCard);
     if (Result != ESP_OK) return Result;
 
-    // Every folder under MUSIC, breadth first, with its MP3 count.
+    // The folder and every folder in it, breadth first, with their MP3 counts.
     Folder_t *pFolders = calloc(kMaxFolders, sizeof(Folder_t));
     size_t Count = 0, Songs = 0;
-    if (pFolders == NULL || (pFolders[0].pPath = strdup(MUSIC_ROOT)) == NULL) Result = ESP_ERR_NO_MEM;
+    if (pFolders == NULL || (pFolders[0].pPath = strdup(pDir)) == NULL) Result = ESP_ERR_NO_MEM;
     else Count = 1;
     for (size_t k = 0; Result == ESP_OK && k < Count; ++k)
     {
-        DIR *pDir = opendir(pFolders[k].pPath);
-        if (pDir == NULL) continue;
+        DIR *pOpen = opendir(pFolders[k].pPath);
+        if (pOpen == NULL) continue;
         struct dirent *pEntry;
-        while ((pEntry = readdir(pDir)) != NULL)
+        while ((pEntry = readdir(pOpen)) != NULL)
         {
             const int Kind = EntryKind(pFolders[k].pPath, pEntry);
             if (Kind == kKind_Song && Songs < kMaxAllSongs)
@@ -1776,7 +1786,7 @@ esp_err_t MusicPlayer_PlayAll(size_t *pSongs)
                 ++Count;
             }
         }
-        closedir(pDir);
+        closedir(pOpen);
     }
     Result = Result == ESP_OK ? SDCard_Unmount(pCard) : (SDCard_Unmount(pCard), Result);
     if (Result == ESP_OK && Songs == 0) Result = ESP_ERR_NOT_FOUND;
@@ -1800,18 +1810,17 @@ esp_err_t MusicPlayer_PlayAll(size_t *pSongs)
     FolderCount = Count;
     PlaylistCount = Songs;
     snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", MUSIC_ROOT);
-    const bool WasShuffled = ShuffleOn;
-    ShuffleOn = true;
+    QueueOwnShuffle = true;
+    QueueShuffled = true;
     Status.Shuffle = true;
     ShuffleFrom(esp_random() % Songs);
     PlayPos = 0;
-    const BaseType_t Created = StartQueue(NotConnected, "ALL SONGS");
+    const BaseType_t Created = StartQueue(NotConnected, All ? "All songs" : strrchr(pDir, '/') != NULL ? strrchr(pDir, '/') + 1 : pDir);
     xSemaphoreGive(Lock);
-    if (!WasShuffled) SaveShuffle(true);
 
     if (Created != pdPASS)
     {
-        UpdateStatus(kMusic_Stopped, "NOT ENOUGH MEMORY");
+        UpdateStatus(kMusic_Stopped, "Not enough memory");
         return ESP_ERR_NO_MEM;
     }
     if (pSongs != NULL) *pSongs = Songs;
@@ -1842,18 +1851,17 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index)
         ++n;
     }
     const char *pSlash = strrchr(CatalogDir, '/');
-    return MusicPlayer_PlayList(CatalogDir, pList, Files, Start, pSlash != NULL ? pSlash + 1 : CatalogDir);
+    return MusicPlayer_PlayList(CatalogDir, pList, Files, Start, pSlash != NULL ? pSlash + 1 : CatalogDir, false);
 }
 
-void MusicPlayer_SetShuffle(bool On)
+// Lock held.
+static void ApplyQueueShuffle(bool On)
 {
-    if (Lock == NULL) return;
-    xSemaphoreTake(Lock, portMAX_DELAY);
-    if (On != ShuffleOn)
+    if (On != QueueShuffled)
     {
         // Keep the current song where it is; shuffle (or unshuffle) the rest.
         const size_t Current = PlayPos < PlaylistCount ? TrackAt(PlayPos) : 0;
-        ShuffleOn = On;
+        QueueShuffled = On;
         if (PlaylistCount > 0)
         {
             if (On)
@@ -1870,8 +1878,26 @@ void MusicPlayer_SetShuffle(bool On)
         Status.Shuffle = On;
         ++Status.Generation;
     }
+}
+
+void MusicPlayer_SetShuffle(bool On)
+{
+    if (Lock == NULL) return;
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    ShuffleOn = On;
+    if (!QueueOwnShuffle) ApplyQueueShuffle(On);
     xSemaphoreGive(Lock);
     SaveShuffle(On);
+}
+
+void MusicPlayer_SetQueueShuffle(bool On)
+{
+    if (Lock == NULL) return;
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    const bool Own = QueueOwnShuffle;
+    if (Own) ApplyQueueShuffle(On);
+    xSemaphoreGive(Lock);
+    if (!Own) MusicPlayer_SetShuffle(On);
 }
 
 bool MusicPlayer_GetShuffle(void)
@@ -1957,7 +1983,7 @@ static int MusicCommand(int argc, char **argv)
     else if (strcmp(pVerb, "stop") == 0) MusicPlayer_Stop();
     else if (strcmp(pVerb, "vol") == 0 && argc > 2) AudioOut_SetVolume((uint8_t)Arg);
     else if (strcmp(pVerb, "shuffle") == 0 && argc > 2) MusicPlayer_SetShuffle(strcmp(argv[2], "on") == 0);
-    else if (strcmp(pVerb, "all") == 0) Result = MusicPlayer_PlayAll(NULL);
+    else if (strcmp(pVerb, "all") == 0) Result = MusicPlayer_ShuffleFolder(NULL, NULL);
     else if (strcmp(pVerb, "debug") == 0 && argc > 2)
     {
         AudioOut_SetVerbose(strcmp(argv[2], "on") == 0);
@@ -2043,10 +2069,10 @@ static int MusicCommand(int argc, char **argv)
                                       : strcmp(argv[3], "music") == 0 ? kSoundCheck_MusicOnly : kSoundCheck_All);
         else if (argc > 3 && strcmp(argv[2], "eq") == 0) SoundFx_SetEq((SoundEq_t)atoi(argv[3]));
         else if (argc > 3 && strcmp(argv[2], "mono") == 0) SoundFx_SetMono(strcmp(argv[3], "on") == 0);
-        else if (argc > 3 && strcmp(argv[2], "speed") == 0) SoundFx_SetSpeed((uint16_t)atoi(argv[3]));
-        printf("SOUND check=%s (game level %+ld cB) eq=%s mono=%s speed=%u%%\n",
+        else if (argc > 3 && strcmp(argv[2], "speed") == 0) SoundFx_SetSpeed((uint16_t)(atof(argv[3]) * 10.0 + 0.5));
+        printf("SOUND check=%s (game level %+ld cB) eq=%s mono=%s speed=%u.%u%%\n",
                SoundFx_SoundCheckName(SoundFx_GetSoundCheckMode()), (long)SoundFx_GameGainCentiDb(),
-               SoundFx_EqName(SoundFx_GetEq()), SoundFx_GetMono() ? "on" : "off", (unsigned)SoundFx_GetSpeed());
+               SoundFx_EqName(SoundFx_GetEq()), SoundFx_GetMono() ? "on" : "off", (unsigned)SoundFx_GetSpeed() / 10, (unsigned)SoundFx_GetSpeed() % 10);
     }
     else if (strcmp(pVerb, "status") != 0)
     {

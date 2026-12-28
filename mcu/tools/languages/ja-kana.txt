@@ -1,0 +1,526 @@
+HOME
+	ホーム
+DISPLAY
+	がめん
+CONTROLS
+	そうさ
+PALETTE
+	パレット
+SYSTEM
+	システム
+BACKUPS
+	バックアップ
+AUDIO
+	オーディオ
+Brightness
+	あかるさ
+Silent Mode
+	おとをけす
+Language
+	ことば
+Frame Blend
+	ざんぞう
+LCD Color
+	えきしょう
+Streaming
+	はいしん
+Transitions
+	きりかえ
+Low Battery
+	でんち
+D-Pad
+	じゅうじ
+HotKeys
+	ちかみち
+Firmware
+	バージョン
+Player #
+	プレイヤー
+Cart Backup
+	すいだし
+C. Magician
+	C. Magician
+Serial #
+	ばんごう
+Default
+	ふつう
+Brown
+	ちゃいろ
+Blue
+	あお
+Pastel
+	パステル
+Green
+	みどり
+Red
+	あか
+Dark Blue
+	こん
+Orange
+	オレンジ
+Dark Green
+	ふかみどり
+Dark Brown
+	こげちゃ
+Grayscale
+	しろくろ
+Yellow
+	きいろ
+Negative
+	はんてん
+8 directions
+	8ほうこう
+4 directions
+	4ほうこう
+Hot\nkeys
+	ちか\nみち
+Reset Game
+	リセット
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	そのまま
+Corrected
+	なおす
+Off
+	オフ
+On      1:1
+	オン   1:1
+Always show
+	いつもだす
+Blink
+	ピカピカ
+Hide
+	かくす
+Classic
+	ふつう
+Smooth
+	きれい
+This game\nhas its own\ncolors
+	ゲームの\nいろを\nつかうよ
+Hotkey
+	はじめ
+Power save on:\nnew batteries
+	でんちがない:\nかえてね
+Keep holding: unlock in %d
+	おしたまま: あと%dで かいじょ
+Keep holding: lock in %d
+	おしたまま: あと%dで ロック
+No SD card installed
+	SDカードが ないよ
+SD card not responding
+	SDカードが こたえないよ
+Not enough memory
+	メモリが たりないよ
+Could not read SD card
+	SDカードが よめないよ
+On
+	オン
+Connected: %s
+	つながってるよ: %s
+Shuffling %u song
+	%uきょくを まぜて ならすよ
+Shuffling %u songs
+	%uきょくを まぜて ならすよ
+Connecting: %s
+	つないでいるよ: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: ひらく  SELECT: フォルダを まぜる  START: リストに いれる
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: ならす  SELECT: フォルダを まぜる  START: リストに いれる
++ New playlist
+	+ あたらしい リスト
+Delete?
+	けす?
+Deleted %s
+	%sを けしたよ
+Could not delete %s
+	%sを けせないよ
+Add folder %s to...  A: Add  B: Cancel
+	フォルダ %s を どこに いれる?  A: いれる  B: やめる
+Add %s to...  A: Add  B: Cancel
+	%s を どこに いれる?  A: いれる  B: やめる
+Added %u song to %s
+	%uきょく いれたよ: %s
+Added %u songs to %s
+	%uきょく いれたよ: %s
+No new songs for %s
+	あたらしい きょくは ないよ: %s
+Already in %s
+	もう はいってるよ: %s
+%s is full
+	%sは いっぱいだよ
+Could not save %s
+	%sを ほぞんできないよ
+Play all (%u) shuffled
+	ぜんぶ ならす (%u) まぜて
+Play all (%u)
+	ぜんぶ ならす (%u)
+Rename
+	なまえを かえる
+Remove? %s
+	はずす? %s
+%s is empty: add songs in Songs with START
+	%sは からっぽ: 「きょく」で STARTを おして いれてね
+%s  A: Play  SELECT: Shuffle
+	%s  A: ならす  SELECT: まぜる
+New name:\n\n
+	あたらしい なまえ:\n\n
+Now Playing
+	さいせいがめん
+Locked
+	ロック
+Nothing playing
+	なにも なってないよ
+From %s
+	%s から
+Stopped
+	とまってる
+> Playing
+	> なってるよ
+|| Paused
+	|| おやすみ
+Shuffle on
+	まぜる: オン
+Shuffle off
+	まぜる: オフ
+Headphones
+	ヘッドホン
+Speaker
+	スピーカー
+Hold SELECT+START: Unlock
+	SELECT+START 3びょう: あける
+Hold SELECT+START: Lock
+	SELECT+START 3びょう: ロック
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	ボタンは ロックちゅう\nSELECT: がめんを けす\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: きょくを えらぶ  B: もどる\nSTART: まぜる オン/オフ\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: ならす/とめる  B: もどる\n←/→: きょく  した: おわる\nSTART: まぜる SELECT: くらく\n%s
+Play/Pause
+	ならす/とめる
+Stop Music
+	おわる
+Music
+	おんがく
+Bluetooth Settings
+	Bluetooth
+Playback Settings
+	おとの せってい
+Songs
+	きょく
+Playlists
+	プレイリスト
+Shuffle All
+	ぜんぶ まぜる
+Shuffle
+	まぜる
+Bluetooth
+	Bluetooth
+Device
+	きかい
+Saved Devices
+	とうろくずみ
+Pair New
+	とうろくする
+Aggressive
+	さきにつなぐ
+Game Sound
+	ゲームのおと
+Mute Game
+	ゲームをけす
+Sound Check
+	おとそろえ
+Equalizer
+	イコライザー
+Speed
+	はやさ
+Auto-Pause
+	じどうで とめる
+Turning on
+	つけてるよ
+Turning off
+	けしてるよ
+Saved
+	とうろくずみ
+None
+	なし
+Connected
+	つながってる
+Connecting
+	つないでるよ
+Searching
+	さがしてるよ
+Waiting
+	まってるよ
+Playing
+	なってるよ
+Paused
+	おやすみ
+Full-screen player with screen off and lock
+	おおきな がめんで きく。がめんオフと ロックも できるよ
+Ends the music: game sound back to normal
+	おんがくを おわって、ゲームの おとに もどるよ
+Game sound, sound check, equalizer, speed, auto-pause
+	ゲームのおと、おおきさ、イコライザー、はやさ、じどうで とめる
+Browse folders. SELECT there: Shuffle a folder
+	フォルダを みる。SELECTで フォルダを まぜるよ
+Make and play playlists
+	プレイリストを つくって きこう
+Every song in every folder, in random order
+	ぜんぶの きょくを バラバラの じゅんばんで ならすよ
+On: folders and playlists you play go in random order
+	オン: フォルダや リストを バラバラに ならすよ
+A: Connect now (takes them from other devices)
+	A: いま つなぐ(ほかの きかいから きりかえ)
+A: Disconnect
+	A: きる
+Headphones, speakers, car: switch or forget
+	ヘッドホン、スピーカー、くるま: かえる、けす
+Add headphones, a speaker or a car stereo
+	ヘッドホン、スピーカー、くるまの ステレオを たす
+On: Bluetooth on = take headphones from other devices
+	オン: Bluetoothを つけると ほかの きかいから きりかえるよ
+Off: reconnect only if Chromatic was last used
+	オフ: さいごに Chromaticで つかったときだけ つなぐよ
+Needs the audio FPGA update (18.39)
+	おとの FPGAこうしん(18.39)が いるよ
+Where game sound goes while headphones are connected
+	ヘッドホンの とき ゲームの おとを だす ところ
+On: no game sound while music plays. It comes back when you pause
+	オン: おんがくの あいだ ゲームの おとを けすよ。とめると もどるよ
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	きょくの おとの おおきさを そろえるよ。ひだり/みぎ: かえる
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	ひだり/みぎ: オフ、ひくいおと、たかいおと、こえ、りょうほう
+The same sound in both ears. A: On/Off
+	りょうほうの みみに おなじ おと。A: オン/オフ
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	はやくすると おとが たかくなるよ。ひだり/みぎ: かえる  A: ふつう
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	オン: ヘッドホンが ぬけたら おんがくを とめるよ
+No songs in the music folder
+	おんがくの フォルダに きょくが ないよ
+No songs in this folder
+	この フォルダに きょくが ないよ
+Music stopped
+	おんがくを おわったよ
+Searching...  A: Pair
+	さがしてるよ...  A: とうろく
+A: Pair   B: Back
+	A: とうろく   B: もどる
+Bluetooth is off
+	Bluetoothは オフだよ
+A: Try again   B: Back
+	A: もういちど   B: もどる
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	さがしてるよ...\nAirPodsを ケースに いれて\nふたを あけて、うしろの\nボタンを ながく おしてね
+until the light flashes white
+	ランプが しろく ピカピカするまで
+No headphones found
+	ヘッドホンが みつからないよ
+A: Search again   B: Back
+	A: もういちど さがす   B: もどる
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	きかいが まだ ないよ\n「とうろくする」で\nヘッドホンなどを\nたせるよ
+B: Back
+	B: もどる
+START again: Forget it   B: Keep it
+	もういちど START: けす   B: のこす
+Connected   START: Forget   B: Back
+	つながってるよ   START: けす   B: もどる
+Connecting...   START: Forget
+	つないでるよ...   START: けす
+A: Connect   START: Forget   B: Back
+	A: つなぐ   START: けす   B: もどる
+Device forgotten
+	きかいを けしたよ
+A: Retry   B: Back
+	A: もういちど   B: もどる
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	まだ おんがくが ないよ\nSDカードの MUSIC という\nフォルダに MP3を いれてね
+Empty folder
+	からっぽの フォルダ
+A: Refresh   B: Back
+	A: よみなおす   B: もどる
+Name too long
+	なまえが ながすぎるよ
+START again: Delete it   B: Keep it
+	もういちど START: けす   B: のこす
+No playlists yet. A: Make one
+	リストが ないよ。A: つくる
+A: Make a new playlist
+	A: あたらしい リストを つくる
+A: Open   START: Delete
+	A: ひらく   START: けす
+Too many playlists
+	リストが おおすぎるよ
+Could not make a playlist
+	リストを つくれないよ
+START again: Remove it   B: Keep it
+	もういちど START: はずす   B: のこす
+A: Give it a new name
+	A: あたらしい なまえを つける
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: ここから ならす   SELECT: まぜる   START: はずす
+The playlist is empty
+	リストは からっぽだよ
+Could not play the playlist
+	リストを ならせないよ
+Could not save the playlist
+	リストを ほぞんできないよ
+Removed
+	はずしたよ
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	うえ/した: もじ  SELECT: おお/こもじ  ひだり/みぎ: うごく  START: けす  A: ほぞん  B: やめる
+START erases this one
+	STARTで けせるよ
+That name is already used
+	その なまえは もう あるよ
+Type a name first
+	さきに なまえを いれてね
+Could not rename it
+	なまえを かえられないよ
+Renamed
+	なまえを かえたよ
+Small letters
+	こもじ
+Capitals
+	おおもじ
+Unlocked
+	ロックかいじょ
+>> Skimming
+	>> はやおくり
+<< Skimming
+	<< はやもどし
+Audio not available
+	おとが つかえないよ
+Done\n%s
+	できたよ\n%s
+Failed\n%s\nA: Retry
+	しっぱい\n%s\nA: もういちど
+Disable\nC. Magician\nin system\nsettings
+	システムの\nC. Magicianを\nオフにしてね
+Back up\nto SD card
+	SDカードに\nほぞん
+No game running
+	ゲームは うごいてないよ
+A: Select\nMENU: Settings
+	A: きめる\nMENU: せってい
+Boot Menu: On
+	はじめの メニュー: オン
+Boot Menu: Off
+	はじめの メニュー: オフ
+Play Cartridge
+	カートリッジで あそぶ
+Play in GB Mode
+	GBモードで あそぶ
+SD Games
+	SDの ゲーム
+Settings
+	せってい
+Not ready
+	じゅんびちゅう
+Could not load\n%s
+	よみこめないよ\n%s
+B: Refresh
+	B: よみなおす
+SELECT: GB mode
+	SELECT: GB
+A: Refresh
+	A: よみなおす
+No backups\non SD card
+	SDカードに\nゲームが ないよ
+Loading\n%s\n%u%%
+	よみこみちゅう\n%s\n%u%%
+Disable C. Magician\nin system settings
+	システムの せっていで\nC. Magicianを オフにしてね
+GB mode: On
+	GBモード: オン
+GB mode: Forced
+	GBモード: むりやり
+GB mode: Off
+	GBモード: オフ
+Color only: Force?
+	カラーせんよう。むりやり やる?
+Already GB game
+	もともと GBの ゲームだよ
+Couldn't change
+	かえられないよ
+Connect failed
+	つなげないよ
+Paired, connecting
+	とうろくできた、つないでるよ
+Bluetooth error
+	Bluetoothの エラー
+Waiting for headphones
+	ヘッドホンを まってるよ
+Headphones forgotten
+	ヘッドホンを けしたよ
+Scan failed
+	さがせないよ
+Paired, but no music link
+	とうろくしたけど おとが おくれないよ
+Could not pair
+	とうろくできないよ
+Headphones not found
+	ヘッドホンが みつからないよ
+Disconnected
+	きれたよ
+Headphones left
+	ヘッドホンが はなれたよ
+Out of range
+	とおすぎるよ
+Reconnecting
+	つなぎなおしてるよ
+Bluetooth off: nothing played
+	Bluetoothオフ: なにも ならなかった
+Bluetooth off: not in use
+	Bluetoothオフ: つかってないよ
+Pair headphones first
+	さきに ヘッドホンを とうろくしてね
+Music+Game
+	りょうほう
+Music only
+	おんがくだけ
+Bass
+	ひくいおと
+Treble
+	たかいおと
+Vocal
+	こえ
+Bass+Treble
+	りょうほう
+Connect headphones
+	ヘッドホンを つないでね
+Connecting headphones
+	ヘッドホンに つないでるよ
+Headphones didn't connect
+	ヘッドホンに つなげないよ
+Headphones disconnected
+	ヘッドホンが きれたよ
+Could not play files
+	ならせなかったよ
+Skipped a bad file
+	こわれた ファイルを とばしたよ
+All songs
+	ぜんぶの きょく
+Playlist
+	プレイリスト
+Reading ROM
+	ROMをよむよ
+Reading save
+	セーブをよむ
+Checking SD
+	SDをみるよ
+Checking cart
+	カードをみる
+Starting
+	はじめるよ
+Unknown
+	わからない
+Exit Game
+	ゲームを おわる
+Pairing failed (%d)
+	とうろくできないよ (%d)

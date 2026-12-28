@@ -1,15 +1,16 @@
 @echo off
-title BlueTunes installer
+title BlueTunes v0.3.0-beta installer
 rem BlueTunes installer for Windows. Double-click it.
-rem Works on a Chromatic with stock firmware or with ChroMagic: it writes everything
+rem Made for older and newer Chromatic boards, with stock firmware, ChroMagic
+rem or an earlier BlueTunes: it writes everything
 rem BlueTunes needs (ESP32 firmware, partition table, FPGA file).
 rem To name the port yourself: install-bluetunes.bat COM4
 setlocal
 cd /d "%~dp0"
 
 echo.
-echo  BlueTunes installer
-echo  ===================
+echo  BlueTunes v0.3.0-beta installer
+echo  ==============================
 echo  1. Turn the Chromatic on and connect it to this computer by USB.
 echo  2. Close ChroMagician, MR Updater and any serial monitor.
 echo.
@@ -49,13 +50,42 @@ echo [1/2] ESP32 firmware...
 if errorlevel 1 goto :failed
 echo.
 echo [2/2] FPGA file (takes a minute or two)...
-"%TOOLS%\openFPGALoader.exe" --cable gwu2x --write-flash --verify --reset files\bluetunes-fpga-18.42.fs
+"%TOOLS%\openFPGALoader.exe" --cable gwu2x --write-flash --verify --reset files\bluetunes-fpga-18.52.fs
 if errorlevel 1 goto :failed_fpga
 echo.
-echo  Done! Turn the Chromatic off and on. The menu has a new AUDIO tab.
+echo  Installed! One last check, which also shows which board your Chromatic has:
+echo  1. Leave the cable in, and turn the Chromatic off and on.
+echo  2. Press MENU, so the settings or the home menu is on its screen.
+echo.
+echo Waiting for the Chromatic (up to 2 minutes, or close this window to skip)...
+set "CHECKPORT="
+if /i "%PORT:~0,3%"=="COM" set "CHECKPORT=-Port %PORT%"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\check-chromatic.ps1" %CHECKPORT% -Fpga 18.52
+if errorlevel 3 goto :no_answer
+if errorlevel 2 goto :wrong_fpga
+if errorlevel 1 goto :no_answer
+echo.
+echo  All done. Have fun! The music player is in the AUDIO tab, and the menu's language
+echo  is in the first tab, HOME, under Language.
 echo.
 pause
 exit /b 0
+
+:no_answer
+echo.
+echo  BlueTunes was written without errors; only this last check got no answer.
+echo  If the Chromatic starts and its menu has an AUDIO tab, all is well.
+echo.
+pause
+exit /b 0
+
+:wrong_fpga
+echo.
+echo  The Chromatic is still running another FPGA file. Turn it off, take the batteries
+echo  out for a minute, and look again. If games don't start, run this installer again.
+echo.
+pause
+exit /b 1
 
 :no_tools
 echo.

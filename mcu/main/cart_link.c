@@ -119,10 +119,10 @@ esp_err_t CartLink_WriteReadRange(uint16_t ReadAddress,
     return CartLink_TransactionRequest(Request, pResponse, kTransactionAttempts);
 }
 
-esp_err_t CartLink_VirtualCommand(uint8_t Command,
-                                  uint16_t Configuration,
-                                  uint8_t ConfigurationHigh,
-                                  CartLinkResponse_t *pResponse)
+static esp_err_t VirtualCommand(uint8_t Command, uint16_t Configuration,
+                                uint8_t ConfigurationHigh,
+                                CartLinkResponse_t *pResponse,
+                                unsigned Attempts)
 {
     const uint8_t Request[8] = {
         kCartLinkOp_WriteReadRange,
@@ -134,7 +134,24 @@ esp_err_t CartLink_VirtualCommand(uint8_t Command,
         (uint8_t)Configuration,
         ConfigurationHigh,
     };
-    return CartLink_TransactionRequest(Request, pResponse, kTransactionAttempts);
+    return CartLink_TransactionRequest(Request, pResponse, Attempts);
+}
+
+esp_err_t CartLink_VirtualCommand(uint8_t Command,
+                                  uint16_t Configuration,
+                                  uint8_t ConfigurationHigh,
+                                  CartLinkResponse_t *pResponse)
+{
+    return VirtualCommand(Command, Configuration, ConfigurationHigh, pResponse,
+                          kTransactionAttempts);
+}
+
+esp_err_t CartLink_VirtualCommandOnce(uint8_t Command,
+                                      uint16_t Configuration,
+                                      uint8_t ConfigurationHigh,
+                                      CartLinkResponse_t *pResponse)
+{
+    return VirtualCommand(Command, Configuration, ConfigurationHigh, pResponse, 1);
 }
 
 static esp_err_t CartLink_TransactionRequest(

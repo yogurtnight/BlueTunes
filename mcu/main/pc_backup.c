@@ -12,6 +12,7 @@
 #include "esp_log.h"
 #include "esp_rom_crc.h"
 #include "fpga_tx.h"
+#include "home.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
@@ -142,11 +143,13 @@ static esp_err_t EnableLocked(void)
         PwrMgr_InhibitSleep();
         SleepInhibited = true;
     }
+    Home_BeforePCMode();
     if (VirtualCart_IsActive())
     {
         ESP_RETURN_ON_ERROR(VirtualCart_Stop(), TAG,
                             "stop virtual cartridge for PC mode");
     }
+    Home_HoldForPCMode();
     return CartBackup_SetPCMode(true);
 }
 
@@ -161,6 +164,8 @@ static esp_err_t ApplyModeLocked(void)
     }
     else
     {
+        const bool Leaving = CartBackup_IsPCModeActive() || Home_ReturnsAfterPCMode();
+        if (Leaving) Home_BeforePCModeEnds();
         Result = CartBackup_IsPCModeActive()
                                  ? CartBackup_SetPCMode(false)
                                  : ESP_OK;
@@ -170,6 +175,7 @@ static esp_err_t ApplyModeLocked(void)
             PwrMgr_AllowSleep();
             SleepInhibited = false;
         }
+        if (Result == ESP_OK && Leaving) Home_AfterPCMode();
     }
     ModeApplied = Result == ESP_OK;
     AppliedEnabled = Enabled;

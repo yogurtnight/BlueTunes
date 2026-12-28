@@ -71,22 +71,27 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index);
 // folders, e.g. prefix "/sdcard", entry "MUSIC/Rock/song.mp3"). Takes
 // ownership of ppEntries and its strings (malloc'd), also on failure.
 // Start is the entry to begin with; MUSIC_START_ANY means the first one, or a
-// random one with shuffle on. pSource names the list for the UI.
+// random one with shuffle on. pSource names the list for the UI. Shuffle:
+// random order for this list, whatever the shuffle setting is.
 #define MUSIC_START_ANY ((size_t)-1)
 esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Count, size_t Start,
-                               const char *pSource);
+                               const char *pSource, bool Shuffle);
 
 // Skims through the playing song: Seconds forward (or back, negative). Past
 // the end goes to the next song. Works while paused too.
 void MusicPlayer_Seek(int Seconds);
 
-// SHUFFLE ALL: every MP3 in every folder under MUSIC, in random order (turns
-// shuffle on). *pSongs: how many were found. ESP_ERR_NOT_FOUND: none.
-esp_err_t MusicPlayer_PlayAll(size_t *pSongs);
+// Every MP3 in folder pDir (full path) and the folders in it, in random order.
+// NULL: the whole MUSIC folder (SHUFFLE ALL). The shuffle setting stays as it
+// is. *pSongs: how many were found. ESP_ERR_NOT_FOUND: none.
+esp_err_t MusicPlayer_ShuffleFolder(const char *pDir, size_t *pSongs);
 
 // Shuffle: random order, remembered across restarts. Turning it on while a
-// song plays keeps that song and shuffles the rest.
+// song plays keeps that song and shuffles the rest. Songs started with a
+// shuffle of their own (above) aren't affected by the setting; NOW PLAYING
+// switches theirs with SetQueueShuffle (else that changes the setting).
 void MusicPlayer_SetShuffle(bool On);
+void MusicPlayer_SetQueueShuffle(bool On);
 bool MusicPlayer_GetShuffle(void);
 
 void MusicPlayer_TogglePause(void);

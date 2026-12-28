@@ -27,7 +27,8 @@ void FPGA_Tx_PokeButtons(void);
 // [4:3] (FPGA 18.42+): the game's sound on the speaker/wired headphones is
 // lowered by 6 dB per step (0-3), to the music's level with SOUND CHECK.
 enum { kGameCtl_Mute = 1u << 0, kGameCtl_Hold = 1u << 1, kGameCtl_GbMode = 1u << 2,
-       kGameCtl_CutShift = 3, kGameCtl_CutMax = 3 };
+       kGameCtl_CutShift = 3, kGameCtl_CutMax = 3,
+       kGameCtl_SaveShift = 5 };
 bool FPGA_Tx_SetGameControl(uint16_t Bits);   // false: not sent (TX task not up yet)
 void FPGA_Tx_WritePaletteStyle(void);
 esp_err_t FPGA_Tx_CartRequest(const uint8_t Request[8]);

@@ -16,9 +16,10 @@ static TimerCtx_t _Ctx;
 
 // The display now redraws only what changed (see the strip rendering in
 // main.c), but other code can show the menu over a stale FPGA framebuffer.
-// Repaint everything when the menu appears and every so often while it's up.
-// That is still far less work than the old code, which redrew every frame.
-enum { kFullRepaintPeriod_ms = 500 };
+// Repaint everything when the menu appears, and all of it again about twice a
+// second while it's up: one strip at a time, so a button press never waits for
+// a whole repaint.
+enum { kStripRows = 16, kStrips = kOSD_Height_px / kStripRows, kStripPeriod_ms = 500 / kStrips };
 
 static void anim_timer_cb(lv_timer_t *timer)
 {
@@ -31,9 +32,17 @@ static void anim_timer_cb(lv_timer_t *timer)
     OSD_Draw(pScreen);
 
     const bool Visible = OSD_IsVisible();
-    if (Visible && (!WasVisible || lv_tick_elaps(LastRepaint) >= kFullRepaintPeriod_ms))
+    static uint8_t NextStrip;
+    if (Visible && !WasVisible)
     {
         lv_obj_invalidate(lv_scr_act());
+        LastRepaint = lv_tick_get();
+    }
+    else if (Visible && lv_tick_elaps(LastRepaint) >= kStripPeriod_ms)
+    {
+        const lv_area_t Strip = { 0, NextStrip * kStripRows, kOSD_Width_px - 1, (NextStrip + 1) * kStripRows - 1 };
+        lv_obj_invalidate_area(lv_scr_act(), &Strip);
+        NextStrip = (uint8_t)((NextStrip + 1) % kStrips);
         LastRepaint = lv_tick_get();
     }
     WasVisible = Visible;

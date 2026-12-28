@@ -31,9 +31,9 @@ lv_point_t OptionPos[kNumLowBattIconCtlState] = {
 };
 
 static const char* OptionText[kNumLowBattIconCtlState] = {
-    [kLowBattIconCtlState_AlwaysShow] = "ALWAYS SHOW",
-    [kLowBattIconCtlState_Flash]      = "BLINK",
-    [kLowBattIconCtlState_Hide]       = "HIDE",
+    [kLowBattIconCtlState_AlwaysShow] = "Always show",
+    [kLowBattIconCtlState_Flash]      = "Blink",
+    [kLowBattIconCtlState_Hide]       = "Hide",
 };
 
 static const char* TAG = "LBICtl";
@@ -63,7 +63,7 @@ OSD_Result_t LowBattIconCtl_Draw(void* arg)
 
     if ((unsigned) _Ctx.eCurrentState < kNumLowBattIconCtlState)
     {
-        lv_img_set_src(_Ctx.pImgOptionObjs[_Ctx.eCurrentState], &img_option_en);
+        OSD_SetImage(_Ctx.pImgOptionObjs[_Ctx.eCurrentState], &img_option_en);
     }
 
     for (uint32_t i = 0; i < kNumLowBattIconCtlState; i++)
@@ -74,9 +74,9 @@ OSD_Result_t LowBattIconCtl_Draw(void* arg)
             lv_obj_align(_Ctx.pOptionTextObj[i], LV_ALIGN_CENTER, 1, 0);
             lv_label_set_long_mode(_Ctx.pOptionTextObj[i], LV_LABEL_LONG_WRAP);
             lv_obj_set_style_text_align(_Ctx.pOptionTextObj[i], LV_TEXT_ALIGN_CENTER, 0);
-            lv_obj_set_width(_Ctx.pOptionTextObj[i], img_option_en.header.w * 0.80);
+            lv_obj_set_width(_Ctx.pOptionTextObj[i], img_option_en.header.w);
             lv_obj_add_style(_Ctx.pOptionTextObj[i], OSD_GetStyleTextBlack(), 0);
-            lv_label_set_text(_Ctx.pOptionTextObj[i], OptionText[i]);
+            lv_label_set_text(_Ctx.pOptionTextObj[i], Tr(OptionText[i]));
         }
     }
 

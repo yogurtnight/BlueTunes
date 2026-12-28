@@ -25,6 +25,8 @@ module system_monitor(
     output  reg [8:0]   MCU_buttons,
     input   [6:0]       hVolume,
     input   [7:0]       pmic_sys_status,
+    input               legacy_board,
+    input               switched_off,   // newer boards keep running from USB: backlight off
     input               hHeadphones,
     input               gSecondEna,
     input               gHalfSecondEna,
@@ -34,7 +36,7 @@ module system_monitor(
     output  reg         LED_Yellow,
     output  reg         LED_White,
     output  reg [15:0]  system_control,
-    output  reg [4:0]   game_control,     // packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot, [4:3] game sound on speaker/wired lowered 0/6/12/18 dB (see top.v)
+    output  reg [6:0]   game_control,     // packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot, [4:3] game sound on speaker/wired lowered 0/6/12/18 dB (see top.v), [5] SAVING message, [6] SAVED message
     output  reg [31:0]  debug_system,
     output  reg [63:0]  paletteBGIn,
     output  reg [63:0]  paletteOBJ0In,
@@ -76,6 +78,9 @@ module system_monitor(
     input [79:0]        audio_snapshot_status_x,
     input [79:0]        audio_snapshot_codec_x
 );
+
+    // Newer boards measure the battery differently (numbers from ModRetro's 18.14).
+    wire [13:0] VOLTAGE_1V8 = legacy_board ? 14'd700 : 14'd646;
 
     wire    [6:0]   rx_address;
     wire    [79:0]  rx_data;
@@ -244,7 +249,7 @@ module system_monitor(
             system_control <= 16'd0;
             // The game starts held (in reset) so the ESP32 can show its boot
             // menu first; see gameHoldTimer below.
-            game_control   <= 5'b00010;
+            game_control   <= 7'b0000010;
             gameHoldTimer  <= 3'd0;
             gameControlSeen <= 1'b0;
             MCU_buttons    <= 9'd0;
@@ -302,7 +307,7 @@ module system_monitor(
                 // Own address (stock firmware never sends it): rx_data is a
                 // shift register, so bits above a packet's length are stale.
                 if(rx_address == 7'h11) begin
-                    game_control    <=  rx_data[4:0];
+                    game_control    <=  rx_data[6:0];
                     gameControlSeen <=  1'b1;
                 end
                 if(rx_address == 7'd2) begin
@@ -336,14 +341,14 @@ module system_monitor(
                updateBrightness <= 1'b0;
             end
 
-            if (volt >= 700) begin // ~1.8V
-               if (~lowpowerBacklight && ~bat_is_LI && volt < 979) begin // below 2.55 V
+            if (volt >= VOLTAGE_1V8) begin // ~1.8V
+               if (~lowpowerBacklight && ~bat_is_LI && volt < (legacy_board ? 14'd979 : 14'd1019)) begin // below 2.55 V
                   request_SystemStatusExtended <= 1'b1;
                   lowpowerBacklight            <= 1'b1;
                   lowerpowerOldBL              <= brightness;
                end
 
-               if (lowpowerBacklight && ~bat_is_LI && volt > 1293) begin // above 3.4 V
+               if (lowpowerBacklight && ~bat_is_LI && volt > (legacy_board ? 14'd1293 : 14'd1357)) begin // above 3.4 V
                   request_SystemStatusExtended <= 1'b1;
                   lowpowerBacklight            <= 1'b0;
                   brightness                   <= lowerpowerOldBL;
@@ -414,7 +419,7 @@ module system_monitor(
         else
             lcdcount <= 'd0;
 
-    assign LCD_PWM = LCD_INIT_DONE&LCD_BACKLIGHT_INIT ? (lcdcount <= {brightness[3:0], 4'd0}) : 1'd0;
+    assign LCD_PWM = LCD_INIT_DONE&LCD_BACKLIGHT_INIT&~switched_off ? (lcdcount <= {brightness[3:0], 4'd0}) : 1'd0;
 
 
     // 8.388608Mhz clock -> ~119.2ns
@@ -449,7 +454,8 @@ module system_monitor(
 
    wire [13:0] VOLTAGE_FULL   = bat_is_LI ? 14'd1423 : 14'd1367; //  3.75V LI : 3.6V AA
    wire [13:0] VOLTAGE_CRIT   = bat_is_LI ? 14'd1145 : 14'd997;  //  3.0V  LI : 2.6V AA
-   wire [13:0] VOLTAGE_RED    = bat_is_LI ? 14'd1182 : 14'd1071; //  3.1V  LI : 2.8V AA
+   wire [13:0] VOLTAGE_RED    = bat_is_LI ? (legacy_board ? 14'd1182 : 14'd1238)
+                                          : (legacy_board ? 14'd1071 : 14'd1118); //  3.1V  LI : 2.8V AA
 
    reg blink;
 
@@ -510,11 +516,12 @@ module system_monitor(
          LED_Yellow  <= 1'd0;
          LED_White   <= 1'd0;
 
-         if (volt >= 700) begin // ~1.8V
+         if (volt >= VOLTAGE_1V8) begin // ~1.8V
 
             if (pmic_sys_status[2]) begin // charging
 
-               if(bat_is_LI && volt < VOLTAGE_FULL) begin
+               // Newer boards: the charger itself says whether it charges.
+               if(bat_is_LI && (legacy_board ? volt < VOLTAGE_FULL : ^pmic_sys_status[5:4])) begin
                   LED_White   <= 1'd1;
                end
 
@@ -551,22 +558,23 @@ module system_monitor(
     reg [13:0] version = {
         1'd0,  // 1 bit reserved
         1'd0,  // 1 bit debug,
-        6'd42, // 6 bits minor version (39: ESP32 audio link, 40: game hold, 41: GAME BOY MODE boot bit, 42: game sound level on the speaker)
+        6'd52, // 6 bits minor version (39: ESP32 audio link, 40: game hold, 41: GAME BOY MODE boot bit, 42: game sound level on the speaker, 43: SD game memory read twice, 44: SD games keep exact time, 45: smaller sound filter, 46: music in the webcam sound, 47: SD game picture shift and save-copy pause fixed, 48: saving icon, menu keeps up with double speed SD games, 49: headphone jack reported while the menu is closed, 50: webcam mix for music 12 dB down instead of 18, 51: newer boards: cartridge slot power, slow charging, link cable, 52: newer boards: charging speed by battery temperature, screen dark when switched off, all boards: screen setup timing)
         6'd18  // 6 bits major version
     };
 
     // Report the volume wheel when it moves, also while the menu is closed,
     // so Bluetooth headphone volume follows the wheel during games (the ESP32
     // only heard about it when the menu opened). Bit 0 is left out: the
-    // reading flickers by one step on its own.
-    reg [5:0] reportedVolume = 6'd0;
+    // reading flickers by one step on its own. The headphone jack is watched
+    // too: the ESP32 pauses the music when headphones are pulled out.
+    reg [6:0] reportedVolume = 7'd0;
     reg volumeMoved = 1'b0;
     always @(posedge clk)
     begin
         volumeMoved <= 1'b0;
-        if (hVolume[6:1] != reportedVolume)
+        if ({hHeadphones, hVolume[6:1]} != reportedVolume)
         begin
-            reportedVolume <= hVolume[6:1];
+            reportedVolume <= {hHeadphones, hVolume[6:1]};
             volumeMoved <= 1'b1;
         end
     end
@@ -648,7 +656,7 @@ module system_monitor(
             3: telemetry_data = audio_brightness;
             4: telemetry_data = system_control[13:0];
             5: telemetry_data = mic_sys_status;
-            6: telemetry_data = version;
+            6: telemetry_data = {~legacy_board, version[12:0]};     // bit 13: a newer board (18.51+)
             default: telemetry_data = 14'd0;
         endcase
     end

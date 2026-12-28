@@ -1,0 +1,526 @@
+HOME
+	ΑΡΧΙΚΗ
+DISPLAY
+	ΟΘΟΝΗ
+CONTROLS
+	ΧΕΙΡΙΣΜΟΣ
+PALETTE
+	ΠΑΛΕΤΑ
+SYSTEM
+	ΣΥΣΤΗΜΑ
+BACKUPS
+	ΑΝΤΙΓΡΑΦΑ
+AUDIO
+	ΗΧΟΣ
+Brightness
+	Φωτεινότ.
+Silent Mode
+	Σίγαση
+Language
+	Γλώσσα
+Frame Blend
+	Μίξη καρέ
+LCD Color
+	Χρώμα LCD
+Streaming
+	Streaming
+Transitions
+	Μεταβάσεις
+Low Battery
+	Μπαταρία
+D-Pad
+	Σταυρός
+HotKeys
+	Πλήκτρα
+Firmware
+	Firmware
+Player #
+	Παίκτης #
+Cart Backup
+	Αντ. κασ.
+C. Magician
+	C. Magician
+Serial #
+	Σειριακός
+Default
+	Βασική
+Brown
+	Καφέ
+Blue
+	Μπλε
+Pastel
+	Παστέλ
+Green
+	Πράσινο
+Red
+	Κόκκινο
+Dark Blue
+	Σκ. μπλε
+Orange
+	Πορτοκ.
+Dark Green
+	Σκ. πράσ.
+Dark Brown
+	Σκ. καφέ
+Grayscale
+	Γκρι
+Yellow
+	Κίτρινο
+Negative
+	Αρνητικό
+8 directions
+	8 κατευθ.
+4 directions
+	4 κατευθ.
+Hot\nkeys
+	Πλή-\nκτρα
+Reset Game
+	Επανεκκίνηση
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	Αρχικά
+Corrected
+	Διορθωμένα
+Off
+	Όχι
+On      1:1
+	Ναι      1:1
+Always show
+	Πάντα
+Blink
+	Αναλαμπή
+Hide
+	Απόκρυψη
+Classic
+	Απλή
+Smooth
+	Ομαλή
+This game\nhas its own\ncolors
+	Έχει δικά\nτου\nχρώματα
+Hotkey
+	Πλήκτρο
+Power save on:\nnew batteries
+	Εξοικονόμηση:\nνέες μπαταρίες
+Keep holding: unlock in %d
+	Κράτα πατημένο: ξεκλείδωμα σε %d
+Keep holding: lock in %d
+	Κράτα πατημένο: κλείδωμα σε %d
+No SD card installed
+	Δεν υπάρχει κάρτα SD
+SD card not responding
+	Η κάρτα SD δεν αποκρίνεται
+Not enough memory
+	Δεν αρκεί η μνήμη
+Could not read SD card
+	Δεν διαβάζεται η κάρτα SD
+On
+	Ναι
+Connected: %s
+	Συνδέθηκε: %s
+Shuffling %u song
+	Τυχαία αναπαραγωγή: %u τραγούδι
+Shuffling %u songs
+	Τυχαία αναπαραγωγή: %u τραγούδια
+Connecting: %s
+	Σύνδεση: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Άνοιγμα  SELECT: Τυχαία από φάκελο  START: Σε λίστα
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Παίξε  SELECT: Τυχαία από φάκελο  START: Σε λίστα
++ New playlist
+	+ Νέα λίστα
+Delete?
+	Διαγραφή;
+Deleted %s
+	Διαγράφηκε: %s
+Could not delete %s
+	Δεν διαγράφηκε: %s
+Add folder %s to...  A: Add  B: Cancel
+	Προσθήκη φακέλου %s σε...  A: Προσθήκη  B: Άκυρο
+Add %s to...  A: Add  B: Cancel
+	Προσθήκη %s σε...  A: Προσθήκη  B: Άκυρο
+Added %u song to %s
+	Προστέθηκε %u τραγούδι: %s
+Added %u songs to %s
+	Προστέθηκαν %u τραγούδια: %s
+No new songs for %s
+	Τίποτα νέο για: %s
+Already in %s
+	Υπάρχει ήδη: %s
+%s is full
+	%s: γεμάτη
+Could not save %s
+	Δεν αποθηκεύτηκε: %s
+Play all (%u) shuffled
+	Παίξε όλα (%u) τυχαία
+Play all (%u)
+	Παίξε όλα (%u)
+Rename
+	Μετονομασία
+Remove? %s
+	Αφαίρεση; %s
+%s is empty: add songs in Songs with START
+	%s: άδεια. Πρόσθεσε από τα Τραγούδια με START
+%s  A: Play  SELECT: Shuffle
+	%s  A: Παίξε  SELECT: Τυχαία
+New name:\n\n
+	Νέο όνομα:\n\n
+Now Playing
+	Παίζει τώρα
+Locked
+	Κλειδωμένο
+Nothing playing
+	Δεν παίζει τίποτα
+From %s
+	Από: %s
+Stopped
+	Σταμάτησε
+> Playing
+	> Παίζει
+|| Paused
+	|| Παύση
+Shuffle on
+	Τυχαία: ναι
+Shuffle off
+	Τυχαία: όχι
+Headphones
+	Ακουστικά
+Speaker
+	Ηχείο
+Hold SELECT+START: Unlock
+	SELECT+START 3 δ: Άνοιγμα
+Hold SELECT+START: Lock
+	SELECT+START 3 δ: Κλείδωμα
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	Τα κουμπιά είναι κλειδωμένα\nΗ ένταση λειτουργεί\nSELECT: Σβήσιμο οθόνης\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: Διάλεξε μουσική  B: Πίσω\nSTART: Τυχαία ναι/όχι\n\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: Παίξε/Παύση  Κάτω: Τέλος\n←/→: Κομμάτι (κράτα: κύλιση)\nSTART: Τυχαία  B: Πίσω\nSELECT: Σβήσιμο οθόνης\n%s
+Play/Pause
+	Παίξε/Παύση
+Stop Music
+	Τέλος μουσικής
+Music
+	Μουσική
+Bluetooth Settings
+	Bluetooth
+Playback Settings
+	Ρυθμίσεις ήχου
+Songs
+	Τραγούδια
+Playlists
+	Λίστες
+Shuffle All
+	Όλα τυχαία
+Shuffle
+	Τυχαία
+Bluetooth
+	Bluetooth
+Device
+	Συσκευή
+Saved Devices
+	Αποθηκευμένες
+Pair New
+	Νέα σύζευξη
+Aggressive
+	Προτεραιότητα
+Game Sound
+	Ήχος παιχν.
+Mute Game
+	Σίγαση παιχν.
+Sound Check
+	Ίση ένταση
+Equalizer
+	Ισοσταθμιστής
+Speed
+	Ταχύτητα
+Auto-Pause
+	Αυτόμ. παύση
+Turning on
+	Ανοίγει
+Turning off
+	Κλείνει
+Saved
+	Αποθηκεύτηκε
+None
+	Καμία
+Connected
+	Συνδέθηκε
+Connecting
+	Συνδέεται
+Searching
+	Αναζήτηση
+Waiting
+	Αναμονή
+Playing
+	Παίζει
+Paused
+	Παύση
+Full-screen player with screen off and lock
+	Αναπαραγωγή σε πλήρη οθόνη, με σβήσιμο οθόνης και κλείδωμα
+Ends the music: game sound back to normal
+	Τελειώνει τη μουσική: επιστρέφει ο ήχος του παιχνιδιού
+Game sound, sound check, equalizer, speed, auto-pause
+	Ήχος παιχνιδιού, ίση ένταση, ισοσταθμιστής, ταχύτητα, αυτόματη παύση
+Browse folders. SELECT there: Shuffle a folder
+	Δες τους φακέλους. Εκεί SELECT: Τυχαία από φάκελο
+Make and play playlists
+	Φτιάξε και άκου λίστες
+Every song in every folder, in random order
+	Όλα τα τραγούδια από όλους τους φακέλους, με τυχαία σειρά
+On: folders and playlists you play go in random order
+	Ναι: φάκελοι και λίστες παίζουν με τυχαία σειρά
+A: Connect now (takes them from other devices)
+	A: Σύνδεση τώρα (τα παίρνει από άλλες συσκευές)
+A: Disconnect
+	A: Αποσύνδεση
+Headphones, speakers, car: switch or forget
+	Ακουστικά, ηχεία, αυτοκίνητο: αλλαγή ή διαγραφή
+Add headphones, a speaker or a car stereo
+	Πρόσθεσε ακουστικά, ηχείο ή ηχοσύστημα αυτοκινήτου
+On: Bluetooth on = take headphones from other devices
+	Ναι: το Bluetooth παίρνει τα ακουστικά από άλλες συσκευές
+Off: reconnect only if Chromatic was last used
+	Όχι: επανασύνδεση μόνο αν το Chromatic ήταν το τελευταίο
+Needs the audio FPGA update (18.39)
+	Χρειάζεται η ενημέρωση ήχου FPGA (18.39)
+Where game sound goes while headphones are connected
+	Πού ακούγεται το παιχνίδι όταν έχουν συνδεθεί ακουστικά
+On: no game sound while music plays. It comes back when you pause
+	Ναι: χωρίς ήχο παιχνιδιού όσο παίζει μουσική. Επιστρέφει στην παύση
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	Τραγούδια (και παιχνίδι με Bluetooth) στην ίδια ένταση. Αριστερά/Δεξιά: Αλλαγή
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	Αριστερά/Δεξιά: Όχι, Μπάσα, Πρίμα, Φωνή, Μπάσα+Πρίμα
+The same sound in both ears. A: On/Off
+	Ο ίδιος ήχος και στα δύο αυτιά. A: Ναι/Όχι
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	Σαν κασέτα: πιο γρήγορα, πιο ψηλά. Αριστερά/Δεξιά: Αλλαγή  A: Κανονικά
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	Ναι: παύση όταν βγουν τα ακουστικά ή κοπεί το Bluetooth
+No songs in the music folder
+	Δεν υπάρχουν τραγούδια στον φάκελο μουσικής
+No songs in this folder
+	Δεν υπάρχουν τραγούδια σε αυτόν τον φάκελο
+Music stopped
+	Η μουσική σταμάτησε
+Searching...  A: Pair
+	Αναζήτηση...  A: Σύζευξη
+A: Pair   B: Back
+	A: Σύζευξη   B: Πίσω
+Bluetooth is off
+	Το Bluetooth είναι κλειστό
+A: Try again   B: Back
+	A: Ξανά   B: Πίσω
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	Αναζήτηση...\n\nΒάλε τα AirPods στη\nθήκη, άνοιξε το καπάκι,\nκράτα το πίσω κουμπί
+until the light flashes white
+	μέχρι να αναβοσβήσει λευκό φως
+No headphones found
+	Δεν βρέθηκαν ακουστικά
+A: Search again   B: Back
+	A: Νέα αναζήτηση   B: Πίσω
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	Καμία συσκευή\n\nΔιάλεξε Νέα σύζευξη για\nακουστικά, ηχείο ή\nαυτοκίνητο
+B: Back
+	B: Πίσω
+START again: Forget it   B: Keep it
+	Ξανά START: Διαγραφή   B: Κράτα το
+Connected   START: Forget   B: Back
+	Συνδέθηκε   START: Διαγραφή   B: Πίσω
+Connecting...   START: Forget
+	Συνδέεται...   START: Διαγραφή
+A: Connect   START: Forget   B: Back
+	A: Σύνδεση   START: Διαγραφή   B: Πίσω
+Device forgotten
+	Η συσκευή διαγράφηκε
+A: Retry   B: Back
+	A: Ξανά   B: Πίσω
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	Δεν υπάρχει μουσική\n\nΒάλε αρχεία MP3 σε\nφάκελο με όνομα MUSIC\nστην κάρτα SD
+Empty folder
+	Άδειος φάκελος
+A: Refresh   B: Back
+	A: Ανανέωση   B: Πίσω
+Name too long
+	Πολύ μεγάλο όνομα
+START again: Delete it   B: Keep it
+	Ξανά START: Διαγραφή   B: Κράτα το
+No playlists yet. A: Make one
+	Δεν υπάρχουν λίστες. A: Φτιάξε μία
+A: Make a new playlist
+	A: Φτιάξε νέα λίστα
+A: Open   START: Delete
+	A: Άνοιγμα   START: Διαγραφή
+Too many playlists
+	Πάρα πολλές λίστες
+Could not make a playlist
+	Δεν δημιουργήθηκε η λίστα
+START again: Remove it   B: Keep it
+	Ξανά START: Αφαίρεση   B: Κράτα το
+A: Give it a new name
+	A: Δώσε νέο όνομα
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: Παίξε από εδώ   SELECT: Τυχαία   START: Αφαίρεση
+The playlist is empty
+	Η λίστα είναι άδεια
+Could not play the playlist
+	Δεν παίζει η λίστα
+Could not save the playlist
+	Δεν αποθηκεύτηκε η λίστα
+Removed
+	Αφαιρέθηκε
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	Πάνω/Κάτω: Γράμμα  SELECT: Κεφαλαίο/μικρό  Αριστερά/Δεξιά: Κίνηση  START: Σβήσε  A: Αποθήκευση  B: Άκυρο
+START erases this one
+	Το START σβήνει αυτό
+That name is already used
+	Το όνομα υπάρχει ήδη
+Type a name first
+	Γράψε πρώτα ένα όνομα
+Could not rename it
+	Δεν έγινε μετονομασία
+Renamed
+	Μετονομάστηκε
+Small letters
+	Μικρά γράμματα
+Capitals
+	Κεφαλαία
+Unlocked
+	Ξεκλειδώθηκε
+>> Skimming
+	>> Γρήγορα
+<< Skimming
+	<< Γρήγορα
+Audio not available
+	Ο ήχος δεν είναι διαθέσιμος
+Done\n%s
+	Έτοιμο\n%s
+Failed\n%s\nA: Retry
+	Απέτυχε\n%s\nA: Ξανά
+Disable\nC. Magician\nin system\nsettings
+	Κλείσε το\nC. Magician\nστο Σύστημα
+Back up\nto SD card
+	Αντίγραφο\nστην SD
+No game running
+	Δεν τρέχει παιχνίδι
+A: Select\nMENU: Settings
+	A: Επιλογή\nMENU: Ρυθμίσεις
+Boot Menu: On
+	Μενού εκκίνησης: Ναι
+Boot Menu: Off
+	Μενού εκκίνησης: Όχι
+Play Cartridge
+	Παίξε την κασέτα
+Play in GB Mode
+	Παίξε σε λειτουργία GB
+SD Games
+	Παιχνίδια SD
+Settings
+	Ρυθμίσεις
+Not ready
+	Δεν είναι έτοιμο
+Could not load\n%s
+	Δεν φορτώθηκε\n%s
+B: Refresh
+	B: Ανανέωση
+SELECT: GB mode
+	SELECT: GB
+A: Refresh
+	A: Ανανέωση
+No backups\non SD card
+	Κανένα αντίγραφο\nστην κάρτα SD
+Loading\n%s\n%u%%
+	Φόρτωση\n%s\n%u%%
+Disable C. Magician\nin system settings
+	Κλείσε το C. Magician\nστις ρυθμίσεις Σύστημα
+GB mode: On
+	Λειτουργία GB: Ναι
+GB mode: Forced
+	Λειτουργία GB: Επιβολή
+GB mode: Off
+	Λειτουργία GB: Όχι
+Color only: Force?
+	Μόνο για Color: Επιβολή;
+Already GB game
+	Είναι ήδη παιχνίδι GB
+Couldn't change
+	Δεν άλλαξε
+Connect failed
+	Η σύνδεση απέτυχε
+Paired, connecting
+	Έγινε σύζευξη, συνδέεται
+Bluetooth error
+	Σφάλμα Bluetooth
+Waiting for headphones
+	Αναμονή για ακουστικά
+Headphones forgotten
+	Τα ακουστικά διαγράφηκαν
+Scan failed
+	Η αναζήτηση απέτυχε
+Paired, but no music link
+	Έγινε σύζευξη, αλλά χωρίς μουσική
+Could not pair
+	Δεν έγινε σύζευξη
+Headphones not found
+	Δεν βρέθηκαν τα ακουστικά
+Disconnected
+	Αποσυνδέθηκε
+Headphones left
+	Τα ακουστικά έφυγαν
+Out of range
+	Εκτός εμβέλειας
+Reconnecting
+	Επανασύνδεση
+Bluetooth off: nothing played
+	Bluetooth κλειστό: δεν έπαιζε τίποτα
+Bluetooth off: not in use
+	Bluetooth κλειστό: δεν χρησιμοποιείται
+Pair headphones first
+	Κάνε πρώτα σύζευξη ακουστικών
+Music+Game
+	Μουσ.+Παιχ.
+Music only
+	Μουσική
+Bass
+	Μπάσα
+Treble
+	Πρίμα
+Vocal
+	Φωνή
+Bass+Treble
+	Μπ.+Πρίμα
+Connect headphones
+	Σύνδεσε ακουστικά
+Connecting headphones
+	Σύνδεση ακουστικών
+Headphones didn't connect
+	Τα ακουστικά δεν συνδέθηκαν
+Headphones disconnected
+	Τα ακουστικά αποσυνδέθηκαν
+Could not play files
+	Δεν παίζουν τα αρχεία
+Skipped a bad file
+	Προσπεράστηκε χαλασμένο αρχείο
+All songs
+	Όλα τα τραγούδια
+Playlist
+	Λίστα
+Reading ROM
+	Ανάγν. ROM
+Reading save
+	Ανάγν. save
+Checking SD
+	Έλεγχος SD
+Checking cart
+	Έλεγχος κασ.
+Starting
+	Εκκίνηση
+Unknown
+	Άγνωστο
+Exit Game
+	Έξοδος
+Pairing failed (%d)
+	Η σύζευξη απέτυχε (%d)

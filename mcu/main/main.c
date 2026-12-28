@@ -18,6 +18,7 @@
 #include "gfx.h"
 #include "board.h"
 #include "brightness.h"
+#include "language.h"
 #include "color_correct_lcd.h"
 #include "color_correct_usb.h"
 #include "cart_bulk.h"
@@ -224,6 +225,7 @@ static void persist_storage_init(void)
         [kSettingKey_LowBattIconCtl]   = LowBattIconCtl_ApplySetting,
         [kSettingKey_PaletteStyleID]   = Style_ApplySetting,
         [kSettingKey_PCBackupMode]     = PCBackupMode_ApplySetting,
+        [kSettingKey_Language]         = Language_ApplySetting,
     };
 
     OSD_Result_t eResult;

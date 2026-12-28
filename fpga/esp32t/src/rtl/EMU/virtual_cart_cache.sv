@@ -30,6 +30,8 @@ module virtual_cart_cache (
     input      [15:0] xsnapshot_sequence,
     output reg        xsnapshot_ready,
     output reg [15:0] xsnapshot_ready_sequence,
+    // How many times two reads of one line disagreed and it was read again.
+    output reg  [3:0] xreread_count,
     input             qclk,
     input       [9:0] qsnapshot_address,
     output      [7:0] qsnapshot_data
@@ -92,20 +94,6 @@ module virtual_cart_cache (
     reg complete_sync_h;
     reg complete_seen_h;
     reg complete_toggle_x;
-
-    reg [5:0] fill_words_x;
-    reg [5:0] fill_gray_x;
-    (* ASYNC_REG = "TRUE" *) reg [5:0] fill_gray_meta_h;
-    (* ASYNC_REG = "TRUE" *) reg [5:0] fill_gray_sync_h;
-    reg fill_phase_h;
-    wire [5:0] fill_words_next_x = fill_words_x + 1'b1;
-    wire [5:0] fill_words_h;
-    assign fill_words_h[5] = fill_gray_sync_h[5];
-    for (genvar bit_index = 0; bit_index < 5; bit_index = bit_index + 1) begin
-        assign fill_words_h[bit_index] =
-            ^fill_gray_sync_h[5:bit_index];
-    end
-    wire fill_full_h = fill_words_h[5] != fill_phase_h;
 
     wire [5:0] hset = {hram, haddress[10:6]};
     wire [11:0] htag = haddress[22:11];
@@ -195,19 +183,14 @@ module virtual_cart_cache (
         .clock_b(xclk), .address_b(xram_address), .data_b(xreaddata[15:8]),
         .wren_b(xfill_write && xway), .q_b(q1_odd_x));
 
-    wire rom_prefix_ready = (pending || lookup_rearm != 0) &&
-        !init_active && (flush_state == FLUSH_IDLE ||
-                        flush_state == FLUSH_READ) && !request_flush_h &&
-        !request_set_h[5] && !hram && !hwrite &&
-        lookup_access && lookup_matches_bus &&
-        hset == request_set_h && htag == request_new_tag_h &&
-        (fill_full_h || fill_words_h[4:0] > lookup_address[5:1]);
-    wire read_way = rom_prefix_ready ? request_way_h : hit_way;
-    assign hreaddata = read_way
+    // A line is only used once it is complete and both reads of it agreed (see
+    // read_signature_x). It used to be handed to the CPU while it was still
+    // arriving, so a slipped PSRAM read was executed as code.
+    assign hreaddata = hit_way
         ? (lookup_address[0] ? q1_odd_h : q1_even_h)
         : (lookup_address[0] ? q0_odd_h : q0_even_h);
     assign hready = !henable || !haccess ||
-                    ((port_ready || rom_prefix_ready) && !write_armed);
+                    (port_ready && !write_armed);
     assign hdirty = dirty_seen;
     assign hinitialized = henable && !init_active;
 
@@ -275,8 +258,6 @@ module virtual_cart_cache (
     always @(posedge hclk) begin
         complete_meta_h <= complete_toggle_x;
         complete_sync_h <= complete_meta_h;
-        fill_gray_meta_h <= fill_gray_x;
-        fill_gray_sync_h <= fill_gray_meta_h;
         flush_request_meta_h <= flush_request_toggle_x;
         flush_request_sync_h <= flush_request_meta_h;
         lookup_address <= haddress;
@@ -292,9 +273,6 @@ module virtual_cart_cache (
             pending <= 1'b0;
             request_toggle_h <= 1'b0;
             complete_seen_h <= 1'b0;
-            fill_phase_h <= 1'b0;
-            fill_gray_meta_h <= 6'd0;
-            fill_gray_sync_h <= 6'd0;
             write_armed <= 1'b0;
             write_data_latched <= 8'd0;
             flush_state <= FLUSH_IDLE;
@@ -350,7 +328,6 @@ module virtual_cart_cache (
                 lookup_access &&
                 lookup_matches_bus && !hit) begin
                 request_set_h <= lookup_set;
-                fill_phase_h <= fill_words_h[5];
                 request_new_tag_h <= lookup_tag;
                 if (!tag_way0_data[12]) request_way_h <= 1'b0;
                 else if (!tag_way1_data[12]) request_way_h <= 1'b1;
@@ -444,6 +421,15 @@ module virtual_cart_cache (
     reg flush_done_seen_x;
     reg [6:0] snapshot_block_x;
     reg [15:0] snapshot_sequence_x;
+    // The PSRAM controller finds the start of a burst from the strobe, and now
+    // and then the whole burst lands one word late. For video that is a few
+    // misplaced pixels; for a game it is wrong code. So every line is read
+    // twice. The signature rotates by one bit per word: 32 words bring it back
+    // to where it started, so two equal reads cancel to exactly zero and
+    // anything else means reading the line again.
+    reg [15:0] read_signature_x;
+    reg  [1:0] read_pass_x;
+    wire read_agrees_x = read_signature_x == 16'd0;
     assign xfill_write = xread_valid && xstate == X_FILL_WAIT;
 
     always @* begin
@@ -460,8 +446,9 @@ module virtual_cart_cache (
             request_sync_x <= 1'b0;
             request_seen_x <= 1'b0;
             complete_toggle_x <= 1'b0;
-            fill_words_x <= 6'd0;
-            fill_gray_x <= 6'd0;
+            read_signature_x <= 16'd0;
+            read_pass_x <= 2'd0;
+            xreread_count <= 4'd0;
             xstate <= X_IDLE;
             xword <= 5'd0;
             xread <= 1'b1;
@@ -495,8 +482,8 @@ module virtual_cart_cache (
             if (!enable_sync_x) begin
                 request_seen_x <= 1'b0;
                 complete_toggle_x <= 1'b0;
-                fill_words_x <= 6'd0;
-                fill_gray_x <= 6'd0;
+                read_signature_x <= 16'd0;
+                read_pass_x <= 2'd0;
                 xstate <= X_IDLE;
                 xword <= 5'd0;
                 xread <= 1'b1;
@@ -512,10 +499,15 @@ module virtual_cart_cache (
                 snapshot_chunk_x <= 4'd0;
                 xsnapshot_ready <= 1'b0;
             end else begin
-                if (xfill_write) begin
-                    fill_words_x <= fill_words_next_x;
-                    fill_gray_x <= fill_words_next_x ^
-                                   (fill_words_next_x >> 1);
+                if (xread_valid && (xstate == X_FILL_WAIT ||
+                                    xstate == X_SNAPSHOT_WAIT))
+                    read_signature_x <= {read_signature_x[14:0],
+                                         read_signature_x[15]} ^ xreaddata;
+                if (read_pass_x[1]) begin
+                    // The compare cycle (see X_FILL_REQUEST).
+                    read_pass_x <= 2'd0;
+                    read_signature_x <= 16'd0;
+                    if (!read_agrees_x) xreread_count <= xreread_count + 1'b1;
                 end
                 case (xstate)
                     X_IDLE: begin
@@ -540,8 +532,12 @@ module virtual_cart_cache (
                             xstate <= X_SNAPSHOT_REQUEST;
                         end else if (snapshot_active_x) begin
                             xstate <= X_SNAPSHOT_REQUEST;
-                        end else if (snapshot_request_sync_x !=
+                        end else if (!snapshot_pending_x &&
+                                     snapshot_request_sync_x !=
                                      snapshot_request_seen_x) begin
+                            // One flush at a time: a request repeated during
+                            // the flush used to start a second one, and its
+                            // late "done" passed old data for the next copy.
                             snapshot_request_seen_x <=
                                 snapshot_request_sync_x;
                             snapshot_block_x <= xsnapshot_block;
@@ -584,42 +580,56 @@ module virtual_cart_cache (
                         end
                     end
                     X_FILL_REQUEST: begin
+                        // Comes here three times per line: read, read, compare.
+                        // xword is back at 0 each time (32 words).
                         xread <= 1'b1;
                         xaddress <= {new_tag_x, xset[4:0], 6'd0};
-                        xlength <= LINE_BYTES;
-                        xrequest <= 1'b1;
-                        xstate <= X_FILL_WAIT;
+                        if (!read_pass_x[1]) begin
+                            xrequest <= 1'b1;
+                            xstate <= X_FILL_WAIT;
+                        end else if (read_agrees_x) begin
+                            complete_toggle_x <= !complete_toggle_x;
+                            xstate <= X_IDLE;
+                        end
                     end
                     X_FILL_WAIT: begin
                         if (xread_valid) begin
                             xword <= xword + 1'b1;
                         end
                         if (xdone) begin
-                            complete_toggle_x <= !complete_toggle_x;
-                            xstate <= X_IDLE;
+                            read_pass_x <= read_pass_x + 1'b1;
+                            xstate <= X_FILL_REQUEST;
                         end
                     end
                     X_SNAPSHOT_REQUEST: begin
+                        // As above. If the reads differ, X_IDLE comes back here
+                        // for the same chunk.
                         xread <= 1'b1;
-                        xword <= 5'd0;
                         xaddress <= SAVE_BASE +
                             {6'd0, snapshot_block_x,
                              snapshot_chunk_x, 6'd0};
-                        xlength <= LINE_BYTES;
-                        xrequest <= 1'b1;
-                        xstate <= X_SNAPSHOT_WAIT;
+                        if (!read_pass_x[1]) begin
+                            xrequest <= 1'b1;
+                            xstate <= X_SNAPSHOT_WAIT;
+                        end else begin
+                            if (read_agrees_x) begin
+                                snapshot_chunk_x <= snapshot_chunk_x + 1'b1;
+                                if (&snapshot_chunk_x) begin
+                                    snapshot_active_x <= 1'b0;
+                                    xsnapshot_ready_sequence <=
+                                        snapshot_sequence_x;
+                                    xsnapshot_ready <= 1'b1;
+                                end
+                            end
+                            xstate <= X_IDLE;
+                        end
                     end
                     X_SNAPSHOT_WAIT: begin
                         if (xread_valid)
                             xword <= xword + 1'b1;
                         if (xdone) begin
-                            snapshot_chunk_x <= snapshot_chunk_x + 1'b1;
-                            if (&snapshot_chunk_x) begin
-                                snapshot_active_x <= 1'b0;
-                                xsnapshot_ready_sequence <= snapshot_sequence_x;
-                                xsnapshot_ready <= 1'b1;
-                            end
-                            xstate <= X_IDLE;
+                            read_pass_x <= read_pass_x + 1'b1;
+                            xstate <= X_SNAPSHOT_REQUEST;
                         end
                     end
                     default: xstate <= X_IDLE;

@@ -34,6 +34,7 @@ module i2c_master#(
     input   wire    [15:0]                  divider,
     output  reg     [DATA_WIDTH-1:0]        miso_data,
     output  reg                             busy,
+    output  reg                             no_answer,      // the last transaction was refused: miso_data is an older one's
     inout                                   external_serial_data,
     inout                                   external_serial_clock
 );
@@ -611,6 +612,7 @@ always_ff @(posedge clock) begin
         saved_mosi_data         <=  0;
         post_serial_data        <=  0;
         busy                    <=  0;
+        no_answer               <=  0;
     end
     else begin
         state                   <=  _state;
@@ -628,6 +630,10 @@ always_ff @(posedge clock) begin
         serial_data             <=  _serial_data;
         post_serial_data        <=  _post_serial_data;
         busy                    <=  _busy;
+        if (state == S_IDLE && enable)
+            no_answer           <=  0;
+        else if (state == S_CHECK_ACK && _state == S_IDLE)
+            no_answer           <=  1;
     end
  end
     

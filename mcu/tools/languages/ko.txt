@@ -1,0 +1,526 @@
+HOME
+	홈
+DISPLAY
+	화면
+CONTROLS
+	조작
+PALETTE
+	팔레트
+SYSTEM
+	시스템
+BACKUPS
+	백업
+AUDIO
+	오디오
+Brightness
+	밝기
+Silent Mode
+	무음
+Language
+	언어
+Frame Blend
+	잔상
+LCD Color
+	LCD 색상
+Streaming
+	스트리밍
+Transitions
+	전환
+Low Battery
+	배터리
+D-Pad
+	십자키
+HotKeys
+	단축키
+Firmware
+	펌웨어
+Player #
+	플레이어
+Cart Backup
+	카트 백업
+C. Magician
+	C. Magician
+Serial #
+	일련번호
+Default
+	기본
+Brown
+	갈색
+Blue
+	파랑
+Pastel
+	파스텔
+Green
+	초록
+Red
+	빨강
+Dark Blue
+	남색
+Orange
+	주황
+Dark Green
+	진초록
+Dark Brown
+	진갈색
+Grayscale
+	흑백
+Yellow
+	노랑
+Negative
+	반전
+8 directions
+	8방향
+4 directions
+	4방향
+Hot\nkeys
+	단축\n키
+Reset Game
+	게임 리셋
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	원본 색상
+Corrected
+	색 보정
+Off
+	끔
+On      1:1
+	켬   1:1
+Always show
+	항상 표시
+Blink
+	깜빡임
+Hide
+	숨기기
+Classic
+	기본
+Smooth
+	매끈함
+This game\nhas its own\ncolors
+	게임의\n고유색을\n씁니다
+Hotkey
+	단축키
+Power save on:\nnew batteries
+	절전 중:\n새 건전지 필요
+Keep holding: unlock in %d
+	계속 누르세요: %d초 후 잠금 해제
+Keep holding: lock in %d
+	계속 누르세요: %d초 후 잠금
+No SD card installed
+	SD 카드가 없습니다
+SD card not responding
+	SD 카드가 응답하지 않습니다
+Not enough memory
+	메모리가 부족합니다
+Could not read SD card
+	SD 카드를 읽을 수 없습니다
+On
+	켬
+Connected: %s
+	연결됨: %s
+Shuffling %u song
+	%u곡 셔플 재생
+Shuffling %u songs
+	%u곡 셔플 재생
+Connecting: %s
+	연결 중: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: 열기  SELECT: 폴더 셔플  START: 재생목록에 추가
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: 재생  SELECT: 폴더 셔플  START: 재생목록에 추가
++ New playlist
+	+ 새 재생목록
+Delete?
+	삭제?
+Deleted %s
+	삭제됨: %s
+Could not delete %s
+	삭제할 수 없음: %s
+Add folder %s to...  A: Add  B: Cancel
+	폴더 %s 추가할 곳은?  A: 추가  B: 취소
+Add %s to...  A: Add  B: Cancel
+	%s 추가할 곳은?  A: 추가  B: 취소
+Added %u song to %s
+	%u곡 추가됨: %s
+Added %u songs to %s
+	%u곡 추가됨: %s
+No new songs for %s
+	새로운 곡 없음: %s
+Already in %s
+	이미 있음: %s
+%s is full
+	가득 참: %s
+Could not save %s
+	저장할 수 없음: %s
+Play all (%u) shuffled
+	모두 재생 (%u) 셔플
+Play all (%u)
+	모두 재생 (%u)
+Rename
+	이름 바꾸기
+Remove? %s
+	뺄까요? %s
+%s is empty: add songs in Songs with START
+	%s 비어 있음: 노래에서 START로 추가하세요
+%s  A: Play  SELECT: Shuffle
+	%s  A: 재생  SELECT: 셔플
+New name:\n\n
+	새 이름:\n\n
+Now Playing
+	재생 화면
+Locked
+	잠김
+Nothing playing
+	재생 중인 곡 없음
+From %s
+	%s에서
+Stopped
+	정지됨
+> Playing
+	> 재생 중
+|| Paused
+	|| 일시정지
+Shuffle on
+	셔플: 켬
+Shuffle off
+	셔플: 끔
+Headphones
+	헤드폰
+Speaker
+	스피커
+Hold SELECT+START: Unlock
+	SELECT+START 3초: 잠금 해제
+Hold SELECT+START: Lock
+	SELECT+START 3초: 잠금
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	버튼 잠김 (음량 조절 가능)\nSELECT: 화면 끄기\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: 음악 고르기  B: 뒤로\nSTART: 셔플 켬/끔\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: 재생/일시정지  아래: 정지\n←/→: 곡 (길게: 감기)  B: 뒤로\nSTART: 셔플  SELECT: 화면 끔\n%s
+Play/Pause
+	재생/일시정지
+Stop Music
+	음악 정지
+Music
+	음악
+Bluetooth Settings
+	블루투스 설정
+Playback Settings
+	재생 설정
+Songs
+	노래
+Playlists
+	재생목록
+Shuffle All
+	전체 셔플
+Shuffle
+	셔플
+Bluetooth
+	블루투스
+Device
+	기기
+Saved Devices
+	저장된 기기
+Pair New
+	새로 연결
+Aggressive
+	우선 연결
+Game Sound
+	게임 소리
+Mute Game
+	게임 음소거
+Sound Check
+	음량 맞춤
+Equalizer
+	이퀄라이저
+Speed
+	속도
+Auto-Pause
+	자동 정지
+Turning on
+	켜는 중
+Turning off
+	끄는 중
+Saved
+	저장됨
+None
+	없음
+Connected
+	연결됨
+Connecting
+	연결 중
+Searching
+	검색 중
+Waiting
+	대기 중
+Playing
+	재생 중
+Paused
+	일시정지
+Full-screen player with screen off and lock
+	전체 화면 플레이어, 화면 끄기와 잠금 가능
+Ends the music: game sound back to normal
+	음악을 끝내고 게임 소리를 되돌립니다
+Game sound, sound check, equalizer, speed, auto-pause
+	게임 소리, 음량 맞춤, 이퀄라이저, 속도, 자동 정지
+Browse folders. SELECT there: Shuffle a folder
+	폴더를 둘러보세요. SELECT: 폴더 셔플
+Make and play playlists
+	재생목록을 만들고 들으세요
+Every song in every folder, in random order
+	모든 폴더의 모든 곡을 무작위로 재생
+On: folders and playlists you play go in random order
+	켬: 폴더와 재생목록을 무작위로 재생
+A: Connect now (takes them from other devices)
+	A: 지금 연결 (다른 기기에서 가져옴)
+A: Disconnect
+	A: 연결 끊기
+Headphones, speakers, car: switch or forget
+	헤드폰, 스피커, 자동차: 바꾸기 또는 삭제
+Add headphones, a speaker or a car stereo
+	헤드폰, 스피커, 카오디오 추가
+On: Bluetooth on = take headphones from other devices
+	켬: 블루투스를 켜면 다른 기기에서 헤드폰을 가져옵니다
+Off: reconnect only if Chromatic was last used
+	끔: 마지막에 Chromatic에서 썼을 때만 다시 연결
+Needs the audio FPGA update (18.39)
+	오디오 FPGA 업데이트(18.39)가 필요합니다
+Where game sound goes while headphones are connected
+	헤드폰 연결 중 게임 소리가 나는 곳
+On: no game sound while music plays. It comes back when you pause
+	켬: 음악 재생 중에는 게임 소리가 꺼지고, 일시정지하면 돌아옵니다
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	노래(블루투스에서는 게임도) 음량을 같게 맞춥니다. 좌/우: 변경
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	좌/우: 끔, 저음, 고음, 보컬, 저음+고음
+The same sound in both ears. A: On/Off
+	양쪽 귀에 같은 소리. A: 켬/끔
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	테이프처럼 빠를수록 음이 높아집니다. 좌/우: 변경  A: 보통
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	켬: 헤드폰을 뽑거나 블루투스가 끊기면 일시정지
+No songs in the music folder
+	음악 폴더에 노래가 없습니다
+No songs in this folder
+	이 폴더에 노래가 없습니다
+Music stopped
+	음악을 정지했습니다
+Searching...  A: Pair
+	검색 중...  A: 연결
+A: Pair   B: Back
+	A: 연결   B: 뒤로
+Bluetooth is off
+	블루투스가 꺼져 있습니다
+A: Try again   B: Back
+	A: 다시 시도   B: 뒤로
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	검색 중...\nAirPods를 케이스에 넣고\n뚜껑을 연 다음 뒷면의\n버튼을 길게 누르세요
+until the light flashes white
+	불빛이 흰색으로 깜빡일 때까지
+No headphones found
+	헤드폰을 찾지 못했습니다
+A: Search again   B: Back
+	A: 다시 검색   B: 뒤로
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	저장된 기기가 없습니다\n「새로 연결」로 헤드폰,\n스피커, 카오디오를\n추가하세요
+B: Back
+	B: 뒤로
+START again: Forget it   B: Keep it
+	START 한 번 더: 삭제   B: 유지
+Connected   START: Forget   B: Back
+	연결됨   START: 삭제   B: 뒤로
+Connecting...   START: Forget
+	연결 중...   START: 삭제
+A: Connect   START: Forget   B: Back
+	A: 연결   START: 삭제   B: 뒤로
+Device forgotten
+	기기를 삭제했습니다
+A: Retry   B: Back
+	A: 다시 시도   B: 뒤로
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	아직 음악이 없습니다\nSD 카드의 MUSIC 폴더에\nMP3 파일을 넣으세요
+Empty folder
+	빈 폴더
+A: Refresh   B: Back
+	A: 새로고침   B: 뒤로
+Name too long
+	이름이 너무 깁니다
+START again: Delete it   B: Keep it
+	START 한 번 더: 삭제   B: 유지
+No playlists yet. A: Make one
+	재생목록이 없습니다. A: 만들기
+A: Make a new playlist
+	A: 새 재생목록 만들기
+A: Open   START: Delete
+	A: 열기   START: 삭제
+Too many playlists
+	재생목록이 너무 많습니다
+Could not make a playlist
+	재생목록을 만들 수 없습니다
+START again: Remove it   B: Keep it
+	START 한 번 더: 빼기   B: 유지
+A: Give it a new name
+	A: 새 이름 정하기
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: 여기부터 재생   SELECT: 셔플   START: 빼기
+The playlist is empty
+	재생목록이 비어 있습니다
+Could not play the playlist
+	재생목록을 재생할 수 없습니다
+Could not save the playlist
+	재생목록을 저장할 수 없습니다
+Removed
+	뺐습니다
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	위/아래: 글자  SELECT: 대/소문자  좌/우: 이동  START: 지우기  A: 저장  B: 취소
+START erases this one
+	START로 지우세요
+That name is already used
+	이미 있는 이름입니다
+Type a name first
+	먼저 이름을 입력하세요
+Could not rename it
+	이름을 바꿀 수 없습니다
+Renamed
+	이름을 바꿨습니다
+Small letters
+	소문자
+Capitals
+	대문자
+Unlocked
+	잠금 해제됨
+>> Skimming
+	>> 빨리 감기
+<< Skimming
+	<< 되감기
+Audio not available
+	오디오를 쓸 수 없습니다
+Done\n%s
+	완료\n%s
+Failed\n%s\nA: Retry
+	실패\n%s\nA: 다시 시도
+Disable\nC. Magician\nin system\nsettings
+	시스템에서\nC. Magician을\n끄세요
+Back up\nto SD card
+	SD 카드에\n백업
+No game running
+	실행 중인 게임 없음
+A: Select\nMENU: Settings
+	A: 선택\nMENU: 설정
+Boot Menu: On
+	시작 메뉴: 켬
+Boot Menu: Off
+	시작 메뉴: 끔
+Play Cartridge
+	카트리지 플레이
+Play in GB Mode
+	GB 모드로 플레이
+SD Games
+	SD 게임
+Settings
+	설정
+Not ready
+	준비되지 않음
+Could not load\n%s
+	불러올 수 없음\n%s
+B: Refresh
+	B: 새로고침
+SELECT: GB mode
+	SELECT: GB 모드
+A: Refresh
+	A: 새로고침
+No backups\non SD card
+	SD 카드에\n백업이 없습니다
+Loading\n%s\n%u%%
+	불러오는 중\n%s\n%u%%
+Disable C. Magician\nin system settings
+	시스템 설정에서\nC. Magician을 끄세요
+GB mode: On
+	GB 모드: 켬
+GB mode: Forced
+	GB 모드: 강제
+GB mode: Off
+	GB 모드: 끔
+Color only: Force?
+	컬러 전용입니다. 강제할까요?
+Already GB game
+	이미 GB 게임입니다
+Couldn't change
+	바꿀 수 없습니다
+Connect failed
+	연결하지 못했습니다
+Paired, connecting
+	등록됨, 연결 중
+Bluetooth error
+	블루투스 오류
+Waiting for headphones
+	헤드폰 기다리는 중
+Headphones forgotten
+	헤드폰을 삭제했습니다
+Scan failed
+	검색하지 못했습니다
+Paired, but no music link
+	등록됐지만 음악 연결이 안 됩니다
+Could not pair
+	등록하지 못했습니다
+Headphones not found
+	헤드폰을 찾지 못했습니다
+Disconnected
+	연결 끊김
+Headphones left
+	헤드폰 연결이 끊겼습니다
+Out of range
+	너무 멀리 있습니다
+Reconnecting
+	다시 연결 중
+Bluetooth off: nothing played
+	블루투스 꺼짐: 재생 없음
+Bluetooth off: not in use
+	블루투스 꺼짐: 사용 안 함
+Pair headphones first
+	먼저 헤드폰을 연결하세요
+Music+Game
+	음악+게임
+Music only
+	음악만
+Bass
+	저음
+Treble
+	고음
+Vocal
+	보컬
+Bass+Treble
+	저음+고음
+Connect headphones
+	헤드폰을 연결하세요
+Connecting headphones
+	헤드폰 연결 중
+Headphones didn't connect
+	헤드폰이 연결되지 않았습니다
+Headphones disconnected
+	헤드폰 연결이 끊어짐
+Could not play files
+	파일을 재생할 수 없습니다
+Skipped a bad file
+	잘못된 파일을 건너뜀
+All songs
+	모든 노래
+Playlist
+	재생목록
+Reading ROM
+	ROM 읽는 중
+Reading save
+	세이브 읽기
+Checking SD
+	SD 확인 중
+Checking cart
+	카트 확인 중
+Starting
+	시작 중
+Unknown
+	알 수 없음
+Exit Game
+	게임 종료
+Pairing failed (%d)
+	등록 실패 (%d)

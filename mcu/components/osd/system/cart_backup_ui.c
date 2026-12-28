@@ -35,7 +35,7 @@ static portMUX_TYPE ContextLock = portMUX_INITIALIZER_UNLOCKED;
 static void CopyDetail(const char *pText)
 {
     snprintf(Context.Detail, sizeof(Context.Detail), "%s",
-             pText != NULL ? pText : "UNKNOWN");
+             pText != NULL ? pText : "Unknown");
 }
 
 void CartBackupUI_RegisterStartCallback(CartBackupStartCallback_t Callback)
@@ -133,23 +133,23 @@ OSD_Result_t CartBackupUI_Draw(void *pArg)
     switch (State)
     {
         case kState_Running:
-            lv_label_set_text_fmt(Context.pStatus, "%s\n%u%%", Detail, Percent);
+            lv_label_set_text_fmt(Context.pStatus, "%s\n%u%%", Tr(Detail), Percent);
             break;
         case kState_Complete:
-            lv_label_set_text_fmt(Context.pStatus, "DONE\n%s", Detail);
+            lv_label_set_text_fmt(Context.pStatus, Tr("Done\n%s"), Detail);
             break;
         case kState_Error:
-            if (strcmp(Detail, "NO SD CARD INSTALLED") == 0)
-                lv_label_set_text_static(Context.pStatus, "NO SD CARD INSTALLED");
+            if (strcmp(Detail, "No SD card installed") == 0)
+                lv_label_set_text_static(Context.pStatus, Tr("No SD card installed"));
             else
-                lv_label_set_text_fmt(Context.pStatus, "FAILED\n%s\nA: RETRY", Detail);
+                lv_label_set_text_fmt(Context.pStatus, Tr("Failed\n%s\nA: Retry"), Tr(Detail));
             break;
         case kState_ModeBlocked:
             lv_label_set_text_static(Context.pStatus,
-                                    "DISABLE\nC. MAGICIAN\nIN SYSTEM\nSETTINGS");
+                                    Tr("Disable\nC. Magician\nin system\nsettings"));
             break;
         default:
-            lv_label_set_text_static(Context.pStatus, "BACK UP\nTO SD CARD");
+            lv_label_set_text_static(Context.pStatus, Tr("Back up\nto SD card"));
             break;
     }
     Context.RenderValid = true;
@@ -180,7 +180,7 @@ OSD_Result_t CartBackupUI_OnButton(Button_t Button, ButtonState_t State,
         {
             return kOSD_Result_Ok;
         }
-        CartBackupUI_SetProgress(0, "STARTING");
+        CartBackupUI_SetProgress(0, "Starting");
         const esp_err_t Result = Callback();
         if (Result != ESP_OK)
         {

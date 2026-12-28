@@ -39,12 +39,19 @@ static const char *const kNvsKeyMuteGame = "mute_game";
 static const char *const kNvsKeySoundCheck = "snd_chk";
 static const char *const kNvsKeyEq = "eq";
 static const char *const kNvsKeyMono = "mono";
-static const char *const kNvsKeySpeed = "speed";
+static const char *const kNvsKeySpeed = "speed_pm";      // 1000 = normal
+static const char *const kNvsKeyOldSpeed = "speed";     // percent (up to 0.2; left alone)
 static const char *const kNvsKeyGameCut = "game_cut";
+static const char *const kNvsKeyAutoPause = "auto_pause";
 
 static volatile bool GameToHeadphones = true;   // AUDIO > GAME SOUND
 static volatile bool MuteGameSetting = true;    // AUDIO > MUTE GAME (while music plays)
 static volatile bool GameMutedForMusic;
+// AUTO-PAUSE: music pauses when wired headphones are pulled out or Bluetooth
+// disconnects, instead of carrying on through the speaker.
+static volatile bool AutoPause;
+static volatile int64_t AutoPausedAt;   // when it last did (0: never)
+enum { kAutoPauseGuard_ms = 5000 };
 static volatile bool GameStopRequested;         // MUSIC MODE open or locked (audio_ui)
 // Bluetooth game sound is switched off (and its buffer freed) while music
 // starts and plays with MUTE GAME on: the game is silent then anyway, and with
@@ -52,7 +59,7 @@ static volatile bool GameStopRequested;         // MUSIC MODE open or locked (au
 static volatile bool GameParked;
 static volatile int64_t GameParkedAt;
 static int64_t GameRetryAt;                     // after a failed game start
-enum { kGameParkGrace_ms = 4000, kGameRetry_ms = 5000, kGameUnparkAfter_ms = 1500,
+enum { kGameParkGrace_ms = 4000, kGameRetry_ms = 5000, kGameUnparkAfter_ms = 1500, kGameAfterStream_ms = 4000,
        kGameMinFree = 20 * 1024 };      // free RAM needed to start game sound while
                                         // paused music still holds its buffers
 static uint16_t SentGameControl = 0xFFFF;   // not a real value: the first check always sends
@@ -71,8 +78,12 @@ static volatile bool GbModeBoot;            // the next boot is in GAME BOY MODE
 // in loud.
 // 3 (18 dB): by ear, a game unprocessed is about as loud as the music on
 // Bluetooth, and the speaker's music is 15 dB lower (headroom 18, +3 boost).
+// FPGA 18.50+: speaker music is 6 dB louder, so the game a step less lowered.
 enum { kGameCutDefault = 3, kGameCutStep_ms = 700 };
 static volatile bool GameCutSupport;
+static volatile bool LoudSpeaker;           // FPGA 18.50+: its webcam mix expects the louder music
+static volatile bool SaveMessageSupport;    // FPGA 18.48+
+static volatile SaveMessage_t SaveMessage;
 static uint8_t GameCutSetting = kGameCutDefault;
 static volatile uint8_t GameCut = kGameCtl_CutMax;      // now
 static int64_t GameCutStepAt;
@@ -141,6 +152,16 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
     // happening, so treat both as "toggle" when it makes sense.
     MusicStatus_t S;
     MusicPlayer_GetStatus(&S);
+    // AUTO-PAUSE: headphones may still send a button while they disconnect.
+    // Those mustn't start the music again on the speaker.
+    const bool Leaving = AutoPause && (!BtAudio_IsReady() ||
+        (AutoPausedAt != 0 && esp_timer_get_time() - AutoPausedAt < (int64_t)kAutoPauseGuard_ms * 1000));
+    if (Leaving && S.State == kMusic_Paused &&
+        (Command == kBtRemote_Play || Command == kBtRemote_Pause || Command == kBtRemote_PlayPause))
+    {
+        printf("AUDIO auto-pause: headphones button ignored, they're disconnecting\n");
+        return;
+    }
     switch (Command)
     {
         case kBtRemote_Play:
@@ -171,10 +192,12 @@ static void OnRemoteCommand(BtRemoteCommand_t Command)
 }
 
 // Picking a song when the headphones aren't connected:
-//  - Bluetooth on (or no speaker link) and headphones saved: connect them and
-//    start as soon as they're ready. An explicit request, so like CONNECT it
-//    may take them from another device.
-//  - otherwise: play through the speaker / headphone jack.
+//  - play through the speaker / headphone jack right away. With Bluetooth on
+//    the remembered headphones are called meanwhile, and the music moves over
+//    if they connect. An explicit request, so like CONNECT it may take them
+//    from another device.
+//  - no speaker link (FPGA before 18.39): connect them, and start as soon as
+//    they're ready.
 static esp_err_t PrepareOutput(void)
 {
     WaitForHeadphones = false;
@@ -184,27 +207,31 @@ static esp_err_t PrepareOutput(void)
         BtAudio_GetStatus(&S);
         const bool BtOn = S.Power == kBtPower_On || S.Power == kBtPower_Starting;
         const bool Speaker = FpgaAudio_IsAvailable();
-        if (S.HasSaved && (BtOn || !Speaker))
+        if (Speaker)
+        {
+            if (S.HasSaved && S.Power == kBtPower_On && S.Link == kBtLink_Idle) BtAudio_ConnectSaved();
+        }
+        else if (S.HasSaved)
         {
             if (!BtOn) BtAudio_SetEnabled(true);
             if (S.Link != kBtLink_Connecting) BtAudio_ConnectSaved();   // queued after the enable
             WaitForHeadphones = true;
             WaitSince = esp_timer_get_time();
         }
-        else if (!Speaker)
+        else
         {
-            MusicPlayer_SetMessage("PAIR HEADPHONES FIRST");
+            MusicPlayer_SetMessage("Pair headphones first");
             return ESP_ERR_INVALID_STATE;
         }
     }
     return ESP_OK;
 }
 
-// SHUFFLE ALL: every song in every folder, random order.
-static esp_err_t PlayAll(size_t *pSongs)
+// Every song in a folder and the folders in it, random order. NULL: all music.
+static esp_err_t ShuffleFolder(const char *pDir, size_t *pSongs)
 {
     const esp_err_t Result = PrepareOutput();
-    return Result == ESP_OK ? MusicPlayer_PlayAll(pSongs) : Result;
+    return Result == ESP_OK ? MusicPlayer_ShuffleFolder(pDir, pSongs) : Result;
 }
 
 static esp_err_t PlayIndex(size_t Index)
@@ -332,7 +359,7 @@ static void ClosePlaylist(void)
 }
 
 // Plays the playlist open in the menu, from song Song (or from the top).
-static esp_err_t PlayPlaylist(size_t Song)
+static esp_err_t PlayPlaylist(size_t Song, bool Shuffle)
 {
     esp_err_t Result = PrepareOutput();
     if (Result != ESP_OK) return Result;
@@ -341,8 +368,8 @@ static esp_err_t PlayPlaylist(size_t Song)
     if ((Result = Playlists_CopySongs(&ppSongs, &Count)) != ESP_OK) return Result;
     char Name[kAudioUI_NameLength];
     const char *pName = Playlists_NameAt(Playlists_OpenIndex());
-    snprintf(Name, sizeof(Name), "%s", pName != NULL ? pName : "PLAYLIST");
-    return MusicPlayer_PlayList(PLAYLISTS_ROOT, ppSongs, Count, Song, Name);
+    snprintf(Name, sizeof(Name), "%s", pName != NULL ? pName : "Playlist");
+    return MusicPlayer_PlayList(PLAYLISTS_ROOT, ppSongs, Count, Song, Name, Shuffle);
 }
 
 static AudioUIOutput_t GetOutput(void)
@@ -435,14 +462,37 @@ static void Route(TimerHandle_t Timer)
     // Music: headphones if connected, else the speaker link.
     const AudioSink_t Want = Headphones ? kAudioSink_Bluetooth : Link ? kAudioSink_Fpga : kAudioSink_None;
     const AudioSink_t Was = AudioOut_GetSink();
-    if (Want != Was)
+    // AUTO-PAUSE: pause first and switch to the speaker once the music is
+    // quiet, so none of it slips out there.
+    static uint8_t PauseChecks;
+    bool HoldSink = false;
+    if (Was == kAudioSink_Bluetooth && Want != Was && PauseChecks == 0)
+        printf("AUDIO Bluetooth lost: auto-pause %s, music state %d\n", AutoPause ? "on" : "off", (int)M.State);
+    if (AutoPause && Was == kAudioSink_Bluetooth && Want != Was && M.State == kMusic_Playing && PauseChecks < 8)
+    {
+        if (PauseChecks++ == 0)
+        {
+            printf("AUDIO headphones gone: music paused\n");
+            AutoPausedAt = Now;
+            MusicPlayer_Pause();
+        }
+        HoldSink = true;
+    }
+    else PauseChecks = 0;
+    if (Want != Was && !HoldSink)
     {
         // Headphones went away mid-song: the music carries on through the
         // speaker (the player follows the new output's rate by itself).
         if (Was == kAudioSink_Bluetooth && M.State == kMusic_Playing)
             printf("AUDIO headphones gone: music continues on the speaker\n");
         AudioOut_SetSink(Want);
-        if (Was == kAudioSink_Bluetooth && M.State == kMusic_Paused && HeadphonePauseAt != 0 &&
+        // Headphones connected mid-song: their stream first, game sound after.
+        if (Want == kAudioSink_Bluetooth && M.State == kMusic_Playing)
+        {
+            printf("AUDIO headphones connected: music moves to them\n");
+            GameRetryAt = Now + (int64_t)kGameAfterStream_ms * 1000;
+        }
+        if (!AutoPause && Was == kAudioSink_Bluetooth && M.State == kMusic_Paused && HeadphonePauseAt != 0 &&
             Now - HeadphonePauseAt < (int64_t)kIgnorePauseWindow_ms * 1000 &&
             (LocalDisconnectAt == 0 || Now - LocalDisconnectAt > (int64_t)kIgnorePauseWindow_ms * 1000))
         {
@@ -472,9 +522,9 @@ static void Route(TimerHandle_t Timer)
     // MUTE GAME: music that starts without the player's start-up hook (a new
     // song picked while paused) found game sound still running; park it now,
     // as the hook would have, so its buffer goes back and the game gets the
-    // big one again when the music pauses.
-    if (!GameParked && MuteGameSetting && Headphones && GameToHeadphones && M.State == kMusic_Playing &&
-        FpgaAudio_RxRunning())
+    // big one again when the music pauses. Also when headphones connect
+    // mid-song: game sound mustn't start just to be stopped again.
+    if (!GameParked && MuteGameSetting && Headphones && GameToHeadphones && M.State == kMusic_Playing)
     {
         GameParkedAt = Now;
         GameParked = true;
@@ -551,6 +601,7 @@ static void Route(TimerHandle_t Timer)
     // Wired headphones: the music is 3 dB louder there, so the game one step
     // (6 dB) less lowered, to stay level with it.
     uint8_t CutTarget = SoundFx_GetGameSoundCheck() ? GameCutSetting : 0;
+    if (CutTarget > 0 && LoudSpeaker) --CutTarget;
     if (CutTarget > 0 && AudioOut_HeadphoneJack()) --CutTarget;
     if (!GameCutSupport) GameCut = 0;
     else if (GameMuteBit || GameSilenced || GameHeld)
@@ -564,6 +615,11 @@ static void Route(TimerHandle_t Timer)
         GameCutStepAt = Now;
     }
     else if (GameCut < CutTarget) GameCut = CutTarget;
+    // How loud the game can be next to the music there. The louder music is
+    // for wired headphones, and for the speaker with SOUND CHECK: without it,
+    // loud songs are at full level already and distorted on the speaker.
+    AudioOut_SetSpeakerMix(LoudSpeaker && (AudioOut_HeadphoneJack() || SoundFx_GetSoundCheck()), GameMuteBit || GameSilenced || GameHeld || SpeakerMuted
+                                        ? 0 : (uint16_t)(kSoundFx_GamePeak >> GameCut));
     SendGameControl();
 }
 
@@ -575,6 +631,7 @@ static void SendGameControl(void)
     if (HoldSupport > 0 && GameHeld) Control |= kGameCtl_Hold;
     if (GbModeSupport && GbModeBoot) Control |= kGameCtl_GbMode;
     if (GameCutSupport) Control |= (uint16_t)(GameCut << kGameCtl_CutShift);
+    if (SaveMessageSupport) Control |= (uint16_t)(SaveMessage << kGameCtl_SaveShift);
     portENTER_CRITICAL(&GameControlLock);
     const bool Changed = Control != SentGameControl;
     SentGameControl = Control;
@@ -603,6 +660,13 @@ void AudioBackend_SetGbModeBoot(bool On)
     if (On && !GbModeSupport) return;
     if (On != GbModeBoot) printf("GAME next boot: %s\n", On ? "GAME BOY MODE" : "normal");
     GbModeBoot = On;
+    SendGameControl();
+}
+
+void AudioBackend_SetSaveMessage(SaveMessage_t Message)
+{
+    if (Message == SaveMessage) return;
+    SaveMessage = Message;
     SendGameControl();
 }
 
@@ -662,7 +726,24 @@ static int GetEq(void) { return (int)SoundFx_GetEq(); }
 static void SetEq(int Eq) { SoundFx_SetEq((SoundEq_t)Eq); SaveU8(kNvsKeyEq, (uint8_t)SoundFx_GetEq()); }
 static const char *EqName(int Eq) { return Eq >= 0 && Eq < kEq_Count ? SoundFx_EqName((SoundEq_t)Eq) : NULL; }
 static void SetMono(bool On) { SoundFx_SetMono(On); SaveU8(kNvsKeyMono, On ? 1 : 0); }
-static void SetSpeed(uint16_t Percent) { SoundFx_SetSpeed(Percent); SaveU8(kNvsKeySpeed, (uint8_t)SoundFx_GetSpeed()); }
+static bool GetAutoPause(void) { return AutoPause; }
+static void SetAutoPause(bool On)
+{
+    AutoPause = On;
+    SaveU8(kNvsKeyAutoPause, On ? 1 : 0);
+    printf("AUDIO auto-pause %s\n", On ? "on" : "off");
+}
+static void SetSpeed(uint16_t PerMille)
+{
+    SoundFx_SetSpeed(PerMille);
+    nvs_handle_t Handle;
+    if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
+    {
+        (void)nvs_set_u16(Handle, kNvsKeySpeed, SoundFx_GetSpeed());
+        (void)nvs_commit(Handle);
+        nvs_close(Handle);
+    }
+}
 
 static void SetGameToHeadphones(bool On)
 {
@@ -682,6 +763,8 @@ void AudioBackend_OnFpgaVersion(uint8_t Major, uint8_t Minor)
     HoldSupport = (Major > 18 || (Major == 18 && Minor >= 40)) ? 1 : 0;
     GbModeSupport = Major > 18 || (Major == 18 && Minor >= 41);
     GameCutSupport = Major > 18 || (Major == 18 && Minor >= 42);
+    SaveMessageSupport = Major > 18 || (Major == 18 && Minor >= 48);
+    LoudSpeaker = Major > 18 || (Major == 18 && Minor >= 50);
     // Right away (not at the next routing check): with the boot menu off this
     // lets the game start as early as possible.
     SendGameControl();
@@ -730,6 +813,26 @@ void AudioBackend_OnVolumeWheel(uint8_t Percent)
     AudioOut_SetMasterLevel(Level);
     BtAudio_SetHeadphoneVolume(Level);
 }
+
+void AudioBackend_OnHeadphoneJack(bool In)
+{
+    static int64_t InSince;
+    const bool Was = AudioOut_HeadphoneJack();
+    AudioOut_SetHeadphoneJack(In);
+    if (In == Was) return;
+    const int64_t Now = esp_timer_get_time();
+    if (In) { InSince = Now; return; }
+    // Pulled out while the music plays there (not over Bluetooth). A contact
+    // that bounces while the plug goes in doesn't count.
+    MusicStatus_t M;
+    MusicPlayer_GetStatus(&M);
+    printf("AUDIO jack out: auto-pause %s, music state %d, sink %d\n", AutoPause ? "on" : "off", (int)M.State,
+           (int)AudioOut_GetSink());
+    if (!AutoPause || AudioOut_GetSink() != kAudioSink_Fpga || Now - InSince < 500 * 1000) return;
+    if (M.State != kMusic_Playing) return;
+    printf("AUDIO headphones pulled out: music paused\n");
+    MusicPlayer_Pause();
+}
 static uint8_t GetVolume(void)        { return AudioOut_GetVolume(); }
 
 // Music player, before it allocates its buffers (player task): with MUTE GAME
@@ -769,7 +872,10 @@ esp_err_t AudioBackend_Init(void)
             if (nvs_get_u8(Handle, kNvsKeySoundCheck, &v) == ESP_OK) SoundFx_SetSoundCheckMode((SoundCheckMode_t)v);
             if (nvs_get_u8(Handle, kNvsKeyEq, &v) == ESP_OK) SoundFx_SetEq((SoundEq_t)v);
             if (nvs_get_u8(Handle, kNvsKeyMono, &v) == ESP_OK) SoundFx_SetMono(v != 0);
-            if (nvs_get_u8(Handle, kNvsKeySpeed, &v) == ESP_OK) SoundFx_SetSpeed(v);
+            if (nvs_get_u8(Handle, kNvsKeyAutoPause, &v) == ESP_OK) AutoPause = v != 0;
+            uint16_t Speed;
+            if (nvs_get_u16(Handle, kNvsKeySpeed, &Speed) == ESP_OK) SoundFx_SetSpeed(Speed);
+            else if (nvs_get_u8(Handle, kNvsKeyOldSpeed, &v) == ESP_OK) SoundFx_SetSpeed((uint16_t)(v * 10u));
             if (nvs_get_u8(Handle, kNvsKeyGameCut, &v) == ESP_OK && v <= kGameCtl_CutMax) GameCutSetting = v;
             nvs_close(Handle);
         }
@@ -818,6 +924,9 @@ esp_err_t AudioBackend_Init(void)
         .CatalogDir = MusicPlayer_CatalogDir,
         .GetShuffle = MusicPlayer_GetShuffle,
         .SetShuffle = MusicPlayer_SetShuffle,
+        .SetQueueShuffle = MusicPlayer_SetQueueShuffle,
+        .GetAutoPause = GetAutoPause,
+        .SetAutoPause = SetAutoPause,
         .GetOutput = GetOutput,
 
         .RefreshPlaylists = Playlists_Refresh,
@@ -835,7 +944,7 @@ esp_err_t AudioBackend_Init(void)
         .RemoveFromPlaylist = RemoveFromPlaylist,
         .ClosePlaylist = ClosePlaylist,
         .PlayPlaylist = PlayPlaylist,
-        .PlayAll = PlayAll,
+        .ShuffleFolder = ShuffleFolder,
         .MaxPlaylistName = kPlaylists_MaxName,
 
         .ReopenMenu = ReopenMenu,
@@ -896,7 +1005,7 @@ static int AudioCommand(int argc, char **argv)
             GameCutSetting = (uint8_t)(Db <= 0 ? 0 : Db >= 18 ? 3 : (Db + 3) / 6);
             SaveU8(kNvsKeyGameCut, GameCutSetting);
         }
-        printf("game sound on the speaker with sound check: %u dB lower (saved)%s\n", GameCutSetting * 6u,
+        printf("game sound on the speaker with sound check: %u dB lower (saved; one step less with FPGA 18.50+)%s\n", GameCutSetting * 6u,
                GameCutSupport ? "" : " - needs FPGA 18.42");
         return 0;
     }

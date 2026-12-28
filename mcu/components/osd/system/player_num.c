@@ -70,10 +70,12 @@ OSD_Result_t PlayerNum_Draw(void* arg)
         lv_img_set_src(_Ctx.pImgARightObj, &img_a_right);
     }
 
-    lv_label_set_text_fmt(_Ctx.pMsgStateObj, "%u", _Ctx.Number);
-    lv_obj_move_foreground(_Ctx.pMsgStateObj);
-    lv_obj_move_foreground(_Ctx.pImgARightObj);
-    lv_obj_move_foreground(_Ctx.pImgBLeftObj);
+    char Number[12];
+    lv_snprintf(Number, sizeof(Number), "%u", (unsigned)_Ctx.Number);
+    OSD_SetText(_Ctx.pMsgStateObj, Number);
+    OSD_Raise(_Ctx.pMsgStateObj);
+    OSD_Raise(_Ctx.pImgARightObj);
+    OSD_Raise(_Ctx.pImgBLeftObj);
 
     return kOSD_Result_Ok;
 }

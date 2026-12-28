@@ -20,9 +20,9 @@ typedef enum {
 } SoundEq_t;
 
 enum {
-    kSoundFx_SpeedMin = 75,         // percent
-    kSoundFx_SpeedMax = 150,
-    kSoundFx_SpeedStep = 5,
+    kSoundFx_SpeedMin = 750,        // 1000 = normal
+    kSoundFx_SpeedMax = 1500,
+    kSoundFx_SpeedStep = 25,
     // Loudness songs are levelled to, in this meter's units (dBFS, weighted
     // mean square over both channels): about -16 LUFS, like Apple's Sound
     // Check. ReplayGain tags aim at -18 LUFS, so they get an offset;
@@ -34,6 +34,14 @@ enum {
     // Bluetooth (wired headphones play quieter than the speaker, so more).
     kSoundFx_SpeakerBoostCentiDb = 300,
     kSoundFx_WiredBoostCentiDb = 600,
+    // Bluetooth with sound check on, music and game: a touch lower (by ear:
+    // it was much louder than the speaker and wired headphones).
+    kSoundFx_BluetoothTrimCentiDb = -300,
+    // Bluetooth music with sound check off: today's loud songs are
+    // uncomfortably loud on headphones at the top of the wheel. Lowered, but
+    // still louder than with sound check on (a song sound check lowers by
+    // more than 1.5 dB).
+    kSoundFx_BluetoothOffTrimCentiDb = -450,
     // Game sound sounds louder than music the meter calls equally loud
     // (bright square waves, no quiet parts): MUSIC+GAME made it much louder
     // than the music. By ear on the console, a game left as it is (it came
@@ -55,8 +63,8 @@ void SoundFx_SetEq(SoundEq_t Eq);
 const char *SoundFx_EqName(SoundEq_t Eq);      // "OFF", "BASS", ...
 bool SoundFx_GetMono(void);
 void SoundFx_SetMono(bool On);
-uint16_t SoundFx_GetSpeed(void);               // percent, 100 = normal
-void SoundFx_SetSpeed(uint16_t Percent);       // rounded to the step, clamped
+uint16_t SoundFx_GetSpeed(void);               // 1000 = normal
+void SoundFx_SetSpeed(uint16_t PerMille);      // rounded to the step, clamped
 
 // Music after resampling (interleaved stereo at Rate): sound check gain
 // (centi-dB, 0: none), equalizer, mono, then a limiter so boosts never clip.
@@ -102,6 +110,14 @@ int32_t SoundFx_GameGainCentiDb(void);      // for the log
 int32_t SoundLoudness_CentiDb(const SoundLoudness_t *pL);
 // The gain that brings a song of this loudness to the target, clamped.
 int32_t SoundFx_GainFor(int32_t LoudnessCentiDb);
+
+// Speaker/wired headphones: how much to lower the music (Q15). The codec's
+// volume wheel then adds up to +18 dB (WheelRaw is its register: 0 = +18 dB,
+// 0.5 dB a step), and the FPGA mixes the game in before that. Normally
+// HeadroomDb lower (12 dB), but never so loud that music and the game's
+// loudest sound (GamePeak) clip together. That limit doesn't go below 18 dB.
+enum { kSoundFx_GamePeak = 8192, kSoundFx_SafeHeadroomDb = 18 };
+uint16_t SoundFx_SpeakerGainQ15(uint8_t HeadroomDb, uint8_t WheelRaw, uint16_t GamePeak);
 
 // Key for the loudness cache: the song's path (case folded: FAT ignores case)
 // and its size.

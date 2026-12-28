@@ -12,8 +12,8 @@
 #include <stdio.h>
 #include <string.h>
 
-enum { kVisibleRows = 5, kRowHeight = 12, kListX = 18, kListY = 44, kMessage_ms = 2500, kClickMax_ms = 1000,
-       kHintW = 82, kWideHintW = 126 };
+enum { kVisibleRows = 5, kRowHeight = 12, kListX = 18, kListY = 42, kMessage_ms = 2500, kClickMax_ms = 1000,
+       kHintY = 101, kHintW = 80, kWideHintW = 126 };
 
 typedef enum {
     kRomBrowserIdle,
@@ -35,12 +35,13 @@ typedef struct {
     size_t Count;
     size_t Selected;
     bool CatalogOpen;
+    esp_err_t CatalogResult;    // not ESP_OK: no list, at most "Exit Game"
     bool TrackingLoad;
     uint8_t Progress;
     bool RenderValid;
     bool RenderedBlocked;
     char CurrentName[64];
-    char Error[32];
+    char Error[96];
     // SELECT: GAME BOY MODE for the selected game. SELECT isn't reported as
     // a button press, so it's read from the held buttons while drawing.
     bool SelectWasHeld;
@@ -82,10 +83,10 @@ static bool IsDirectory(size_t Index)
     return Context.Source.IsDirectory != NULL && Context.Source.IsDirectory(Index);
 }
 
-// Rows the browser adds itself (not file names): menu font, upper case.
+// Rows the browser adds itself (not file names).
 static bool IsMenuRow(const char *pName, bool Directory)
 {
-    return !Directory && pName != NULL && strcmp(pName, "EXIT GAME") == 0;
+    return !Directory && pName != NULL && strcmp(pName, "Exit Game") == 0;
 }
 
 // A game file (not a folder, not EXIT GAME) is selected.
@@ -104,7 +105,7 @@ static bool GbModeOn(size_t Index)
 static void ShowMessage(const char *pText)
 {
     Context.ForceOffered = false;
-    Context.pMessage = pText;
+    Context.pMessage = Tr(pText);
     Context.MessageUntil = Now_ms() + kMessage_ms;
     Context.RenderValid = false;
 }
@@ -115,17 +116,17 @@ static void ToggleGbMode(void)
     const bool Force = Context.ForceOffered && Context.ForceIndex == Context.Selected && Context.MessageUntil != 0;
     switch (Context.Source.ToggleGbMode(Context.Selected, Force))
     {
-        case kRomGbMode_On:        ShowMessage("GB MODE: ON"); break;
-        case kRomGbMode_Forced:    ShowMessage("GB MODE: FORCED"); break;
-        case kRomGbMode_Off:       ShowMessage("GB MODE: OFF"); break;
+        case kRomGbMode_On:        ShowMessage("GB mode: On"); break;
+        case kRomGbMode_Forced:    ShowMessage("GB mode: Forced"); break;
+        case kRomGbMode_Off:       ShowMessage("GB mode: Off"); break;
         case kRomGbMode_ColorOnly:
             // For testers, or to see the game's own "Color only" screen.
-            ShowMessage("COLOR ONLY: FORCE?");
+            ShowMessage("Color only: Force?");
             Context.ForceOffered = true;
             Context.ForceIndex = Context.Selected;
             break;
-        case kRomGbMode_AlreadyGb: ShowMessage("ALREADY GB GAME"); break;
-        default:                   ShowMessage("COULDN'T CHANGE"); break;
+        case kRomGbMode_AlreadyGb: ShowMessage("Already GB game"); break;
+        default:                   ShowMessage("Couldn't change"); break;
     }
 }
 
@@ -164,7 +165,7 @@ static void MakeDisplayName(const char *pName, bool Directory, char *pOutput, si
     }
     if (IsMenuRow(pName, Directory))
     {
-        OSD_MenuText(Raw, pOutput, OutSize);
+        snprintf(pOutput, OutSize, "%s", Tr(Raw));
     }
     else if (Directory)
     {
@@ -182,15 +183,17 @@ static void SetCatalogResult(esp_err_t Result, size_t Count, size_t Selected)
 {
     Context.RenderValid = false;
     Context.CatalogOpen = true;
-    Context.Count = Result == ESP_OK ? Count : 0;
+    Context.CatalogResult = Result;
+    if (Result != ESP_OK && Count > 0) Count = IsMenuRow(Context.Source.NameAt(0), false) ? 1 : 0;
+    Context.Count = Count;
     Context.Selected = Selected < Context.Count ? Selected : 0;
     if (Result != ESP_OK)
     {
         snprintf(Context.Error, sizeof(Context.Error), "%s",
-                 Result == ESP_ERR_NOT_FOUND ? "NO SD CARD INSTALLED" :
-                 Result == ESP_ERR_TIMEOUT ? "SD CARD NOT RESPONDING" :
-                 "COULD NOT READ SD CARD");
-        Context.State = kRomBrowserError;
+                 Result == ESP_ERR_NOT_FOUND ? Tr("No SD card installed") :
+                 Result == ESP_ERR_TIMEOUT ? Tr("SD card not responding") :
+                 Tr("Could not read SD card"));
+        Context.State = Count == 0 ? kRomBrowserError : kRomBrowserSelecting;
         return;
     }
     Context.State = Count == 0 ? kRomBrowserEmpty : kRomBrowserSelecting;
@@ -202,7 +205,7 @@ static void OpenCatalog(void)
     if (Context.Source.Open == NULL || Context.Source.NameAt == NULL ||
         Context.Source.Close == NULL || Context.Source.Start == NULL)
     {
-        snprintf(Context.Error, sizeof(Context.Error), "NOT READY");
+        snprintf(Context.Error, sizeof(Context.Error), "%s", Tr("Not ready"));
         Context.State = kRomBrowserError;
         return;
     }
@@ -210,6 +213,23 @@ static void OpenCatalog(void)
     const esp_err_t Result = Context.Source.Open(&Count);
     // Read again after a game started (see SetComplete): keep the cursor.
     SetCatalogResult(Result, Count, Context.Selected);
+}
+
+// "Exit Game" appears or goes while the list is up: the cursor stays on the
+// same game.
+static void UpdateRows(void)
+{
+    if (Context.Source.UpdateRows == NULL ||
+        (Context.State != kRomBrowserSelecting && Context.State != kRomBrowserEmpty &&
+         !(Context.State == kRomBrowserError && Context.CatalogResult != ESP_OK && !Context.TrackingLoad))) return;
+    const size_t Before = Context.Count;
+    size_t Count = 0;
+    if (!Context.Source.UpdateRows(&Count)) return;
+    size_t Selected = Context.Selected;
+    if (Count > Before && Before > 0) ++Selected;
+    else if (Count < Before && Selected > 0) --Selected;
+    Context.ForceOffered = false;
+    SetCatalogResult(Context.CatalogResult, Count, Selected);
 }
 
 void RomBrowserUI_RegisterDataSource(const RomBrowserDataSource_t *pSource)
@@ -255,7 +275,7 @@ void RomBrowserUI_SetError(esp_err_t Error)
     portENTER_CRITICAL(&ContextLock);
     if (Context.TrackingLoad)
     {
-        snprintf(Context.Error, sizeof(Context.Error), "COULD NOT LOAD\n%s", esp_err_to_name(Error));
+        snprintf(Context.Error, sizeof(Context.Error), Tr("Could not load\n%s"), esp_err_to_name(Error));
         Context.State = kRomBrowserError;
         Context.RenderValid = false;
     }
@@ -282,17 +302,18 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
     lv_obj_t *pScreen = pDraw->pScreen;
     const bool Blocked = PCBackupMode_GetState() == kPCBackupModeState_On;
     if (!Blocked && Context.State == kRomBrowserIdle) OpenCatalog();
+    UpdateRows();
 
     if (Context.pStatus == NULL)
     {
         Context.pStatus = Label(pScreen, kListX, kListY, 126);
         lv_label_set_long_mode(Context.pStatus, LV_LABEL_LONG_WRAP);
-        Context.pHint = Label(pScreen, kListX, 103, kHintW);
-        Context.pPosition = Label(pScreen, 101, 103, 43);
+        Context.pHint = Label(pScreen, kListX + 2, kHintY, kHintW);
+        Context.pPosition = Label(pScreen, 101, kHintY, 43);
         lv_obj_set_style_text_align(Context.pPosition, LV_TEXT_ALIGN_RIGHT, 0);
         Context.pSelection = lv_obj_create(pScreen);
         lv_obj_remove_style_all(Context.pSelection);
-        lv_obj_set_size(Context.pSelection, 130, 11);
+        lv_obj_set_size(Context.pSelection, 130, 13);
         lv_obj_set_style_border_color(Context.pSelection, pDraw->AccentColor, 0);
         lv_obj_set_style_border_width(Context.pSelection, 1, 0);
         for (size_t Row = 0; Row < kVisibleRows; ++Row)
@@ -319,16 +340,23 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
     const bool Dirty = !Context.RenderValid || Context.RenderedBlocked != Blocked;
     Context.RenderValid = true;
     Context.RenderedBlocked = Blocked;
-    char Name[64], Error[32];
+    char Name[64], Error[96];
     memcpy(Name, Context.CurrentName, sizeof(Name));
     memcpy(Error, Context.Error, sizeof(Error));
     portEXIT_CRITICAL(&ContextLock);
     if (!Dirty) return kOSD_Result_Ok;
 
     const bool Selecting = State == kRomBrowserSelecting;
+    const bool OnlyExit = Selecting && Context.CatalogResult != ESP_OK;
+    lv_obj_set_y(Context.pStatus, OnlyExit ? kListY + kRowHeight + 8 : kListY);
     if (Selecting)
     {
-        lv_obj_add_flag(Context.pStatus, LV_OBJ_FLAG_HIDDEN);
+        if (OnlyExit)
+        {
+            lv_label_set_text(Context.pStatus, Error);
+            lv_obj_clear_flag(Context.pStatus, LV_OBJ_FLAG_HIDDEN);
+        }
+        else lv_obj_add_flag(Context.pStatus, LV_OBJ_FLAG_HIDDEN);
         lv_obj_clear_flag(Context.pSelection, LV_OBJ_FLAG_HIDDEN);
         const size_t First = Context.Selected < kVisibleRows
             ? 0 : Context.Selected - kVisibleRows + 1;
@@ -348,12 +376,12 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
             MakeDisplayName(pRaw, Directory, DisplayName, sizeof(DisplayName));
             if (IsName && !Directory && GbModeOn(Index))
             {
-                // Marked: shown in the name font, so plain ASCII.
+                // Marked.
                 const size_t n = strlen(DisplayName);
                 snprintf(DisplayName + n, sizeof(DisplayName) - n, " (GB)");
             }
             const int RowY = kListY + (int)Row * kRowHeight;
-            if (IsName)
+            if (IsName || Lang_Get() != kLang_English)
             {
                 // Name font: 3 px higher, taller box (accents, descenders).
                 lv_obj_set_style_text_font(pLabel, OSD_GetNameFont(), 0);
@@ -368,21 +396,26 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
             }
             lv_obj_clear_flag(pLabel, LV_OBJ_FLAG_HIDDEN);
             const bool Selected = Index == Context.Selected;
+            // EXIT GAME is a solid button, so it can't be taken for a game.
+            lv_obj_set_style_bg_color(pLabel, lv_color_hex(Selected ? 0xff3399 : 0x99205c), 0);
+            lv_obj_set_style_bg_opa(pLabel, IsName ? LV_OPA_TRANSP : LV_OPA_COVER, 0);
+            lv_obj_set_style_text_align(pLabel, IsName ? LV_TEXT_ALIGN_LEFT : LV_TEXT_ALIGN_CENTER, 0);
             lv_label_set_long_mode(pLabel, Selected ? LV_LABEL_LONG_SCROLL_CIRCULAR : LV_LABEL_LONG_DOT);
-            lv_obj_set_style_text_color(pLabel, lv_color_hex(Selected ? 0xffffff : 0x999999), 0);
+            lv_obj_set_style_text_color(pLabel, lv_color_hex(Selected || !IsName ? 0xffffff : 0x999999), 0);
             lv_label_set_text(pLabel, DisplayName);
             if (Selected)
             {
-                lv_obj_set_pos(Context.pSelection, kListX - 3, RowY - (IsName ? 3 : 2));
-                lv_obj_set_height(Context.pSelection, IsName ? 13 : 11);
+                lv_obj_set_style_border_color(Context.pSelection, IsName ? pDraw->AccentColor : lv_color_white(), 0);
+                lv_obj_set_pos(Context.pSelection, kListX - 3, RowY - 3);
             }
         }
         lv_label_set_text_static(Context.pHint,
             Context.pMessage != NULL ? Context.pMessage
-            : GameSelected() && Context.Source.ToggleGbMode != NULL ? "SELECT: GB MODE" : "");
+            : OnlyExit ? Tr("B: Refresh")
+            : GameSelected() && Context.Source.ToggleGbMode != NULL ? Tr("SELECT: GB mode") : "");
         // A message gets the whole line (the position comes back after it).
         lv_obj_set_width(Context.pHint, Context.pMessage != NULL ? kWideHintW : kHintW);
-        if (Context.pMessage != NULL) lv_label_set_text_static(Context.pPosition, "");
+        if (Context.pMessage != NULL || OnlyExit) lv_label_set_text_static(Context.pPosition, "");
         else lv_label_set_text_fmt(Context.pPosition, "%u/%u", (unsigned)(Context.Selected + 1), (unsigned)Context.Count);
     }
     else
@@ -393,22 +426,22 @@ OSD_Result_t RomBrowserUI_Draw(void *pArg)
         lv_obj_clear_flag(Context.pStatus, LV_OBJ_FLAG_HIDDEN);
         lv_label_set_text_static(Context.pPosition, "");
         lv_label_set_text_static(Context.pHint,
-            State == kRomBrowserLoading || Blocked ? "" : "A: REFRESH");
+            State == kRomBrowserLoading || Blocked ? "" : Tr("A: Refresh"));
         switch (State)
         {
             case kRomBrowserEmpty:
                 lv_label_set_text_static(Context.pStatus,
-                    AtRoot() ? "NO BACKUPS\nON SD CARD" : "EMPTY FOLDER");
+                    AtRoot() ? Tr("No backups\non SD card") : Tr("Empty folder"));
                 break;
             case kRomBrowserLoading:
-                lv_label_set_text_fmt(Context.pStatus, "LOADING\n%s\n%u%%", Name, (unsigned)Progress);
+                lv_label_set_text_fmt(Context.pStatus, Tr("Loading\n%s\n%u%%"), Name, (unsigned)Progress);
                 break;
             case kRomBrowserError:
                 lv_label_set_text(Context.pStatus, Error);
                 break;
             case kRomBrowserModeBlocked:
                 lv_label_set_text_static(Context.pStatus,
-                                        "DISABLE C. MAGICIAN\nIN SYSTEM SETTINGS");
+                                        Tr("Disable C. Magician\nin system settings"));
                 break;
             default:
                 break;
@@ -431,7 +464,7 @@ OSD_Result_t RomBrowserUI_OnButton(Button_t Button, ButtonState_t State, void *p
             const esp_err_t Result = Context.Source.Parent(&Count, &Selected);
             SetCatalogResult(Result, Count, Selected);
         }
-        else if (Context.State == kRomBrowserError) OpenCatalog();
+        else if (Context.State == kRomBrowserError || Context.CatalogResult != ESP_OK) OpenCatalog();
         return kOSD_Result_Ok;
     }
     if (Context.State == kRomBrowserSelecting)
@@ -454,12 +487,11 @@ OSD_Result_t RomBrowserUI_OnButton(Button_t Button, ButtonState_t State, void *p
             }
             const char *pName = Context.Source.NameAt(Context.Selected);
             {
-                // The LOADING message is in the menu font: plain upper case.
                 char Raw[256];
                 snprintf(Raw, sizeof(Raw), "%s", pName != NULL ? pName : "");
                 char *pDot = strrchr(Raw, '.');
                 if (pDot != NULL) *pDot = '\0';
-                OSD_MenuText(Raw, Context.CurrentName, sizeof(Context.CurrentName));
+                OSD_NameText(Raw, Context.CurrentName, sizeof(Context.CurrentName), true);
             }
             portENTER_CRITICAL(&ContextLock);
             Context.TrackingLoad = true;

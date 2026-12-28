@@ -75,21 +75,41 @@ static SemaphoreHandle_t LendLock;
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyVolume = "volume";
-static const char *const kNvsKeySpkHeadroom = "spk_hr";
+static const char *const kNvsKeySpkHeadroom = "spk_hr2";     // ("spk_hr": before 0.3, default 18)
 
 // Speaker/wired headphones: the codec's volume wheel goes up to +18 dB of
 // digital gain (enough for the quiet Game Boy sound), so full-scale music
 // clipped hard near the top of the wheel. Music to the FPGA is lowered by
-// this much ("audio headroom <dB>" changes it); 18 dB means it can't clip
-// even at the top of the wheel. (Sound check makes speaker music a little
+// this much ("audio headroom <dB>" changes it). 18 dB can't clip whatever the
+// wheel does, but the wheel measured on the console stops at +8.5 dB, so
+// 12 dB is enough; SoundFx_SpeakerGainQ15 watches the top. (Sound check makes speaker music a little
 // louder instead, under the limiter: see kSoundFx_SpeakerBoostCentiDb.)
-enum { kSpkHeadroomDefault = 18, kSpkHeadroomMax = 36 };
+enum { kSpkHeadroomDefault = 12, kSpkHeadroomMax = 36 };
 static uint8_t SpkHeadroomDb = kSpkHeadroomDefault;
-static uint16_t SpkHeadroomQ15 = 4125;    // DbToQ15(18)
+static volatile uint16_t SpkHeadroomQ15 = 4125;    // now; 18 dB until the wheel is known
+static volatile uint8_t WheelRaw;                  // 0 (+18 dB): not known yet
+static volatile bool SpkLoud;
+static volatile uint16_t SpkGamePeak = kSoundFx_GamePeak;
 
-static uint16_t DbToQ15(uint8_t Db)
+static void UpdateSpeakerGain(void)
 {
-    return (uint16_t)lroundf(32767.0f * powf(10.0f, -(float)Db / 20.0f));
+    const uint8_t Db = !SpkLoud && SpkHeadroomDb < kSoundFx_SafeHeadroomDb ? kSoundFx_SafeHeadroomDb : SpkHeadroomDb;
+    SpkHeadroomQ15 = SoundFx_SpeakerGainQ15(Db, WheelRaw, SpkGamePeak);
+}
+
+void AudioOut_SetWheelRaw(uint8_t Raw)
+{
+    if (Raw == WheelRaw) return;
+    WheelRaw = Raw;
+    UpdateSpeakerGain();
+}
+
+void AudioOut_SetSpeakerMix(bool Loud, uint16_t GamePeak)
+{
+    if (Loud == SpkLoud && GamePeak == SpkGamePeak) return;
+    SpkLoud = Loud;
+    SpkGamePeak = GamePeak;
+    UpdateSpeakerGain();
 }
 
 // Volume steps mapped to a roughly perceptual curve (Q15 gain).
@@ -334,7 +354,7 @@ esp_err_t AudioOut_Init(void)
             SpkHeadroomDb = Saved;
         nvs_close(Handle);
     }
-    SpkHeadroomQ15 = DbToQ15(SpkHeadroomDb);
+    UpdateSpeakerGain();
     return ESP_OK;
 }
 
@@ -344,7 +364,7 @@ void AudioOut_SetSpeakerHeadroom(uint8_t Db)
 {
     if (Db > kSpkHeadroomMax) Db = kSpkHeadroomMax;
     SpkHeadroomDb = Db;
-    SpkHeadroomQ15 = DbToQ15(Db);
+    UpdateSpeakerGain();
     nvs_handle_t Handle;
     if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) != ESP_OK) return;
     (void)nvs_set_u8(Handle, kNvsKeySpkHeadroom, Db);
@@ -446,8 +466,17 @@ static void SpkFeeder(void *pArg)
         }
         const uint32_t Gain = ((uint32_t)kGainQ15[Volume <= kAudioOut_MaxVolume ? Volume : kAudioOut_MaxVolume]
                                * SpkHeadroomQ15) >> 15;
-        if (Gain < 32767)
-            for (uint32_t i = 0; i < 2 * n; ++i) Chunk[i] = Scale(Chunk[i], Gain);
+        // Changes (the wheel near its top) glide over the chunk: no clicks.
+        static uint32_t WasGain;
+        if (WasGain == 0) WasGain = Gain;
+        const int32_t Change = (int32_t)Gain - (int32_t)WasGain;
+        for (uint32_t i = 0; i < n; ++i)
+        {
+            const uint32_t g = (uint32_t)((int32_t)WasGain + Change * (int32_t)(i + 1) / (int32_t)n);
+            Chunk[2 * i] = Scale(Chunk[2 * i], g);
+            Chunk[2 * i + 1] = Scale(Chunk[2 * i + 1], g);
+        }
+        WasGain = Gain;
         // The ESP32's I2S sometimes sends a frame of all zeros in place of a
         // sample. The audio FPGA ignores frames whose first sample is exactly
         // 0 (it keeps playing the previous one), so music never sends a 0.

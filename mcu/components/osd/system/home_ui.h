@@ -45,7 +45,8 @@ typedef enum {
 // Returns true while HOME owns the screen (menu_mgr then draws no tab).
 // *pEntered is set the first time it takes over, so the tab shown before can
 // clean up.
-bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered);
+// *pGo: where to go when MENU was pressed on HOME (kHomeUI_GoNowhere: nowhere).
+bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered, HomeUIGo_t *pGo);
 bool HomeUI_IsActive(void);
 // Button while HOME is up. Returns where to go next (kHomeUI_GoNowhere: stay).
 HomeUIGo_t HomeUI_OnButton(Button_t Button, ButtonState_t State);

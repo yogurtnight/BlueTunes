@@ -32,6 +32,7 @@ static struct {
     const HomeUIBackend_t *pB;
     bool Active;            // HOME owns the screen
     bool WantHome;          // show it when the menu is (back) up
+    bool WantSettings;      // MENU was pressed on HOME: settings instead
     bool WasHeld;
     uint32_t HiddenSince;
     uint32_t LastReopen;
@@ -92,21 +93,21 @@ static void CreateObjects(lv_obj_t *pScreen, lv_color_t Accent)
 
     Ctx.pTitle = Label(Ctx.pPanel, 16, 12, 128);
     lv_obj_set_style_text_color(Ctx.pTitle, Accent, 0);
-    lv_label_set_text(Ctx.pTitle, "CHROMATIC");
+    lv_label_set_text(Ctx.pTitle, "Chromatic");
     Ctx.pSubtitle = Label(Ctx.pPanel, 16, 24, 128);
     lv_obj_set_style_text_color(Ctx.pSubtitle, lv_color_hex(0x999999), 0);
-    lv_label_set_text(Ctx.pSubtitle, "NO GAME RUNNING");
+    lv_label_set_text(Ctx.pSubtitle, Tr("No game running"));
 
     Ctx.pSelection = lv_obj_create(Ctx.pPanel);
     lv_obj_remove_style_all(Ctx.pSelection);
-    lv_obj_set_size(Ctx.pSelection, 124, kRowHeight - 2);
+    lv_obj_set_size(Ctx.pSelection, 124, kRowHeight);
     lv_obj_set_style_border_color(Ctx.pSelection, Accent, 0);
     lv_obj_set_style_border_width(Ctx.pSelection, 1, 0);
     for (size_t Row = 0; Row < kRows; ++Row)
         Ctx.pRows[Row] = Label(Ctx.pPanel, kRowX, kRowY + (int)Row * kRowHeight, 116);
     Ctx.pHint = Label(Ctx.pPanel, 16, 122, 128);
     lv_obj_set_style_text_color(Ctx.pHint, lv_color_hex(0x999999), 0);
-    lv_label_set_text(Ctx.pHint, "A: SELECT");
+    lv_label_set_text(Ctx.pHint, Tr("A: Select\nMENU: Settings"));
     Ctx.RenderValid = false;
 }
 
@@ -129,11 +130,11 @@ static void Render(void)
     if (Ctx.RenderValid) return;
     Ctx.RenderValid = true;
     static const char *const kNames[kRows] = {
-        [kRow_Cartridge] = "PLAY CARTRIDGE",
-        [kRow_CartridgeGb] = "PLAY IN GB MODE",
-        [kRow_SdGames] = "SD GAMES",
-        [kRow_Music] = "MUSIC MODE",
-        [kRow_Settings] = "SETTINGS",
+        [kRow_Cartridge] = "Play Cartridge",
+        [kRow_CartridgeGb] = "Play in GB Mode",
+        [kRow_SdGames] = "SD Games",
+        [kRow_Music] = "Now Playing",
+        [kRow_Settings] = "Settings",
         [kRow_BootMenu] = NULL,
     };
     if (!RowShown(Ctx.Selected)) Ctx.Selected = kRow_Cartridge;
@@ -153,16 +154,17 @@ static void Render(void)
         lv_obj_set_style_text_color(Ctx.pRows[Row], lv_color_hex(Selected ? 0xffffff : 0x999999), 0);
         if (Row == kRow_BootMenu)
             lv_label_set_text(Ctx.pRows[Row],
-                Ctx.pB->GetBootMenu() ? "BOOT MENU: ON" : "BOOT MENU: OFF");
+                Ctx.pB->GetBootMenu() ? Tr("Boot Menu: On") : Tr("Boot Menu: Off"));
         else
-            lv_label_set_text(Ctx.pRows[Row], kNames[Row]);
+            lv_label_set_text(Ctx.pRows[Row], Tr(kNames[Row]));
     }
-    lv_obj_set_pos(Ctx.pSelection, kRowX - 3, kRowY - 2 + SelectedAt * kRowHeight);
+    lv_obj_set_pos(Ctx.pSelection, kRowX - 3, kRowY - 3 + SelectedAt * kRowHeight);
 }
 
-bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered)
+bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered, HomeUIGo_t *pGo)
 {
     *pEntered = false;
+    *pGo = kHomeUI_GoNowhere;
     if (Ctx.pB == NULL || pScreen == NULL) return false;
 
     if (!Ctx.pB->IsGameHeld())
@@ -170,6 +172,7 @@ bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered)
         if (Ctx.Active) Leave();
         Ctx.WasHeld = false;
         Ctx.WantHome = false;
+        Ctx.WantSettings = false;
         return false;
     }
 
@@ -183,11 +186,16 @@ bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered)
 
     if (!OSD_IsVisible())
     {
-        // The menu can't stay closed with nothing behind it: open it again,
-        // with HOME on top.
+        // The menu can't stay closed with nothing behind it: open it again.
+        // From HOME, MENU goes to the settings; from the settings (or
+        // anywhere else) it goes back to HOME.
         const uint32_t Now = Now_ms();
-        if (Ctx.HiddenSince == 0) Ctx.HiddenSince = Now;
-        Ctx.WantHome = true;
+        if (Ctx.HiddenSince == 0)
+        {
+            Ctx.HiddenSince = Now;
+            Ctx.WantSettings = Ctx.Active;
+        }
+        Ctx.WantHome = !Ctx.WantSettings;
         const bool OtherReopens = Ctx.pB->KeepsMenuOpen != NULL && Ctx.pB->KeepsMenuOpen();
         if (!OtherReopens && Now - Ctx.HiddenSince >= kReopenAfter_ms &&
             (Ctx.LastReopen == 0 || Now - Ctx.LastReopen >= kReopenEvery_ms))
@@ -199,6 +207,14 @@ bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered)
     }
     Ctx.HiddenSince = 0;
 
+    if (Ctx.WantSettings)
+    {
+        Ctx.WantSettings = false;
+        Leave();
+        *pGo = kHomeUI_GoSettings;
+        return false;
+    }
+
     if (Ctx.WantHome && !Ctx.Active)
     {
         Ctx.WantHome = false;
@@ -208,7 +224,7 @@ bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered)
     }
     if (!Ctx.Active) return false;
     if (Ctx.pPanel == NULL) CreateObjects(pScreen, Accent);
-    lv_obj_move_foreground(Ctx.pPanel);
+    OSD_Raise(Ctx.pPanel);
     Render();
     return true;
 }

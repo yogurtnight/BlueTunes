@@ -6,9 +6,69 @@
 #include <string.h>
 
 LV_FONT_DECLARE(chibit_mr);
-LV_FONT_DECLARE(fingfai);
 LV_FONT_DECLARE(jf_dot_k14);
 LV_FONT_DECLARE(fusion10);
+LV_FONT_DECLARE(fusion10_zhs);      // only what Chinese draws differently
+LV_FONT_DECLARE(fusion10_zht);
+
+// The menu font: the same letters as the name font (so every menu can show any
+// text), on 10 px lines: a capital's top is the line's top, the baseline is
+// 7 px below it. Spaces are a little narrower, for the narrow menu columns.
+static bool MenuGlyph(const lv_font_t *pFont, lv_font_glyph_dsc_t *pDsc, uint32_t Letter, uint32_t Next)
+{
+    const bool Found = lv_font_get_glyph_dsc_fmt_txt(pFont, pDsc, Letter, Next);
+    if (Letter == ' ') pDsc->adv_w = 3;
+    return Found;
+}
+
+// The same with 8 px lines, for tight tables: tails (g, y) sit 1 px higher.
+static bool SmallLineGlyph(const lv_font_t *pFont, lv_font_glyph_dsc_t *pDsc, uint32_t Letter, uint32_t Next)
+{
+    const bool Found = MenuGlyph(pFont, pDsc, Letter, Next);
+    if (Found && pDsc->ofs_y < -1 && !Lang_IsTall()) pDsc->ofs_y = -1;
+    return Found;
+}
+
+static lv_font_t MenuFont, MenuBase;
+static lv_font_t SmallLineFont, SmallLineBase;
+static lv_font_t NameFont;
+
+typedef bool (*GlyphFn_t)(const lv_font_t *, lv_font_glyph_dsc_t *, uint32_t, uint32_t);
+
+// The font's letters with these lines. In Chinese, the characters it draws
+// differently come first; pBase has all the others.
+static void SetFont(lv_font_t *pFont, lv_font_t *pBase, GlyphFn_t fnGlyph, lv_coord_t LineHeight, lv_coord_t BaseLine)
+{
+    const lv_font_t *const pChinese = Lang_Get() == kLang_ChineseSimplified  ? &fusion10_zhs :
+                                      Lang_Get() == kLang_ChineseTraditional ? &fusion10_zht : NULL;
+    lv_font_t Font = fusion10;
+    Font.get_glyph_dsc = fnGlyph;
+    Font.line_height = LineHeight;
+    Font.base_line = BaseLine;
+    if (pBase != NULL) *pBase = Font;
+    if (pChinese != NULL)
+    {
+        Font.dsc = pChinese->dsc;
+        Font.fallback = pBase != NULL ? pBase : &fusion10;
+    }
+    *pFont = Font;
+}
+
+// Kana, kanji, Hangul and Chinese are about 10 px tall: their lines are further apart.
+// The first line stays where it is (baseline 7 px below the label's top).
+static void SetFonts(void)
+{
+    const bool Tall = Lang_IsTall();
+    SetFont(&MenuFont, &MenuBase, MenuGlyph, Tall ? 12 : 10, Tall ? 5 : 3);
+    SetFont(&SmallLineFont, &SmallLineBase, SmallLineGlyph, Tall ? 11 : 8, Tall ? 3 : 1);
+    SetFont(&NameFont, NULL, fusion10.get_glyph_dsc, fusion10.line_height, fusion10.base_line);
+}
+
+void OSD_SetLanguage(Lang_t Lang)
+{
+    Lang_Set(Lang);
+    SetFonts();
+}
 
 static lv_style_t _StyleTextWhite;
 static lv_style_t _StyleTextGrey;
@@ -17,24 +77,31 @@ static lv_style_t _StyleTextWhite_L;
 
 OSD_Result_t OSD_Common_Init(void)
 {
+    SetFonts();
+
     lv_style_init(&_StyleTextWhite);
     lv_style_init(&_StyleTextGrey);
     lv_style_init(&_StyleTextBlack);
     lv_style_init(&_StyleTextWhite_L);
 
     lv_style_set_text_color(&_StyleTextWhite, lv_color_hex(kColor_White));
-    lv_style_set_text_font(&_StyleTextWhite, &fingfai);
+    lv_style_set_text_font(&_StyleTextWhite, &MenuFont);
 
     lv_style_set_text_color(&_StyleTextGrey,lv_color_hex(kColor_Grey));
-    lv_style_set_text_font(&_StyleTextGrey, &fingfai);
+    lv_style_set_text_font(&_StyleTextGrey, &MenuFont);
 
     lv_style_set_text_color(&_StyleTextBlack,lv_color_hex(kColor_Black));
-    lv_style_set_text_font(&_StyleTextBlack, &fingfai);
+    lv_style_set_text_font(&_StyleTextBlack, &MenuFont);
 
     lv_style_set_text_color(&_StyleTextWhite_L, lv_color_hex(kColor_White));
     lv_style_set_text_font(&_StyleTextWhite_L, &jf_dot_k14);
 
     return kOSD_Result_Ok;
+}
+
+const lv_font_t *OSD_GetSmallLineFont(void)
+{
+    return &SmallLineFont;
 }
 
 lv_style_t* OSD_GetStyleTextWhite(void)
@@ -208,7 +275,7 @@ void OSD_MenuText(const char *pIn, char *pOut, size_t OutSize)
 // ---------------------------------------------------------------------------
 const lv_font_t *OSD_GetNameFont(void)
 {
-    return &fusion10;
+    return &NameFont;
 }
 
 void OSD_SetScrollStyle(lv_obj_t *pLabel)
@@ -315,4 +382,54 @@ void OSD_NameText(const char *pIn, char *pOut, size_t OutSize, bool FileName)
         n += k;
     }
     pOut[n] = '\0';
+}
+
+void OSD_SetImage(lv_obj_t *pImage, const void *pSource)
+{
+    if (lv_img_get_src(pImage) != pSource) lv_img_set_src(pImage, pSource);
+}
+
+void OSD_SetPos(lv_obj_t *pObj, lv_coord_t X, lv_coord_t Y)
+{
+    if (lv_obj_get_style_x(pObj, LV_PART_MAIN) != X || lv_obj_get_style_y(pObj, LV_PART_MAIN) != Y)
+        lv_obj_set_pos(pObj, X, Y);
+}
+
+void OSD_SetText(lv_obj_t *pLabel, const char *pText)
+{
+    if (strcmp(lv_label_get_text(pLabel), pText) != 0) lv_label_set_text(pLabel, pText);
+}
+
+void OSD_ToggleText(lv_obj_t *pLabel, const char *pEnglish, bool On)
+{
+    if (strcmp(lv_label_get_text(pLabel), Tr(pEnglish)) == 0) return;     // (called on every pass)
+    lv_label_set_text_static(pLabel, Tr(pEnglish));
+    if (Lang_Get() == kLang_English) return;
+    // Longer than one word: across both halves.
+    const bool Both = strchr(pEnglish, ' ') != NULL;
+    lv_obj_set_style_text_align(pLabel, LV_TEXT_ALIGN_CENTER, 0);
+    lv_obj_set_width(pLabel, Both ? 62 : 32);
+    lv_obj_set_pos(pLabel, On ? 79 : 109, 67);
+}
+
+void OSD_Raise(lv_obj_t *pObj)
+{
+    lv_obj_t *const pParent = lv_obj_get_parent(pObj);
+    if (pParent == NULL) return;
+    lv_obj_update_layout(pObj);         // where things really are (does nothing if nothing moved)
+    lv_area_t Mine;
+    lv_obj_get_coords(pObj, &Mine);
+    const uint32_t Count = lv_obj_get_child_cnt(pParent);
+    for (uint32_t k = lv_obj_get_index(pObj) + 1; k < Count; ++k)
+    {
+        lv_obj_t *const pOther = lv_obj_get_child(pParent, (int32_t)k);
+        if (lv_obj_has_flag(pOther, LV_OBJ_FLAG_HIDDEN)) continue;
+        lv_area_t Theirs;
+        lv_obj_get_coords(pOther, &Theirs);
+        if (Mine.x1 <= Theirs.x2 && Theirs.x1 <= Mine.x2 && Mine.y1 <= Theirs.y2 && Theirs.y1 <= Mine.y2)
+        {
+            lv_obj_move_foreground(pObj);
+            return;
+        }
+    }
 }

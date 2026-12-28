@@ -5,9 +5,11 @@
 #include "esp_a2dp_api.h"
 #include "esp_avrc_api.h"
 #include "esp_bt.h"
+#include "esp_bt_device.h"
 #include "esp_bt_main.h"
 #include "esp_console.h"
 #include "esp_gap_bt_api.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
@@ -54,6 +56,14 @@ enum {
 
     kDisconnectWait_ms = 2500,
 
+    // Pairing. Car stereos and receivers often pair, hang up, and then either
+    // call us back or expect a second call, and some want to do the choosing
+    // themselves. So: PAIR NEW makes us visible for a while, and once a
+    // device has paired we answer its calls and try a few more times.
+    kPairWindow_ms = 60000,
+    kPairAttempts = 4,
+    kPairRetry_ms = 3000,
+
     kTaskStack = 3584,
     kTaskPriority = 6,
     kQueueDepth = 8,
@@ -90,6 +100,7 @@ typedef enum {
     kMsg_SetAggressive,
     kMsg_EvtRemoteControl,      // AVRCP link up (Index 1) or down (0)
     kMsg_EvtRemoteCaps,
+    kMsg_EvtPaired,             // a device paired with us (the keys are made)
     kMsg_EvtPeerVolume,         // Index = volume the headphones report, 0..127
 } MsgType_t;
 
@@ -122,6 +133,13 @@ static uint8_t ReconnectNext;           // automatic reconnect: next device to t
 static bool ConnectAfterDisconnect;     // CONNECT to another device: once this one has gone
 static esp_bd_addr_t PeerAddr;          // device we are connecting/connected to
 static int PendingPairIndex = -1;       // index into Found while pairing
+static bool PairAuthed;                 // ... and it has paired; only the music link is missing
+static int PairAttemptsLeft;
+static bool PairRetryDue;               // call it again at PairRetryAt
+static TickType_t PairRetryAt;
+static bool PairWindowOpen;             // PAIR NEW: visible until PairWindowEnd
+static TickType_t PairWindowEnd;
+static FoundDevice_t LastPaired;        // under StateLock: the device kMsg_EvtPaired is about
 
 static QueueHandle_t Queue;
 static BtPcmSource_t PcmSource;
@@ -143,6 +161,12 @@ static StreamState_t Stream;
 static TickType_t StreamStateSince;
 static TickType_t LastActivity;
 static TickType_t LastDemand;
+// Headphones that connect while a song is playing: the stream waits until
+// they're done connecting (remote control, volume), as it does when they
+// connect first and the song comes later.
+enum { kStreamSettle_ms = 1500, kNoPull_ms = 3000 };
+static TickType_t ConnectedAt;
+static volatile TickType_t LastPull;    // the last time the stream took sound
 static TickType_t NextReconnect;
 static int ReconnectsLeft;
 static TickType_t ConnectStartedAt;
@@ -481,9 +505,24 @@ static void ConnectNextSaved(void)
 // headphones to wait for and aren't in the middle of pairing new ones.
 // Otherwise headphones that remember us from before a FORGET keep knocking
 // while we try to pair, and the two connection attempts collide.
+// Exceptions: a device that has already paired may call us, and while PAIR NEW
+// is open anything can find us (a car's own "add device" list).
 static void UpdateScanMode(bool Pairing)
 {
-    const bool Connectable = HasSaved() && !Pairing;
+    if (PairWindowOpen && !Pairing && GetLink() != kBtLink_Connected)
+    {
+        esp_bt_gap_set_scan_mode(ESP_BT_CONNECTABLE, ESP_BT_GENERAL_DISCOVERABLE);
+        return;
+    }
+    if (Pairing && PairAuthed)
+    {
+        esp_bt_gap_set_scan_mode(ESP_BT_CONNECTABLE, ESP_BT_NON_DISCOVERABLE);
+        return;
+    }
+    // With headphones connected nobody else gets in either: a device that
+    // remembers us kept connecting and being turned away every few seconds,
+    // on the same radio the music goes out on.
+    const bool Connectable = HasSaved() && !Pairing && GetLink() != kBtLink_Connected;
     esp_bt_gap_set_scan_mode(Connectable ? ESP_BT_CONNECTABLE : ESP_BT_NON_CONNECTABLE,
                              ESP_BT_NON_DISCOVERABLE);
 }
@@ -516,6 +555,9 @@ static void HandleDiscoveryResult(const esp_bt_gap_cb_param_t *pParam)
                 break;
         }
     }
+
+    printf("BT found %02X:%02X:%02X class=0x%06lx\n", pParam->disc_res.bda[3], pParam->disc_res.bda[4],
+           pParam->disc_res.bda[5], (unsigned long)Cod);
 
     // Only list audio devices (headphones, speakers). Devices that do not
     // report a class at all are kept, just in case.
@@ -582,9 +624,22 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
             if (pParam->auth_cmpl.stat != ESP_BT_STATUS_SUCCESS)
             {
                 char Text[kBtAudio_NameLength];
-                snprintf(Text, sizeof(Text), "PAIRING FAILED (%d)", pParam->auth_cmpl.stat);
+                snprintf(Text, sizeof(Text), "Pairing failed (%d)", pParam->auth_cmpl.stat);
                 SetMessage(Text);
             }
+            else
+            {
+                portENTER_CRITICAL(&StateLock);
+                memcpy(LastPaired.Addr, pParam->auth_cmpl.bda, sizeof(LastPaired.Addr));
+                CopyName(LastPaired.Name, (const char *)pParam->auth_cmpl.device_name,
+                         sizeof(pParam->auth_cmpl.device_name));
+                portEXIT_CRITICAL(&StateLock);
+                Post(kMsg_EvtPaired, 0, pParam->auth_cmpl.bda);
+            }
+            break;
+
+        case ESP_BT_GAP_KEY_NOTIF_EVT:
+            printf("BT the other side asks for the code %06lu\n", (unsigned long)pParam->key_notif.passkey);
             break;
 
         case ESP_BT_GAP_READ_RSSI_DELTA_EVT:
@@ -630,7 +685,8 @@ static void GapCallback(esp_bt_gap_cb_event_t Event, esp_bt_gap_cb_param_t *pPar
 
         case ESP_BT_GAP_PIN_REQ_EVT:
         {
-            // Legacy (pre-2.1) headsets. Most use 0000.
+            // Legacy (pre-2.1) devices. Most use 0000.
+            printf("BT asked for a PIN, sending 0000\n");
             esp_bt_pin_code_t Pin = {'0', '0', '0', '0'};
             esp_bt_gap_pin_reply(pParam->pin_req.bda, true, 4, Pin);
             break;
@@ -696,6 +752,7 @@ static void A2dpCallback(esp_a2d_cb_event_t Event, esp_a2d_cb_param_t *pParam)
 static int32_t A2dpDataCallback(uint8_t *pData, int32_t Length)
 {
     if (pData == NULL || Length <= 0) return 0;
+    LastPull = xTaskGetTickCount();
     if (PcmSource != NULL)
     {
         PcmSource((int16_t *)pData, (size_t)Length);
@@ -825,6 +882,16 @@ static esp_err_t StackUp(void)
     esp_bt_pin_code_t Pin = {0};
     esp_bt_gap_set_pin(ESP_BT_PIN_TYPE_VARIABLE, 0, Pin);
 
+    // Say what we are: a portable music player with an audio source. Without
+    // this we're "unclassified", and some car stereos and receivers only take
+    // music from devices that say they're audio.
+    esp_bt_cod_t Cod = {0};
+    Cod.major = ESP_BT_COD_MAJOR_DEV_AV;
+    Cod.minor = 0x07;               // portable audio (the 6 bits above the format type)
+    Cod.service = ESP_BT_COD_SRVC_AUDIO | ESP_BT_COD_SRVC_CAPTURING;
+    if (esp_bt_gap_set_cod(Cod, ESP_BT_SET_COD_ALL) != ESP_OK) printf("BT device class not set\n");
+    esp_bt_gap_set_device_name("Chromatic");
+
     // Connectable but invisible: headphones that already know us (paired)
     // can connect on their own, which AirPods do when taken out of the case
     // if the Chromatic was the last device they used. Unpaired devices can't
@@ -880,8 +947,98 @@ static void StartConnect(const uint8_t *pAddr)
     if (esp_a2d_source_connect(PeerAddr) != ESP_OK)
     {
         SetLink(kBtLink_Idle);
-        SetMessage("CONNECT FAILED");
+        SetMessage("Connect failed");
     }
+}
+
+static void EndPairing(void)
+{
+    PendingPairIndex = -1;
+    PairAuthed = false;
+    PairRetryDue = false;
+    PairAttemptsLeft = 0;
+}
+
+// Keys from an earlier pairing are there (also one that never got as far as
+// the music link, so the device isn't in our list).
+static bool IsBonded(const uint8_t *pAddr)
+{
+    static esp_bd_addr_t Bonds[16];
+    int Count = esp_bt_gap_get_bond_device_num();
+    if (Count <= 0) return false;
+    if (Count > 16) Count = 16;
+    if (esp_bt_gap_get_bond_device_list(&Count, Bonds) != ESP_OK) return false;
+    for (int k = 0; k < Count; ++k)
+    {
+        if (memcmp(Bonds[k], pAddr, sizeof(esp_bd_addr_t)) == 0) return true;
+    }
+    return false;
+}
+
+static bool IsPendingPair(const uint8_t *pAddr)
+{
+    bool Same = false;
+    portENTER_CRITICAL(&StateLock);
+    if (PendingPairIndex >= 0 && PendingPairIndex < Status.NumFound)
+    {
+        Same = memcmp(Found[PendingPairIndex].Addr, pAddr, sizeof(esp_bd_addr_t)) == 0;
+    }
+    portEXIT_CRITICAL(&StateLock);
+    return Same;
+}
+
+// A device made keys with us: the one being paired, or (PAIR NEW open) one
+// that chose us from its own list.
+static void OnPaired(const uint8_t *pAddr)
+{
+    if (IsPendingPair(pAddr))
+    {
+        PairAuthed = true;
+        return;
+    }
+    if (!PairWindowOpen || PendingPairIndex >= 0 || FindSaved(pAddr) >= 0) return;
+    portENTER_CRITICAL(&StateLock);
+    int Slot = -1;
+    for (int k = 0; k < Status.NumFound; ++k)
+    {
+        if (memcmp(Found[k].Addr, pAddr, sizeof(esp_bd_addr_t)) == 0) Slot = k;
+    }
+    if (Slot < 0)
+    {
+        Slot = Status.NumFound < kBtAudio_MaxFound ? Status.NumFound++ : kBtAudio_MaxFound - 1;
+        memcpy(Found[Slot].Addr, pAddr, sizeof(esp_bd_addr_t));
+        Found[Slot].Name[0] = '\0';
+        if (memcmp(LastPaired.Addr, pAddr, sizeof(esp_bd_addr_t)) == 0)
+        {
+            memcpy(Found[Slot].Name, LastPaired.Name, sizeof(Found[Slot].Name));
+        }
+    }
+    const bool Unnamed = Found[Slot].Name[0] == '\0';
+    Touch();
+    portEXIT_CRITICAL(&StateLock);
+    if (Unnamed)
+    {
+        char Name[kBtAudio_NameLength];
+        FormatAddrName(Name, pAddr);
+        portENTER_CRITICAL(&StateLock);
+        memcpy(Found[Slot].Name, Name, sizeof(Name));
+        portEXIT_CRITICAL(&StateLock);
+    }
+    printf("BT paired from the other side\n");
+    if (GetLink() == kBtLink_Scanning)
+    {
+        esp_bt_gap_cancel_discovery();
+        SetLink(kBtLink_Idle);
+    }
+    // It normally opens the music link itself; if not, we call it.
+    PendingPairIndex = Slot;
+    PairAuthed = true;
+    PairAttemptsLeft = kPairAttempts;
+    PairRetryDue = true;
+    PairRetryAt = xTaskGetTickCount() + pdMS_TO_TICKS(kPairRetry_ms);
+    PairWindowOpen = false;
+    UpdateScanMode(true);
+    SetMessage("Paired, connecting");
 }
 
 static void DoEnable(void)
@@ -898,12 +1055,12 @@ static void DoEnable(void)
         PwrMgr_AllowSleep();
         SleepInhibited = false;
         SetPower(kBtPower_Off);
-        SetMessage("BLUETOOTH ERROR");
+        SetMessage("Bluetooth error");
         return;
     }
     SetPower(kBtPower_On);
     SetLink(kBtLink_Idle);
-    SetMessage(HasSaved() ? "WAITING FOR HEADPHONES" : "");
+    SetMessage(HasSaved() ? "Waiting for headphones" : "");
     Stream = kStream_Stopped;
     LastActivity = xTaskGetTickCount();
     // Reach out to the headphones only if we were the last device they used;
@@ -981,7 +1138,8 @@ static void DoDisable(const char *pReason)
     Touch();
     portEXIT_CRITICAL(&StateLock);
     Stream = kStream_Stopped;
-    PendingPairIndex = -1;
+    EndPairing();
+    PairWindowOpen = false;
 
     if (SleepInhibited)
     {
@@ -1003,7 +1161,7 @@ static void HandleMessage(const Msg_t *pMsg)
         {
             if (pMsg->Index == 0) SetLastDevice(false);
             RemoveSaved(pMsg->Index);
-            SetMessage("DEVICE FORGOTTEN");
+            SetMessage("Device forgotten");
         }
         return;
     }
@@ -1028,7 +1186,7 @@ static void HandleMessage(const Msg_t *pMsg)
         // pairing keys stay in the stack's storage but are never used again,
         // and pairing the same headphones later simply replaces them.
         ClearSaved();
-        SetMessage("HEADPHONES FORGOTTEN");
+        SetMessage("Headphones forgotten");
         return;
     }
     if (Power != kBtPower_On) return;
@@ -1043,19 +1201,24 @@ static void HandleMessage(const Msg_t *pMsg)
                 esp_a2d_source_disconnect(PeerAddr);
             }
             ReconnectsLeft = 0;
+            ConnectAfterDisconnect = false;
+            EndPairing();
             portENTER_CRITICAL(&StateLock);
             Status.NumFound = 0;
             Touch();
             portEXIT_CRITICAL(&StateLock);
-            UpdateScanMode(true);
+            PairWindowOpen = true;
+            PairWindowEnd = xTaskGetTickCount() + pdMS_TO_TICKS(kPairWindow_ms);
             if (esp_bt_gap_start_discovery(ESP_BT_INQ_MODE_GENERAL_INQUIRY, kScanDuration_units, 0) == ESP_OK)
             {
                 SetLink(kBtLink_Scanning);
                 SetMessage("");
+                UpdateScanMode(false);
             }
             else
             {
-                SetMessage("SCAN FAILED");
+                PairWindowOpen = false;
+                SetMessage("Scan failed");
             }
             LastActivity = xTaskGetTickCount();
             break;
@@ -1075,8 +1238,11 @@ static void HandleMessage(const Msg_t *pMsg)
             portEXIT_CRITICAL(&StateLock);
             if (!Valid) break;
             if (GetLink() == kBtLink_Scanning) esp_bt_gap_cancel_discovery();
+            EndPairing();
+            PairWindowOpen = false;
             UpdateScanMode(true);
             PendingPairIndex = pMsg->Index;
+            PairAttemptsLeft = kPairAttempts - 1;
             ReconnectsLeft = 0;
             AutoConnecting = false;
             StartConnect(Addr);
@@ -1086,6 +1252,8 @@ static void HandleMessage(const Msg_t *pMsg)
         case kMsg_ConnectSaved:
             if (HasSaved() && GetLink() == kBtLink_Idle)
             {
+                EndPairing();
+                PairWindowOpen = false;
                 ReconnectsLeft = 0;
                 AutoConnecting = false;
                 StartConnect(SavedAddr);
@@ -1096,6 +1264,8 @@ static void HandleMessage(const Msg_t *pMsg)
         {
             const uint8_t Index = pMsg->Index;
             if (Index >= Status.NumSaved) break;
+            EndPairing();
+            PairWindowOpen = false;
             MoveToFront(Index);
             SetLastDevice(false);       // "last device" was about the previous current one
             ReconnectsLeft = 0;
@@ -1136,12 +1306,13 @@ static void HandleMessage(const Msg_t *pMsg)
             esp_bt_gap_remove_bond_device(Addr);
             RemoveSaved(Index);
             UpdateScanMode(false);
-            SetMessage("DEVICE FORGOTTEN");
+            SetMessage("Device forgotten");
             break;
         }
 
         case kMsg_Disconnect:
             ReconnectsLeft = 0;
+            EndPairing();
             if (GetLink() == kBtLink_Connected || GetLink() == kBtLink_Connecting)
             {
                 // The user let them go: don't grab them next time.
@@ -1162,15 +1333,19 @@ static void HandleMessage(const Msg_t *pMsg)
             if (HasSaved()) esp_bt_gap_remove_bond_device(SavedAddr);
             ClearSaved();
             UpdateScanMode(false);
-            SetMessage("HEADPHONES FORGOTTEN");
+            SetMessage("Headphones forgotten");
             break;
 
         case kMsg_EvtConnected:
             // Only our saved headphones (or ones being paired right now) may
             // connect. Anything else that finds us gets dropped.
             const int SavedIndex = FindSaved(pMsg->Addr);
-            if (PendingPairIndex < 0 && SavedIndex < 0)
+            if (SavedIndex < 0 && PairWindowOpen && IsBonded(pMsg->Addr)) OnPaired(pMsg->Addr);
+            const bool IsPending = IsPendingPair(pMsg->Addr);
+            // (Saved headphones don't get to interrupt a search or a pairing.)
+            if (!IsPending && (SavedIndex < 0 || PendingPairIndex >= 0 || GetLink() == kBtLink_Scanning))
             {
+                printf("BT turned away %02X:%02X:%02X\n", pMsg->Addr[3], pMsg->Addr[4], pMsg->Addr[5]);
                 esp_bd_addr_t Stranger;
                 memcpy(Stranger, pMsg->Addr, sizeof(Stranger));
                 esp_a2d_source_disconnect(Stranger);
@@ -1181,6 +1356,7 @@ static void HandleMessage(const Msg_t *pMsg)
             ConnectAfterDisconnect = false;
             SetLink(kBtLink_Connected);
             Stream = kStream_Stopped;
+            ConnectedAt = xTaskGetTickCount();
             ReconnectsLeft = 0;
             AutoConnecting = false;
             LocalDisconnect = false;
@@ -1188,17 +1364,18 @@ static void HandleMessage(const Msg_t *pMsg)
             LinkLostSeen = false;
             SetLastDevice(true);
             LastActivity = xTaskGetTickCount();
-            if (PendingPairIndex >= 0)
+            PairWindowOpen = false;
+            if (IsPending)
             {
                 char Name[kBtAudio_NameLength];
                 portENTER_CRITICAL(&StateLock);
                 snprintf(Name, sizeof(Name), "%s", Found[PendingPairIndex].Name);
                 portEXIT_CRITICAL(&StateLock);
                 StoreSaved(PeerAddr, Name);
-                PendingPairIndex = -1;
-                UpdateScanMode(false);
+                EndPairing();
             }
-            SetMessage("CONNECTED");
+            UpdateScanMode(false);
+            SetMessage("Connected");
             break;
 
         case kMsg_EvtDisconnected:
@@ -1212,7 +1389,9 @@ static void HandleMessage(const Msg_t *pMsg)
                 printf("BT ignoring disconnect from another device\n");
                 break;
             }
-            SetLink(kBtLink_Idle);
+            // (During a search this is a device we turned away or just left.)
+            if (Previous != kBtLink_Scanning) SetLink(kBtLink_Idle);
+            if (PendingPairIndex < 0) UpdateScanMode(false);    // reachable again
             Stream = kStream_Stopped;
             RemoteVolume = false;
             portENTER_CRITICAL(&StateLock);
@@ -1223,19 +1402,30 @@ static void HandleMessage(const Msg_t *pMsg)
             {
                 printf("BT connect failed after %u ms\n",
                        (unsigned)((xTaskGetTickCount() - ConnectStartedAt) * portTICK_PERIOD_MS));
-                SetMessage(PendingPairIndex >= 0 ? "COULD NOT PAIR" :
-                           AutoConnecting ? "WAITING FOR HEADPHONES" : "HEADPHONES NOT FOUND");
-                if (PendingPairIndex >= 0)
+                if (PendingPairIndex >= 0 && !PairAuthed) PairAuthed = IsBonded(PeerAddr);
+                if (PendingPairIndex >= 0 && PairAuthed && PairAttemptsLeft > 0)
                 {
-                    PendingPairIndex = -1;
+                    // Paired, but no music link yet: answer if it calls, and
+                    // call again in a moment.
+                    --PairAttemptsLeft;
+                    PairRetryDue = true;
+                    PairRetryAt = xTaskGetTickCount() + pdMS_TO_TICKS(kPairRetry_ms);
+                    UpdateScanMode(true);
+                    SetMessage("Paired, connecting");
+                }
+                else if (PendingPairIndex >= 0)
+                {
+                    SetMessage(PairAuthed ? "Paired, but no music link" : "Could not pair");
+                    EndPairing();
                     UpdateScanMode(false);
                 }
+                else SetMessage(AutoConnecting ? "Waiting for headphones" : "Headphones not found");
             }
             else if (Previous == kBtLink_Connected)
             {
                 if (LocalDisconnect)
                 {
-                    SetMessage("DISCONNECTED");
+                    SetMessage("Disconnected");
                 }
                 else
                 {
@@ -1246,7 +1436,7 @@ static void HandleMessage(const Msg_t *pMsg)
                     // moment later (see Periodic).
                     LeavePending = true;
                     LeftAt = xTaskGetTickCount();
-                    SetMessage("HEADPHONES LEFT");
+                    SetMessage("Headphones left");
                 }
             }
             LocalDisconnect = false;
@@ -1308,6 +1498,10 @@ static void HandleMessage(const Msg_t *pMsg)
             break;
         }
 
+        case kMsg_EvtPaired:
+            OnPaired(pMsg->Addr);
+            break;
+
         case kMsg_EvtPeerVolume:
             printf("BT headphones report volume %u/127\n", (unsigned)pMsg->Index);
             // Notifications are one-shot: ask for the next change too.
@@ -1355,16 +1549,22 @@ static void Periodic(void)
         switch (Stream)
         {
             case kStream_Stopped:
-                if (Demand)
+                if (Demand && Now - ConnectedAt >= pdMS_TO_TICKS(kStreamSettle_ms))
                 {
                     Stream = kStream_Starting;
                     StreamStateSince = Now;
-                    printf("BT starting stream\n");
+                    printf("BT starting stream (free=%u largest=%u)\n",
+                           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+                           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
                     esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_CHECK_SRC_RDY);
                 }
                 break;
             case kStream_Starting:
-                if (Streaming) Stream = kStream_Started;
+                if (Streaming)
+                {
+                    Stream = kStream_Started;
+                    LastPull = Now;
+                }
                 else if (Now - StreamStateSince > pdMS_TO_TICKS(kStreamStartTimeout_ms))
                 {
                     printf("BT stream start timed out, retrying\n");
@@ -1375,6 +1575,17 @@ static void Periodic(void)
                 if (!Streaming) Stream = kStream_Stopped;
                 else if (!Demand && Now - LastDemand > pdMS_TO_TICKS(kSuspendAfterIdle_ms))
                 {
+                    Stream = kStream_Suspending;
+                    StreamStateSince = Now;
+                    esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_SUSPEND);
+                }
+                // Running, but it takes no sound (it normally does every few
+                // ms): silence until it is started again.
+                else if (Demand && (int32_t)(Now - LastPull) > (int32_t)pdMS_TO_TICKS(kNoPull_ms))
+                {
+                    printf("BT stream stuck, restarting it (free=%u largest=%u)\n",
+                           (unsigned)heap_caps_get_free_size(MALLOC_CAP_8BIT),
+                           (unsigned)heap_caps_get_largest_free_block(MALLOC_CAP_8BIT));
                     Stream = kStream_Suspending;
                     StreamStateSince = Now;
                     esp_a2d_media_ctrl(ESP_A2D_MEDIA_CTRL_SUSPEND);
@@ -1414,7 +1625,7 @@ static void Periodic(void)
             ReconnectsLeft = kLinkLossAttempts; ReconnectNext = 0;
             ReconnectGap_ms = kLinkLossInterval_ms;
             NextReconnect = Now + pdMS_TO_TICKS(3000);
-            SetMessage("OUT OF RANGE");
+            SetMessage("Out of range");
         }
         else
         {
@@ -1428,9 +1639,28 @@ static void Periodic(void)
                 ReconnectsLeft = kAggressiveAttempts; ReconnectNext = 0;
                 ReconnectGap_ms = kAggressiveInterval_ms;
                 NextReconnect = Now + pdMS_TO_TICKS(kTakeBackDelay_ms);
-                SetMessage("RECONNECTING");
+                SetMessage("Reconnecting");
             }
         }
+    }
+
+    // Paired but not connected yet: call again.
+    if (PairRetryDue && Link == kBtLink_Idle && (int32_t)(Now - PairRetryAt) >= 0)
+    {
+        esp_bd_addr_t Addr = {0};
+        bool Valid;
+        portENTER_CRITICAL(&StateLock);
+        Valid = PendingPairIndex >= 0 && PendingPairIndex < Status.NumFound;
+        if (Valid) memcpy(Addr, Found[PendingPairIndex].Addr, sizeof(Addr));
+        portEXIT_CRITICAL(&StateLock);
+        PairRetryDue = false;
+        if (Valid) StartConnect(Addr);
+        return;
+    }
+    if (PairWindowOpen && (int32_t)(Now - PairWindowEnd) >= 0)
+    {
+        PairWindowOpen = false;
+        if (PendingPairIndex < 0) UpdateScanMode(false);
     }
 
     // Auto-reconnect to the saved headphones for a little while after
@@ -1453,7 +1683,7 @@ static void Periodic(void)
     const bool Connected = Link == kBtLink_Connected;
     if (Now - LastActivity > pdMS_TO_TICKS(Connected ? kConnectedIdleOff_ms : kAutoOff_ms))
     {
-        DoDisable(Connected ? "BT OFF: NOTHING PLAYED" : "BT OFF: IDLE");
+        DoDisable(Connected ? "Bluetooth off: nothing played" : "Bluetooth off: not in use");
     }
 }
 

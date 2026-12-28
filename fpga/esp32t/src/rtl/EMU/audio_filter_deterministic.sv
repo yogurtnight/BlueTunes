@@ -9,8 +9,9 @@ module audio_filter_deterministic
     output       [15:0] filter_r
 );
 
-localparam integer CLK_RATE = 16777000;
-localparam [31:0] FLT_RATE = 32'd7056000;
+// In kHz: the pulses are the same as with the rates in Hz, the counter is half as long.
+localparam [14:0] CLK_RATE = 15'd16777;
+localparam [14:0] FLT_RATE_X2 = 15'd14112;
 localparam [39:0] CX = 40'd4258969;
 localparam [7:0] CX0 = 8'd3;
 localparam [7:0] CX1 = 8'd3;
@@ -34,14 +35,14 @@ always @(posedge clk or posedge reset) begin
 end
 
 reg flt_ce;
-reg [31:0] cnt;
+reg [14:0] cnt;
 always @(posedge clk or posedge reset) begin
     if (reset) begin
         flt_ce = 1'b0;
-        cnt = 32'd0;
+        cnt = 15'd0;
     end else begin
         flt_ce = 1'b0;
-        cnt = cnt + {FLT_RATE[30:0], 1'b0};
+        cnt = cnt + FLT_RATE_X2;
         if (cnt >= CLK_RATE) begin
             cnt = cnt - CLK_RATE;
             flt_ce = 1'b1;
@@ -123,24 +124,18 @@ iir_filter_deterministic u_iir_filter (
     .output_r(acr)
 );
 
-dc_blocker_deterministic u_dcb_l (
+// The last two clocks before sample_ce: left, then right.
+dc_blocker_deterministic u_dcb (
     .clk(clk),
     .reset(reset),
+    .step_l(&div),
+    .step_r(!div),
     .ce(sample_ce),
-    .sample_rate(1'b0),
     .mute(~a_en2),
-    .din(acl),
-    .dout(filter_l)
-);
-
-dc_blocker_deterministic u_dcb_r (
-    .clk(clk),
-    .reset(reset),
-    .ce(sample_ce),
-    .sample_rate(1'b0),
-    .mute(~a_en2),
-    .din(acr),
-    .dout(filter_r)
+    .din_l(acl),
+    .din_r(acr),
+    .dout_l(filter_l),
+    .dout_r(filter_r)
 );
 
 endmodule
@@ -179,15 +174,15 @@ wire [39:0] x = inp_mul[59:20];
 wire [39:0] y = x + tap0;
 
 iir_filter_tap_deterministic u_tap_0 (
-    .clk(clk), .reset(reset), .ce(ce), .ch(ch), .cx(cx0), .cy(cy0),
+    .clk(clk), .reset(reset), .ce(ce), .cx(cx0), .cy(cy0),
     .x(x), .y(y), .z(tap1), .tap(tap0)
 );
 iir_filter_tap_deterministic u_tap_1 (
-    .clk(clk), .reset(reset), .ce(ce), .ch(ch), .cx(cx1), .cy(cy1),
+    .clk(clk), .reset(reset), .ce(ce), .cx(cx1), .cy(cy1),
     .x(x), .y(y), .z(tap2), .tap(tap1)
 );
 iir_filter_tap_deterministic u_tap_2 (
-    .clk(clk), .reset(reset), .ce(ce), .ch(ch), .cx(cx2), .cy(cy2),
+    .clk(clk), .reset(reset), .ce(ce), .cx(cx2), .cy(cy2),
     .x(x), .y(y), .z(40'd0), .tap(tap2)
 );
 
@@ -233,7 +228,6 @@ module iir_filter_tap_deterministic
     input               clk,
     input               reset,
     input               ce,
-    input               ch,
     input         [7:0] cx,
     input        [23:0] cy,
     input        [39:0] x,
@@ -254,48 +248,76 @@ begin
 end
 endfunction
 
-(* ramstyle = "logic" *) reg [39:0] intreg [0:1];
+// The channels alternate at every ce, so this one's value and the other's
+// change places instead of being selected.
+reg [39:0] int_this;
+reg [39:0] int_other;
 always @(posedge clk or posedge reset) begin
-    if (reset)
-        {intreg[0], intreg[1]} <= 80'd0;
-    else if (ce)
-        intreg[ch] <= x_mul(x) - y_mul[60:21] + z;
+    if (reset) begin
+        int_this <= 40'd0;
+        int_other <= 40'd0;
+    end else if (ce) begin
+        int_this <= int_other;
+        int_other <= x_mul(x) - y_mul[60:21] + z;
+    end
 end
 
-assign tap = intreg[ch];
+assign tap = int_this;
 
 endmodule
 
+// One set of arithmetic for both channels. The state takes turns instead of
+// being selected: *_a belongs to the channel being worked on, *_b to the other.
+// The inputs only change at ce, and so do the outputs, both at once.
 module dc_blocker_deterministic
 (
     input               clk,
     input               reset,
+    input               step_l,
+    input               step_r,
     input               ce,
     input               mute,
-    input               sample_rate,
-    input        [15:0] din,
-    output       [15:0] dout
+    input        [15:0] din_l,
+    input        [15:0] din_r,
+    output       [15:0] dout_l,
+    output       [15:0] dout_r
 );
 
-reg [39:0] x1;
-reg [39:0] y;
+reg [39:0] x1_a;
+reg [39:0] x1_b;
+reg [39:0] y_a;
+reg [39:0] y_b;
+reg [15:0] out_l;
+reg [15:0] out_r;
+wire [15:0] din = step_r ? din_r : din_l;
 wire [39:0] x = {din[15], din, 23'd0};
-wire [39:0] x0 = x - (sample_rate ? {{11{x[39]}}, x[39:11]} :
-                                    {{10{x[39]}}, x[39:10]});
-wire [39:0] y1 = y - (sample_rate ? {{10{y[39]}}, y[39:10]} :
-                                    {{9{y[39]}}, y[39:9]});
-wire [39:0] y0 = x0 - x1 + y1;
+wire [39:0] x0 = x - {{10{x[39]}}, x[39:10]};
+wire [39:0] y1 = y_a - {{9{y_a[39]}}, y_a[39:9]};
+wire [39:0] y0 = x0 - x1_a + y1;
 
 always @(posedge clk or posedge reset) begin
     if (reset) begin
-        x1 <= 40'd0;
-        y <= 40'd0;
-    end else if (ce) begin
-        x1 <= x0;
-        y <= ^y0[39:38] ? {{2{y0[39]}}, {38{y0[38]}}} : y0;
+        x1_a <= 40'd0;
+        x1_b <= 40'd0;
+        y_a <= 40'd0;
+        y_b <= 40'd0;
+        out_l <= 16'd0;
+        out_r <= 16'd0;
+    end else begin
+        if (step_l | step_r) begin
+            x1_a <= x1_b;
+            x1_b <= x0;
+            y_a <= y_b;
+            y_b <= ^y0[39:38] ? {{2{y0[39]}}, {38{y0[38]}}} : y0;
+        end
+        if (ce) begin
+            out_l <= y_a[38:23];
+            out_r <= y_b[38:23];
+        end
     end
 end
 
-assign dout = mute ? 16'd0 : y[38:23];
+assign dout_l = mute ? 16'd0 : out_l;
+assign dout_r = mute ? 16'd0 : out_r;
 
 endmodule

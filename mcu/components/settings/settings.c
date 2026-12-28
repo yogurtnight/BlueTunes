@@ -22,6 +22,7 @@ static const char* NVS_KeyStr[kNumSettingKeys] = {
     [kSettingKey_LowBattIconCtl]   = "lbi-ctl",
     [kSettingKey_PaletteStyleID]   = "plt-style-id",
     [kSettingKey_PCBackupMode]     = "pc_backup",
+    [kSettingKey_Language]         = "language",
 };
 
 const SettingValue_t DefaultSettings[kNumSettingKeys] = {
@@ -68,6 +69,10 @@ const SettingValue_t DefaultSettings[kNumSettingKeys] = {
     [kSettingKey_PCBackupMode] = {
         .eType = kSettingDataType_U8,
         .U8 = 0,
+    },
+    [kSettingKey_Language] = {
+        .eType = kSettingDataType_U8,
+        .U8 = 0,    // English
     }
 };
 

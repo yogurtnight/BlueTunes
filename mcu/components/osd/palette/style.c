@@ -10,14 +10,14 @@ LV_IMG_DECLARE(img_chromatic_eyebrow);
 enum {
     kNumRows     = 8,
     kNumCols     = 2,
-    kTblCol0W_px = 56,
-    kTblCol1W_px = 71,
+    kTblCol0W_px = 61,
+    kTblCol1W_px = 66,
     kRowPadL_px  = 16,
 
     // GBC incompatible positioning
     kGBCTxtOffsetX_px = 77,
     kGBCTxtOffsetY_px = 45,
-    kGBCTxtW_px       = 60,
+    kGBCTxtW_px       = 70,
     kGBCImgOffsetX_px = 29,
     kGBCImgOffsetY_px = 43,
 
@@ -32,6 +32,10 @@ enum {
     kNdctrW_px       = 3,
     kNdctrH_px       = 6,
     kNdctrBorderW_px = 2,  // Needs to be 2 for LVGL to render triangle properly
+
+    // Tall letters (Japanese, Korean): this much of the table at a time
+    kTallTableH_px = 64,
+    kTallRowH_px   = 11,
 
     kStyle_Clr3 = 48,
     kStyle_Clr2 = 32,
@@ -73,6 +77,7 @@ static PaletteCtl_t _Ctx;
 
 static void SaveToSettings(const StyleID_t ID );
 static void StyleOnEventDrawCb(lv_event_t * e);
+static void ShowCurrentRow(lv_obj_t *pTable);
 
 OSD_Result_t Style_Draw(void* arg)
 {
@@ -101,7 +106,7 @@ OSD_Result_t Style_Draw(void* arg)
             lv_obj_align(pEyebrow, LV_ALIGN_TOP_LEFT, kGBCImgOffsetX_px, kGBCImgOffsetY_px);
 
             lv_obj_t* pText = lv_label_create(pItem->DataObj);
-            lv_label_set_text_static(pText, "YOUR GAME DOES\nNOT SUPPORT\nCOLOR PALETTES");
+            lv_label_set_text_static(pText, Tr("This game\nhas its own\ncolors"));
             lv_obj_align(pText, LV_ALIGN_TOP_LEFT, kGBCTxtOffsetX_px, kGBCTxtOffsetY_px);
             lv_obj_add_style(pText, OSD_GetStyleTextWhite(), LV_PART_MAIN);
             lv_obj_set_width(pText, kGBCTxtW_px);
@@ -111,14 +116,15 @@ OSD_Result_t Style_Draw(void* arg)
 
         if (_Ctx.HotKeyUsedAtBoot && (CurrID % kNumRows == 0) && (CurrID / kNumRows == 0))
         {
-            CellText = "HOTKEY";
+            CellText = Tr("Hotkey");
         }
         else
         {
-            CellText = pItem->Widget.Name;
+            CellText = Tr(pItem->Widget.Name);
         }
 
         lv_table_set_cell_value(pTable, CurrID % kNumRows, CurrID / kNumRows, CellText);
+        if (CurrID == kNumPalettes - 1) ShowCurrentRow(pTable);
 
         // Draw callback only needs to be added to table once
         if (!_Ctx.TableCbAdded)
@@ -132,6 +138,7 @@ OSD_Result_t Style_Draw(void* arg)
             lv_obj_set_style_pad_gap(pTable, 0, LV_PART_ITEMS);
             lv_obj_set_style_pad_left(pTable, kRowPadL_px, LV_PART_ITEMS);
             lv_obj_set_style_pad_bottom(pTable, 0, LV_PART_ITEMS);
+            lv_obj_set_style_text_font(pTable, OSD_GetSmallLineFont(), LV_PART_ITEMS);   // 8 rows
 
             lv_obj_set_style_border_width(pTable, 0, LV_PART_MAIN);
             lv_obj_set_style_border_width(pTable, 0, LV_PART_ITEMS);
@@ -144,6 +151,9 @@ OSD_Result_t Style_Draw(void* arg)
             lv_obj_add_event_cb(pTable, StyleOnEventDrawCb, LV_EVENT_DRAW_PART_BEGIN, NULL);
 
             _Ctx.TableCbAdded = true;
+            // Taller letters: the 8 rows scroll. Otherwise 1 px more than the
+            // rows, for the tail of the last one's letters (Orange).
+            lv_obj_set_height(pTable, Lang_IsTall() ? kTallTableH_px : kNumRows * 8 + 1);
         }
     }
 
@@ -171,9 +181,18 @@ void Style_Update(const StyleID_t NewID)
     }
 }
 
+// Tall letters: keeps the current palette's row in view.
+static void ShowCurrentRow(lv_obj_t *pTable)
+{
+    if (pTable == NULL || !Lang_IsTall()) return;
+    const lv_coord_t Bottom = (lv_coord_t)((_Ctx.CurrStyleID % kNumRows + 1) * kTallRowH_px);
+    const lv_coord_t Top = Bottom > kTallTableH_px ? Bottom - kTallTableH_px : 0;
+    if (lv_obj_get_scroll_y(pTable) != Top) lv_obj_scroll_to_y(pTable, Top, LV_ANIM_OFF);
+}
+
 OSD_Result_t Style_OnButton(const Button_t Button, const ButtonState_t State, void *arg)
 {
-    (void)arg;
+    TabCollection_t *const pList = arg;
 
     if (!_Ctx.GBCMode)
     {
@@ -184,6 +203,8 @@ OSD_Result_t Style_OnButton(const Button_t Button, const ButtonState_t State, vo
                 {
                     _Ctx.SavedStyleID = _Ctx.CurrStyleID;
                     SaveToSettings(_Ctx.SavedStyleID);
+                    // The saved marker is drawn by hand (StyleOnEventDrawCb).
+                    if (pList != NULL && pList->pSelectedObj != NULL) lv_obj_invalidate(pList->pSelectedObj);
                 }
                 break;
             case kButton_Down:
@@ -203,6 +224,7 @@ OSD_Result_t Style_OnButton(const Button_t Button, const ButtonState_t State, vo
             default:
                 break;
         }
+        if (pList != NULL) ShowCurrentRow(pList->pSelectedObj);
     }
 
     return kOSD_Result_Ok;

@@ -22,6 +22,8 @@ module polling_master#(
     input                                   i2c_busy,
     input                                   enable,
     input                                   mute,
+    input                                   newer_board,    // has a battery temperature sensor (TMP112)
+    input                                   i2c_no_answer,
     
     input           [7:0]                   i2c_miso_data,
 
@@ -29,7 +31,6 @@ module polling_master#(
     output  reg [7:0]                       gpio,
     output  reg [7:0]                       pmic_sys_status,
     output  reg [7:0]                       new_fault,
-    output  reg [7:0]                       inlim,
     output  reg [7:0]                       chargeCurrent,
     
     output  reg                             i2c_enable,
@@ -45,6 +46,15 @@ module polling_master#(
     
     localparam CODEC = 7'h18;
     localparam PMIC = 7'h6B;
+    localparam TEMP = 7'h48;    // TMP112, newer boards only
+
+    // Newer boards charge at the normal rate only while the sensor says 16 to
+    // 43 degrees C; colder, hotter or no answer: a fifth of 1600 mA. (Stock
+    // slows down below 15 only; the upper limit is ours.) The first byte of
+    // the TMP112's register 0 is whole degrees, signed.
+    reg charge_ok;
+    wire temp_ok = i2c_miso_data[7:4] == 4'h1 ||                                // 16-31
+                   (i2c_miso_data[7:4] == 4'h2 && i2c_miso_data[3:2] != 2'b11); // 32-43
     
     reg [15:0] state;
     localparam S_VOLUME       = 16'h0001;
@@ -76,6 +86,7 @@ module polling_master#(
             i2c_enable           <= 'd0;
             regindex             <= 'd0;
             state                <= S_IDLE;
+            charge_ok            <= 1'd0;
         end
         else
             case(state)
@@ -295,9 +306,13 @@ module polling_master#(
                 else
                     if(txActive)
                     begin
-                        i2c_read_write       <= 'd1; // Read
+                        // As stock since 18.12: charging ends by itself, after 12
+                        // hours at most, and the charger's watchdog (which would
+                        // put its own charge current back) is off.
+                        i2c_read_write       <= 'd0; // Write
                         state                <= S_INLIM;
-                        i2c_register_address <= 8'd00; // Input Limit
+                        i2c_register_address <= 8'd05; // Timers
+                        i2c_mosi_data        <= 8'h8C;
                         i2c_device_address   <= PMIC;
                         new_fault            <= i2c_miso_data;
                         txActive             <= 1'd0;
@@ -319,8 +334,7 @@ module polling_master#(
                         state                <= S_CHARGEWRITE;
                         i2c_register_address <= 8'd02; // Charge Current Control
                         i2c_device_address   <= PMIC;
-                        inlim                <= i2c_miso_data;
-                        i2c_mosi_data        <= 8'h20;
+                        i2c_mosi_data        <= (newer_board && !charge_ok) ? 8'h45 : 8'h20;
                         txActive             <= 1'd0;
                     end
                     else
@@ -338,8 +352,8 @@ module polling_master#(
                     begin
                         i2c_read_write       <= 'd1; // Read
                         state                <= S_CHARGEREAD;
-                        i2c_register_address <= 8'd02; // Charge Current Control
-                        i2c_device_address   <= PMIC;
+                        i2c_register_address <= newer_board ? 8'd00 : 8'd02; // Temperature : Charge Current Control
+                        i2c_device_address   <= newer_board ? TEMP : PMIC;
                         txActive             <= 1'd0;
                     end
                     else
@@ -358,6 +372,7 @@ module polling_master#(
                         state                <= S_IDLE;
                         txActive             <= 1'd0;
                         chargeCurrent        <= i2c_miso_data;
+                        charge_ok            <= temp_ok && !i2c_no_answer;
                     end
                     else
                         i2c_enable           <= 'd1;

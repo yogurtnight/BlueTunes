@@ -14,7 +14,7 @@
 #include "freertos/task.h"
 
 /* HOME and MUSIC MODE hooks in menu_mgr: not part of this test. */
-bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered) { (void)pScreen; (void)Accent; *pEntered = false; return false; }
+bool HomeUI_Update(lv_obj_t *pScreen, lv_color_t Accent, bool *pEntered, HomeUIGo_t *pGo) { (void)pScreen; (void)Accent; (void)pGo; *pEntered = false; return false; }
 bool HomeUI_IsActive(void) { return false; }
 HomeUIGo_t HomeUI_OnButton(Button_t Button, ButtonState_t State) { (void)Button; (void)State; return kHomeUI_GoNowhere; }
 void AudioUI_OpenMusicMode(void) {}
@@ -32,13 +32,20 @@ PCBackupModeState_t PCBackupMode_GetState(void) { return PCMode; }
 static unsigned BackupStarts;
 static esp_err_t BackupStart(void) { ++BackupStarts; return ESP_OK; }
 static char StartedName[80];
-static esp_err_t Open(size_t *pCount) { ++Opens; *pCount = FolderFixture ? (Depth == 2 ? 0 : 2) : Count; return OpenResult; }
+/* A game runs: "Exit Game" on top. Changes under an open list. */
+static bool GameRuns, ExitRow;
+static bool UpdateRows(size_t *pCount) {
+    if (ExitRow == GameRuns) return false;
+    ExitRow = GameRuns; *pCount = (OpenResult == ESP_OK ? Count : 0) + ExitRow; return true;
+}
+static esp_err_t Open(size_t *pCount) { ++Opens; ExitRow = GameRuns; *pCount = FolderFixture ? (Depth == 2 ? 0 : 2) : (OpenResult == ESP_OK ? Count : 0) + ExitRow; return OpenResult; }
 static const char *NameAt(size_t Index) {
     if (FolderFixture) {
         assert(Depth < 2 && Index < 2);
         return Depth == 0 ? (Index == 0 ? "Bomberman.gb" : "Japan.v1")
                           : (Index == 0 ? "Empty.folder" : "Pokemon.gbc");
     }
+    if (ExitRow) { if (Index == 0) return "Exit Game"; --Index; }
     assert(Index < Count); return Names[Index];
 }
 static bool IsDirectory(size_t Index) { return FolderFixture && Index == (Depth == 0 ? 1 : 0); }
@@ -50,7 +57,7 @@ static esp_err_t Parent(size_t *pCount, size_t *pSelected) {
     assert(Depth > 0); --Depth; *pSelected = Depth == 0 ? 1 : 0; return Open(pCount);
 }
 static void Close(void) { ++Closes; Depth = 0; }
-static bool GbModeAt(size_t Index) { return !FolderFixture && Index == 3; }
+static bool GbModeAt(size_t Index) { return !FolderFixture && Index == 3 + (size_t)ExitRow; }
 static int GbToggles; static size_t GbToggledIndex;
 static bool ColorOnlyFixture;
 static RomGbMode_t ToggleGbMode(size_t Index, bool Force) {
@@ -75,6 +82,11 @@ static lv_obj_t *Text(lv_obj_t *pObj, const char *Value) {
         if (pFound != NULL) return pFound;
     }
     return NULL;
+}
+/* On the screen, not only in a hidden row. */
+static bool Shown(lv_obj_t *pObj, const char *Value) {
+    lv_obj_t *pFound = Text(pObj, Value);
+    return pFound != NULL && !lv_obj_has_flag(pFound, LV_OBJ_FLAG_HIDDEN);
 }
 static lv_color_t Frame[160 * 144], Buffer[160 * 144];
 static void Flush(lv_disp_drv_t *pDrv, const lv_area_t *pArea, lv_color_t *pPixels) {
@@ -124,7 +136,7 @@ int main(void) {
     lv_obj_t *Screen = lv_scr_act();
     lv_obj_set_style_bg_color(Screen, lv_color_hex(0x111111), 0);
     const RomBrowserDataSource_t Source = {
-        .Open = Open, .NameAt = NameAt, .Close = Close, .Start = Start,
+        .Open = Open, .NameAt = NameAt, .Close = Close, .Start = Start, .UpdateRows = UpdateRows,
         .IsDirectory = IsDirectory, .Enter = Enter, .Parent = Parent, .AtRoot = AtRoot,
         .GbModeAt = GbModeAt, .ToggleGbMode = ToggleGbMode,
     };
@@ -154,7 +166,7 @@ int main(void) {
     PCMode = kPCBackupModeState_On;
     assert(Menu.fnDraw(Screen) == kOSD_Result_Ok);
     assert(Opens == 0 && Starts == 0);
-    assert(Text(Screen, "DISABLE C. MAGICIAN\nIN SYSTEM SETTINGS"));
+    assert(Text(Screen, "Disable C. Magician\nin system settings"));
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(Opens == 0 && Starts == 0);
     PCMode = kPCBackupModeState_Off;
@@ -164,11 +176,11 @@ int main(void) {
     Snapshot("backups");
     CheckRows(Screen);
     assert(Text(Screen, "Bomberman") && Text(Screen, "Pokemon Crystal"));
-    assert(Text(Screen, "Mario (GB)") && Text(Screen, "SELECT: GB MODE"));   /* GAME BOY MODE */
+    assert(Text(Screen, "Mario (GB)") && Text(Screen, "SELECT: GB mode"));   /* GAME BOY MODE */
     HeldButtons = 1u << kButton_Select; Menu.fnDraw(Screen);
     assert(GbToggles == 0);                                 /* on letting go, not on press */
     HeldButtons = 0; Menu.fnDraw(Screen);
-    assert(GbToggles == 1 && GbToggledIndex == 0 && Text(Screen, "GB MODE: ON"));
+    assert(GbToggles == 1 && GbToggledIndex == 0 && Text(Screen, "GB mode: On"));
     HeldButtons = (1u << kButton_Select) | (1u << kButton_Start); Menu.fnDraw(Screen);
     HeldButtons = 0; Menu.fnDraw(Screen);
     assert(GbToggles == 1);                                 /* not with another button */
@@ -176,13 +188,13 @@ int main(void) {
     /* A color-only game: asks first, SELECT again forces it. */
     ColorOnlyFixture = true;
     HeldButtons = 1u << kButton_Select; Menu.fnDraw(Screen); HeldButtons = 0; Menu.fnDraw(Screen);
-    assert(GbToggles == 2 && Text(Screen, "COLOR ONLY: FORCE?") && !Text(Screen, "1/7"));
+    assert(GbToggles == 2 && Text(Screen, "Color only: Force?") && !Text(Screen, "1/7"));
     Snapshot("backups-gb-force");
     HeldButtons = 1u << kButton_Select; Menu.fnDraw(Screen); HeldButtons = 0; Menu.fnDraw(Screen);
-    assert(GbToggles == 3 && Text(Screen, "GB MODE: FORCED"));
+    assert(GbToggles == 3 && Text(Screen, "GB mode: Forced"));
     ColorOnlyFixture = false;
     Ticks += 5000; Menu.fnDraw(Screen);                     /* the message goes, the position comes back */
-    assert(Text(Screen, "SELECT: GB MODE") && Text(Screen, "1/7"));
+    assert(Text(Screen, "SELECT: GB mode") && Text(Screen, "1/7"));
     Menu.fnDraw(Screen); assert(Opens == 1);
     Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Text(Screen, "7/7"));
@@ -197,7 +209,7 @@ int main(void) {
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(Starts == 1 && strcmp(StartedName, "Kirby.gb") == 0);
     RomBrowserUI_SetProgress(1, 2); Menu.fnDraw(Screen);
-    assert(Text(Screen, "LOADING\nKIRBY\n50%"));
+    assert(Text(Screen, "Loading\nKirby\n50%"));
     Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); assert(Starts == 1);
     assert(RomBrowserUI_SetComplete()); Menu.fnDraw(Screen);
@@ -215,33 +227,79 @@ int main(void) {
     Menu.fnOnButton(kButton_Right, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     StartResult = ESP_FAIL;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Text(Screen, "COULD NOT LOAD\nESP_FAIL"));
+    assert(Text(Screen, "Could not load\nESP_FAIL"));
     StartResult = ESP_OK; Count = 0;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Text(Screen, "NO BACKUPS\nON SD CARD"));
+    assert(Text(Screen, "No backups\non SD card"));
     OpenResult = ESP_FAIL;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Text(Screen, "COULD NOT READ SD CARD"));
+    assert(Text(Screen, "Could not read SD card"));
     OpenResult = ESP_ERR_NOT_FOUND;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Text(Screen, "NO SD CARD INSTALLED"));
+    assert(Text(Screen, "No SD card installed"));
     OpenResult = ESP_ERR_TIMEOUT;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Text(Screen, "SD CARD NOT RESPONDING"));
+    assert(Text(Screen, "SD card not responding"));
     OpenResult = ESP_OK; Count = 7;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Text(Screen, "1/7"));
     PCMode = kPCBackupModeState_On;
     const int PreviousStarts = Starts;
     Menu.fnDraw(Screen);
-    assert(Text(Screen, "DISABLE C. MAGICIAN\nIN SYSTEM SETTINGS"));
+    assert(Text(Screen, "Disable C. Magician\nin system settings"));
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Starts == PreviousStarts);
-    assert(Text(Screen, "DISABLE C. MAGICIAN\nIN SYSTEM SETTINGS"));
+    assert(Text(Screen, "Disable C. Magician\nin system settings"));
     Snapshot("backups-disable-magician");
     PCMode = kPCBackupModeState_Off;
     Menu.fnDraw(Screen);
     assert(Text(Screen, "1/7"));
+    /* PLAY CARTRIDGE with the list already read: "Exit Game" appears without
+       reading the card again, and the cursor stays on its game. */
+    const int OpensBefore = Opens;
+    Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
+    assert(Text(Screen, "2/7") && !Text(Screen, "Exit Game"));
+    GameRuns = true; Menu.fnDraw(Screen);
+    assert(Text(Screen, "Exit Game") && Text(Screen, "3/8") && Text(Screen, "Mario (GB)"));
+    Snapshot("backups-exit-game");
+    Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(strcmp(StartedName, "Kirby.gb") == 0);
+    assert(RomBrowserUI_SetComplete()); Menu.fnDraw(Screen);
+    Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL);
+    Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
+    assert(Text(Screen, "1/8"));
+    Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(strcmp(StartedName, "Exit Game") == 0);
+    GameRuns = false; assert(RomBrowserUI_SetComplete()); Menu.fnDraw(Screen);
+    assert(!Text(Screen, "Exit Game") && Text(Screen, "1/7") && Opens == OpensBefore + 2);
+    GameRuns = true; Menu.fnDraw(Screen); GameRuns = false; Menu.fnDraw(Screen);
+    assert(!Text(Screen, "Exit Game") && Text(Screen, "1/7") && Opens == OpensBefore + 2);
+    /* With no games on the card it's the only entry. */
+    Count = 0; Menu.fnOnTransition(NULL); Menu.fnDraw(Screen);
+    assert(Text(Screen, "No backups\non SD card"));
+    GameRuns = true; Menu.fnDraw(Screen); assert(Text(Screen, "Exit Game") && Text(Screen, "1/1"));
+    GameRuns = false; Menu.fnDraw(Screen); assert(Text(Screen, "No backups\non SD card"));
+    /* No SD card: "Exit Game" works, the reason is below it. */
+    Count = 7; OpenResult = ESP_ERR_NOT_FOUND;
+    Menu.fnOnTransition(NULL); Menu.fnDraw(Screen);
+    assert(Shown(Screen, "No SD card installed") && !Shown(Screen, "Exit Game") && Shown(Screen, "A: Refresh"));
+    GameRuns = true; Menu.fnDraw(Screen);
+    assert(Shown(Screen, "No SD card installed") && Shown(Screen, "Exit Game") && Shown(Screen, "B: Refresh") && !Shown(Screen, "1/1"));
+    Snapshot("backups-no-card");
+    Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
+    Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(strcmp(StartedName, "Exit Game") == 0);
+    RomBrowserUI_SetError(ESP_FAIL); GameRuns = false; Menu.fnDraw(Screen);     /* it failed: the reason stays */
+    assert(Shown(Screen, "Could not load\nESP_FAIL"));
+    GameRuns = true; Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
+    assert(Shown(Screen, "Exit Game") && Shown(Screen, "No SD card installed"));
+    GameRuns = false; Menu.fnDraw(Screen);
+    assert(!Shown(Screen, "Exit Game") && Shown(Screen, "No SD card installed") && Shown(Screen, "A: Refresh"));
+    GameRuns = true; Menu.fnDraw(Screen);
+    OpenResult = ESP_OK;                                    /* a card: B reads it */
+    Menu.fnOnButton(kButton_B, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
+    assert(Shown(Screen, "Exit Game") && Shown(Screen, "1/8") && Shown(Screen, "Bomberman"));
+    GameRuns = false; Menu.fnDraw(Screen);
     Menu.fnOnTransition(NULL);
     FolderFixture = true;
     Menu.fnDraw(Screen);
@@ -256,7 +314,7 @@ int main(void) {
     assert(Depth == 1 && Starts == FolderStarts && Text(Screen, "[Empty.folder]"));
     Snapshot("backups-inside-folder");
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Depth == 2 && Text(Screen, "EMPTY FOLDER"));
+    assert(Depth == 2 && Text(Screen, "Empty folder"));
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Depth == 2);
     Menu.fnOnButton(kButton_B, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
@@ -277,7 +335,7 @@ int main(void) {
     assert(Depth == 0 && Text(Screen, "2/2"));
     OpenResult = ESP_ERR_NOT_FOUND;
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Depth == 1 && Text(Screen, "NO SD CARD INSTALLED"));
+    assert(Depth == 1 && Text(Screen, "No SD card installed"));
     OpenResult = ESP_OK;
     Menu.fnOnButton(kButton_B, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Depth == 0 && Text(Screen, "2/2"));
@@ -288,22 +346,22 @@ int main(void) {
     lv_obj_set_pos(Background, 16, 7);
     CartBackupUI_RegisterStartCallback(BackupStart);
     CartBackupUI_Draw(Screen);
-    assert(Text(Screen, "BACK UP\nTO SD CARD"));
+    assert(Text(Screen, "Back up\nto SD card"));
     lv_obj_t *Button = lv_obj_get_child(Screen, lv_obj_get_child_cnt(Screen) - 2);
     assert(lv_obj_get_style_radius(Button, 0) == LV_RADIUS_CIRCLE);
     assert(lv_obj_get_child_cnt(Button) == 2);
     Snapshot("cart-backup-button");
     PCMode = kPCBackupModeState_On;
     CartBackupUI_Draw(Screen);
-    assert(Text(Screen, "DISABLE\nC. MAGICIAN\nIN SYSTEM\nSETTINGS"));
+    assert(Text(Screen, "Disable\nC. Magician\nin system\nsettings"));
     CartBackupUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     CartBackupUI_Draw(Screen);
     assert(BackupStarts == 0);
-    assert(Text(Screen, "DISABLE\nC. MAGICIAN\nIN SYSTEM\nSETTINGS"));
+    assert(Text(Screen, "Disable\nC. Magician\nin system\nsettings"));
     Snapshot("cart-backup-disable-magician");
     PCMode = kPCBackupModeState_Off;
     CartBackupUI_Draw(Screen);
-    assert(Text(Screen, "BACK UP\nTO SD CARD"));
+    assert(Text(Screen, "Back up\nto SD card"));
     CartBackupUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(BackupStarts == 1);
     CartBackupUI_OnTransition(NULL);

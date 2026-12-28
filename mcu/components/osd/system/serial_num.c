@@ -58,7 +58,7 @@ OSD_Result_t SerialNum_Draw(void* arg)
     }
     else
     {
-        lv_obj_move_foreground(_Ctx.pSerialNumObj);
+        OSD_Raise(_Ctx.pSerialNumObj);
     }
 
     return kOSD_Result_Ok;

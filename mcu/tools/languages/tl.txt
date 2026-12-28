@@ -1,0 +1,526 @@
+HOME
+	HOME
+DISPLAY
+	DISPLAY
+CONTROLS
+	KONTROL
+PALETTE
+	PALETTE
+SYSTEM
+	SYSTEM
+BACKUPS
+	BACKUP
+AUDIO
+	AUDIO
+Brightness
+	Liwanag
+Silent Mode
+	Tahimik
+Language
+	Wika
+Frame Blend
+	Halo-frame
+LCD Color
+	Kulay LCD
+Streaming
+	Streaming
+Transitions
+	Transition
+Low Battery
+	Low batt
+D-Pad
+	D-Pad
+HotKeys
+	Hotkey
+Firmware
+	Firmware
+Player #
+	Player #
+Cart Backup
+	Kopya cart
+C. Magician
+	C. Magician
+Serial #
+	Serial #
+Default
+	Default
+Brown
+	Brown
+Blue
+	Asul
+Pastel
+	Pastel
+Green
+	Berde
+Red
+	Pula
+Dark Blue
+	Dark blue
+Orange
+	Orange
+Dark Green
+	Dark green
+Dark Brown
+	Dark brown
+Grayscale
+	Abo
+Yellow
+	Dilaw
+Negative
+	Negatibo
+8 directions
+	8 direksyon
+4 directions
+	4 direksyon
+Hot\nkeys
+	Hot\nkeys
+Reset Game
+	I-reset laro
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	Orihinal
+Corrected
+	Itinama
+Off
+	Off
+On      1:1
+	On      1:1
+Always show
+	Laging kita
+Blink
+	Kumurap
+Hide
+	Itago
+Classic
+	Classic
+Smooth
+	Smooth
+This game\nhas its own\ncolors
+	May sarili\nitong mga\nkulay
+Hotkey
+	Hotkey
+Power save on:\nnew batteries
+	Power save:\nbagong baterya
+Keep holding: unlock in %d
+	Hawakan pa: maa-unlock sa %d
+Keep holding: lock in %d
+	Hawakan pa: mala-lock sa %d
+No SD card installed
+	Walang SD card
+SD card not responding
+	Hindi sumasagot ang SD card
+Not enough memory
+	Kulang ang memory
+Could not read SD card
+	Hindi mabasa ang SD card
+On
+	On
+Connected: %s
+	Nakakonekta: %s
+Shuffling %u song
+	Shina-shuffle: %u kanta
+Shuffling %u songs
+	Shina-shuffle: %u kanta
+Connecting: %s
+	Kumokonekta: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Buksan  SELECT: I-shuffle ang folder  START: Idagdag sa playlist
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: I-play  SELECT: I-shuffle ang folder  START: Idagdag sa playlist
++ New playlist
+	+ Bagong playlist
+Delete?
+	Burahin?
+Deleted %s
+	Nabura ang %s
+Could not delete %s
+	Hindi mabura ang %s
+Add folder %s to...  A: Add  B: Cancel
+	Idagdag ang folder na %s sa...  A: Idagdag  B: Kanselahin
+Add %s to...  A: Add  B: Cancel
+	Idagdag ang %s sa...  A: Idagdag  B: Kanselahin
+Added %u song to %s
+	%u kanta ang naidagdag sa %s
+Added %u songs to %s
+	%u kanta ang naidagdag sa %s
+No new songs for %s
+	Walang bagong kanta para sa %s
+Already in %s
+	Nasa %s na
+%s is full
+	Puno na ang %s
+Could not save %s
+	Hindi ma-save ang %s
+Play all (%u) shuffled
+	I-play lahat (%u), naka-shuffle
+Play all (%u)
+	I-play lahat (%u)
+Rename
+	Palitan ang pangalan
+Remove? %s
+	Alisin? %s
+%s is empty: add songs in Songs with START
+	Walang laman ang %s: magdagdag sa Mga Kanta gamit ang START
+%s  A: Play  SELECT: Shuffle
+	%s  A: I-play  SELECT: Shuffle
+New name:\n\n
+	Bagong pangalan:\n\n
+Now Playing
+	Pinapatugtog
+Locked
+	Naka-lock
+Nothing playing
+	Walang tumutugtog
+From %s
+	Mula sa %s
+Stopped
+	Nakahinto
+> Playing
+	> Tumutugtog
+|| Paused
+	|| Naka-pause
+Shuffle on
+	Shuffle: on
+Shuffle off
+	Shuffle: off
+Headphones
+	Headphones
+Speaker
+	Speaker
+Hold SELECT+START: Unlock
+	SELECT+START 3 s: I-unlock
+Hold SELECT+START: Lock
+	SELECT+START 3 s: I-lock
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	Naka-lock ang mga button\nGumagana pa rin ang volume\nSELECT: Patayin ang screen\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: Pumili ng musika  B: Bumalik\nSTART: Shuffle on/off\n\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: Play/Pause  Baba: Ihinto\n←/→: Kanta (hawakan: laktaw)\nSTART: Shuffle  B: Bumalik\nSELECT: Patayin ang screen\n%s
+Play/Pause
+	Play/Pause
+Stop Music
+	Ihinto
+Music
+	Musika
+Bluetooth Settings
+	Bluetooth
+Playback Settings
+	Settings ng tunog
+Songs
+	Mga Kanta
+Playlists
+	Mga Playlist
+Shuffle All
+	I-shuffle lahat
+Shuffle
+	Shuffle
+Bluetooth
+	Bluetooth
+Device
+	Device
+Saved Devices
+	Naka-save
+Pair New
+	Mag-pair
+Aggressive
+	Agresibo
+Game Sound
+	Tunog ng laro
+Mute Game
+	I-mute ang laro
+Sound Check
+	Pantay-lakas
+Equalizer
+	Equalizer
+Speed
+	Bilis
+Auto-Pause
+	Auto-Pause
+Turning on
+	Bumubukas
+Turning off
+	Namamatay
+Saved
+	Naka-save
+None
+	Wala
+Connected
+	Konektado
+Connecting
+	Kumokonekta
+Searching
+	Naghahanap
+Waiting
+	Naghihintay
+Playing
+	Tumutugtog
+Paused
+	Naka-pause
+Full-screen player with screen off and lock
+	Full-screen player na may patay na screen at lock
+Ends the music: game sound back to normal
+	Tinatapos ang musika: babalik ang tunog ng laro
+Game sound, sound check, equalizer, speed, auto-pause
+	Tunog ng laro, pantay na lakas, equalizer, bilis, auto-pause
+Browse folders. SELECT there: Shuffle a folder
+	Tingnan ang mga folder. Doon, SELECT: I-shuffle ang folder
+Make and play playlists
+	Gumawa at magpatugtog ng playlist
+Every song in every folder, in random order
+	Lahat ng kanta sa lahat ng folder, halo-halo
+On: folders and playlists you play go in random order
+	On: halo-halo ang tugtog ng mga folder at playlist
+A: Connect now (takes them from other devices)
+	A: Kumonekta ngayon (kukunin mula sa ibang device)
+A: Disconnect
+	A: Idiskonekta
+Headphones, speakers, car: switch or forget
+	Headphones, speaker, kotse: magpalit o kalimutan
+Add headphones, a speaker or a car stereo
+	Magdagdag ng headphones, speaker o stereo ng kotse
+On: Bluetooth on = take headphones from other devices
+	On: kapag binuksan ang Bluetooth, kukunin ang headphones sa ibang device
+Off: reconnect only if Chromatic was last used
+	Off: kokonekta lang kung Chromatic ang huling ginamit
+Needs the audio FPGA update (18.39)
+	Kailangan ang audio update ng FPGA (18.39)
+Where game sound goes while headphones are connected
+	Saan lalabas ang tunog ng laro kapag may headphones
+On: no game sound while music plays. It comes back when you pause
+	On: walang tunog ang laro habang may musika. Babalik kapag naka-pause
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	Mga kanta (at laro sa Bluetooth) sa iisang lakas. Kaliwa/Kanan: Baguhin
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	Kaliwa/Kanan: Off, Bass, Treble, Boses, Bass+Treble
+The same sound in both ears. A: On/Off
+	Parehong tunog sa dalawang tainga. A: On/Off
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	Parang tape: mas mabilis, mas matinis. Kaliwa/Kanan: Baguhin  A: Normal
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	On: mag-pause kapag natanggal ang headphones o naputol ang Bluetooth
+No songs in the music folder
+	Walang kanta sa folder ng musika
+No songs in this folder
+	Walang kanta sa folder na ito
+Music stopped
+	Hinto na ang musika
+Searching...  A: Pair
+	Naghahanap...  A: I-pair
+A: Pair   B: Back
+	A: I-pair   B: Bumalik
+Bluetooth is off
+	Naka-off ang Bluetooth
+A: Try again   B: Back
+	A: Subukan ulit   B: Bumalik
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	Naghahanap...\n\nIlagay ang AirPods sa\ncase, buksan ang takip,\nhawakan ang button
+until the light flashes white
+	sa likod hanggang kumurap nang puti ang ilaw
+No headphones found
+	Walang nahanap na headphones
+A: Search again   B: Back
+	A: Maghanap ulit   B: Bumalik
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	Walang naka-save\n\nGamitin ang Mag-pair para\nsa headphones, speaker\no stereo ng kotse
+B: Back
+	B: Bumalik
+START again: Forget it   B: Keep it
+	START ulit: Kalimutan   B: Panatilihin
+Connected   START: Forget   B: Back
+	Konektado   START: Kalimutan   B: Bumalik
+Connecting...   START: Forget
+	Kumokonekta...   START: Kalimutan
+A: Connect   START: Forget   B: Back
+	A: Kumonekta   START: Kalimutan   B: Bumalik
+Device forgotten
+	Nakalimutan ang device
+A: Retry   B: Back
+	A: Subukan ulit   B: Bumalik
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	Wala pang musika\n\nIlagay ang MP3 sa folder\nna MUSIC sa SD card
+Empty folder
+	Walang laman ang folder
+A: Refresh   B: Back
+	A: I-refresh   B: Bumalik
+Name too long
+	Masyadong mahaba ang pangalan
+START again: Delete it   B: Keep it
+	START ulit: Burahin   B: Panatilihin
+No playlists yet. A: Make one
+	Wala pang playlist. A: Gumawa
+A: Make a new playlist
+	A: Gumawa ng bagong playlist
+A: Open   START: Delete
+	A: Buksan   START: Burahin
+Too many playlists
+	Sobra na ang mga playlist
+Could not make a playlist
+	Hindi makagawa ng playlist
+START again: Remove it   B: Keep it
+	START ulit: Alisin   B: Panatilihin
+A: Give it a new name
+	A: Bigyan ng bagong pangalan
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: I-play mula rito   SELECT: Shuffle   START: Alisin
+The playlist is empty
+	Walang laman ang playlist
+Could not play the playlist
+	Hindi ma-play ang playlist
+Could not save the playlist
+	Hindi ma-save ang playlist
+Removed
+	Naalis
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	Taas/Baba: Letra  SELECT: Malaki/maliit  Kaliwa/Kanan: Lumipat  START: Burahin  A: I-save  B: Kanselahin
+START erases this one
+	START ang bubura nito
+That name is already used
+	Ginagamit na ang pangalan
+Type a name first
+	Maglagay muna ng pangalan
+Could not rename it
+	Hindi mapalitan ang pangalan
+Renamed
+	Napalitan ang pangalan
+Small letters
+	Maliliit na letra
+Capitals
+	Malalaking letra
+Unlocked
+	Na-unlock
+>> Skimming
+	>> Lumalaktaw
+<< Skimming
+	<< Lumalaktaw
+Audio not available
+	Walang audio
+Done\n%s
+	Tapos na\n%s
+Failed\n%s\nA: Retry
+	Hindi nagawa\n%s\nA: Ulitin
+Disable\nC. Magician\nin system\nsettings
+	I-off ang\nC. Magician\nsa System
+Back up\nto SD card
+	I-backup sa\nSD card
+No game running
+	Walang tumatakbong laro
+A: Select\nMENU: Settings
+	A: Pumili\nMENU: Settings
+Boot Menu: On
+	Boot Menu: On
+Boot Menu: Off
+	Boot Menu: Off
+Play Cartridge
+	Laruin ang cartridge
+Play in GB Mode
+	Laruin sa GB mode
+SD Games
+	Mga laro sa SD
+Settings
+	Settings
+Not ready
+	Hindi pa handa
+Could not load\n%s
+	Hindi ma-load\n%s
+B: Refresh
+	B: I-refresh
+SELECT: GB mode
+	SELECT: GB mode
+A: Refresh
+	A: I-refresh
+No backups\non SD card
+	Walang backup\nsa SD card
+Loading\n%s\n%u%%
+	Naglo-load\n%s\n%u%%
+Disable C. Magician\nin system settings
+	I-off ang C. Magician\nsa settings ng System
+GB mode: On
+	GB mode: On
+GB mode: Forced
+	GB mode: Pilit
+GB mode: Off
+	GB mode: Off
+Color only: Force?
+	Pang-kulay lang: Pilitin?
+Already GB game
+	GB game na ito
+Couldn't change
+	Hindi mabago
+Connect failed
+	Hindi nakakonekta
+Paired, connecting
+	Na-pair, kumokonekta
+Bluetooth error
+	May error sa Bluetooth
+Waiting for headphones
+	Naghihintay sa headphones
+Headphones forgotten
+	Nakalimutan ang headphones
+Scan failed
+	Hindi nakapaghanap
+Paired, but no music link
+	Na-pair, pero walang koneksyon sa musika
+Could not pair
+	Hindi ma-pair
+Headphones not found
+	Hindi nahanap ang headphones
+Disconnected
+	Nadiskonekta
+Headphones left
+	Umalis ang headphones
+Out of range
+	Masyadong malayo
+Reconnecting
+	Kumokonekta ulit
+Bluetooth off: nothing played
+	Pinatay ang Bluetooth: walang tumugtog
+Bluetooth off: not in use
+	Pinatay ang Bluetooth: hindi ginagamit
+Pair headphones first
+	Mag-pair muna ng headphones
+Music+Game
+	Musika+Laro
+Music only
+	Musika lang
+Bass
+	Bass
+Treble
+	Treble
+Vocal
+	Boses
+Bass+Treble
+	Bass+Treble
+Connect headphones
+	Ikonekta ang headphones
+Connecting headphones
+	Kumokonekta sa headphones
+Headphones didn't connect
+	Hindi kumonekta ang headphones
+Headphones disconnected
+	Nadiskonekta ang headphones
+Could not play files
+	Hindi ma-play ang mga file
+Skipped a bad file
+	Nilaktawan ang sirang file
+All songs
+	Lahat ng kanta
+Playlist
+	Playlist
+Reading ROM
+	Binabasa ROM
+Reading save
+	Binabasa save
+Checking SD
+	Sinusuri SD
+Checking cart
+	Sinusuri cart
+Starting
+	Nagsisimula
+Unknown
+	Hindi alam
+Exit Game
+	Lumabas sa laro
+Pairing failed (%d)
+	Hindi na-pair (%d)

@@ -88,7 +88,7 @@ OSD_Result_t Brightness_Draw(void* arg)
     }
 
     // Draw the brightness image indicating no brightness
-    lv_img_set_src(_Ctx.pBrightImgObj, &img_brightness);
+    OSD_SetImage(_Ctx.pBrightImgObj, &img_brightness);
 
     static uint8_t PrevBrightness = 0;
     const bool RecalculateBars = (_Ctx.BrightnessLevel != PrevBrightness);
@@ -105,7 +105,7 @@ OSD_Result_t Brightness_Draw(void* arg)
             lv_obj_set_align(_Ctx.pLowPwrWarnObj, LV_ALIGN_TOP_LEFT);
             lv_obj_set_pos(_Ctx.pLowPwrWarnObj, kLevelOffsetX_px - 5, kLevelEndPosY_px + 5);
 
-            lv_label_set_text_static(_Ctx.pLowPwrWarnObj, "POWER SAVE MODE ON,\nREPLACE BATTERIES.");
+            lv_label_set_text_static(_Ctx.pLowPwrWarnObj, Tr("Power save on:\nnew batteries"));
         }
 
         return kOSD_Result_Ok;
@@ -138,7 +138,8 @@ OSD_Result_t Brightness_Draw(void* arg)
 
     const uint32_t FullBarCount = BrightBars / 2;
 
-    // Fill in all full bars
+    // Fill in all full bars (only when the level changed or they were made anew)
+    bool Changed = RecalculateBars;
     for (size_t i=0; i<kNumBars; i++)
     {
         if (RecalculateBars)
@@ -155,8 +156,10 @@ OSD_Result_t Brightness_Draw(void* arg)
         {
             // Cache the line object the very first time. The line needs to persist for the duration of the draw event
             _bars[i].pObj = lv_line_create(pScreen);
+            Changed = true;
         }
     }
+    if (!Changed) return kOSD_Result_Ok;
 
     for (size_t i=0; i<FullBarCount; i++)
     {

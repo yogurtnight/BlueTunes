@@ -17,7 +17,7 @@ static bool Visible = true;
 bool OSD_IsVisible(void) { return Visible; }
 void Brightness_SetScreenOff(bool Off) { (void)Off; }
 bool Brightness_IsScreenOff(void) { return false; }
-uint16_t Button_GetHeld(void) { return 0; }
+uint16_t Button_GetHeld(void);
 static TickType_t Ticks = 1000;
 TickType_t xTaskGetTickCount(void) { return Ticks += 10; }
 
@@ -40,7 +40,8 @@ static void GetBtStatus(AudioUIBtStatus_t *p)
     memset(p, 0, sizeof(*p));
     p->NumSaved = SavedCount;
     p->HasSaved = SavedCount > 0;
-    if (SavedCount > 0) { p->Power = kAudioUI_BtOn; p->Link = kAudioUI_LinkConnected; p->Generation = 100 + SavedCount; }
+    if (SavedCount > 0) { p->Power = kAudioUI_BtOn; p->Link = kAudioUI_LinkConnected; p->Generation = 100 + SavedCount;     if (SavedCount) snprintf(p->SavedName, sizeof(p->SavedName), "%s", "AirPods");
+}
 }
 static bool GetSavedName(uint8_t Index, char Name[kAudioUI_NameLength])
 {
@@ -52,13 +53,26 @@ static void ConnectSavedAt(uint8_t Index) { ConnectedTo = Index; }
 static void ForgetSavedAt(uint8_t Index) { Forgot = Index; }
 static AudioUIMusicStatus_t Music;
 static void GetMusicStatus(AudioUIMusicStatus_t *p) { *p = Music; }
-static bool GetShuffle(void) { return false; }
+static bool ShuffleSetting, AutoPause;
+static uint16_t Held;
+static int QueueSets, FolderShuffles, PlaylistShuffles;
+static char ShuffledDir[300];
+static bool GetShuffle(void) { return ShuffleSetting; }
+static void SetShuffle(bool On) { ShuffleSetting = On; }
+static void SetQueueShuffle(bool On);
+static bool GetAutoPause(void) { return AutoPause; }
+static void SetAutoPause(bool On) { AutoPause = On; }
+static esp_err_t ShuffleFolder(const char *pDir, size_t *pSongs)
+{
+    ++FolderShuffles; snprintf(ShuffledDir, sizeof(ShuffledDir), "%s", pDir ? pDir : "(all)"); *pSongs = 12;
+    return ESP_OK;
+}
 static int SoundCheck = 1;
 static bool Mono;
 static int Eq;
-static uint16_t Speed = 100;
-static const char *const kEqNames[] = {"OFF", "BASS", "TREBLE", "VOCAL", "BASS+TREBLE"};
-static const char *const kCheckNames[] = {"OFF", "MUSIC+GAME", "MUSIC ONLY"};
+static uint16_t Speed = 1000;
+static const char *const kEqNames[] = {"Off", "Bass", "Treble", "Vocal", "Bass+Treble"};
+static const char *const kCheckNames[] = {"Off", "Music+Game", "Music only"};
 static int GetSoundCheck(void) { return SoundCheck; }
 static void SetSoundCheck(int m) { SoundCheck = m; }
 static const char *SoundCheckName(int m) { return m >= 0 && m < 3 ? kCheckNames[m] : NULL; }
@@ -118,6 +132,13 @@ static void Dump(lv_obj_t *pObj)
     for (uint32_t i = 0; i < lv_obj_get_child_cnt(pObj); ++i) Dump(lv_obj_get_child(pObj, i));
 }
 
+static void SetQueueShuffle(bool On) { ++QueueSets; Music.Shuffle = On; ++Music.Generation; }
+static void Click(Button_t Button, void *pCtx)
+{
+    Held = (uint16_t)(1u << Button); AudioUI_Draw(pCtx); Ticks += 100;
+    Held = 0; AudioUI_Draw(pCtx); Ticks += 100; AudioUI_Draw(pCtx);
+}
+
 int main(void)
 {
     lv_init();
@@ -134,7 +155,8 @@ int main(void)
     const AudioUIBackend_t Backend = {
         .GetBtStatus = GetBtStatus, .GetMusicStatus = GetMusicStatus,
         .OpenLibrary = OpenLibrary, .NameAt = NameAt, .TitleAt = TitleAt, .IsDirectory = IsDirectory,
-        .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .ReleaseSongTitles = ReleaseSongTitles, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle,
+        .AtRoot = AtRoot, .CloseLibrary = CloseLibrary, .ReleaseSongTitles = ReleaseSongTitles, .CatalogDir = CatalogDir, .GetShuffle = GetShuffle, .SetShuffle = SetShuffle, .SetQueueShuffle = SetQueueShuffle,
+        .GetAutoPause = GetAutoPause, .SetAutoPause = SetAutoPause, .ShuffleFolder = ShuffleFolder,
         .GetSavedName = GetSavedName, .ConnectSavedAt = ConnectSavedAt, .ForgetSavedAt = ForgetSavedAt,
         .GetSoundCheck = GetSoundCheck, .SetSoundCheck = SetSoundCheck, .SoundCheckName = SoundCheckName, .GetEq = GetEq, .SetEq = SetEq,
         .EqName = EqName, .GetMono = GetMono, .SetMono = SetMono, .GetSpeed = GetSpeed, .SetSpeed = SetSpeed,
@@ -143,8 +165,25 @@ int main(void)
     Tab_DrawCtx_t Ctx = {.pScreen = Screen, .AccentColor = lv_color_hex(0x33ccff)};
 
     AudioUI_Draw(&Ctx);
-    for (int k = 0; k < 4; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // MUSIC
+    assert(Text(Screen, "Play/Pause") && Text(Screen, "Now Playing") && Text(Screen, "Stop Music"));
+    assert(Text(Screen, "Bluetooth Settings") && Text(Screen, "Off >") && !Text(Screen, "Playback Settings"));
+    Snapshot("a-audio-root");
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);                       // wraps to Sound
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "Playback Settings") && !Text(Screen, "Play/Pause"));
+    Snapshot("a-audio-root-end");
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);                       // Music
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "Songs") && Text(Screen, "Playlists") && Text(Screen, "Shuffle All") && Text(Screen, "Shuffle"));
+    assert(AudioUI_ClaimedButtons() == 0);
+    Snapshot("a-menu-music");
+    AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "Music") && !Text(Screen, "Songs"));
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // (cursor stayed on Music)
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // Songs
     AudioUI_Draw(&Ctx);
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
@@ -211,7 +250,7 @@ int main(void)
     Visible = true;
     AudioUI_Draw(&Ctx);
     assert(LibOpens == Opens + 1);
-    assert(Text(Screen, "6/6  A: PLAY  START: ADD TO PLAYLIST"));
+    assert(Text(Screen, "6/6  A: Play  SELECT: Shuffle folder  START: Add to playlist"));
     assert(Text(Screen, "Untagged Song Name"));
 
     Music.State = kAudioUI_MusicPlaying;
@@ -222,7 +261,7 @@ int main(void)
     Music.Track = 2; Music.TrackCount = 12; Music.Elapsed_s = 83; Music.Duration_s = 245; Music.Generation = 5;
     AudioUI_OpenMusicMode();
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "怪物 (Monster)") && Text(Screen, "YOASOBI") && Text(Screen, "FROM YOASOBI"));
+    assert(Text(Screen, "怪物 (Monster)") && Text(Screen, "YOASOBI") && Text(Screen, "From YOASOBI"));
     Snapshot("music-mode");
 
     snprintf(Music.Title, sizeof(Music.Title), "%s", "Señorita – Ça va? Ünïcødé");
@@ -230,7 +269,7 @@ int main(void)
     snprintf(Music.Album, sizeof(Music.Album), "%s", "방탄소년단 2집");
     Music.Generation = 6;
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "방탄소년단 2집") && Text(Screen, "FROM YOASOBI"));
+    assert(Text(Screen, "방탄소년단 2집") && Text(Screen, "From YOASOBI"));
     Snapshot("music-mode-no-artist");
     // Look-alikes that download tools put in tags, and emoji: shown as what
     // they stand for (the font has no glyph for them).
@@ -245,7 +284,6 @@ int main(void)
     // The AUDIO tab's first screen: the playing song in the hint line.
     AudioUI_OnTransition(NULL);
     AudioUI_Draw(&Ctx);
-    for (int k = 0; k < 3; ++k) AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);     // MUSIC row
     Music.Generation = 7;
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
@@ -254,31 +292,41 @@ int main(void)
 
     // SAVED DEVICES: the remembered Bluetooth devices, current first.
     SavedCount = 3;
-    for (int k = 0; k < 2; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // DEVICE -> SAVED DEVICES
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);                     // Music -> Bluetooth
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "SAVED DEVICES") && Text(Screen, "3"));
+    assert(Text(Screen, "On >") && Text(Screen, "Connected: AirPods"));
+    Snapshot("a-audio-connected");
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "Pair New") && Text(Screen, "Aggressive") && Text(Screen, "Device") && Text(Screen, "Connected"));
+    for (int k = 0; k < 2; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // Saved Devices
+    AudioUI_Draw(&Ctx);
+    Snapshot("a-menu-bluetooth");
+    assert(Text(Screen, "Saved Devices") && Text(Screen, "3"));
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
     assert(Text(Screen, "AirPods") && Text(Screen, "SUBARU") && Text(Screen, "Living room speaker"));
-    assert(Text(Screen, "CONNECTED   START: FORGET   B: BACK"));
+    assert(Text(Screen, "Connected   START: Forget   B: Back"));
     Snapshot("audio-saved-devices");
     AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "A: CONNECT   START: FORGET   B: BACK"));
+    assert(Text(Screen, "A: Connect   START: Forget   B: Back"));
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(ConnectedTo == 1 && Forgot == -1);
     AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "SAVED DEVICES"));
+    assert(Text(Screen, "Saved Devices"));
 
     // SOUND: sound check, equalizer presets, mono, speed. LEFT/RIGHT stay on the tab.
-    for (int k = 0; k < 9; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // SAVED DEVICES -> SOUND
+    AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);                        // back to Audio, on Bluetooth
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);                     // Sound
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
-    assert(Text(Screen, "SOUND"));     // (the hint line still shows the CONNECTING toast)
+    assert(Text(Screen, "Playback Settings"));     // (the hint line still shows the CONNECTING toast)
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(AudioUI_ClaimedButtons() != 0);
+    for (int k = 0; k < 2; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);   // Game Sound -> Sound Check
     AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);                    // SOUND CHECK: MUSIC ONLY
     assert(SoundCheck == 2);
     AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);                    // OFF
@@ -297,10 +345,18 @@ int main(void)
     assert(Mono);
     AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);                     // SPEED
     for (int k = 0; k < 7; ++k) AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
-    assert(Speed == 135);
+    assert(Speed == 1175);
+    AudioUI_OnButton(kButton_Left, kButtonState_Pressed, NULL);
+    assert(Speed == 1150);
+    for (int k = 0; k < 40; ++k) AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
+    assert(Speed == 1500);
+    for (int k = 0; k < 60; ++k) AudioUI_OnButton(kButton_Left, kButtonState_Pressed, NULL);
+    assert(Speed == 750);
+    for (int k = 0; k < 11; ++k) AudioUI_OnButton(kButton_Right, kButtonState_Pressed, NULL);
+    assert(Speed == 1025);
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
-    assert(Text(Screen, "SOUND CHECK") && Text(Screen, "MUSIC+GAME") && Text(Screen, "BASS+TREBLE") && Text(Screen, "1.35X"));
+    assert(Text(Screen, "Sound Check") && Text(Screen, "Music+Game") && Text(Screen, "Bass+Treble") && Text(Screen, "1.025x"));
     Snapshot("audio-sound");
     AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
     AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
@@ -309,12 +365,58 @@ int main(void)
     AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
     AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // SPEED back to normal
-    assert(Speed == 100);
+    assert(Speed == 1000);
     AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
     assert(AudioUI_ClaimedButtons() == 0);
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "BASS+TREBLE"));        // the root row shows what's unusual
+    assert(Text(Screen, "Playback Settings") && !Text(Screen, "Bass+Treble >"));        // the root row shows what's unusual
     Snapshot("audio-root-sound");
-    puts("PASS: music lists and MUSIC MODE in the name font; saved devices; SOUND screen");
+    // Auto-Pause: the last row in Playback Settings.
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+    AudioUI_Draw(&Ctx);
+    assert(Text(Screen, "Auto-Pause") && !AutoPause);
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(AutoPause);
+    Ticks += 3000; AudioUI_Draw(&Ctx);
+    Snapshot("a-playback-settings");
+    AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
+
+    // Music > Shuffle All: plays shuffled, the setting stays off. START in
+    // Now Playing changes that queue, not the setting.
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);                       // Music
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    for (int k = 0; k < 2; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(FolderShuffles == 1 && strcmp(ShuffledDir, "(all)") == 0 && !ShuffleSetting);
+    Music.State = kAudioUI_MusicPlaying; Music.Shuffle = true; ++Music.Generation;
+    Ticks += 3000; AudioUI_Draw(&Ctx);
+    Click(kButton_Start, &Ctx);
+    assert(QueueSets == 1 && !Music.Shuffle && !ShuffleSetting);
+    AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);                        // back in Music
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // the setting
+    AudioUI_Draw(&Ctx);
+    assert(ShuffleSetting && QueueSets == 1);
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(!ShuffleSetting);
+    // SELECT in the song list: the folder under the cursor, or a song's own.
+    for (int k = 0; k < 3; ++k) AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    Ticks += 3000; AudioUI_Draw(&Ctx);
+    Snapshot("a-songs");
+    Click(kButton_Select, &Ctx);
+    printf("shuffled folder: %s\n", ShuffledDir);
+    assert(FolderShuffles == 2 && strstr(ShuffledDir, "/Live") != NULL && !ShuffleSetting);
+    AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
+    AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    Click(kButton_Select, &Ctx);
+    printf("shuffled folder: %s\n", ShuffledDir);
+    assert(FolderShuffles == 3 && strstr(ShuffledDir, "/Live") == NULL);
+    AudioUI_OnTransition(NULL);
+    puts("PASS: menus, song lists and Now Playing; saved devices; sound settings");
     return 0;
 }
+
+uint16_t Button_GetHeld(void) { return Held; }

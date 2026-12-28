@@ -250,7 +250,9 @@ module mem_system_top #(parameter ISSIMU=0)
         .hClk(hClk),
         .hVsync(hVsync_r1),
         .hHsync(hHsync_r1),
-        .hValid(hValid_r1),
+        .hValid(hValid),     // not hValid_r1: while an SD game catches up in double
+                            // speed the pixels come every 2 clocks, and one more
+                            // clock here showed the previous pixel again
         .xClk(xClk),
                 
         .xRamReady(BIST_finished),

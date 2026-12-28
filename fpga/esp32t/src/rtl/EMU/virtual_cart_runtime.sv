@@ -47,6 +47,7 @@ module virtual_cart_runtime (
     input  [15:0] xsnapshot_sequence,
     output        xsnapshot_ready,
     output [15:0] xsnapshot_ready_sequence,
+    output  [3:0] xreread_count,
     input         qclk,
     input   [9:0] qsnapshot_address,
     output  [7:0] qsnapshot_data,
@@ -155,6 +156,7 @@ module virtual_cart_runtime (
         .xsnapshot_sequence(xsnapshot_sequence),
         .xsnapshot_ready(xsnapshot_ready),
         .xsnapshot_ready_sequence(xsnapshot_ready_sequence),
+        .xreread_count(xreread_count),
         .qclk(qclk),
         .qsnapshot_address(qsnapshot_address),
         .qsnapshot_data(qsnapshot_data)

@@ -56,7 +56,7 @@ OSD_Result_t SilentMode_Draw(void* arg)
             lv_img_set_src(_Ctx.pImgToggleOffObj, &img_toggle_off);
 
             lv_obj_set_pos(_Ctx.pMsgStateObj, kMsgStateOff_px, kMsgStateY_px);
-            lv_label_set_text_static(_Ctx.pMsgStateObj, "OFF");
+            OSD_ToggleText(_Ctx.pMsgStateObj, "Off", false);
         }
     }
     else
@@ -68,11 +68,11 @@ OSD_Result_t SilentMode_Draw(void* arg)
             lv_img_set_src(_Ctx.pImgToggleOnObj, &img_toggle_on);
 
             lv_obj_set_pos(_Ctx.pMsgStateObj, kMsgStateOnX_px, kMsgStateY_px);
-            lv_label_set_text_static(_Ctx.pMsgStateObj, "ON");
+            OSD_ToggleText(_Ctx.pMsgStateObj, "On", true);
         }
     }
 
-    lv_obj_move_foreground(_Ctx.pMsgStateObj);
+    OSD_Raise(_Ctx.pMsgStateObj);
 
     return kOSD_Result_Ok;
 }

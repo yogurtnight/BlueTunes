@@ -1,0 +1,526 @@
+HOME
+	ホーム
+DISPLAY
+	画面
+CONTROLS
+	操作
+PALETTE
+	パレット
+SYSTEM
+	システム
+BACKUPS
+	バックアップ
+AUDIO
+	オーディオ
+Brightness
+	明るさ
+Silent Mode
+	消音
+Language
+	言語
+Frame Blend
+	残像
+LCD Color
+	液晶の色
+Streaming
+	配信
+Transitions
+	切り替え
+Low Battery
+	電池残量
+D-Pad
+	十字ボタン
+HotKeys
+	起動キー
+Firmware
+	バージョン
+Player #
+	プレイヤー
+Cart Backup
+	吸い出し
+C. Magician
+	C. Magician
+Serial #
+	製造番号
+Default
+	標準
+Brown
+	茶
+Blue
+	青
+Pastel
+	パステル
+Green
+	緑
+Red
+	赤
+Dark Blue
+	紺
+Orange
+	オレンジ
+Dark Green
+	深緑
+Dark Brown
+	こげ茶
+Grayscale
+	白黒
+Yellow
+	黄
+Negative
+	反転
+8 directions
+	8方向
+4 directions
+	4方向
+Hot\nkeys
+	近道
+Reset Game
+	リセット
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	そのまま
+Corrected
+	補正あり
+Off
+	オフ
+On      1:1
+	オン   1:1
+Always show
+	常に表示
+Blink
+	点滅
+Hide
+	隠す
+Classic
+	標準
+Smooth
+	滑らか
+This game\nhas its own\ncolors
+	ゲーム側の\n色を\n使います
+Hotkey
+	起動時
+Power save on:\nnew batteries
+	節電中:\n電池を交換
+Keep holding: unlock in %d
+	そのまま長押し: あと%dで解除
+Keep holding: lock in %d
+	そのまま長押し: あと%dでロック
+No SD card installed
+	SDカードがありません
+SD card not responding
+	SDカードが反応しません
+Not enough memory
+	メモリ不足です
+Could not read SD card
+	SDカードを読めません
+On
+	オン
+Connected: %s
+	接続中: %s
+Shuffling %u song
+	%u曲をシャッフル再生
+Shuffling %u songs
+	%u曲をシャッフル再生
+Connecting: %s
+	接続しています: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: 開く  SELECT: フォルダをシャッフル  START: プレイリストに追加
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: 再生  SELECT: フォルダをシャッフル  START: プレイリストに追加
++ New playlist
+	+ 新規プレイリスト
+Delete?
+	削除?
+Deleted %s
+	%sを削除しました
+Could not delete %s
+	%sを削除できません
+Add folder %s to...  A: Add  B: Cancel
+	フォルダ %s の追加先は?  A: 追加  B: やめる
+Add %s to...  A: Add  B: Cancel
+	%s の追加先は?  A: 追加  B: やめる
+Added %u song to %s
+	%u曲を追加: %s
+Added %u songs to %s
+	%u曲を追加: %s
+No new songs for %s
+	新しい曲はありません: %s
+Already in %s
+	すでに入っています: %s
+%s is full
+	%sはいっぱいです
+Could not save %s
+	%sを保存できません
+Play all (%u) shuffled
+	すべて再生 (%u) シャッフル
+Play all (%u)
+	すべて再生 (%u)
+Rename
+	名前を変更
+Remove? %s
+	外す? %s
+%s is empty: add songs in Songs with START
+	%sは空です: 「曲」でSTARTを押して追加
+%s  A: Play  SELECT: Shuffle
+	%s  A: 再生  SELECT: シャッフル
+New name:\n\n
+	新しい名前:\n\n
+Now Playing
+	再生画面
+Locked
+	ロック中
+Nothing playing
+	再生していません
+From %s
+	%s から
+Stopped
+	停止中
+> Playing
+	> 再生中
+|| Paused
+	|| 一時停止
+Shuffle on
+	シャッフル入
+Shuffle off
+	シャッフル切
+Headphones
+	ヘッドホン
+Speaker
+	スピーカー
+Hold SELECT+START: Unlock
+	SELECT+START 3秒: 解除
+Hold SELECT+START: Lock
+	SELECT+START 3秒: ロック
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	ボタンはロック中です\nSELECT: 画面オフ\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: 曲を選ぶ  B: 戻る\nSTART: シャッフル オン/オフ\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: 再生/停止  B: 戻る  下: 終了\n←/→: 曲(長押し: 早送り)\nSTART: ランダム SELECT: 消灯\n%s
+Play/Pause
+	再生/停止
+Stop Music
+	音楽を終了
+Music
+	音楽
+Bluetooth Settings
+	Bluetooth設定
+Playback Settings
+	再生設定
+Songs
+	曲
+Playlists
+	プレイリスト
+Shuffle All
+	全曲シャッフル
+Shuffle
+	シャッフル
+Bluetooth
+	Bluetooth
+Device
+	機器
+Saved Devices
+	登録済み
+Pair New
+	新しく登録
+Aggressive
+	優先接続
+Game Sound
+	ゲーム音
+Mute Game
+	ゲーム消音
+Sound Check
+	音量そろえ
+Equalizer
+	イコライザー
+Speed
+	速さ
+Auto-Pause
+	自動停止
+Turning on
+	起動中
+Turning off
+	終了中
+Saved
+	登録済み
+None
+	なし
+Connected
+	接続中
+Connecting
+	接続処理中
+Searching
+	検索中
+Waiting
+	待機中
+Playing
+	再生中
+Paused
+	一時停止
+Full-screen player with screen off and lock
+	全画面プレイヤー。画面オフとロックもできます
+Ends the music: game sound back to normal
+	音楽を終了して、ゲーム音を元に戻します
+Game sound, sound check, equalizer, speed, auto-pause
+	ゲーム音、音量、イコライザー、速さ、自動停止
+Browse folders. SELECT there: Shuffle a folder
+	フォルダを見る。SELECTでフォルダをシャッフル
+Make and play playlists
+	プレイリストを作って再生します
+Every song in every folder, in random order
+	全フォルダの全曲をランダムに再生します
+On: folders and playlists you play go in random order
+	オン: フォルダとプレイリストをランダムに再生
+A: Connect now (takes them from other devices)
+	A: 今すぐ接続(他の機器から切り替え)
+A: Disconnect
+	A: 切断
+Headphones, speakers, car: switch or forget
+	ヘッドホン、スピーカー、車: 切り替えや削除
+Add headphones, a speaker or a car stereo
+	ヘッドホン、スピーカー、カーステレオを追加
+On: Bluetooth on = take headphones from other devices
+	オン: Bluetoothを入れると他の機器から切り替えます
+Off: reconnect only if Chromatic was last used
+	オフ: 最後にChromaticで使った時だけ再接続します
+Needs the audio FPGA update (18.39)
+	音声用FPGAの更新(18.39)が必要です
+Where game sound goes while headphones are connected
+	ヘッドホン接続中にゲーム音を出す場所
+On: no game sound while music plays. It comes back when you pause
+	オン: 音楽の再生中はゲーム音を消します。一時停止で戻ります
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	曲(Bluetoothではゲーム音も)の音量をそろえます。左右: 変更
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	左右: オフ、低音、高音、ボーカル、低音+高音
+The same sound in both ears. A: On/Off
+	両耳に同じ音を出します。A: オン/オフ
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	テープのように、速いほど音が高くなります。左右: 変更  A: 標準
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	オン: ヘッドホンを抜くかBluetoothが切れると一時停止します
+No songs in the music folder
+	音楽フォルダに曲がありません
+No songs in this folder
+	このフォルダに曲がありません
+Music stopped
+	音楽を終了しました
+Searching...  A: Pair
+	検索中...  A: 登録
+A: Pair   B: Back
+	A: 登録   B: 戻る
+Bluetooth is off
+	Bluetoothはオフです
+A: Try again   B: Back
+	A: もう一度   B: 戻る
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	検索中...\nAirPodsをケースに入れ、\nふたを開けて背面の\nボタンを長押しします
+until the light flashes white
+	ランプが白く点滅するまで
+No headphones found
+	ヘッドホンが見つかりません
+A: Search again   B: Back
+	A: もう一度検索   B: 戻る
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	登録した機器がありません\n「新しく登録」で\nヘッドホンや車などを\n追加できます
+B: Back
+	B: 戻る
+START again: Forget it   B: Keep it
+	もう一度START: 削除   B: 残す
+Connected   START: Forget   B: Back
+	接続中   START: 削除   B: 戻る
+Connecting...   START: Forget
+	接続しています...   START: 削除
+A: Connect   START: Forget   B: Back
+	A: 接続   START: 削除   B: 戻る
+Device forgotten
+	機器を削除しました
+A: Retry   B: Back
+	A: もう一度   B: 戻る
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	まだ音楽がありません\nSDカードにMUSICという\nフォルダを作り、MP3を\n入れてください
+Empty folder
+	空のフォルダ
+A: Refresh   B: Back
+	A: 更新   B: 戻る
+Name too long
+	名前が長すぎます
+START again: Delete it   B: Keep it
+	もう一度START: 削除   B: 残す
+No playlists yet. A: Make one
+	プレイリストがありません。A: 作る
+A: Make a new playlist
+	A: 新しいプレイリストを作る
+A: Open   START: Delete
+	A: 開く   START: 削除
+Too many playlists
+	プレイリストが多すぎます
+Could not make a playlist
+	プレイリストを作れません
+START again: Remove it   B: Keep it
+	もう一度START: 外す   B: 残す
+A: Give it a new name
+	A: 新しい名前を付ける
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: ここから再生   SELECT: シャッフル   START: 外す
+The playlist is empty
+	プレイリストは空です
+Could not play the playlist
+	プレイリストを再生できません
+Could not save the playlist
+	プレイリストを保存できません
+Removed
+	外しました
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	上下: 文字  SELECT: 大/小文字  左右: 移動  START: 消す  A: 保存  B: やめる
+START erases this one
+	STARTで消せます
+That name is already used
+	その名前は使われています
+Type a name first
+	先に名前を入れてください
+Could not rename it
+	名前を変更できません
+Renamed
+	名前を変更しました
+Small letters
+	小文字
+Capitals
+	大文字
+Unlocked
+	ロック解除
+>> Skimming
+	>> 早送り
+<< Skimming
+	<< 早戻し
+Audio not available
+	音声を使えません
+Done\n%s
+	完了\n%s
+Failed\n%s\nA: Retry
+	失敗\n%s\nA: もう一度
+Disable\nC. Magician\nin system\nsettings
+	システムの\nC. Magicianを\nオフにする
+Back up\nto SD card
+	SDカードに\n保存
+No game running
+	ゲームは動いていません
+A: Select\nMENU: Settings
+	A: 決定\nMENU: 設定
+Boot Menu: On
+	起動メニュー: オン
+Boot Menu: Off
+	起動メニュー: オフ
+Play Cartridge
+	カートリッジで遊ぶ
+Play in GB Mode
+	GBモードで遊ぶ
+SD Games
+	SDのゲーム
+Settings
+	設定
+Not ready
+	準備中です
+Could not load\n%s
+	読み込めません\n%s
+B: Refresh
+	B: 更新
+SELECT: GB mode
+	SELECT: GB切替
+A: Refresh
+	A: 更新
+No backups\non SD card
+	SDカードに\nゲームがありません
+Loading\n%s\n%u%%
+	読み込み中\n%s\n%u%%
+Disable C. Magician\nin system settings
+	システムの設定で\nC. Magicianをオフにする
+GB mode: On
+	GBモード: オン
+GB mode: Forced
+	GBモード: 強制
+GB mode: Off
+	GBモード: オフ
+Color only: Force?
+	カラー専用です。強制する?
+Already GB game
+	もともとGBのゲームです
+Couldn't change
+	変更できません
+Connect failed
+	接続できません
+Paired, connecting
+	登録完了、接続しています
+Bluetooth error
+	Bluetoothエラー
+Waiting for headphones
+	ヘッドホンを待っています
+Headphones forgotten
+	ヘッドホンを削除しました
+Scan failed
+	検索できません
+Paired, but no music link
+	登録しましたが音楽を送れません
+Could not pair
+	登録できません
+Headphones not found
+	ヘッドホンが見つかりません
+Disconnected
+	切断しました
+Headphones left
+	ヘッドホンが離れました
+Out of range
+	遠すぎます
+Reconnecting
+	再接続しています
+Bluetooth off: nothing played
+	Bluetoothオフ: 再生なし
+Bluetooth off: not in use
+	Bluetoothオフ: 未使用
+Pair headphones first
+	先にヘッドホンを登録
+Music+Game
+	音楽+ゲーム
+Music only
+	音楽のみ
+Bass
+	低音
+Treble
+	高音
+Vocal
+	ボーカル
+Bass+Treble
+	低音+高音
+Connect headphones
+	ヘッドホンをつないでください
+Connecting headphones
+	ヘッドホンに接続しています
+Headphones didn't connect
+	ヘッドホンに接続できません
+Headphones disconnected
+	ヘッドホンが切断されました
+Could not play files
+	再生できませんでした
+Skipped a bad file
+	壊れたファイルを飛ばしました
+All songs
+	すべての曲
+Playlist
+	プレイリスト
+Reading ROM
+	ROM読込中
+Reading save
+	セーブ読込中
+Checking SD
+	SDを確認中
+Checking cart
+	カード確認中
+Starting
+	開始中
+Unknown
+	不明
+Exit Game
+	ゲームを終了
+Pairing failed (%d)
+	登録できません (%d)

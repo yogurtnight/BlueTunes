@@ -88,9 +88,15 @@ uint32_t AudioOut_GetUnderruns(void);
 
 // Extra measurements in the log (audio level, decoder speed, volume wheel).
 // Off by default; "music debug on" in the console turns them on.
-// Speaker/wired headphones only: music is lowered by this many dB (saved).
+// Speaker/wired headphones only: music is lowered by this many dB (saved),
+// more near the top of the volume wheel if it would clip (SoundFx_SpeakerGainQ15).
 uint8_t AudioOut_GetSpeakerHeadroom(void);
 void AudioOut_SetSpeakerHeadroom(uint8_t Db);
+// The volume wheel's codec register, as reported by the FPGA.
+void AudioOut_SetWheelRaw(uint8_t Raw);
+// Loud: the FPGA's webcam mix expects the louder music (18.50+). GamePeak: the
+// game's loudest possible sample in the speaker mix now.
+void AudioOut_SetSpeakerMix(bool Loud, uint16_t GamePeak);
 
 void AudioOut_SetVerbose(bool Verbose);
 bool AudioOut_IsVerbose(void);

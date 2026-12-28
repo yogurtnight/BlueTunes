@@ -322,7 +322,8 @@ The flash is a Winbond W25Q32. Power-cycle afterwards. FPGA 18.40 was installed 
 ## HOME (boot menu)
 
 - Menu: PLAY CARTRIDGE, SD GAMES, MUSIC MODE, SETTINGS, BOOT MENU: ON|OFF. EXIT GAME (in BACKUPS) leaves an SD or cartridge game for HOME.
-- HOME runs a tiny built-in ROM (`CHROMAGIC/HOME.GB`, written by the firmware), because the menu is drawn into the game's picture. The ROM must never switch the LCD off: version 1 did, and it left the screen controller stuck (green lines, flicker) until the battery was pulled.
+- HOME runs a tiny built-in ROM (`mcu/main/home_rom.h`, part of the firmware since 0.3; before that it was written to the SD card as `CHROMAGIC/HOME.GB`, which is no longer used), because the menu is drawn into the game's picture. The ROM must never switch the LCD off: version 1 did, and it left the screen controller stuck (green lines, flicker) until the battery was pulled.
+- When ChroMagician mode ends, HOME comes up instead of the cartridge starting by itself (unless the cartridge was running and BOOT MENU is off). The game is held (packet 0x11 bit 1) until then.
 - With BOOT MENU on, FPGA 18.40+ holds the game at power-on (packet 0x11 bit 1, released after 4 s if the ESP never answers).
 - PLAY CARTRIDGE waits for A to be released before closing the menu: the FPGA ignores a MENU toggle while another button is held.
 
@@ -353,3 +354,48 @@ The flash is a Winbond W25Q32. Power-cycle afterwards. FPGA 18.40 was installed 
 - **Game sound warped after pausing music over Bluetooth.** A song picked while the player was paused starts without the player's start-up hook, so with MUTE GAME on the game sound wasn't parked: music took its buffer back and the game kept running, muted, on a small RAM buffer, which warped once the pause unmuted it. Now the routing parks game sound whenever music plays with MUTE GAME on, and whenever the music has been paused or stopped for 1.5 s while game sound runs on a small RAM buffer, it moves to the music's IRAM buffer (`AudioOut_UpgradeGame`).
 - **Several saved Bluetooth devices** (v0.2). Up to 6 (headphones, speakers, car stereo), most recently used first, in NVS key `bt_devs` (the current one is also kept in `bt_addr`/`bt_name`, where older versions look; an older single saved device is moved into the list on first boot). Any saved device may connect to the Chromatic; the one that does becomes the current one. The automatic reconnect tries them in turn, current first. AUDIO > SAVED DEVICES lists them: A connects (dropping the one connected now), START twice forgets one. Console: `bt use <n>`, `bt forget <n>`, saved list in `bt status`. The root row HEADPHONES is now DEVICE.
 - **Skimming in MUSIC MODE** (v0.2). LEFT/RIGHT tapped: previous/next song as before; held (450 ms): skims 10 s a step every 350 ms, 30 s after 2.5 s. `MusicPlayer_Seek(seconds)` (console-free; works while paused, staying paused). The player seeks by byte position: audio starts after the ID3v2 tag and ends before an ID3v1 tag; bytes per second from the Xing/Info or VBRI header's frame count (VBR), else the average bitrate decoded so far, else the first frame's bitrate (CBR). Past the end goes to the next song. MUSIC MODE shows elapsed/length (`Duration_s`: from the header, or the file size at the first frame's bitrate, refined every 10 s for VBR files without a header).
+
+# Version 0.3
+
+The FPGA file and the ESP32 firmware belong together: 0.3 needs FPGA 18.52. The ESP32 reads the FPGA's version and turns newer features on only if they're there.
+
+## FPGA versions
+
+| Version | What it added |
+|---|---|
+| 18.43 | SD games: each line of game memory is read from the PSRAM twice, compared, and read again if the two differ (`virtual_cart_cache.sv`) |
+| 18.44 | SD games keep exact time (`speedcontrol.vhd`, see below) |
+| 18.45 | A smaller sound filter (`audio_filter_deterministic.sv`), to make room |
+| 18.46 | Music in the USB webcam's sound (`webcam_mix.v`) |
+| 18.47 | Fixes for SD games: the picture shifting, and the pause while a save was copied |
+| 18.48 | SAVING / SAVED message over the game (`overlaySaving.v`, packet 0x11 bits 5 and 6); the menu keeps up with double speed SD games |
+| 18.49 | The headphone jack is reported while the menu is closed too (for Auto-Pause) |
+| 18.50 | Louder music on the speaker and wired headphones; the webcam mix expects it |
+| 18.51 | Newer boards: cartridge slot power (`cart_slot_power.sv`), link cable, slow charging |
+| 18.52 | Newer boards: charging speed by battery temperature, screen dark when switched off. All boards: screen setup timing |
+
+The FPGA is about 99 % full, so anything new needs room made first.
+
+## SD games: the freeze
+
+Super Mario Land 2 from the SD card could freeze, with the screen fading. The PSRAM controller finds the start of a burst from the strobe, and now and then a whole burst lands one word late. In video that is a few misplaced pixels; in a game it is wrong code. Lines used to be handed to the CPU while they were still arriving. Now a line is used only once it is complete and two reads of it agreed. `fpgarxtrace` and the log show how often a line was read again.
+
+Reading twice takes longer, so when the next byte isn't there yet the whole core (CPU, video, sound, timers) stands still together, and then runs slightly faster until the time is made up. The game can't tell, and its speed stays exact.
+
+## Saving
+
+Some games use their save memory as working memory and write to it all the time, so a copy made while they run is never consistent. After a few tries `virtual_cart.c` treats such a game as busy: it copies the memory without pausing the game, reads it again, and accepts the copy if only working memory changed. It also looks at the memory in between, to notice when the game really saves. The old save file stays until the new one is complete and checked.
+
+## Newer boards
+
+Newer Chromatics have a power switch and a level shifter for the cartridge slot, both controlled by the FPGA (`VERSION_DET` is low on them). Without 18.51 or later their slot is dead. Bit 13 of the version message says which board it is. **Don't put an older FPGA file on a newer board.**
+
+## Menu languages
+
+The code keeps the English text; `Lang` looks up the translation. The translations are in `mcu/tools/languages/`, one file for each language: the English text on a line, the translation on the next line after a tab. After changing one, run `python mcu/tools/make_languages.py`, which checks them and writes `components/common/lang_table.c`. START, SELECT, MENU, A and B stay as they are printed on the Chromatic. The menu is 160 pixels wide, so keep translations short.
+
+The language is saved by its number: add new ones only at the end of the list in `lang.h`.
+
+## Checking which board and FPGA file
+
+`fpgarxtrace` on the console shows the FPGA's version message, which is only sent while the menu is open: `8f0602` and then 16 bits (bits 0-5 major, 6-11 minor, bit 13 newer board). The installer's `check-chromatic.ps1` reads the same.

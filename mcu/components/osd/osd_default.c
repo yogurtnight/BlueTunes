@@ -8,6 +8,7 @@
 #include "tab_table.h"
 #include "status/fw.h"
 #include "status/brightness.h"
+#include "status/language.h"
 #include "controls/dpad_ctl.h"
 #include "controls/hotkeys.h"
 #include "palette/style.h"
@@ -110,7 +111,7 @@ static void CreateMenuStatus(lv_obj_t *const pScreen)
 
     static TabItem_t Brightness = {
         .Widget = {
-            .Name = "BRIGHTNESS",
+            .Name = "Brightness",
             .fnDraw = Brightness_Draw,
             .fnOnTransition = Brightness_OnTransition,
             .fnOnButton = Brightness_OnButton,
@@ -125,7 +126,7 @@ static void CreateMenuStatus(lv_obj_t *const pScreen)
 
     static TabItem_t SilentMode = {
         .Widget = {
-            .Name = "SILENT MODE",
+            .Name = "Silent Mode",
             .fnDraw = SilentMode_Draw,
             .fnOnButton = SilentMode_OnButton,
             .fnOnTransition = SilentMode_OnTransition,
@@ -135,6 +136,21 @@ static void CreateMenuStatus(lv_obj_t *const pScreen)
     if ((eResult = Tab_AddItem(pList, &SilentMode, pScreen)) != kOSD_Result_Ok)
     {
         ESP_LOGE(TAG, "%s tab item init failed %d", SilentMode.Widget.Name, eResult);
+        return;
+    }
+
+    static TabItem_t Language = {
+        .Widget = {
+            .Name = "Language",
+            .fnDraw = Language_Draw,
+            .fnOnButton = Language_OnButton,
+            .fnOnTransition = Language_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &Language, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", Language.Widget.Name, eResult);
         return;
     }
 
@@ -168,7 +184,7 @@ static void CreateMenuDisplay(lv_obj_t *const pScreen)
 
     static TabItem_t FrameBlending = {
         .Widget = {
-            .Name = "FRAME BLEND",
+            .Name = "Frame Blend",
             .fnDraw = FrameBlend_Draw,
             .fnOnButton = FrameBlend_OnButton,
             .fnOnTransition = FrameBlend_OnTransition,
@@ -184,7 +200,7 @@ static void CreateMenuDisplay(lv_obj_t *const pScreen)
     #ifdef ENABLE_COLOR_CORRECTION
     static TabItem_t ColorCorrection_LCD = {
         .Widget = {
-            .Name = "LCD COLOR CORR.",
+            .Name = "LCD Color",
             .fnDraw = ColorCorrectLCD_Draw,
             .fnOnButton = ColorCorrectLCD_OnButton,
             .fnOnTransition = ColorCorrectLCD_OnTransition,
@@ -200,7 +216,7 @@ static void CreateMenuDisplay(lv_obj_t *const pScreen)
 
     static TabItem_t ColorCorrection_USB = {
         .Widget = {
-            .Name = "STREAMING",
+            .Name = "Streaming",
             .fnDraw = ColorCorrectUSB_Draw,
             .fnOnButton = ColorCorrectUSB_OnButton,
             .fnOnTransition = ColorCorrectUSB_OnTransition,
@@ -215,7 +231,7 @@ static void CreateMenuDisplay(lv_obj_t *const pScreen)
 
     static TabItem_t ScreenTransitCtl = {
         .Widget = {
-            .Name = "TRANSITIONS",
+            .Name = "Transitions",
             .fnDraw = ScreenTransitCtl_Draw,
             .fnOnButton = ScreenTransitCtl_OnButton,
             .fnOnTransition = ScreenTransitCtl_OnTransition,
@@ -230,7 +246,7 @@ static void CreateMenuDisplay(lv_obj_t *const pScreen)
 
     static TabItem_t LowBattIconCtl = {
         .Widget = {
-            .Name = "LOW BATTERY",
+            .Name = "Low Battery",
             .fnDraw = LowBattIconCtl_Draw,
             .fnOnButton = LowBattIconCtl_OnButton,
             .fnOnTransition = LowBattIconCtl_OnTransition,
@@ -266,7 +282,7 @@ static void CreateMenuControls(lv_obj_t *const pScreen)
 
     static TabItem_t DPad = {
         .Widget = {
-            .Name = "D-PAD",
+            .Name = "D-Pad",
             .fnDraw = DPadCtl_Draw,
             .fnOnTransition = DPadCtl_OnTransition,
             .fnOnButton = DPadCtl_OnButton,
@@ -324,21 +340,21 @@ static void CreateMenuPalette(lv_obj_t *const pScreen)
 
     static TabItem_t PaletteOpts[kNumPalettes];
     const char *PaletteStyleNames[kNumPalettes] = {
-        [kPalette_Default]   = "DEFAULT",
-        [kPalette_Brown]     = "BROWN",          // Up
-        [kPalette_Blue]      = "BLUE",           // Left
-        [kPalette_Pastel]    = "PASTEL",         // Down
-        [kPalette_Green]     = "GREEN",          // Right
-        [kPalette_Red]       = "RED",            // Up + A
-        [kPalette_DarkBlue]  = "DARK BLUE",      // Left + A 
-        [kPalette_Orange]    = "ORANGE",         // Down + A
-        [kPalette_DarkGreen] = "DARK GREEN",     // Right + A
-        [kPalette_DarkBrown] = "DARK BROWN",     // Up + B
-        [kPalette_Grayscale] = "GRAYSCALE",      // Left + B
-        [kPalette_Yellow]    = "YELLOW",         // Down + B
-        [kPalette_Negative]  = "NEGATIVE",       // Right + B
-        [kPalette_DMG1]      = "DMG1: GAMEBOY",  // Right + A + B
-        [kPalette_DMG2]      = "DMG2: GAMEBOY"   // Left + A + B
+        [kPalette_Default]   = "Default",
+        [kPalette_Brown]     = "Brown",          // Up
+        [kPalette_Blue]      = "Blue",           // Left
+        [kPalette_Pastel]    = "Pastel",         // Down
+        [kPalette_Green]     = "Green",          // Right
+        [kPalette_Red]       = "Red",            // Up + A
+        [kPalette_DarkBlue]  = "Dark Blue",      // Left + A 
+        [kPalette_Orange]    = "Orange",         // Down + A
+        [kPalette_DarkGreen] = "Dark Green",     // Right + A
+        [kPalette_DarkBrown] = "Dark Brown",     // Up + B
+        [kPalette_Grayscale] = "Grayscale",      // Left + B
+        [kPalette_Yellow]    = "Yellow",         // Down + B
+        [kPalette_Negative]  = "Negative",       // Right + B
+        [kPalette_DMG1]      = "DMG 1",  // Right + A + B
+        [kPalette_DMG2]      = "DMG 2"   // Left + A + B
     };
 
     for (StyleID_t ID = 0; ID < kNumPalettes; ID++)
@@ -388,7 +404,7 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
 
     static TabItem_t Firmware = {
         .Widget = {
-            .Name = "FIRMWARE",
+            .Name = "Firmware",
             .fnDraw = Firmware_Draw,
             .fnOnTransition = Firmware_OnTransition,
             .fnOnButton = Firmware_OnButton,
@@ -403,7 +419,7 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
 
     static TabItem_t PlayerNum = {
         .Widget = {
-            .Name = "PLAYER #",
+            .Name = "Player #",
             .fnDraw = PlayerNum_Draw,
             .fnOnButton = PlayerNum_OnButton,
             .fnOnTransition = PlayerNum_OnTransition,
@@ -418,7 +434,7 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
 
     static TabItem_t CartBackup = {
         .Widget = {
-            .Name = "CART BACKUP",
+            .Name = "Cart Backup",
             .fnDraw = CartBackupUI_Draw,
             .fnOnButton = CartBackupUI_OnButton,
             .fnOnTransition = CartBackupUI_OnTransition,
@@ -434,7 +450,7 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
 
     static TabItem_t PCBackupMode = {
         .Widget = {
-            .Name = "C. MAGICIAN",
+            .Name = "C. Magician",
             .fnDraw = PCBackupMode_Draw,
             .fnOnButton = PCBackupMode_OnButton,
             .fnOnTransition = PCBackupMode_OnTransition,
@@ -453,7 +469,7 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
     {
         static TabItem_t SerialNumber = {
             .Widget = {
-                .Name = "SERIAL #",
+                .Name = "Serial #",
                 .fnDraw = SerialNum_Draw,
                 .fnOnTransition = SerialNum_OnTransition,
             },
@@ -477,7 +493,7 @@ static void CreateMenuBackups(void)
 {
     static MenuTab_t Backups = {
         .Widget = {
-            .Name = "BACKUPS",
+            .Name = "Backups",
             .fnDraw = RomBrowserUI_Draw,
             .fnOnButton = RomBrowserUI_OnButton,
             .fnOnTransition = RomBrowserUI_OnTransition,
@@ -496,7 +512,7 @@ static void CreateMenuAudio(void)
 {
     static MenuTab_t Audio = {
         .Widget = {
-            .Name = "AUDIO",
+            .Name = "Audio",
             .fnDraw = AudioUI_Draw,
             .fnOnButton = AudioUI_OnButton,
             .fnOnTransition = AudioUI_OnTransition,

@@ -430,7 +430,8 @@ static void ProcessMessage(const RxMsg_t *const pMsg)
             const uint8_t headphone = (rxdata >> 7) & 0x1;
             const uint8_t lcd_brightness = rxdata >> 8;
 
-            AudioOut_SetHeadphoneJack(headphone != 0);
+            AudioBackend_OnHeadphoneJack(headphone != 0);
+            AudioOut_SetWheelRaw((uint8_t)(rxdata & 0x7F));
             AudioBackend_OnVolumeWheel((uint8_t)volume);
 
             // Ignore this when the OSD is active since the MCU always has the latest brightness value.
@@ -469,6 +470,16 @@ static void ProcessMessage(const RxMsg_t *const pMsg)
             const uint8_t fpga_version_major = (uint8_t)((rxdata >> 0) & 0x3F);
             Firmware_SetFPGAVersion(fpga_version_major, fpga_version_minor, fpga_debug);
             AudioBackend_OnFpgaVersion(fpga_version_major, fpga_version_minor);
+            // Which board it is (18.51+): newer ones have a cartridge slot power switch.
+            // The version comes again and again while the menu is open: say it once.
+            static uint16_t LastVersion = 0;
+            if (rxdata != LastVersion)
+            {
+                LastVersion = rxdata;
+                const bool KnowsBoard = fpga_version_major > 18 || (fpga_version_major == 18 && fpga_version_minor >= 51);
+                printf("BOARD %s (FPGA %u.%u)\n", !KnowsBoard ? "unknown" : ((rxdata >> 13) & 1) != 0 ? "newer" : "older",
+                       (unsigned)fpga_version_major, (unsigned)fpga_version_minor);
+            }
             break;
         }
         case kRxCmd_StatusExtended:

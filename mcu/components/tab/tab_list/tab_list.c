@@ -23,7 +23,7 @@ enum {
     kListOriginX_px = 8,
     kListOriginY_px = 35,
 
-    kTextOffsetX_px = 3,
+    kTextOffsetX_px = 0,
     kTextOffsetY_px = 2,
 
     kTextAdjustX_px = 0,
@@ -37,10 +37,10 @@ enum {
 
     kRectBoundWidth_px = 1,
 
-    kRectSelectedXOffset_px = 3,
-    kRectSelectedYOffset_px = 2,
-    kRectSelectedH_px  = 11,
-    kRectSelectedW_px  = 55,
+    kRectSelectedXOffset_px = 2,
+    kRectSelectedYOffset_px = 3,
+    kRectSelectedH_px  = 13,
+    kRectSelectedW_px  = 58,
 };
 
 static const char* TAG = "TabList";
@@ -96,6 +96,7 @@ OSD_Result_t TabList_Draw(void* arg)
             if (pList->pDividerObj == NULL)
             {
                 pList->pDividerObj = lv_line_create(pScreen);
+                lv_line_set_points(pList->pDividerObj, DividerOffset, ARRAY_SIZE(DividerOffset));
                 lv_obj_set_style_line_width(pList->pDividerObj, kDividerWidth_px, LV_PART_MAIN);
                 lv_obj_set_style_line_color(pList->pDividerObj, lv_color_hex(kColorDivider), LV_PART_MAIN);
             }
@@ -105,16 +106,21 @@ OSD_Result_t TabList_Draw(void* arg)
                 .y = MenuOrigin.y + ListOrigin.y + TextOffset.y + ( i * TextAdjust.y ),
             };
 
-            // Remove all styles so that the selected item is set appropriately
-            lv_obj_remove_style_all(pItem->DataObj);
-            lv_obj_align(pItem->DataObj, LV_ALIGN_TOP_LEFT, TextOrigin.x, TextOrigin.y);
-            lv_label_set_text_static(pItem->DataObj, pItem->Widget.Name);
-            lv_obj_move_foreground(pItem->DataObj);
+            // Styled again only when it becomes (un)selected: doing it on
+            // every pass repainted the whole menu ~30 times a second.
+            lv_style_t *const pStyle = pList->pCurrent == pItem ? OSD_GetStyleTextWhite() : OSD_GetStyleTextGrey();
+            if (lv_obj_get_user_data(pItem->DataObj) != pStyle)
+            {
+                lv_obj_set_user_data(pItem->DataObj, pStyle);
+                lv_obj_remove_style_all(pItem->DataObj);
+                lv_obj_align(pItem->DataObj, LV_ALIGN_TOP_LEFT, TextOrigin.x, TextOrigin.y);
+                lv_label_set_text_static(pItem->DataObj, Tr(pItem->Widget.Name));
+                lv_obj_add_style(pItem->DataObj, pStyle, 0);
+            }
+            OSD_Raise(pItem->DataObj);
 
             if (pList->pCurrent == pItem)
             {
-                lv_obj_add_style(pItem->DataObj, OSD_GetStyleTextWhite(), 0);
-
                 if (pList->pSelectedObj == NULL)
                 {
                     pList->pSelectedObj = lv_obj_create(pScreen);
@@ -131,19 +137,9 @@ OSD_Result_t TabList_Draw(void* arg)
                     lv_obj_set_style_bg_opa(pList->pSelectedObj, LV_OPA_0, 0);
                 }
             }
-            else
-            {
-                lv_obj_add_style(pItem->DataObj, OSD_GetStyleTextGrey(), 0);
-            }
 
             i++;
         }
-    }
-
-    if (pList->pDividerObj != NULL)
-    {
-        lv_line_set_points(pList->pDividerObj, DividerOffset, ARRAY_SIZE(DividerOffset));
-        lv_obj_move_foreground(pList->pDividerObj);
     }
 
     // Draw the right-hand-side content associated with this menu item

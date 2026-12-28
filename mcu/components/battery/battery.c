@@ -359,7 +359,8 @@ static OSD_Result_t Battery_Draw(void* arg)
 
     for (size_t i=0; i<ARRAY_SIZE(_fill); i++)
     {
-        if (_fill[i].pObj == NULL)
+        const bool Created = _fill[i].pObj == NULL;
+        if (Created)
         {
             // Cache the line object the very first time. The line needs to persist for the duration of the draw event
             _fill[i].pObj = lv_line_create(pScreen);
@@ -368,19 +369,31 @@ static OSD_Result_t Battery_Draw(void* arg)
 
         set_fill_level(i, &_fill[i], BatteryLevel_V, _ctx.eBattKind);
 
-        lv_line_set_points(_fill[i].pObj, _fill[i].points, kLineConst_NumPoints);
-        lv_obj_set_style_line_color(_fill[i].pObj, lv_color_hex(_fill[i].color), LV_PART_MAIN);
-    }
-
-    if (_ctx.pIconChargingObj == NULL)
-    {
-        _ctx.pIconChargingObj = lv_img_create(pScreen);
+        // Only what changed: this runs on every pass, menu open or not.
+        static lv_coord_t ShownEnd[ARRAY_SIZE(_fill)];
+        static uint32_t ShownColor[ARRAY_SIZE(_fill)];
+        const lv_coord_t End = _fill[i].points[kLineConst_PointEndIdx].x;
+        const uint32_t Color = (uint32_t)_fill[i].color;
+        if (Created || End != ShownEnd[i])
+        {
+            lv_line_set_points(_fill[i].pObj, _fill[i].points, kLineConst_NumPoints);
+            ShownEnd[i] = End;
+        }
+        if (Created || Color != ShownColor[i])
+        {
+            lv_obj_set_style_line_color(_fill[i].pObj, lv_color_hex(Color), LV_PART_MAIN);
+            ShownColor[i] = Color;
+        }
     }
 
     if (_ctx.LiPoIsCharging == kLipoChargeStatus_Enabled)
     {
-        lv_img_set_src(_ctx.pIconChargingObj, &icon_charging);
-        lv_obj_align(_ctx.pIconChargingObj, LV_ALIGN_CENTER, -1, 52);
+        if (_ctx.pIconChargingObj == NULL)
+        {
+            _ctx.pIconChargingObj = lv_img_create(pScreen);
+            lv_img_set_src(_ctx.pIconChargingObj, &icon_charging);
+            lv_obj_align(_ctx.pIconChargingObj, LV_ALIGN_CENTER, -1, 52);
+        }
     }
     else
     {
@@ -401,21 +414,21 @@ static void set_fill_color(const float batt_V, const BatteryKind_t eKind)
         _fill[kFillTop].color = kColor_LightGreen;
         _fill[kFillMid].color = kColor_Green;
         _fill[kFillBtm].color = kColor_DarkGreen;
-        lv_img_set_src(_ctx.battBorderImage, _batt_borders[kBorderImgGreen]);
+        OSD_SetImage(_ctx.battBorderImage, _batt_borders[kBorderImgGreen]);
     }
     else if (batt_V > _Thresholds[eKind].Level_Low)
     {
         _fill[kFillTop].color = kColor_LightYellow;
         _fill[kFillMid].color = kColor_Yellow;
         _fill[kFillBtm].color = kColor_DarkYellow;
-        lv_img_set_src(_ctx.battBorderImage, _batt_borders[kBorderImgYellow]);
+        OSD_SetImage(_ctx.battBorderImage, _batt_borders[kBorderImgYellow]);
     }
     else
     {
         _fill[kFillTop].color = kColor_LightRed;
         _fill[kFillMid].color = kColor_Red;
         _fill[kFillBtm].color = kColor_DarkRed;
-        lv_img_set_src(_ctx.battBorderImage, _batt_borders[kBorderImgRed]);
+        OSD_SetImage(_ctx.battBorderImage, _batt_borders[kBorderImgRed]);
     }
 }
 

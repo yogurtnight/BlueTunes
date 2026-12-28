@@ -12,6 +12,7 @@ module ST7785_init #(parameter ISSIMU=0)
     parameter CLK_DIV_2N = 6;
 
     wire clk_out_ne;
+    wire sck;
     clock_div #(
         .DIV_2N(CLK_DIV_2N)) 
     c1 (
@@ -22,7 +23,14 @@ module ST7785_init #(parameter ISSIMU=0)
     );
     
     reg       cs;
-    assign LCD_SCK = ~cs ? sck : 1'd0;
+    reg [4:0] bit_cnt;
+    // The clock starts 2 cycles after chip select and stays low after the last
+    // bit (ModRetro's fix, 18.9). Before, each command's first clock edge came
+    // one cycle before chip select, for the screen to ignore or count.
+    reg [2:0] sck_late;
+    always @(posedge clk)
+        sck_late <= {sck_late[1:0], ~cs & sck};
+    assign LCD_SCK = sck_late[2] & (bit_cnt != 0);
 
     localparam DATA_MAX_CNT = 127;
     
@@ -33,7 +41,6 @@ module ST7785_init #(parameter ISSIMU=0)
 
     reg[8:0] sets[127:0] /* synthesis syn_romstyle = "distributed_rom" */;
     reg[6:0] data_cnt;
-    reg[4:0] bit_cnt;
     reg[23:0] delay_cnt;
 
     initial begin
@@ -118,6 +125,7 @@ module ST7785_init #(parameter ISSIMU=0)
                     else
                     begin
                         cs <= 1'd1;
+                        LCD_SDA_SDI <= 1'd0;
                     end
                 end
         end

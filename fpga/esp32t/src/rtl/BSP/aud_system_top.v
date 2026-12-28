@@ -10,6 +10,7 @@ module aud_system_top(
     input   [15:0]      music_r,
     input   [1:0]       game_cut,       // from the ESP32: game sound lowered 0/6/12/18 dB here (speaker, wired)
     input               software_mute,
+    input               legacy_board,
 
     output  [7:0]       volume,
     output              hHeadphones,
@@ -93,6 +94,7 @@ module aud_system_top(
 
     wire    [I2C_DATA_WIDTH-1:0]     i2c_miso_data;  // output
     wire                             i2c_busy;       // output
+    wire                             i2c_no_answer;  // output
 
     wire                             tlv320_init_done;
     wire                             tlv320_i2c_enable;
@@ -136,6 +138,8 @@ module aud_system_top(
         // reading, so with Bluetooth on the wheel did nothing): muting zeroes
         // the samples instead (mute above).
         .mute(1'b0),
+        .newer_board(~legacy_board),
+        .i2c_no_answer(i2c_no_answer),
 
         .volume(volume),
         .gpio(hpgpio),
@@ -166,6 +170,7 @@ module aud_system_top(
 
         .miso_data              (i2c_miso_data),
         .busy                   (i2c_busy),
+        .no_answer              (i2c_no_answer),
 
         .external_serial_data   (SDA),
         .external_serial_clock  (SCL)

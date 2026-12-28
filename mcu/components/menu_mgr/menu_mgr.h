@@ -46,3 +46,5 @@ OSD_Result_t MenuMgr_Initialize(OSD_Widget_t* const pWidget, lv_obj_t *const pSc
 OSD_Result_t MenuMgr_AddTab(TabID_t eID, MenuTab_t *const pTab);
 // Makes a tab the current one (the old one cleans up first).
 void MenuMgr_SelectTab(TabID_t eID);
+// Makes the current tab anew (the language changed).
+void MenuMgr_Refresh(void);

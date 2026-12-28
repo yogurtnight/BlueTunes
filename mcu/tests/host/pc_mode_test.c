@@ -42,6 +42,12 @@ esp_err_t CartBackup_SetPCMode(bool enabled) {
     if (ModeResult == ESP_OK) PhysicalActive = enabled;
     return ModeResult;
 }
+/* HOME around the mode: pc_home_test.c */
+void Home_BeforePCMode(void) {}
+void Home_HoldForPCMode(void) {}
+bool Home_ReturnsAfterPCMode(void) { return false; }
+void Home_BeforePCModeEnds(void) {}
+void Home_AfterPCMode(void) {}
 esp_err_t uart_wait_tx_done(int n, TickType_t t) { return ESP_OK; }
 esp_err_t uart_param_config(int n, const uart_config_t *c) { Baud = c->baud_rate; Clock = c->source_clk; return ESP_OK; }
 esp_err_t uart_flush_input(int n) {

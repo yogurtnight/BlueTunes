@@ -58,7 +58,7 @@ OSD_Result_t FrameBlend_Draw(void* arg)
 
             // In the Off state, the text should be displayed in the area where On normally is
             lv_obj_set_pos(_Ctx.pMsgStateObj, kMsgStateOff_px, kMsgStateY_px);
-            lv_label_set_text_static(_Ctx.pMsgStateObj, "OFF");
+            OSD_ToggleText(_Ctx.pMsgStateObj, "Off", false);
         }
     }
     else
@@ -71,11 +71,11 @@ OSD_Result_t FrameBlend_Draw(void* arg)
 
             // In the On state, the text should be displayed in the area where Off normally is
             lv_obj_set_pos(_Ctx.pMsgStateObj, kMsgStateOnX_px, kMsgStateY_px);
-            lv_label_set_text_static(_Ctx.pMsgStateObj, "ON                     1:1");
+            OSD_ToggleText(_Ctx.pMsgStateObj, "On      1:1", true);
         }
     }
 
-    lv_obj_move_foreground(_Ctx.pMsgStateObj);
+    OSD_Raise(_Ctx.pMsgStateObj);
 
     return kOSD_Result_Ok;
 }

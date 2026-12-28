@@ -17,11 +17,12 @@
 enum {
     kPathSize = 320,
     kLineSize = 400,
-    kFileNameSize = 96,
+    kFileNameSize = 96,             // names made on the Chromatic
+    kAnyNameSize = 256,             // names made on a computer (any characters, UTF-8)
 };
 
 typedef struct {
-    char File[kFileNameSize];       // file name in PLAYLISTS, with extension
+    char *File;                     // file name in PLAYLISTS, with extension
     uint16_t Songs;
 } Info_t;
 
@@ -29,6 +30,14 @@ void Playlists_Close(void);
 
 static Info_t *List;
 static size_t ListCount;
+
+static void FreeList(void)
+{
+    for (size_t k = 0; k < ListCount; ++k) free(List[k].File);
+    free(List);
+    List = NULL;
+    ListCount = 0;
+}
 
 static char **Songs;                // the open playlist
 static size_t SongCount;
@@ -215,9 +224,7 @@ static int CompareInfo(const void *pA, const void *pB)
 static esp_err_t ReadList(void)
 {
     Playlists_Close();
-    free(List);
-    List = NULL;
-    ListCount = 0;
+    FreeList();
 
     DIR *pDir = opendir(PLAYLISTS_DIR);
     if (pDir == NULL) return ESP_OK;        // no folder yet: no playlists
@@ -230,9 +237,14 @@ static esp_err_t ReadList(void)
     struct dirent *pEntry;
     while ((pEntry = readdir(pDir)) != NULL && ListCount < kPlaylists_Max)
     {
-        const size_t Length = strlen(pEntry->d_name);
-        if (!IsPlaylistFile(pEntry->d_name) || Length >= kFileNameSize) continue;
-        memcpy(List[ListCount].File, pEntry->d_name, Length + 1);
+        if (!IsPlaylistFile(pEntry->d_name) || strlen(pEntry->d_name) >= kAnyNameSize) continue;
+        List[ListCount].File = strdup(pEntry->d_name);
+        if (List[ListCount].File == NULL)
+        {
+            closedir(pDir);
+            FreeList();
+            return ESP_ERR_NO_MEM;
+        }
         ++ListCount;
     }
     closedir(pDir);
@@ -301,7 +313,7 @@ static bool NameToFile(const char *pName, char *pOut, size_t OutSize)
 
 const char *Playlists_NameAt(size_t Index)
 {
-    static char Name[kFileNameSize];
+    static char Name[kAnyNameSize];
     if (Index >= ListCount) return NULL;
     const char *p = List[Index].File;
     const char *pDot = strrchr(p, '.');
@@ -326,9 +338,7 @@ uint16_t Playlists_SongCountAt(size_t Index)
 void Playlists_Release(void)
 {
     Playlists_Close();
-    free(List);
-    List = NULL;
-    ListCount = 0;
+    FreeList();
 }
 
 esp_err_t Playlists_Create(size_t *pIndex)
@@ -374,10 +384,11 @@ esp_err_t Playlists_Delete(size_t Index)
     return Unmount(pCard, Result != ESP_OK ? Result : Reread);
 }
 
-// Any printable ASCII: the ones FAT refuses go in as full-width twins.
+// Printable ASCII (the ones FAT refuses go in as full-width twins) and UTF-8:
+// the rename screen types only ASCII, but keeps what a computer put there.
 static bool ValidNameChar(char c)
 {
-    return c >= ' ' && c < 0x7F;
+    return (unsigned char)c >= ' ' && c != 0x7F;
 }
 
 esp_err_t Playlists_Rename(size_t Index, const char *pNewName, size_t *pIndex)
@@ -386,47 +397,63 @@ esp_err_t Playlists_Rename(size_t Index, const char *pNewName, size_t *pIndex)
 
     // Trim spaces at both ends; FAT drops trailing spaces and dots anyway.
     while (*pNewName == ' ') ++pNewName;
-    char Name[kPlaylists_MaxName + 1];
-    snprintf(Name, sizeof(Name), "%s", pNewName);
-    size_t Length = strlen(Name);
-    while (Length > 0 && (Name[Length - 1] == ' ' || Name[Length - 1] == '.')) Name[--Length] = '\0';
+    size_t Length = strlen(pNewName);
+    while (Length > 0 && (pNewName[Length - 1] == ' ' || pNewName[Length - 1] == '.')) --Length;
     if (Length == 0) return ESP_ERR_INVALID_ARG;
     for (size_t k = 0; k < Length; ++k)
-        if (!ValidNameChar(Name[k])) return ESP_ERR_INVALID_ARG;
+        if (!ValidNameChar(pNewName[k])) return ESP_ERR_INVALID_ARG;
 
-    const char *pExt = strrchr(List[Index].File, '.');
-    char NewFile[kFileNameSize];
-    const char *pNewExt = pExt != NULL ? pExt : ".m3u8";
-    const size_t ExtLength = strlen(pNewExt);
-    if (ExtLength >= sizeof(NewFile) || !NameToFile(Name, NewFile, sizeof(NewFile) - ExtLength))
-        return ESP_ERR_INVALID_SIZE;
-    memcpy(NewFile + strlen(NewFile), pNewExt, ExtLength + 1);
-    if (strcmp(NewFile, List[Index].File) == 0)
+    // Names this long are kept off the stack: the menu's is small.
+    char *const pName = strndup(pNewName, Length);
+    char *const pOldFile = strdup(List[Index].File);        // rereading the list frees it
+    char *const pNewFile = malloc(kAnyNameSize);
+    esp_err_t Result = pName != NULL && pOldFile != NULL && pNewFile != NULL ? ESP_OK : ESP_ERR_NO_MEM;
+    bool Same = false;
+    if (Result == ESP_OK)
     {
-        if (pIndex != NULL) *pIndex = Index;
-        return ESP_OK;
+        const char *pExt = strrchr(pOldFile, '.');
+        if (pExt == NULL) pExt = ".m3u8";
+        const size_t ExtLength = strlen(pExt);
+        if (ExtLength >= kAnyNameSize || !NameToFile(pName, pNewFile, kAnyNameSize - ExtLength))
+            Result = ESP_ERR_INVALID_SIZE;
+        else
+        {
+            memcpy(pNewFile + strlen(pNewFile), pExt, ExtLength + 1);
+            Same = strcmp(pNewFile, pOldFile) == 0;
+            const size_t Existing = FindFile(pNewFile);
+            if (Existing != SIZE_MAX && Existing != Index) Result = ESP_ERR_INVALID_STATE;
+        }
     }
-    const size_t Existing = FindFile(NewFile);
-    if (Existing != SIZE_MAX && Existing != Index) return ESP_ERR_INVALID_STATE;
-
-    char OldFile[kFileNameSize];
-    snprintf(OldFile, sizeof(OldFile), "%s", List[Index].File);
+    free(pName);
     sdmmc_card_t *pCard = NULL;
-    esp_err_t Result = Mount(&pCard);
-    if (Result != ESP_OK) return Result;
+    if (Result == ESP_OK && !Same) Result = Mount(&pCard);
+    if (Result != ESP_OK || Same)
+    {
+        if (Result == ESP_OK && pIndex != NULL) *pIndex = Index;
+        free(pOldFile);
+        free(pNewFile);
+        return Result;
+    }
     char From[kPathSize], To[kPathSize];
-    if (!PathFor(OldFile, From, sizeof(From)) || !PathFor(NewFile, To, sizeof(To)))
+    if (!PathFor(pOldFile, From, sizeof(From)) || !PathFor(pNewFile, To, sizeof(To)))
         Result = ESP_ERR_INVALID_SIZE;
     else if (rename(From, To) != 0)
     {
         // Same name with different capitals: FAT needs a detour.
         char Temp[kPathSize + 8];
         snprintf(Temp, sizeof(Temp), "%s.ren", From);
-        Result = (rename(From, Temp) == 0 && rename(Temp, To) == 0) ? ESP_OK : ESP_FAIL;
+        Result = ESP_FAIL;
+        if (rename(From, Temp) == 0)
+        {
+            if (rename(Temp, To) == 0) Result = ESP_OK;
+            else (void)rename(Temp, From);          // name taken after all: put it back
+        }
     }
     const esp_err_t Reread = ReadList();
     Result = Unmount(pCard, Result != ESP_OK ? Result : Reread);
-    const size_t NewIndex = FindFile(Result == ESP_OK ? NewFile : OldFile);
+    const size_t NewIndex = FindFile(Result == ESP_OK ? pNewFile : pOldFile);
+    free(pOldFile);
+    free(pNewFile);
     if (pIndex != NULL) *pIndex = NewIndex != SIZE_MAX ? NewIndex : 0;
     return Result;
 }

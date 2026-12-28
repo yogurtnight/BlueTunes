@@ -44,5 +44,10 @@ esp_err_t CartLink_VirtualCommand(uint8_t Command,
                                   uint16_t Configuration,
                                   uint8_t ConfigurationHigh,
                                   CartLinkResponse_t *pResponse);
+// Same, but never repeated on a timeout: for commands that start something.
+esp_err_t CartLink_VirtualCommandOnce(uint8_t Command,
+                                      uint16_t Configuration,
+                                      uint8_t ConfigurationHigh,
+                                      CartLinkResponse_t *pResponse);
 
 void CartLink_OnResponse(const uint8_t *pPayload, size_t Length);

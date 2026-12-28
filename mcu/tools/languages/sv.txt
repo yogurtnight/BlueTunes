@@ -1,0 +1,526 @@
+HOME
+	HEM
+DISPLAY
+	SKÄRM
+CONTROLS
+	KONTROLLER
+PALETTE
+	PALETT
+SYSTEM
+	SYSTEM
+BACKUPS
+	KOPIOR
+AUDIO
+	LJUD
+Brightness
+	Ljusstyrka
+Silent Mode
+	Tyst läge
+Language
+	Språk
+Frame Blend
+	Bildmix
+LCD Color
+	LCD-färg
+Streaming
+	Streaming
+Transitions
+	Övergångar
+Low Battery
+	Batteri
+D-Pad
+	Styrkors
+HotKeys
+	Genvägar
+Firmware
+	Firmware
+Player #
+	Spelare nr
+Cart Backup
+	Kopia spel
+C. Magician
+	C. Magician
+Serial #
+	Serienr
+Default
+	Standard
+Brown
+	Brun
+Blue
+	Blå
+Pastel
+	Pastell
+Green
+	Grön
+Red
+	Röd
+Dark Blue
+	Mörkblå
+Orange
+	Orange
+Dark Green
+	Mörkgrön
+Dark Brown
+	Mörkbrun
+Grayscale
+	Gråskala
+Yellow
+	Gul
+Negative
+	Negativ
+8 directions
+	8 riktningar
+4 directions
+	4 riktningar
+Hot\nkeys
+	Gen-\nväg
+Reset Game
+	Starta om spel
+MENU+B+A+\nSTART+SELECT
+	MENU+B+A+\nSTART+SELECT
+Raw color
+	Råa färger
+Corrected
+	Korrigerad
+Off
+	Av
+On      1:1
+	På      1:1
+Always show
+	Visa alltid
+Blink
+	Blinka
+Hide
+	Dölj
+Classic
+	Klassisk
+Smooth
+	Mjuk
+This game\nhas its own\ncolors
+	Spelet har\negna\nfärger
+Hotkey
+	Genväg
+Power save on:\nnew batteries
+	Sparläge på:\nnya batterier
+Keep holding: unlock in %d
+	Håll kvar: låses upp om %d
+Keep holding: lock in %d
+	Håll kvar: låses om %d
+No SD card installed
+	Inget SD-kort
+SD card not responding
+	SD-kortet svarar inte
+Not enough memory
+	För lite minne
+Could not read SD card
+	Kunde inte läsa SD-kortet
+On
+	På
+Connected: %s
+	Ansluten: %s
+Shuffling %u song
+	Blandar %u låt
+Shuffling %u songs
+	Blandar %u låtar
+Connecting: %s
+	Ansluter: %s
+%u/%u  A: Open  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Öppna  SELECT: Blanda mappen  START: Till spellista
+%u/%u  A: Play  SELECT: Shuffle folder  START: Add to playlist
+	%u/%u  A: Spela  SELECT: Blanda mappen  START: Till spellista
++ New playlist
+	+ Ny spellista
+Delete?
+	Radera?
+Deleted %s
+	%s raderad
+Could not delete %s
+	Kunde inte radera %s
+Add folder %s to...  A: Add  B: Cancel
+	Lägg mappen %s i...  A: Lägg till  B: Avbryt
+Add %s to...  A: Add  B: Cancel
+	Lägg %s i...  A: Lägg till  B: Avbryt
+Added %u song to %s
+	%u låt tillagd i %s
+Added %u songs to %s
+	%u låtar tillagda i %s
+No new songs for %s
+	Inget nytt för %s
+Already in %s
+	Finns redan i %s
+%s is full
+	%s är full
+Could not save %s
+	Kunde inte spara %s
+Play all (%u) shuffled
+	Spela alla (%u) blandat
+Play all (%u)
+	Spela alla (%u)
+Rename
+	Byt namn
+Remove? %s
+	Ta bort? %s
+%s is empty: add songs in Songs with START
+	%s är tom: lägg till låtar i Låtar med START
+%s  A: Play  SELECT: Shuffle
+	%s  A: Spela  SELECT: Blanda
+New name:\n\n
+	Nytt namn:\n\n
+Now Playing
+	Spelas nu
+Locked
+	Låst
+Nothing playing
+	Inget spelas
+From %s
+	Från %s
+Stopped
+	Stoppad
+> Playing
+	> Spelar
+|| Paused
+	|| Pausad
+Shuffle on
+	Blanda: på
+Shuffle off
+	Blanda: av
+Headphones
+	Hörlurar
+Speaker
+	Högtalare
+Hold SELECT+START: Unlock
+	SELECT+START 3 s: Lås upp
+Hold SELECT+START: Lock
+	SELECT+START 3 s: Lås
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	Knapparna är låsta\nVolymhjulet fungerar ändå\nSELECT: Släck skärmen\n%s
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	A: Välj musik  B: Tillbaka\nSTART: Blanda på/av\n\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
+	A: Spela/Pausa  Ned: Stopp\n←/→: Låt (håll: spola)\nSTART: Blanda  B: Tillbaka\nSELECT: Släck skärmen\n%s
+Play/Pause
+	Spela/Pausa
+Stop Music
+	Stoppa musik
+Music
+	Musik
+Bluetooth Settings
+	Bluetooth
+Playback Settings
+	Ljudinställningar
+Songs
+	Låtar
+Playlists
+	Spellistor
+Shuffle All
+	Blanda alla
+Shuffle
+	Blanda
+Bluetooth
+	Bluetooth
+Device
+	Enhet
+Saved Devices
+	Sparade enheter
+Pair New
+	Parkoppla ny
+Aggressive
+	Aggressiv
+Game Sound
+	Spelljud
+Mute Game
+	Tysta spelet
+Sound Check
+	Jämn volym
+Equalizer
+	Equalizer
+Speed
+	Hastighet
+Auto-Pause
+	Autopaus
+Turning on
+	Slås på
+Turning off
+	Stängs av
+Saved
+	Sparad
+None
+	Ingen
+Connected
+	Ansluten
+Connecting
+	Ansluter
+Searching
+	Söker
+Waiting
+	Väntar
+Playing
+	Spelar
+Paused
+	Pausad
+Full-screen player with screen off and lock
+	Spelare i helskärm, med släckt skärm och lås
+Ends the music: game sound back to normal
+	Avslutar musiken: spelljudet blir som vanligt
+Game sound, sound check, equalizer, speed, auto-pause
+	Spelljud, jämn volym, equalizer, hastighet, autopaus
+Browse folders. SELECT there: Shuffle a folder
+	Bläddra i mappar. Där: SELECT blandar en mapp
+Make and play playlists
+	Gör och spela spellistor
+Every song in every folder, in random order
+	Alla låtar i alla mappar, i slumpvis ordning
+On: folders and playlists you play go in random order
+	På: mappar och spellistor spelas i slumpvis ordning
+A: Connect now (takes them from other devices)
+	A: Anslut nu (tar dem från andra enheter)
+A: Disconnect
+	A: Koppla från
+Headphones, speakers, car: switch or forget
+	Hörlurar, högtalare, bil: byt eller glöm
+Add headphones, a speaker or a car stereo
+	Lägg till hörlurar, en högtalare eller bilstereo
+On: Bluetooth on = take headphones from other devices
+	På: när Bluetooth slås på tas hörlurarna från andra enheter
+Off: reconnect only if Chromatic was last used
+	Av: ansluter bara om Chromatic användes senast
+Needs the audio FPGA update (18.39)
+	Kräver ljuduppdateringen för FPGA (18.39)
+Where game sound goes while headphones are connected
+	Vart spelljudet går när hörlurar är anslutna
+On: no game sound while music plays. It comes back when you pause
+	På: inget spelljud medan musik spelas. Det återkommer vid paus
+Songs (and game sound on Bluetooth) at one loudness. Left/Right: Change
+	Låtar (och spel via Bluetooth) lika högt. Vänster/Höger: Ändra
+Left/Right: Off, Bass, Treble, Vocal, Bass+Treble
+	Vänster/Höger: Av, Bas, Diskant, Röst, Bas+Diskant
+The same sound in both ears. A: On/Off
+	Samma ljud i båda öronen. A: På/Av
+Tape style: faster sounds higher. Left/Right: Change  A: Normal
+	Som ett band: snabbare låter ljusare. Vänster/Höger: Ändra  A: Normal
+On: music pauses when headphones are unplugged or Bluetooth disconnects
+	På: musiken pausas när hörlurar dras ur eller Bluetooth bryts
+No songs in the music folder
+	Inga låtar i musikmappen
+No songs in this folder
+	Inga låtar i den här mappen
+Music stopped
+	Musiken stoppad
+Searching...  A: Pair
+	Söker...  A: Parkoppla
+A: Pair   B: Back
+	A: Parkoppla   B: Tillbaka
+Bluetooth is off
+	Bluetooth är av
+A: Try again   B: Back
+	A: Försök igen   B: Tillbaka
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	Söker...\n\nLägg AirPods i etuiet,\nöppna locket och håll in\nknappen på baksidan
+until the light flashes white
+	tills lampan blinkar vitt
+No headphones found
+	Inga hörlurar hittades
+A: Search again   B: Back
+	A: Sök igen   B: Tillbaka
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	Inga sparade enheter\n\nAnvänd Parkoppla ny för\nhörlurar, en högtalare\neller bilstereo
+B: Back
+	B: Tillbaka
+START again: Forget it   B: Keep it
+	START igen: Glöm   B: Behåll
+Connected   START: Forget   B: Back
+	Ansluten   START: Glöm   B: Tillbaka
+Connecting...   START: Forget
+	Ansluter...   START: Glöm
+A: Connect   START: Forget   B: Back
+	A: Anslut   START: Glöm   B: Tillbaka
+Device forgotten
+	Enheten är glömd
+A: Retry   B: Back
+	A: Försök igen   B: Tillbaka
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	Ingen musik än\n\nLägg MP3-filer i en mapp\nsom heter MUSIC på\nSD-kortet
+Empty folder
+	Tom mapp
+A: Refresh   B: Back
+	A: Uppdatera   B: Tillbaka
+Name too long
+	Namnet är för långt
+START again: Delete it   B: Keep it
+	START igen: Radera   B: Behåll
+No playlists yet. A: Make one
+	Inga spellistor än. A: Gör en
+A: Make a new playlist
+	A: Gör en ny spellista
+A: Open   START: Delete
+	A: Öppna   START: Radera
+Too many playlists
+	För många spellistor
+Could not make a playlist
+	Kunde inte göra en spellista
+START again: Remove it   B: Keep it
+	START igen: Ta bort   B: Behåll
+A: Give it a new name
+	A: Ge den ett nytt namn
+A: Play from here   SELECT: Shuffle   START: Remove
+	A: Spela härifrån   SELECT: Blanda   START: Ta bort
+The playlist is empty
+	Spellistan är tom
+Could not play the playlist
+	Kunde inte spela spellistan
+Could not save the playlist
+	Kunde inte spara spellistan
+Removed
+	Borttagen
+Up/Down: Letter  SELECT: Capital/small  Left/Right: Move  START: Erase  A: Save  B: Cancel
+	Upp/Ned: Bokstav  SELECT: Stor/liten  Vänster/Höger: Flytta  START: Sudda  A: Spara  B: Avbryt
+START erases this one
+	START suddar den här
+That name is already used
+	Namnet finns redan
+Type a name first
+	Skriv ett namn först
+Could not rename it
+	Kunde inte byta namn
+Renamed
+	Namnet är bytt
+Small letters
+	Små bokstäver
+Capitals
+	Stora bokstäver
+Unlocked
+	Upplåst
+>> Skimming
+	>> Spolar
+<< Skimming
+	<< Spolar
+Audio not available
+	Ljud ej tillgängligt
+Done\n%s
+	Klart\n%s
+Failed\n%s\nA: Retry
+	Fel\n%s\nA: Försök igen
+Disable\nC. Magician\nin system\nsettings
+	Stäng av\nC. Magician\ni System
+Back up\nto SD card
+	Kopiera till\nSD-kortet
+No game running
+	Inget spel igång
+A: Select\nMENU: Settings
+	A: Välj\nMENU: Inställningar
+Boot Menu: On
+	Startmeny: På
+Boot Menu: Off
+	Startmeny: Av
+Play Cartridge
+	Spela kassetten
+Play in GB Mode
+	Spela i GB-läge
+SD Games
+	SD-spel
+Settings
+	Inställningar
+Not ready
+	Inte redo
+Could not load\n%s
+	Kunde inte ladda\n%s
+B: Refresh
+	B: Uppdatera
+SELECT: GB mode
+	SELECT: GB-läge
+A: Refresh
+	A: Uppdatera
+No backups\non SD card
+	Inga kopior\npå SD-kortet
+Loading\n%s\n%u%%
+	Laddar\n%s\n%u%%
+Disable C. Magician\nin system settings
+	Stäng av C. Magician\ni systeminställningarna
+GB mode: On
+	GB-läge: På
+GB mode: Forced
+	GB-läge: Tvingat
+GB mode: Off
+	GB-läge: Av
+Color only: Force?
+	Bara färg: Tvinga?
+Already GB game
+	Redan ett GB-spel
+Couldn't change
+	Kunde inte ändra
+Connect failed
+	Kunde inte ansluta
+Paired, connecting
+	Parkopplad, ansluter
+Bluetooth error
+	Bluetooth-fel
+Waiting for headphones
+	Väntar på hörlurar
+Headphones forgotten
+	Hörlurarna är glömda
+Scan failed
+	Sökningen misslyckades
+Paired, but no music link
+	Parkopplad, men ingen musiklänk
+Could not pair
+	Kunde inte parkoppla
+Headphones not found
+	Hörlurar hittades inte
+Disconnected
+	Frånkopplad
+Headphones left
+	Hörlurarna försvann
+Out of range
+	Utom räckhåll
+Reconnecting
+	Ansluter igen
+Bluetooth off: nothing played
+	Bluetooth av: inget spelades
+Bluetooth off: not in use
+	Bluetooth av: används inte
+Pair headphones first
+	Parkoppla hörlurar först
+Music+Game
+	Musik+Spel
+Music only
+	Bara musik
+Bass
+	Bas
+Treble
+	Diskant
+Vocal
+	Röst
+Bass+Treble
+	Bas+Diskant
+Connect headphones
+	Anslut hörlurar
+Connecting headphones
+	Ansluter hörlurar
+Headphones didn't connect
+	Hörlurarna anslöts inte
+Headphones disconnected
+	Hörlurarna frånkopplade
+Could not play files
+	Kunde inte spela filerna
+Skipped a bad file
+	Hoppade över trasig fil
+All songs
+	Alla låtar
+Playlist
+	Spellista
+Reading ROM
+	Läser ROM
+Reading save
+	Läser sparfil
+Checking SD
+	Kollar SD
+Checking cart
+	Kollar kassett
+Starting
+	Startar
+Unknown
+	Okänd
+Exit Game
+	Avsluta spelet
+Pairing failed (%d)
+	Parkopplingen misslyckades (%d)

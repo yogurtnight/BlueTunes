@@ -19,7 +19,7 @@ LV_IMG_DECLARE(img_magician_wand);
 
 enum {
     kMaxVerLen = 32,
-    kTextH_px  = 5,
+    kTextH_px  = 7,
 
     kOriginX_px = 73,  // top left corner of right section
     kOriginY_px = 38,
@@ -29,14 +29,14 @@ enum {
 
     kDetailsPadX_px = kHeaderPadX_px,
     kDetailsPadY_px = kHeaderPadY_px,
-    kDetailsH_px    = 18,
+    kDetailsH_px    = 20,
     kDetailsW_px    = 65,
 
     kChromaticX_px = -17,  // Relative to bottom right
     kChromaticY_px = -38,
 
     kTextPadY_px  = kTextH_px + 3,  // Offset between lines of text
-    kTitlePadX_px = 20              // Offset for title vs version text
+    kTitlePadX_px = 28              // Offset for title vs version text
 };
 
 static const lv_point_t DetailsOrigin   = {.x = kOriginX_px + kDetailsPadX_px, .y = kOriginY_px + kDetailsPadY_px};

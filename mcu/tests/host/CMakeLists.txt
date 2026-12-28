@@ -16,10 +16,10 @@ add_executable(osd_test osd_test.c
   "${FW_ROOT}/components/osd/system/cart_backup_ui.c"
   "${FW_ROOT}/components/osd/status/fw.c"
   "${FW_ROOT}/components/menu_mgr/menu_mgr.c"
-  "${FW_ROOT}/components/common/osd_shared.c"
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
   "${FW_ROOT}/components/fonts/fingfai.c"
   "${FW_ROOT}/components/fonts/jf_dot_k14.c"
-  "${FW_ROOT}/components/fonts/fusion10.c"
+  "${FW_ROOT}/components/fonts/fusion10.c" "${FW_ROOT}/components/fonts/fusion10_zhs.c" "${FW_ROOT}/components/fonts/fusion10_zht.c"
   "${FW_ROOT}/components/images/menu_system.c"
   "${FW_ROOT}/components/images/menu_backups_accent.c"
   "${FW_ROOT}/components/images/menu_status.c"
@@ -31,7 +31,12 @@ add_executable(pc_mode_test pc_mode_test.c "${FW_ROOT}/components/osd/system/pc_
 target_compile_options(pc_mode_test PRIVATE -ffunction-sections -fdata-sections)
 target_link_options(pc_mode_test PRIVATE -Wl,--gc-sections)
 target_link_libraries(pc_mode_test PRIVATE lvgl_host m)
+add_executable(pc_home_test pc_home_test.c)
+target_compile_options(pc_home_test PRIVATE -ffunction-sections -fdata-sections)
+target_link_options(pc_home_test PRIVATE -Wl,--gc-sections)
+target_link_libraries(pc_home_test PRIVATE lvgl_host m)
 enable_testing()
+add_test(NAME pc_mode_home COMMAND pc_home_test)
 add_test(NAME backups_menu COMMAND osd_test)
 add_executable(rom_browser_test rom_browser_test.c "${FW_ROOT}/main/rom_browser.c" "${FW_ROOT}/main/gb_mode.c")
 target_compile_definitions(rom_browser_test PRIVATE ROM_BROWSER_ROOT="${CMAKE_CURRENT_BINARY_DIR}/rom-browser-fixture"
@@ -79,10 +84,10 @@ target_link_libraries(resampler_test PRIVATE m)
 # Audio mod: MUSIC tab in the name font (tags, Japanese, Korean, accents)
 add_executable(music_ui_test music_ui_test.c
   "${FW_ROOT}/components/osd/system/audio_ui.c"
-  "${FW_ROOT}/components/common/osd_shared.c"
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
   "${FW_ROOT}/components/fonts/fingfai.c"
   "${FW_ROOT}/components/fonts/jf_dot_k14.c"
-  "${FW_ROOT}/components/fonts/fusion10.c")
+  "${FW_ROOT}/components/fonts/fusion10.c" "${FW_ROOT}/components/fonts/fusion10_zhs.c" "${FW_ROOT}/components/fonts/fusion10_zht.c")
 target_include_directories(music_ui_test PRIVATE "${FW_ROOT}/components/osd/status")
 target_link_libraries(music_ui_test PRIVATE lvgl_host m)
 add_test(NAME music_ui COMMAND music_ui_test)
@@ -128,7 +133,13 @@ target_include_directories(gb_mode_test PRIVATE "${FW_ROOT}/main")
 add_test(NAME gb_mode COMMAND gb_mode_test)
 
 add_executable(home_ui_test home_ui_test.c "${FW_ROOT}/components/osd/system/home_ui.c"
-  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/fonts/fingfai.c"
-  "${FW_ROOT}/components/fonts/jf_dot_k14.c" "${FW_ROOT}/components/fonts/fusion10.c")
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c" "${FW_ROOT}/components/fonts/fingfai.c"
+  "${FW_ROOT}/components/fonts/jf_dot_k14.c" "${FW_ROOT}/components/fonts/fusion10.c" "${FW_ROOT}/components/fonts/fusion10_zhs.c" "${FW_ROOT}/components/fonts/fusion10_zht.c")
 target_link_libraries(home_ui_test PRIVATE lvgl_host m)
 add_test(NAME home_ui COMMAND home_ui_test)
+
+add_executable(builtin_rom_test builtin_rom_test.c "${FW_ROOT}/main/cart_mapper.c" "${FW_ROOT}/main/cart_rtc.c")
+target_compile_options(builtin_rom_test PRIVATE -ffunction-sections -fdata-sections)
+target_link_options(builtin_rom_test PRIVATE -Wl,--gc-sections)
+target_link_libraries(builtin_rom_test PRIVATE lvgl_host m)
+add_test(NAME builtin_rom COMMAND builtin_rom_test)

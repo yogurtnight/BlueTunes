@@ -82,6 +82,7 @@ OSD_Result_t TabDot_Draw(void* arg)
             if (pItem->DataObj == NULL)
             {
                 pItem->DataObj = lv_img_create(pScreen);
+                lv_obj_set_align(pItem->DataObj, LV_ALIGN_TOP_LEFT);
             }
 
             const lv_point_t DotPos = {
@@ -89,15 +90,15 @@ OSD_Result_t TabDot_Draw(void* arg)
                 .y = FirstDot.y + ( i * kDotGap_px ),
             };
 
-            lv_obj_align(pItem->DataObj, LV_ALIGN_TOP_LEFT, DotPos.x, DotPos.y);
+            OSD_SetPos(pItem->DataObj, DotPos.x, DotPos.y);
 
             if (pList->pCurrent == pItem)
             {
-                lv_img_set_src(pItem->DataObj, &img_dot_white);
+                OSD_SetImage(pItem->DataObj, &img_dot_white);
             }
             else
             {
-                lv_img_set_src(pItem->DataObj, &img_dot_grey);
+                OSD_SetImage(pItem->DataObj, &img_dot_grey);
             }
 
             i++;

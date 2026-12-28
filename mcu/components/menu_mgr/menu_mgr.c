@@ -97,6 +97,8 @@ typedef struct MenuMgrCtx
     lv_obj_t *pBackupFrameAccent;
     lv_obj_t *pInactiveSystem;
     lv_obj_t *pBackupTitle;
+    lv_obj_t *pTitleCover;          // other languages: over the English title in the picture
+    lv_obj_t *pTitleText[2];
 } MenuMgrCtx_t;
 
 const lv_point_t _MenuOrigin_px = {
@@ -175,6 +177,34 @@ static lv_obj_t *DrawExtraTabButton(lv_obj_t *pScreen, const ExtraTab_t *pTab)
     return pButton;
 }
 
+// The titles are part of the pictures, in English. In other languages, one is
+// written over it (Latin and Cyrillic letters twice, 1 px apart: bold).
+static void DrawTitle(lv_obj_t *pScreen)
+{
+    static const char *const kTitles[kNumTabIDs] = {
+        [kTabID_Status] = "HOME",      [kTabID_Display] = "DISPLAY", [kTabID_Controls] = "CONTROLS",
+        [kTabID_Palette] = "PALETTE",  [kTabID_System] = "SYSTEM",   [kTabID_Backups] = "BACKUPS",
+        [kTabID_Audio] = "AUDIO",
+    };
+    if (Lang_Get() == kLang_English || _Ctx.pTitleCover != NULL) return;
+    _Ctx.pTitleCover = Box(pScreen, 18, 28, 78, 9);
+    // (the picture's bar: on three pages not quite the accent color)
+    const lv_color_t Bar = _Ctx.eCurTab == kTabID_Display ? lv_color_hex(0xffe600) :
+                           _Ctx.eCurTab == kTabID_Palette ? lv_color_hex(0x9450de) :
+                           _Ctx.eCurTab == kTabID_System  ? lv_color_hex(0xff349c) :
+                           _Ctx.pMenus[_Ctx.eCurTab]->Accent;
+    lv_obj_set_style_bg_color(_Ctx.pTitleCover, Bar, 0);
+    lv_obj_set_style_bg_opa(_Ctx.pTitleCover, LV_OPA_COVER, 0);
+    for (size_t k = 0; k < (Lang_IsTall() ? 1 : 2); ++k)
+    {
+        _Ctx.pTitleText[k] = lv_label_create(pScreen);
+        lv_obj_add_style(_Ctx.pTitleText[k], OSD_GetStyleTextBlack(), 0);
+        if (!Lang_IsTall()) lv_obj_set_style_text_letter_space(_Ctx.pTitleText[k], 1, 0);
+        lv_label_set_text_static(_Ctx.pTitleText[k], Tr(kTitles[_Ctx.eCurTab]));
+        lv_obj_set_pos(_Ctx.pTitleText[k], 20 + (int)k, 29);
+    }
+}
+
 static void DrawExtraTabs(lv_obj_t *pScreen)
 {
     if (_Ctx.pBackupTab != NULL) return;
@@ -234,6 +264,17 @@ static OSD_Result_t MenuMgr_Draw(void* arg)
 
     lv_obj_t *const pScreen = (lv_obj_t*)arg;
 
+    // HOME (no game running) owns the whole screen while it is up; the tab
+    // shown before cleans up when it takes over.
+    bool Entered = false;
+    HomeUIGo_t Go = kHomeUI_GoNowhere;
+    if (HomeUI_Update(pScreen, lv_color_make(0xFF, 0x33, 0x99), &Entered, &Go))
+    {
+        if (Entered) MenuMgr_OnTransition(NULL);
+        return kOSD_Result_Ok;
+    }
+    if (Go == kHomeUI_GoSettings) MenuMgr_SelectTab(kTabID_First);
+
     const TabID_t eID = _Ctx.eCurTab;
 
     if ((unsigned)eID >= kNumTabIDs)
@@ -247,22 +288,13 @@ static OSD_Result_t MenuMgr_Draw(void* arg)
         return kOSD_Result_Err_NullDataPtr;
     }
 
-    // HOME (no game running) owns the whole screen while it is up; the tab
-    // shown before cleans up when it takes over.
-    bool Entered = false;
-    if (HomeUI_Update(pScreen, lv_color_make(0xFF, 0x33, 0x99), &Entered))
-    {
-        if (Entered) MenuMgr_OnTransition(NULL);
-        return kOSD_Result_Ok;
-    }
-
     if (pTab->pImgObj == NULL)
     {
         pTab->pImgObj = lv_img_create(pScreen);
         lv_obj_align(pTab->pImgObj , LV_ALIGN_TOP_LEFT, _MenuOrigin_px.x, _MenuOrigin_px.y);
     }
 
-    lv_img_set_src(pTab->pImgObj, pTab->pImageDesc);
+    OSD_SetImage(pTab->pImgObj, pTab->pImageDesc);
     if (IsExtraTab(eID) && _Ctx.pBackupFrameAccent == NULL)
     {
         _Ctx.pBackupFrameAccent = lv_img_create(pScreen);
@@ -272,6 +304,7 @@ static OSD_Result_t MenuMgr_Draw(void* arg)
         lv_obj_set_style_img_recolor_opa(_Ctx.pBackupFrameAccent, LV_OPA_COVER, 0);
     }
     DrawExtraTabs(pScreen);
+    DrawTitle(pScreen);
 
     if (pTab->Widget.fnDraw != NULL)
     {
@@ -373,6 +406,11 @@ void MenuMgr_SelectTab(TabID_t eID)
     _Ctx.eCurTab = eID;
 }
 
+void MenuMgr_Refresh(void)
+{
+    MenuMgr_SelectTab(_Ctx.eCurTab);
+}
+
 static void MenuMgr_NextTab(void)
 {
     TabID_t eNextID = _Ctx.eCurTab + 1;
@@ -424,7 +462,8 @@ static OSD_Result_t MenuMgr_OnTransition(void *arg)
     }
 
     lv_obj_t **Extra[] = {&_Ctx.pBackupTab, &_Ctx.pAudioTab, &_Ctx.pBackupFrameAccent,
-                         &_Ctx.pInactiveSystem, &_Ctx.pBackupTitle};
+                         &_Ctx.pInactiveSystem, &_Ctx.pBackupTitle, &_Ctx.pTitleCover,
+                         &_Ctx.pTitleText[0], &_Ctx.pTitleText[1]};
     for (size_t Index = 0; Index < ARRAY_SIZE(Extra); ++Index)
     {
         if (*Extra[Index] != NULL) lv_obj_del(*Extra[Index]);

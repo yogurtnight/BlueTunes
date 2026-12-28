@@ -17,6 +17,8 @@ typedef enum {
     kRomGbMode_Failed,          // couldn't read the game or save the setting
 } RomGbMode_t;
 
+// Open, Enter and Parent may fail and still give one row, "Exit Game": it
+// needs no SD card. The reason is then shown below it.
 typedef struct RomBrowserDataSource {
     esp_err_t (*Open)(size_t *pCount);
     const char *(*NameAt)(size_t Index);
@@ -26,6 +28,9 @@ typedef struct RomBrowserDataSource {
     esp_err_t (*Enter)(size_t Index, size_t *pCount);
     esp_err_t (*Parent)(size_t *pCount, size_t *pSelected);
     bool (*AtRoot)(void);
+    // Optional: "Exit Game" at the top comes and goes with the game, not with
+    // the list. True if that just changed; *pCount is then the new count.
+    bool (*UpdateRows)(size_t *pCount);
     // Optional (NULL: not offered).
     bool (*GbModeAt)(size_t Index);
     RomGbMode_t (*ToggleGbMode)(size_t Index, bool Force);

@@ -318,7 +318,7 @@ static esp_err_t StartRom(const char *pName)
 // screen comes up (home.c). The menu wrappers below shift the real entries
 // down by one while it is shown.
 // ---------------------------------------------------------------------------
-static const char *const kStopName = "EXIT GAME";
+static const char *const kStopName = "Exit Game";
 static bool StopRow;
 
 static void UpdateStopRow(size_t *pCount)
@@ -331,10 +331,22 @@ static void UpdateStopRow(size_t *pCount)
 
 static esp_err_t MenuOpen(size_t *pCount)
 {
+    // Without a readable SD card the list is only this entry: a cartridge
+    // can be left too.
     const esp_err_t Result = OpenCatalog(pCount);
-    if (Result == ESP_OK) UpdateStopRow(pCount);
-    else StopRow = false;
+    if (Result != ESP_OK) *pCount = 0;
+    UpdateStopRow(pCount);
     return Result;
+}
+
+// A game was started or left since the list was read (PLAY CARTRIDGE does so
+// with the list already open): the entry follows, without reading the card.
+static bool MenuUpdateRows(size_t *pCount)
+{
+    if (StopRow == Home_CanExitGame()) return false;
+    *pCount = Catalog.Count;
+    UpdateStopRow(pCount);
+    return true;
 }
 
 static const char *MenuNameAt(size_t Index)
@@ -353,20 +365,17 @@ static esp_err_t MenuEnter(size_t Index, size_t *pCount)
 {
     if (StopRow) { if (Index == 0) return ESP_ERR_INVALID_ARG; --Index; }
     const esp_err_t Result = EnterDirectory(Index, pCount);
-    StopRow = false;
-    if (Result == ESP_OK) UpdateStopRow(pCount);
+    if (Result != ESP_OK) *pCount = 0;
+    UpdateStopRow(pCount);
     return Result;
 }
 
 static esp_err_t MenuParent(size_t *pCount, size_t *pSelected)
 {
     const esp_err_t Result = ParentDirectory(pCount, pSelected);
-    StopRow = false;
-    if (Result == ESP_OK)
-    {
-        UpdateStopRow(pCount);
-        if (StopRow) ++*pSelected;
-    }
+    if (Result != ESP_OK) *pCount = 0;
+    UpdateStopRow(pCount);
+    if (StopRow && Result == ESP_OK) ++*pSelected;
     return Result;
 }
 
@@ -405,6 +414,7 @@ esp_err_t RomBrowser_Init(void)
         .NameAt = MenuNameAt,
         .Close = CloseCatalog,
         .Start = MenuStart,
+        .UpdateRows = MenuUpdateRows,
         .IsDirectory = MenuIsDirectory,
         .Enter = MenuEnter,
         .Parent = MenuParent,

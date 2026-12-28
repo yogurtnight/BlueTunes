@@ -58,7 +58,7 @@ typedef struct {
     uint32_t Duration_s;                    // 0: unknown
     char Message[kAudioUI_NameLength];
     char Source[kAudioUI_NameLength];       // folder or playlist playing
-    bool Shuffle;
+    bool Shuffle;                           // the order of what's playing (GetShuffle: the setting)
     uint32_t Generation;
 } AudioUIMusicStatus_t;
 
@@ -103,7 +103,8 @@ typedef struct AudioUIBackend {
     void (*Seek)(int Seconds);              // skim within the song (negative: back)
     const char *(*CatalogDir)(void);        // full path of the folder shown
     bool (*GetShuffle)(void);
-    void (*SetShuffle)(bool On);
+    void (*SetShuffle)(bool On);            // the setting
+    void (*SetQueueShuffle)(bool On);       // what's playing
     AudioUIOutput_t (*GetOutput)(void);
 
     // SOUND screen (music): sound check, equalizer presets, mono, speed.
@@ -116,8 +117,10 @@ typedef struct AudioUIBackend {
     const char *(*EqName)(int Eq);          // NULL past the last preset
     bool (*GetMono)(void);
     void (*SetMono)(bool On);
-    uint16_t (*GetSpeed)(void);             // percent
-    void (*SetSpeed)(uint16_t Percent);     // 75..150, steps of 5
+    uint16_t (*GetSpeed)(void);             // 1000 = normal
+    void (*SetSpeed)(uint16_t PerMille);    // 750..1500, steps of 25
+    bool (*GetAutoPause)(void);             // pause when headphones are unplugged / disconnect
+    void (*SetAutoPause)(bool On);
 
     // Playlists (see playlists.h; song paths are from the SD card's root)
     esp_err_t (*RefreshPlaylists)(size_t *pCount);
@@ -134,8 +137,12 @@ typedef struct AudioUIBackend {
     void (*ReleaseSongTitles)(void);        // frees them (read again when next asked)
     esp_err_t (*RemoveFromPlaylist)(size_t Song);
     void (*ClosePlaylist)(void);
-    esp_err_t (*PlayPlaylist)(size_t Song);    // the open one; AUDIO_UI_START_ANY: from the top
-    esp_err_t (*PlayAll)(size_t *pSongs);       // SHUFFLE ALL: every song in every folder
+    // The open one; AUDIO_UI_START_ANY: from the top. Shuffle: random order
+    // this time, whatever the setting is.
+    esp_err_t (*PlayPlaylist)(size_t Song, bool Shuffle);
+    // Every song in a folder (full path) and the folders in it, random order.
+    // NULL: all music (SHUFFLE ALL).
+    esp_err_t (*ShuffleFolder)(const char *pDir, size_t *pSongs);
     uint8_t MaxPlaylistName;
 
     // Puts the menu back up (MUSIC MODE's lock keeps it open in a pocket)

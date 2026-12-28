@@ -13,7 +13,7 @@
 static volatile SoundCheckMode_t SoundCheck = kSoundCheck_All;
 static volatile SoundEq_t Eq = kEq_Off;
 static volatile bool Mono;
-static volatile uint16_t Speed = 100;
+static volatile uint16_t Speed = 1000;
 
 SoundCheckMode_t SoundFx_GetSoundCheckMode(void) { return SoundCheck; }
 void SoundFx_SetSoundCheckMode(SoundCheckMode_t Mode) { SoundCheck = (unsigned)Mode < kSoundCheck_Count ? Mode : kSoundCheck_All; }
@@ -22,7 +22,7 @@ bool SoundFx_GetGameSoundCheck(void) { return SoundCheck == kSoundCheck_All; }
 
 const char *SoundFx_SoundCheckName(SoundCheckMode_t Mode)
 {
-    static const char *const kNames[kSoundCheck_Count] = {"OFF", "MUSIC+GAME", "MUSIC ONLY"};
+    static const char *const kNames[kSoundCheck_Count] = {"Off", "Music+Game", "Music only"};
     return (unsigned)Mode < kSoundCheck_Count ? kNames[Mode] : "?";
 }
 SoundEq_t SoundFx_GetEq(void) { return Eq; }
@@ -31,16 +31,16 @@ bool SoundFx_GetMono(void) { return Mono; }
 void SoundFx_SetMono(bool On) { Mono = On; }
 uint16_t SoundFx_GetSpeed(void) { return Speed; }
 
-void SoundFx_SetSpeed(uint16_t Percent)
+void SoundFx_SetSpeed(uint16_t PerMille)
 {
-    if (Percent < kSoundFx_SpeedMin) Percent = kSoundFx_SpeedMin;
-    if (Percent > kSoundFx_SpeedMax) Percent = kSoundFx_SpeedMax;
-    Speed = (uint16_t)((Percent + kSoundFx_SpeedStep / 2) / kSoundFx_SpeedStep * kSoundFx_SpeedStep);
+    if (PerMille < kSoundFx_SpeedMin) PerMille = kSoundFx_SpeedMin;
+    if (PerMille > kSoundFx_SpeedMax) PerMille = kSoundFx_SpeedMax;
+    Speed = (uint16_t)((PerMille + kSoundFx_SpeedStep / 2) / kSoundFx_SpeedStep * kSoundFx_SpeedStep);
 }
 
 const char *SoundFx_EqName(SoundEq_t Which)
 {
-    static const char *const kNames[kEq_Count] = {"OFF", "BASS", "TREBLE", "VOCAL", "BASS+TREBLE"};
+    static const char *const kNames[kEq_Count] = {"Off", "Bass", "Treble", "Vocal", "Bass+Treble"};
     return (unsigned)Which < kEq_Count ? kNames[Which] : "?";
 }
 
@@ -196,6 +196,25 @@ void SoundFx_SmoothJoin(int16_t *pSamples, size_t Frames, int16_t FromL, int16_t
     }
 }
 
+uint16_t SoundFx_SpeakerGainQ15(uint8_t HeadroomDb, uint8_t WheelRaw, uint16_t GamePeak)
+{
+    const float Base = powf(10.0f, -(float)HeadroomDb / 20.0f);
+    const float Safe = powf(10.0f, -(float)kSoundFx_SafeHeadroomDb / 20.0f);
+    if (Base <= Safe) return (uint16_t)lrintf(32767.0f * Base);
+    // (The wheel's reading flickers by a step: take the louder one.)
+    const float Wheel = powf(10.0f, (18.0f - 0.5f * (float)(WheelRaw & 0x7E)) / 20.0f);
+    // What the game leaves for the music after the wheel. Where that gets
+    // tight it is the same for the whole wheel up to its real top (+9 dB), so
+    // turning the wheel up never makes the music quieter.
+    const float Top = 2.818f;
+    float Room = 32767.0f - (float)GamePeak * (Wheel > Top ? Wheel : Top);
+    if (Wheel <= Top && Room < 32768.0f * Safe * Top) Room = 32768.0f * Safe * Top;
+    float Gain = Room / Wheel / 32768.0f;
+    if (Gain > Base) Gain = Base;
+    if (Gain < Safe) Gain = Safe;
+    return (uint16_t)lrintf(32767.0f * Gain);
+}
+
 void SoundFx_Mono(int16_t *pSamples, size_t Frames)
 {
     for (size_t f = 0; f < Frames; ++f)
@@ -340,7 +359,7 @@ static void GameStep(void)
         Game.Power = Game.Power == 0.0f ? P : 0.9f * Game.Power + 0.1f * P;
     }
     if (Game.Power == 0.0f) return;
-    int32_t Want = kSoundFx_TargetCentiDb + kSoundFx_GameOffsetCentiDb - (int32_t)lrintf(1000.0f * log10f(Game.Power));
+    int32_t Want = kSoundFx_TargetCentiDb + kSoundFx_GameOffsetCentiDb + kSoundFx_BluetoothTrimCentiDb - (int32_t)lrintf(1000.0f * log10f(Game.Power));
     if (Want > kGameMaxBoostCentiDb) Want = kGameMaxBoostCentiDb;
     if (Want < -kGameMaxCutCentiDb) Want = -kGameMaxCutCentiDb;
     int32_t Step = Want - Game.GainCentiDb;

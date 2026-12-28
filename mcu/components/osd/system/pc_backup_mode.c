@@ -47,12 +47,11 @@ OSD_Result_t PCBackupMode_Draw(void *pArg)
     }
 
     const bool Enabled = Context.State == kPCBackupModeState_On;
-    lv_img_set_src(Context.pToggle,
-                   Enabled ? &img_toggle_on : &img_toggle_off);
-    lv_obj_set_pos(Context.pState, Enabled ? kStateOnX : kStateOffX,
-                   kStateY);
-    lv_label_set_text_static(Context.pState, Enabled ? "ON" : "OFF");
-    lv_obj_move_foreground(Context.pState);
+    OSD_SetImage(Context.pToggle,
+                 Enabled ? &img_toggle_on : &img_toggle_off);
+    if (Lang_Get() == kLang_English) OSD_SetPos(Context.pState, Enabled ? kStateOnX : kStateOffX, kStateY);
+    OSD_ToggleText(Context.pState, Enabled ? "On" : "Off", Enabled);
+    OSD_Raise(Context.pState);
     return kOSD_Result_Ok;
 }
 

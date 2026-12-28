@@ -17,8 +17,21 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - ✅ Sound check for game sound too (MUSIC+GAME): levelled as it plays over Bluetooth; on the speaker the FPGA lowers it to the music's level (FPGA 18.42) and eases it back in after music.
 - ✅ Long names scroll (wait, scroll, pause, repeat); smoother menus while music plays (240 MHz, optimized menu code, menu on the other core); no clicks when sounds start and stop.
 
-## v0.3
-- Memory audit and trimming.
+## v0.3 (beta)
+- ✅ SD games: bad memory reads that could freeze a game are caught and read again; faster saving, with a message on screen.
+- ✅ Newer Chromatic boards.
+- ✅ Menus in 17 languages, one font everywhere, and a tidier AUDIO tab.
+- ✅ Music in the webcam sound (speaker and wired headphones).
+- ✅ HOME menu inside the firmware, so it works without an SD card.
+- ✅ Auto-Pause, shuffle for one folder or playlist, 0.025x speed steps.
+
+## Next
+- Installers for Mac and Linux.
+- Other systems, starting with NES, Game Gear, Master System, Lynx and Channel F (see below).
+- Browse music by album, artist, year and genre.
+- Audiobooks (M4B) that remember where you left off.
+- An app for copying files and updating, for phones and computers, with faster music copying.
+- More languages: maybe Arabic and Hebrew.
 - M4A support: AAC (and maybe Apple Lossless) in the MP4 container. Needs a GPL-compatible AAC decoder (FAAD2 is GPLv2-or-later; Espressif's own codec library is closed, so it can't ship in a GPL project) and an MP4 reader that streams the song's tables from the SD card instead of loading them. Depends on the memory audit: AAC decoding needs more RAM than MP3. Songs bought with old iTunes copy protection (.m4p) can't play.
 - Smart game library: proper titles from a game database, per-game settings.
 - WiFi mode (WiFi and Bluetooth share one radio and memory, so it's one or the other at a time): clock sync for games with a clock, updates. Backport ChroMagic 2 features once its source is published.
@@ -31,7 +44,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 
 ## Separate track: other systems
 Each system is its own FPGA design, adapted from an open-source core and swapped in at load time. Small systems first:
-- Fairchild Channel F, Sega Master System and Game Gear, Atari 2600, Game & Watch, NES.
+- NES, Sega Master System and Game Gear, Atari Lynx, Fairchild Channel F, Atari 2600, Game & Watch.
 - Arcade: one core per arcade board; small early boards first. Big boards (CPS, Neo Geo) need far more logic and memory than the FPGA has.
 
 ## Not possible on this hardware

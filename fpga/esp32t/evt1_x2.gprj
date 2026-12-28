@@ -15,8 +15,11 @@
         <File path="src/rtl/BSP/adc_wrap.v" type="file.verilog" enable="1"/>
         <File path="src/rtl/BSP/aud_system_top.v" type="file.verilog" enable="1"/>
         <File path="src/rtl/BSP/esp_audio_link.v" type="file.verilog" enable="1"/>
+        <File path="src/rtl/BSP/webcam_mix.v" type="file.verilog" enable="1"/>
+        <File path="src/rtl/BSP/overlaySaving.v" type="file.verilog" enable="1"/>
         <File path="src/rtl/BSP/button_debounce.v" type="file.verilog" enable="1"/>
         <File path="src/rtl/BSP/cart_bus_owner_mux.sv" type="file.verilog" enable="1"/>
+        <File path="src/rtl/BSP/cart_slot_power.sv" type="file.verilog" enable="1"/>
         <File path="src/rtl/BSP/cart_maintenance_cdc.sv" type="file.verilog" enable="1"/>
         <File path="src/rtl/BSP/cart_maintenance_engine.sv" type="file.verilog" enable="1"/>
         <File path="src/rtl/BSP/virtual_cart_session_cdc.sv" type="file.verilog" enable="1"/>

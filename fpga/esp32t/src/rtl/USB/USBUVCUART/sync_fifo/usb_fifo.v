@@ -1401,16 +1401,11 @@ module usb_rx_buf #(
     reg                pkt_fifo_wr_act;
     reg                pkt_fifo_wr_pktval;
     reg  [P_DSIZE-1:0] pkt_fifo_wr_data;
-    reg                pkt_fifo_rd;
-    reg                pkt_fifo_rd_dval;
+    reg                rd_request;
+    reg                rd_dval;
+    wire               pkt_fifo_empty;
     wire [P_DSIZE-1:0] pkt_fifo_rd_data;
     wire [P_ASIZE  :0] pkt_fifo_wr_num;
-    wire               c_fifo_wr;
-    wire [P_DSIZE-1:0] c_fifo_wr_data;
-    wire               c_fifo_afull;
-    reg                c_fifo_rd;
-    reg                c_fifo_dval;
-    wire [P_DSIZE-1:0] c_fifo_rd_data;
 
 //==============================================================
 //======usb rx
@@ -1441,102 +1436,32 @@ module usb_rx_buf #(
         ,.iData (pkt_fifo_wr_data    )
         ,.pktval(pkt_fifo_wr_pktval  )
         ,.rxact (pkt_fifo_wr_act     )
-        ,.read  (pkt_fifo_rd         )
+        ,.read  (rd_request & i_ep_rx_rdy)
         ,.oData (pkt_fifo_rd_data    )
         ,.wrnum (pkt_fifo_wr_num     )
         ,.full  (                    )
         ,.empty (pkt_fifo_empty      )
     );
-    always@(posedge i_clk, posedge i_reset) begin
-        if (i_reset) begin
-            pkt_fifo_rd <= 1'b0;
-        end
-        else begin
-            if (pkt_fifo_empty||(c_fifo_afull)) begin
-                pkt_fifo_rd <= 1'b0;
-            end
-            else begin
-                pkt_fifo_rd <= 1'b1;
-            end
-        end
-    end
-    always@(posedge i_clk, posedge i_reset) begin
-        if (i_reset) begin
-            pkt_fifo_rd_dval <= 1'b0;
-        end
-        else begin
-            pkt_fifo_rd_dval <= pkt_fifo_rd & (!pkt_fifo_empty);
-        end
-    end
 //==============================================================
-//======cross fifo
-assign c_fifo_wr      = pkt_fifo_rd_dval;
-assign c_fifo_wr_data = pkt_fifo_rd_data;
-    clk_cross_fifo #(
-       .DSIZE (8  )
-      ,.ASIZE (6  )
-      ,.AEMPT (1  )
-      ,.AFULL (32 )
-    )clk_cross_fifo
-    (
-         .WrClock    (i_clk         )
-        ,.Reset      (i_reset       )
-        ,.WrEn       (c_fifo_wr     )
-        ,.Data       (c_fifo_wr_data)
-        ,.AlmostFull (c_fifo_afull  )
-        ,.Full       ()
-        ,.RdClock    (i_ep_clk      )
-        ,.RPReset    (i_reset       )
-        ,.RdEn       (c_fifo_rd&i_ep_rx_rdy)
-        ,.Q          (c_fifo_rd_data)
-        ,.AlmostEmpty()
-        ,.Empty      (c_fifo_empty  )
-    );
-    //dual_fifo_top dual_fifo_top(
-    //    .WrClk      (i_clk          ), //input WrClk
-    //    .WrReset    (i_reset        ), //input WrReset
-    //    .RdReset    (i_reset        ), //input RdReset
-    //    .WrEn       (c_fifo_wr      ), //input WrEn
-    //    .Data       (c_fifo_wr_data ), //input [7:0] Data
-    //    .RdClk      (i_ep_clk       ), //input RdClk
-    //    .RdEn       (c_fifo_rd      ), //input RdEn
-    //    .Almost_Full(c_fifo_afull   ), //output Almost_Full
-    //    .Q          (c_fifo_rd_data ), //output [7:0] Q
-    //    .Empty      (c_fifo_empty   ), //output Empty
-    //    .Full       () //output Full
-    //);
-    always@(posedge i_ep_clk, posedge i_reset) begin
+//======endpoint side
+    // BlueTunes 0.3: the endpoint reads the packet FIFO directly. There used to be a
+    // 64-byte clock crossing FIFO in between (about 390 logic cells), but both
+    // of its clocks were the USB clock. i_ep_clk MUST therefore be i_clk; a user
+    // on another clock has to do its own crossing.
+    // One byte every two clocks at most, while the endpoint is ready.
+    always@(posedge i_clk, posedge i_reset) begin
         if (i_reset) begin
-            c_fifo_rd <= 1'b0;
+            rd_request <= 1'b0;
+            rd_dval    <= 1'b0;
         end
         else begin
-            if (c_fifo_rd||c_fifo_empty||(!i_ep_rx_rdy)) begin
-                c_fifo_rd <= 1'b0;
-            end
-            else begin
-                c_fifo_rd <= 1'b1;
-            end
-        end
-    end
-    always@(posedge i_ep_clk, posedge i_reset) begin
-        if (i_reset) begin
-            c_fifo_dval <= 1'b0;
-        end
-        else begin
-            if (c_fifo_rd & (!c_fifo_empty)) begin
-                c_fifo_dval <= 1'b1;
-            end
-            //else if (!i_ep_rx_rdy) begin
-            //    c_fifo_dval <= c_fifo_dval;
-            //end
-            else begin
-                c_fifo_dval <= 1'b0;
-            end
+            rd_request <= !(rd_request || pkt_fifo_empty || !i_ep_rx_rdy);
+            rd_dval    <= rd_request & i_ep_rx_rdy & (!pkt_fifo_empty);
         end
     end
     assign o_usb_rxrdy  = pkt_fifo_wr_num < P_AFULL;
-    assign o_ep_rx_dval = c_fifo_dval;
-    assign o_ep_rx_data = c_fifo_rd_data;
+    assign o_ep_rx_dval = rd_dval;
+    assign o_ep_rx_data = pkt_fifo_rd_data;
 
 endmodule
 

@@ -8,7 +8,9 @@
 #include "esp_attr.h"
 #include "esp_check.h"
 #include "esp_console.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
+#include "esp_rom_crc.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "audio_backend.h"
@@ -69,6 +71,23 @@ enum {
     kSavePollPeriod_ms = 250,
     kRtcPersistPeriod_ms = 60 * 1000,
     kForcedSavePasses = 3,
+    kSaveBlockAttempts = 3,
+    // Games that use save memory as working memory (Super Mario Land 2) write
+    // to it all the time, so a copy made while they run is never consistent.
+    // After this many tries PersistBusySave takes over.
+    kBusySavePasses = 4,
+    kBusySaveInterval_ms = 20 * 1000,       // everything is copied at least this often
+    kBusySaveRetry_ms = 2 * 1000,
+    // In between the memory is only read, to spot the game saving (NoteLine).
+    kWatchPeriod_ms = 1000,
+    kWatchSettle_ms = 500,                  // it is saving: look again after this
+    kWatchForce_ms = 10 * 1000,             // it never settles: copy it anyway
+    kBusyChanges = 3,                       // changes in the last 8 looks: working memory
+    kSaveBudget = 6,                        // copies in quick succession; one more every kSaveBudgetRefill_ms
+    kSaveBudgetRefill_ms = 8 * 1000,
+    kSaveMessage_ms = 1000,                 // SAVING at least this long, then SAVED this long
+    kSaveLineSize = 64,
+    kRereadCheckPeriod_ms = 5000,
     kRtcStateSize = 4,
 };
 
@@ -101,8 +120,42 @@ static bool ActiveRtcPersistedValid;
 static bool ActiveRtcSupported;
 static TickType_t ActiveRtcLastCheck;
 static char PendingPath[kPathSize];
+static const uint8_t *BuiltInStart;     // VirtualCart_StartBuiltIn; NULL: a file, PendingPath
+static size_t BuiltInSize;
 static DRAM_ATTR uint8_t TransferBuffer[kCartBulkBlockSize];
 static uint16_t SaveSequence;
+static uint8_t BusyPasses;              // copies in a row the game wrote into
+// Busy games: what each line of save memory looked like last time, and in which
+// of the last 8 looks it had changed.
+static uint32_t *LineChecks;
+static uint8_t *LineHistory;            // same allocation, behind LineChecks
+static bool LinesKnown;                 // LineChecks is filled in
+static bool GameSavePending;            // the game saved and it is not in the file yet
+static TickType_t GameSaveSince;
+static TickType_t NextWatchAt;
+static TickType_t NextSaveAt;           // the regular copy
+static uint8_t SaveBudget;
+static TickType_t SaveBudgetAt;
+static SaveMessage_t SaveMessage;
+static TickType_t SaveMessageSince;
+
+// Where a busy game keeps its real saves, if known: only a change there is the
+// game saving. Lines of kSaveLineSize bytes.
+typedef struct {
+    const char *pTitle;
+    uint32_t RamSize;
+    uint16_t FirstLine;
+    uint16_t LastLine;
+} SaveArea_t;
+static const SaveArea_t kSaveAreas[] = {
+    // Super Mario Land 2: the three files are at $A040, $A090 and $A0E0 (each
+    // with a checksum and 12 34 56 78). $A100 on is the sprite list, level data etc.
+    { "MARIOLAND2", 8 * 1024, 1, 3 },
+};
+static const SaveArea_t *ActiveSaveArea;
+static uint8_t RereadCount;             // FPGA 18.43+: memory blocks read again
+static bool RereadKnown;
+static TickType_t RereadCheckedAt;
 
 static const uint8_t NintendoLogo[48] = {
     0xce, 0xed, 0x66, 0x66, 0xcc, 0x0d, 0x00, 0x0b,
@@ -329,11 +382,24 @@ static void ReadTitle(const uint8_t Header[kHeaderSize], char Title[17])
     }
 }
 
+// The next part of the ROM file, or this part of the built-in ROM (pRom NULL).
+static bool ReadRom(FILE *pRom, uint32_t Offset, uint8_t *pOut, size_t Size)
+{
+    if (pRom != NULL) return fread(pOut, Size, 1, pRom) == 1;
+    memset(pOut, 0, Size);
+    if (Offset < BuiltInSize)
+    {
+        const size_t Left = BuiltInSize - Offset;
+        memcpy(pOut, BuiltInStart + Offset, Left < Size ? Left : Size);
+    }
+    return true;
+}
+
 static esp_err_t DecodeHeader(FILE *pRom, VirtualCartInfo_t *pInfo)
 {
     uint8_t Header[kHeaderSize];
-    if (fseek(pRom, 0, SEEK_SET) != 0 ||
-        fread(Header, sizeof(Header), 1, pRom) != 1 ||
+    if ((pRom != NULL && fseek(pRom, 0, SEEK_SET) != 0) ||
+        !ReadRom(pRom, 0, Header, sizeof(Header)) ||
         memcmp(&Header[0x104], NintendoLogo, sizeof(NintendoLogo)) != 0)
     {
         return ESP_ERR_INVALID_RESPONSE;
@@ -359,7 +425,8 @@ static esp_err_t DecodeHeader(FILE *pRom, VirtualCartInfo_t *pInfo)
                                         Header[0x149], pInfo->RomSize,
                                         &pInfo->RamSize),
                         TAG, "unsupported mapper geometry");
-    if (fseek(pRom, 0, SEEK_END) != 0 || ftell(pRom) != (long)pInfo->RomSize)
+    if (pRom != NULL &&
+        (fseek(pRom, 0, SEEK_END) != 0 || ftell(pRom) != (long)pInfo->RomSize))
     {
         return ESP_ERR_INVALID_SIZE;
     }
@@ -376,6 +443,7 @@ static esp_err_t DecodeHeader(FILE *pRom, VirtualCartInfo_t *pInfo)
     ReadTitle(Header, pInfo->Title);
 
     pInfo->Mbc1m = false;
+    if (pRom == NULL) return pInfo->RamSize == 0 ? ESP_OK : ESP_ERR_NOT_SUPPORTED;
     if (pInfo->Mapper.Kind == kCartMapper_Mbc1 &&
         pInfo->RomSize >= 0x40114u && fseek(pRom, 0x40104, SEEK_SET) == 0)
     {
@@ -418,7 +486,7 @@ static esp_err_t UploadRom(FILE *pRom, const VirtualCartInfo_t *pInfo)
     {
         if (Offset < pInfo->RomSize)
         {
-            if (fread(TransferBuffer, sizeof(TransferBuffer), 1, pRom) != 1)
+            if (!ReadRom(pRom, Offset, TransferBuffer, sizeof(TransferBuffer)))
                 return ESP_FAIL;
         }
         else
@@ -969,24 +1037,137 @@ static esp_err_t QueryVirtualSaveDirty(bool *pDirty)
     return ESP_OK;
 }
 
-static esp_err_t PersistActiveSave(void)
+// One block of save memory into TransferBuffer. The request is never repeated
+// under the same number: if the answer got lost the FPGA may be working on it
+// already, and a second one would let an older copy pass for the new one.
+static esp_err_t ReadSaveBlock(uint8_t Block)
 {
-    if (!Active || ActiveInfo.RamSize == 0 ||
-        !ActiveInfo.Mapper.HasBattery || ActiveSavePath[0] == '\0')
+    esp_err_t Result = ESP_ERR_TIMEOUT;
+    for (unsigned Attempt = 0;
+         Attempt < kSaveBlockAttempts && Result == ESP_ERR_TIMEOUT; ++Attempt)
     {
-        ActiveSavePending = false;
-        return ESP_OK;
-    }
+        ++SaveSequence;
+        if (SaveSequence == 0) ++SaveSequence;
 
+        CartLinkResponse_t Response = {0};
+        Result = CartLink_VirtualCommandOnce(kVirtualCommandSaveBlock,
+                                             SaveSequence, Block, &Response);
+        if (Result == ESP_OK && (Response.Status != 0 || Response.Count != 4))
+        {
+            Result = ESP_ERR_INVALID_RESPONSE;
+        }
+    }
+    if (Result == ESP_OK)
+    {
+        Result = CartBulk_ReadVirtualBlock(SaveSequence, TransferBuffer);
+    }
+    if (Result == ESP_OK && ActiveInfo.Mapper.Kind == kCartMapper_Mbc2)
+    {
+        for (size_t i = 0; i < sizeof(TransferBuffer); ++i)
+        {
+            TransferBuffer[i] |= 0xf0;
+        }
+    }
+    return Result;
+}
+
+static size_t SaveBlockBytes(uint32_t Offset)
+{
+    const size_t Remaining = ActiveInfo.RamSize - Offset;
+    return Remaining < sizeof(TransferBuffer) ? Remaining : sizeof(TransferBuffer);
+}
+
+// ESP_ERR_NOT_FINISHED: the game wrote to its save memory during the copy.
+static esp_err_t CheckSaveUntouched(void)
+{
     bool Dirty = false;
-    ESP_RETURN_ON_ERROR(QueryVirtualSaveDirty(&Dirty), TAG,
-                        "check virtual save");
-    ActiveSavePending |= Dirty;
-    if (!ActiveSavePending)
-    {
-        return ESP_OK;
-    }
+    const esp_err_t Result = QueryVirtualSaveDirty(&Dirty);
+    return Result == ESP_OK && Dirty ? ESP_ERR_NOT_FINISHED : Result;
+}
 
+static uint32_t SaveLineCheck(size_t InBlock)
+{
+    return esp_rom_crc32_le(0, TransferBuffer + InBlock, kSaveLineSize);
+}
+
+// Writes down what a line looks like now. True if that is the game saving: the
+// line changed, and it is not working memory. With Relaxed (the game does not
+// come to rest) any line that changed lately counts as working memory.
+static bool NoteLine(uint32_t Line, uint32_t Check, bool Relaxed)
+{
+    const uint8_t Before = LineHistory[Line];
+    if (LineChecks[Line] == Check)
+    {
+        LineHistory[Line] = (uint8_t)(Before << 1);
+        return false;
+    }
+    LineChecks[Line] = Check;
+    LineHistory[Line] = (uint8_t)((Before << 1) | 1u);
+    if (ActiveSaveArea != NULL)
+    {
+        return Line >= ActiveSaveArea->FirstLine && Line <= ActiveSaveArea->LastLine;
+    }
+    return Relaxed ? Before == 0
+                   : __builtin_popcount(LineHistory[Line]) < kBusyChanges;
+}
+
+// Reads the save memory again and compares it with the copy just made. Working
+// memory may differ. If anything else does, the game may have been in the
+// middle of saving: ESP_ERR_NOT_FINISHED.
+static esp_err_t CheckBusyCopy(bool Relaxed, unsigned *pChanged)
+{
+    unsigned New = 0;
+    *pChanged = 0;
+    for (uint32_t Offset = 0; Offset < ActiveInfo.RamSize;
+         Offset += sizeof(TransferBuffer))
+    {
+        ESP_RETURN_ON_ERROR(
+            ReadSaveBlock((uint8_t)(Offset / sizeof(TransferBuffer))), TAG,
+            "read save again");
+        const size_t Count = SaveBlockBytes(Offset);
+        for (size_t i = 0; i < Count; i += kSaveLineSize)
+        {
+            const uint32_t Line = (Offset + i) / kSaveLineSize;
+            const uint32_t Check = SaveLineCheck(i);
+            if (LineChecks[Line] != Check) ++*pChanged;
+            if (NoteLine(Line, Check, Relaxed)) ++New;
+        }
+    }
+    return New == 0 ? ESP_OK : ESP_ERR_NOT_FINISHED;
+}
+
+// Looks at the save memory without copying it. *pSaving: the game has saved
+// something since the last look.
+static esp_err_t WatchSave(bool *pSaving)
+{
+    *pSaving = false;
+    // From the start in any case: asking for block 0 is what makes the FPGA
+    // write its cache back.
+    const uint32_t End = ActiveSaveArea != NULL
+        ? (ActiveSaveArea->LastLine + 1u) * kSaveLineSize : ActiveInfo.RamSize;
+    for (uint32_t Offset = 0; Offset < End; Offset += sizeof(TransferBuffer))
+    {
+        ESP_RETURN_ON_ERROR(
+            ReadSaveBlock((uint8_t)(Offset / sizeof(TransferBuffer))), TAG,
+            "watch save");
+        const size_t Count = SaveBlockBytes(Offset);
+        for (size_t i = 0; i < Count; i += kSaveLineSize)
+        {
+            const uint32_t Line = (Offset + i) / kSaveLineSize;
+            const uint32_t Check = SaveLineCheck(i);
+            if (LinesKnown) *pSaving |= NoteLine(Line, Check, false);
+            else LineChecks[Line] = Check;
+        }
+    }
+    LinesKnown = true;
+    return ESP_OK;
+}
+
+// Copies the game's save memory to the save file. The old file stays until the
+// new one is complete and checked: unless Busy the game must not have
+// written at all meanwhile, otherwise see CheckBusyCopy.
+static esp_err_t WriteSaveFile(bool Busy, bool Relaxed, unsigned *pChanged)
+{
     char Temp[kPathSize];
     ESP_RETURN_ON_ERROR(MakeSidecarPath(ActiveSavePath, ".tmp", Temp), TAG,
                         "save temporary path");
@@ -1010,50 +1191,26 @@ static esp_err_t PersistActiveSave(void)
     }
 
     esp_err_t Result = ESP_OK;
-    for (uint32_t Offset = 0; Offset < ActiveInfo.RamSize;
+    for (uint32_t Offset = 0; Result == ESP_OK && Offset < ActiveInfo.RamSize;
          Offset += sizeof(TransferBuffer))
     {
-        ++SaveSequence;
-        if (SaveSequence == 0) ++SaveSequence;
-
-        CartLinkResponse_t Response = {0};
-        const uint8_t Block = (uint8_t)(Offset / sizeof(TransferBuffer));
-        Result = VirtualCommandRaw(kVirtualCommandSaveBlock, SaveSequence,
-                                   Block, &Response);
-        if (Result == ESP_OK)
+        Result = ReadSaveBlock((uint8_t)(Offset / sizeof(TransferBuffer)));
+        const size_t Count = SaveBlockBytes(Offset);
+        for (size_t i = 0; Result == ESP_OK && Busy && i < Count;
+             i += kSaveLineSize)
         {
-            Result = CartBulk_ReadVirtualBlock(SaveSequence,
-                                               TransferBuffer);
+            // Whatever changed since the last look is in this copy.
+            (void)NoteLine((Offset + i) / kSaveLineSize, SaveLineCheck(i), Relaxed);
         }
-        if (Result != ESP_OK)
-        {
-            break;
-        }
-
-        if (ActiveInfo.Mapper.Kind == kCartMapper_Mbc2)
-        {
-            for (size_t i = 0; i < sizeof(TransferBuffer); ++i)
-            {
-                TransferBuffer[i] |= 0xf0;
-            }
-        }
-        const size_t Remaining = ActiveInfo.RamSize - Offset;
-        const size_t Count = Remaining < sizeof(TransferBuffer)
-            ? Remaining : sizeof(TransferBuffer);
-        if (fwrite(TransferBuffer, 1, Count, pSave) != Count)
+        if (Result == ESP_OK &&
+            fwrite(TransferBuffer, 1, Count, pSave) != Count)
         {
             Result = ESP_FAIL;
-            break;
         }
     }
-
     if (Result == ESP_OK)
     {
-        Result = QueryVirtualSaveDirty(&Dirty);
-        if (Result == ESP_OK && Dirty)
-        {
-            Result = ESP_ERR_NOT_FINISHED;
-        }
+        Result = Busy ? CheckBusyCopy(Relaxed, pChanged) : CheckSaveUntouched();
     }
 
     if (Result == ESP_OK)
@@ -1073,14 +1230,37 @@ static esp_err_t PersistActiveSave(void)
     if (Result != ESP_OK)
     {
         (void)unlink(Temp);
-        ActiveSavePending = true;
-        return Result;
+    }
+    return Result;
+}
+
+static esp_err_t PersistActiveSave(void)
+{
+    if (!Active || ActiveInfo.RamSize == 0 ||
+        !ActiveInfo.Mapper.HasBattery || ActiveSavePath[0] == '\0')
+    {
+        ActiveSavePending = false;
+        return ESP_OK;
     }
 
-    ActiveSavePending = false;
-    printf("VIRTUAL_CART_SAVE=PASS path=%s bytes=%lu\n", ActiveSavePath,
-           (unsigned long)ActiveInfo.RamSize);
-    return ESP_OK;
+    bool Dirty = false;
+    ESP_RETURN_ON_ERROR(QueryVirtualSaveDirty(&Dirty), TAG,
+                        "check virtual save");
+    ActiveSavePending |= Dirty;
+    if (!ActiveSavePending)
+    {
+        return ESP_OK;
+    }
+
+    const esp_err_t Result = WriteSaveFile(false, false, NULL);
+    ActiveSavePending = Result != ESP_OK;
+    if (Result == ESP_OK)
+    {
+        GameSavePending = false;
+        printf("VIRTUAL_CART_SAVE=PASS path=%s bytes=%lu\n", ActiveSavePath,
+               (unsigned long)ActiveInfo.RamSize);
+    }
+    return Result;
 }
 
 static esp_err_t QuiesceActiveGame(void)
@@ -1131,12 +1311,193 @@ static esp_err_t PersistActiveDataForTransition(void)
     return Result;
 }
 
+static bool IsBusyGame(void)
+{
+    return BusyPasses >= kBusySavePasses;
+}
+
+static bool TimeReached(TickType_t At)
+{
+    return (int32_t)(xTaskGetTickCount() - At) >= 0;
+}
+
+static void StartBusyGame(void)
+{
+    BusyPasses = kBusySavePasses;
+    LinesKnown = false;
+    SaveBudget = kSaveBudget;
+    SaveBudgetAt = NextWatchAt = xTaskGetTickCount();
+    NextSaveAt = SaveBudgetAt + pdMS_TO_TICKS(kBusySaveInterval_ms);
+}
+
+// A busy game: is there anything to do now?
+static bool WatchDue(void)
+{
+    return (ActiveSavePending || !LinesKnown) && TimeReached(NextWatchAt);
+}
+
+// Has a look. *pCopy: time to copy the save memory to the file, because the
+// game has saved (and is done with it), or because the regular copy is due.
+static esp_err_t WatchBusyGame(bool *pCopy)
+{
+    *pCopy = false;
+    NextWatchAt = xTaskGetTickCount() + pdMS_TO_TICKS(kBusySaveRetry_ms);
+    if (LineChecks == NULL)
+    {
+        const size_t Lines = ActiveInfo.RamSize / kSaveLineSize;
+        LineChecks = heap_caps_malloc(Lines * (sizeof(*LineChecks) + 1u), MALLOC_CAP_8BIT);
+        if (LineChecks == NULL) return ESP_ERR_NO_MEM;
+        LineHistory = (uint8_t *)(LineChecks + Lines);
+        LinesKnown = false;
+    }
+    if (!LinesKnown)
+    {
+        memset(LineHistory, 0, ActiveInfo.RamSize / kSaveLineSize);
+    }
+
+    bool Saving = false;
+    ESP_RETURN_ON_ERROR(WatchSave(&Saving), TAG, "watch save");
+
+    const TickType_t Now = xTaskGetTickCount();
+    while (SaveBudget < kSaveBudget &&
+           TimeReached(SaveBudgetAt + pdMS_TO_TICKS(kSaveBudgetRefill_ms)))
+    {
+        ++SaveBudget;
+        SaveBudgetAt += pdMS_TO_TICKS(kSaveBudgetRefill_ms);
+    }
+    if (SaveBudget == kSaveBudget) SaveBudgetAt = Now;
+
+    if (Saving && !GameSavePending)
+    {
+        GameSavePending = true;
+        GameSaveSince = Now;
+    }
+    NextWatchAt = Now + pdMS_TO_TICKS(Saving ? kWatchSettle_ms : kWatchPeriod_ms);
+    if (Saving && Now - GameSaveSince < pdMS_TO_TICKS(kWatchForce_ms)) return ESP_OK;
+    *pCopy = TimeReached(NextSaveAt) || (GameSavePending && SaveBudget > 0);
+    return ESP_OK;
+}
+
+// Copies the save memory of a game that never leaves it alone. The game is not
+// paused: that would cost it time. The memory is read twice instead, and the
+// parts where the actual saves are must be the same both times.
+static esp_err_t PersistBusySave(void)
+{
+    const uint32_t Lines = ActiveInfo.RamSize / kSaveLineSize;
+    const bool Relaxed = GameSavePending &&
+        xTaskGetTickCount() - GameSaveSince >= pdMS_TO_TICKS(kWatchForce_ms);
+    unsigned Changed = 0;
+    const esp_err_t Result = WriteSaveFile(true, Relaxed, &Changed);
+    const TickType_t Now = xTaskGetTickCount();
+    if (Result != ESP_OK)
+    {
+        if (Result == ESP_ERR_NOT_FINISHED && !GameSavePending)
+        {
+            GameSavePending = true;
+            GameSaveSince = Now;
+        }
+        NextWatchAt = Now + pdMS_TO_TICKS(kBusySaveRetry_ms);
+        if (!GameSavePending) NextSaveAt = Now + pdMS_TO_TICKS(kBusySaveInterval_ms);
+        return Result;
+    }
+
+    // What changed since the copy is not in the file yet.
+    ActiveSavePending = Changed != 0;
+    NextSaveAt = Now + pdMS_TO_TICKS(kBusySaveInterval_ms);
+    if (GameSavePending)
+    {
+        GameSavePending = false;
+        if (SaveBudget > 0) --SaveBudget;
+        printf("VIRTUAL_CART_SAVE=PASS path=%s bytes=%lu (the game saved, in the file after %lu ms, %u of %lu parts in use)\n",
+               ActiveSavePath, (unsigned long)ActiveInfo.RamSize,
+               (unsigned long)pdTICKS_TO_MS(Now - GameSaveSince), Changed, (unsigned long)Lines);
+    }
+    else
+    {
+        printf("VIRTUAL_CART_SAVE=PASS path=%s bytes=%lu (busy game, %u of %lu parts in use)\n",
+               ActiveSavePath, (unsigned long)ActiveInfo.RamSize, Changed, (unsigned long)Lines);
+    }
+    if (Changed == 0 && ActiveSaveArea == NULL) BusyPasses = 0;     // it stopped: back to normal
+    return ESP_OK;
+}
+
+static esp_err_t PersistFromRunningGame(void)
+{
+    if (IsBusyGame()) return PersistBusySave();
+
+    const esp_err_t Result = PersistActiveSave();
+    if (Result == ESP_OK)
+    {
+        BusyPasses = 0;
+    }
+    else if (Result == ESP_ERR_NOT_FINISHED && ++BusyPasses == kBusySavePasses)
+    {
+        StartBusyGame();
+        GameSavePending = true;             // it may well have saved by now
+        GameSaveSince = xTaskGetTickCount();
+        printf("VIRTUAL_CART_SAVE=BUSY the game keeps writing to its save memory\n");
+    }
+    return Result;
+}
+
+// SAVING... from when the game saves until that is in the file, then SAVED.
+static void UpdateSaveMessage(void)
+{
+    const bool Playing = VirtualCart_IsActive();
+    const bool Unsaved = Playing &&
+        (IsBusyGame() ? GameSavePending : ActiveSavePending);
+    SaveMessage_t Next = SaveMessage;
+    if (Unsaved) Next = kSaveMessage_Saving;
+    else if (!Playing) Next = kSaveMessage_None;
+    else if (SaveMessage != kSaveMessage_None &&
+             TimeReached(SaveMessageSince + pdMS_TO_TICKS(kSaveMessage_ms)))
+    {
+        Next = SaveMessage == kSaveMessage_Saving ? kSaveMessage_Saved
+                                                  : kSaveMessage_None;
+    }
+    if (Next != SaveMessage) SaveMessageSince = xTaskGetTickCount();
+    SaveMessage = Next;
+    AudioBackend_SetSaveMessage(Next);
+}
+
+// FPGA 18.43+ reads each block of an SD game twice and reads it again if the
+// two differ (a 4-bit count). Say so in the log: it is the slip that froze Super Mario Land 2.
+static void ReportRereads(void)
+{
+    const TickType_t Now = xTaskGetTickCount();
+    if (Now - RereadCheckedAt < pdMS_TO_TICKS(kRereadCheckPeriod_ms)) return;
+    RereadCheckedAt = Now;
+
+    CartLinkResponse_t First = {0}, Second = {0};
+    if (VirtualCommand(kVirtualCommandStatus, NULL, &First) != ESP_OK) return;
+    if (RereadKnown && First.Data[3] == RereadCount) return;
+    if (VirtualCommand(kVirtualCommandStatus, NULL, &Second) != ESP_OK ||
+        First.Data[3] != Second.Data[3])
+    {
+        return;     // caught it changing: next time
+    }
+    if (RereadKnown)
+    {
+        printf("SD_GAME_MEMORY caught %u bad block read(s), read again\n",
+               (unsigned)((First.Data[3] - RereadCount) & 0x0F));
+    }
+    RereadCount = First.Data[3];
+    RereadKnown = true;
+}
+
 static void ClearActiveSave(void)
 {
     memset(&ActiveInfo, 0, sizeof(ActiveInfo));
     ActiveSavePath[0] = '\0';
     ActiveRtcPath[0] = '\0';
     ActiveSavePending = false;
+    BusyPasses = 0;
+    GameSavePending = false;
+    ActiveSaveArea = NULL;
+    LinesKnown = false;
+    heap_caps_free(LineChecks);
+    LineChecks = NULL;
+    LineHistory = NULL;
     ActiveRtcPersistedState = 0;
     ActiveRtcPersistedValid = false;
     ActiveRtcSupported = false;
@@ -1244,8 +1605,23 @@ static esp_err_t StartAndWaitForFrame(const VirtualCartInfo_t *pInfo,
     return ESP_ERR_TIMEOUT;
 }
 
+// The running game has a battery save / a clock kept on the SD card.
+static bool HasBatterySave(void)
+{
+    return Active && ActiveInfo.RamSize != 0 &&
+        ActiveInfo.Mapper.HasBattery && ActiveSavePath[0] != '\0';
+}
+
+static bool HasSavedRtc(void)
+{
+    return Active && ActiveInfo.Mapper.HasRtc && ActiveRtcSupported &&
+        ActiveRtcPath[0] != '\0';
+}
+
+// With BuiltInStart set, pPath is only its name for the log.
 static esp_err_t RunLoad(const char *pPath)
 {
+    const bool BuiltIn = BuiltInStart != NULL;
     esp_err_t Result = ESP_FAIL;
     sdmmc_card_t *pCard = NULL;
     FILE *pRom = NULL;
@@ -1260,15 +1636,21 @@ static esp_err_t RunLoad(const char *pPath)
     bool RtcPresent = false;
     bool RtcSupported = false;
 
-    Result = SDCard_Mount(&pCard);
-    if (Result != ESP_OK) goto Cleanup;
-    Mounted = true;
-
-    pRom = fopen(pPath, "rb");
-    if (pRom == NULL)
+    if (!BuiltIn || HasBatterySave() || HasSavedRtc())
     {
-        Result = ESP_ERR_NOT_FOUND;
-        goto Cleanup;
+        Result = SDCard_Mount(&pCard);
+        if (Result != ESP_OK) goto Cleanup;
+        Mounted = true;
+    }
+
+    if (!BuiltIn)
+    {
+        pRom = fopen(pPath, "rb");
+        if (pRom == NULL)
+        {
+            Result = ESP_ERR_NOT_FOUND;
+            goto Cleanup;
+        }
     }
     Result = DecodeHeader(pRom, &Info);
     if (Result != ESP_OK) goto Cleanup;
@@ -1303,7 +1685,7 @@ static esp_err_t RunLoad(const char *pPath)
 
     Result = UploadRom(pRom, &Info);
     if (Result != ESP_OK) goto Cleanup;
-    if (fclose(pRom) != 0)
+    if (pRom != NULL && fclose(pRom) != 0)
     {
         pRom = NULL;
         Result = ESP_FAIL;
@@ -1335,6 +1717,15 @@ static esp_err_t RunLoad(const char *pPath)
     ActiveRtcPersistedValid = RtcPresent;
     ActiveRtcSupported = RtcSupported;
     ActiveRtcLastCheck = xTaskGetTickCount();
+    for (size_t i = 0; i < sizeof(kSaveAreas) / sizeof(kSaveAreas[0]); ++i)
+    {
+        if (Info.Mapper.HasBattery && Info.RamSize == kSaveAreas[i].RamSize &&
+            strcmp(Info.Title, kSaveAreas[i].pTitle) == 0)
+        {
+            ActiveSaveArea = &kSaveAreas[i];
+            StartBusyGame();
+        }
+    }
     SetActive(true);
     printf("VIRTUAL_CART=PASS title=\"%s\"\n", Info.Title);
     CloseMenu = RomBrowserUI_SetComplete();
@@ -1384,14 +1775,13 @@ static void LoadTask(void *pArg)
     vTaskDelete(NULL);
 }
 
-esp_err_t VirtualCart_Start(const char *pPath)
+// pPath: a resolved path, or with pStart the built-in ROM's name.
+static esp_err_t RequestLoad(const char *pPath, const uint8_t *pStart, size_t Size)
 {
     if (PCBackup_IsEnabled() || CartBackup_IsPCModeActive())
     {
         return ESP_ERR_INVALID_STATE;
     }
-    char Resolved[kPathSize];
-    ESP_RETURN_ON_ERROR(ResolvePath(pPath, Resolved), TAG, "ROM path");
     if (!SetLoadRequested(true))
     {
         return ESP_ERR_INVALID_STATE;
@@ -1401,7 +1791,9 @@ esp_err_t VirtualCart_Start(const char *pPath)
         (void)SetLoadRequested(false);
         return ESP_ERR_INVALID_STATE;
     }
-    (void)snprintf(PendingPath, sizeof(PendingPath), "%s", Resolved);
+    (void)snprintf(PendingPath, sizeof(PendingPath), "%s", pPath);
+    BuiltInStart = pStart;
+    BuiltInSize = Size;
     if (xTaskCreate(LoadTask, "virtual_cart", kLoadTaskStack, NULL,
                     kLoadTaskPriority, NULL) != pdPASS)
     {
@@ -1409,6 +1801,19 @@ esp_err_t VirtualCart_Start(const char *pPath)
         return ESP_ERR_NO_MEM;
     }
     return ESP_OK;
+}
+
+esp_err_t VirtualCart_Start(const char *pPath)
+{
+    char Resolved[kPathSize];
+    ESP_RETURN_ON_ERROR(ResolvePath(pPath, Resolved), TAG, "ROM path");
+    return RequestLoad(Resolved, NULL, 0);
+}
+
+esp_err_t VirtualCart_StartBuiltIn(const uint8_t *pStart, size_t Size)
+{
+    if (pStart == NULL || Size < kHeaderSize) return ESP_ERR_INVALID_ARG;
+    return RequestLoad("(built in)", pStart, Size);
 }
 
 esp_err_t VirtualCart_Stop(void)
@@ -1421,12 +1826,7 @@ esp_err_t VirtualCart_Stop(void)
     bool BulkOpen = false;
     bool Quiesced = false;
     CartLinkResponse_t Response = {0};
-    const bool HasBatteryRam = Active && ActiveInfo.RamSize != 0 &&
-        ActiveInfo.Mapper.HasBattery && ActiveSavePath[0] != '\0';
-    const bool HasRtc = Active && ActiveInfo.Mapper.HasRtc &&
-        ActiveRtcSupported &&
-        ActiveRtcPath[0] != '\0';
-    if (HasBatteryRam || HasRtc)
+    if (HasBatterySave() || HasSavedRtc())
     {
         Result = SDCard_Mount(&pCard);
         if (Result != ESP_OK) goto Cleanup;
@@ -1469,6 +1869,7 @@ static void SaveTask(void *pArg)
         vTaskDelay(pdMS_TO_TICKS(kSavePollPeriod_ms));
         if (!VirtualCart_IsActive() || !SetRunning(true))
         {
+            if (SaveMessage != kSaveMessage_None && !VirtualCart_IsBusy()) UpdateSaveMessage();
             continue;
         }
 
@@ -1476,6 +1877,7 @@ static void SaveTask(void *pArg)
         sdmmc_card_t *pCard = NULL;
         bool Mounted = false;
         bool BulkOpen = false;
+        ReportRereads();
         const bool HasBatteryRam = ActiveInfo.RamSize != 0 &&
             ActiveInfo.Mapper.HasBattery && ActiveSavePath[0] != '\0';
         const bool HasRtc = ActiveInfo.Mapper.HasRtc && ActiveRtcSupported &&
@@ -1497,19 +1899,31 @@ static void SaveTask(void *pArg)
                 ActiveSavePending |= Dirty;
             }
         }
-        if (Result == ESP_OK && (ActiveSavePending || RtcDue))
+        bool DoSave = Result == ESP_OK && HasBatteryRam && ActiveSavePending;
+        if (Result == ESP_OK && HasBatteryRam && IsBusyGame())
+        {
+            DoSave = false;
+            if (WatchDue())
+            {
+                Result = CartBulk_Begin();
+                BulkOpen = Result == ESP_OK;
+                if (BulkOpen) Result = WatchBusyGame(&DoSave);
+            }
+        }
+        UpdateSaveMessage();
+        if (Result == ESP_OK && (DoSave || RtcDue))
         {
             Result = SDCard_Mount(&pCard);
             Mounted = Result == ESP_OK;
         }
-        if (Result == ESP_OK && Mounted && ActiveSavePending)
+        if (Result == ESP_OK && Mounted && DoSave && !BulkOpen)
         {
             Result = CartBulk_Begin();
             BulkOpen = Result == ESP_OK;
         }
-        if (Result == ESP_OK && ActiveSavePending)
+        if (Result == ESP_OK && DoSave)
         {
-            Result = PersistActiveSave();
+            Result = PersistFromRunningGame();
         }
         if (Result == ESP_OK && Mounted && HasRtc)
         {
@@ -1530,6 +1944,7 @@ static void SaveTask(void *pArg)
             printf("VIRTUAL_CART_SAVE=DEFERRED error=%s\n",
                    esp_err_to_name(Result));
         }
+        UpdateSaveMessage();
         (void)SetRunning(false);
     }
 }

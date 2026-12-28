@@ -27,6 +27,10 @@ module top #(parameter ISSIMU=0)
     inout               CART_RST,
     output              CART_WR,
     output              CART_DATA_DIR_E,
+    output              CART_CTRL_OE,       // newer boards: level shifter on (cart_slot_power)
+    output              CART_PWR_EN,        // newer boards: slot power
+    input               VERSION_DET,        // low on newer boards
+    output              CHG_EN_FPGA,        // newer boards: charger on, as stock
 
     input               CART_DET,
     input               CART_AUDIN,
@@ -65,13 +69,6 @@ module top #(parameter ISSIMU=0)
     output  reg         FPGA_LED_G,
     output  reg         FPGA_LED_B,
 
-    output  [2:0]       HDMI_D_P,
-    output  [2:0]       HDMI_D_N,
-    output              HDMI_CLK_P,
-    output              HDMI_CLK_N,
-    input               HDMI_SBU1_HPD,
-    output              HDMI_SBU2_CEC,
-
     input               IR_RX,
     output              IR_LED,
 
@@ -91,7 +88,9 @@ module top #(parameter ISSIMU=0)
     inout               LINK_CLK,
     input               LINK_IN,
     output              LINK_OUT,
-    output              LINK_SD,
+    input               LINK_SD,            // not used; newer boards drive it (level shifter)
+    output              LINK_CLK_DIR_LV,    // newer boards: link clock direction
+    output              LINK_SD_DIR_LV,
 
     output              PS_CE_N,
     output              PS_CLK,
@@ -123,12 +122,21 @@ module top #(parameter ISSIMU=0)
     assign FPGA_LED_EN = 1'd1;
 
     wire lock_o;
+    wire legacy_board;      // not one of the newer boards (cart_slot_power.sv)
 
     wire fClk;
     wire pClk;
     wire hClk;
     wire gClk;
     wire xClk;
+
+    // Newer boards can keep running with the switch off: dark screen, as stock.
+    reg switched_off_r = 1'b0;
+    reg switched_off = 1'b0;
+    always @(posedge gClk) begin
+        switched_off_r <= POWER_ON_FPGA & ~legacy_board;
+        switched_off   <= switched_off_r;
+    end
 
     Gowin_PLL u_Gowin_PLL(
         .reset(1'd0),//input reset
@@ -327,7 +335,7 @@ module top #(parameter ISSIMU=0)
 
     wire [31:0] debug_system;
     wire [15:0] system_control;
-    wire [4:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot, [4:3] game level on the speaker
+    wire [6:0]  game_control;   // from the ESP32, packet 0x11: [0] game mute, [1] hold the game, [2] GAME BOY MODE at the next boot, [4:3] game level on the speaker, [5] SAVING message, [6] SAVED message
     wire [17:0] LCD_DB_UVC;
     wire menuDisabled;
     wire slideOutActive;
@@ -359,6 +367,7 @@ module top #(parameter ISSIMU=0)
         .hClk(hClk),
         .pClk(pClk),
         .reset(memrst),
+        .switched_off(switched_off),
 
         .BTN_MENU(menuDisabled),
         .slideOutActive(slideOutActive),
@@ -383,6 +392,7 @@ module top #(parameter ISSIMU=0)
         .colorCorrectionEnableUVC(system_control[3]),
         .voltageLow(low_battery),
         .lowBattDispMode(system_control[14:13]),
+        .showSaving(game_control[6:5]),
         .showTimer(1'b0), //system_control[8]),
         .runTimer(system_control[9]),
         .resetTimer(system_control[10]),
@@ -420,6 +430,8 @@ module top #(parameter ISSIMU=0)
     // system_control[8] puts the link in test mode (esp_audio_link.v); both
     // bits were unused before and the stock ESP32 firmware leaves them 0.
     wire [15:0] esp_music_l, esp_music_r;
+    wire [2:0]  link_sub;
+    wire [4:0]  link_slot;
     esp_audio_link u_esp_audio_link (
         .clk(gClk),
         .reset_n(lock_o),
@@ -432,7 +444,25 @@ module top #(parameter ISSIMU=0)
         .bclk(I2S_BCLK),
         .ws(I2S_WS),
         .sd_to_esp(I2S_DIN),
-        .sd_from_esp(I2S_DOUT)
+        .sd_from_esp(I2S_DOUT),
+        .sub_o(link_sub),
+        .slot_o(link_slot)
+    );
+
+    // Webcam sound: the game plus the music sent to the speaker or wired
+    // headphones (music on Bluetooth doesn't come through the FPGA).
+    wire [15:0] webcam_l, webcam_r;
+    webcam_mix u_webcam_mix (
+        .clk(gClk),
+        .reset_n(lock_o),
+        .sub(link_sub),
+        .slot(link_slot),
+        .game_l(left),
+        .game_r(right),
+        .music_l(esp_music_l),
+        .music_r(esp_music_r),
+        .out_l(webcam_l),
+        .out_r(webcam_r)
     );
 
     aud_system_top u_aud_system_top(
@@ -441,6 +471,7 @@ module top #(parameter ISSIMU=0)
         .reset_n(lock_o),
         .left(left),
         .right(right),
+        .legacy_board(legacy_board),
         .music_l(esp_music_l),
         .music_r(esp_music_r),
         .game_cut(game_control[4:3]),     // gClk domain, like the mix
@@ -515,6 +546,7 @@ module top #(parameter ISSIMU=0)
     wire [15:0] virtual_xreaddata;
     wire        virtual_snapshot_ready_x;
     wire [15:0] virtual_snapshot_ready_sequence_x;
+    wire [3:0] virtual_reread_count_x;
     wire        qspi_write_busy_x;
     wire [7:0]  qspi_write_completion_sequence_x;
 
@@ -805,8 +837,14 @@ module top #(parameter ISSIMU=0)
         .bk_addr_h(virtual_rtc_restore_address_h),
         .bk_data_h(virtual_rtc_restore_data_h));
 
+    // Diagnostic only: a count that changes a few times an hour at most. The
+    // ESP32 reads it twice, so a value caught mid-change does not matter.
+    reg [3:0] virtual_reread_count_g;
+    always @(posedge gClk)
+        virtual_reread_count_g <= virtual_reread_count_x;
+
     wire [31:0] virtual_status_data_g = {
-        8'd0, virtual_cart_type_g,
+        4'd0, virtual_reread_count_g, virtual_cart_type_g,
         1'b1, 5'd0, virtual_quiesced_g,
         virtual_lifecycle_g[5:0], virtual_save_dirty_g,
         virtual_initialized_g, virtual_enable_g};
@@ -1008,8 +1046,49 @@ module top #(parameter ISSIMU=0)
     wire        physical_cart_data_oe;
     wire [7:0]  physical_cart_data_in = CART_D;
 
-    assign CART_D = physical_cart_data_oe ? physical_cart_data_out : 8'hzz;
-    assign CART_DATA_DIR_E = ~physical_cart_data_oe;
+    // Newer boards: the slot's power and level shifter (cart_slot_power.sv).
+    wire cart_slot_ready;
+    wire cart_bus_on;
+    wire cart_drive_low;
+    wire cart_power_en;
+    wire cart_shifter_en;
+    wire link_clk_out;
+    reg [1:0] cart_slot_reset_sync = 2'b00;
+    always @(posedge hClk or negedge lock_o)
+        if (!lock_o) cart_slot_reset_sync <= 2'b00;
+        else         cart_slot_reset_sync <= {cart_slot_reset_sync[0], 1'b1};
+
+    cart_slot_power u_cart_slot_power(
+        .clk(hClk),
+        .reset_n(cart_slot_reset_sync[1]),
+        .switch_on(~POWER_ON_FPGA),
+        .version_detect(VERSION_DET),
+        .legacy_board(legacy_board),
+        .power_en(cart_power_en),
+        .shifter_en(cart_shifter_en),
+        .ready(cart_slot_ready),
+        .bus_on(cart_bus_on),
+        .drive_low(cart_drive_low)
+    );
+    // Left alone on older boards, as before.
+    assign CART_PWR_EN     = legacy_board ? 1'bz : cart_power_en;
+    assign CART_CTRL_OE    = legacy_board ? 1'bz : cart_shifter_en;
+    assign CHG_EN_FPGA     = legacy_board ? 1'bz : 1'b1;
+    assign LINK_CLK_DIR_LV = legacy_board ? 1'bz : link_clk_out;
+    assign LINK_SD_DIR_LV  = legacy_board ? 1'bz : 1'b0;
+    assign CART_RST        = cart_drive_low ? 1'b0 : 1'bz;
+
+    assign CART_D = (cart_drive_low | (physical_cart_data_oe & cart_bus_on))
+        ? (physical_cart_data_out & {8{~cart_drive_low}}) : 8'hzz;
+    assign CART_DATA_DIR_E = cart_bus_on ? ~physical_cart_data_oe : ~cart_drive_low;
+
+    wire [15:0] slot_address;
+    wire slot_clock, slot_cs_n, slot_read_n, slot_write_n;
+    assign CART_A   = slot_address & {16{cart_bus_on}};
+    assign CART_CLK = cart_bus_on ? slot_clock   : ~cart_drive_low;
+    assign CART_CS  = cart_bus_on ? slot_cs_n    : ~cart_drive_low;
+    assign CART_RD  = cart_bus_on ? slot_read_n  : ~cart_drive_low;
+    assign CART_WR  = cart_bus_on ? slot_write_n : ~cart_drive_low;
 
     cart_bus_owner_mux u_cart_bus_owner_mux(
         .maintenance_active(cart_ownership_ack_g),
@@ -1027,11 +1106,11 @@ module top #(parameter ISSIMU=0)
         .maintenance_write_n(maintenance_cart_write_n),
         .maintenance_data_out(maintenance_cart_data_out),
         .maintenance_data_oe(maintenance_cart_data_oe),
-        .physical_address(CART_A),
-        .physical_clock(CART_CLK),
-        .physical_cs_n(CART_CS),
-        .physical_read_n(CART_RD),
-        .physical_write_n(CART_WR),
+        .physical_address(slot_address),
+        .physical_clock(slot_clock),
+        .physical_cs_n(slot_cs_n),
+        .physical_read_n(slot_read_n),
+        .physical_write_n(slot_write_n),
         .physical_data_out(physical_cart_data_out),
         .physical_data_oe(physical_cart_data_oe)
     );
@@ -1148,7 +1227,7 @@ module top #(parameter ISSIMU=0)
         .xclk(xClk),
         .reset_n(~memrst_hclk),//lock_o),
         .xreset(memrst),
-        .POWER_GOOD(~POWER_ON_FPGA),
+        .POWER_GOOD(legacy_board ? ~POWER_ON_FPGA : cart_slot_ready),
         .maintenance_reset_h(cart_maintenance_reset_h),
         .virtual_attempt_reset_h(virtual_attempt_reset_h),
         .virtual_quiesce_h(virtual_quiesce_h),
@@ -1216,6 +1295,7 @@ module top #(parameter ISSIMU=0)
         .virtual_snapshot_ready(virtual_snapshot_ready_x),
         .virtual_snapshot_ready_sequence(
             virtual_snapshot_ready_sequence_x),
+        .virtual_reread_count(virtual_reread_count_x),
         .virtual_snapshot_qclk(QSPI_CLK),
         .virtual_snapshot_qaddress(qspi_cart_read_address[9:0]),
         .virtual_snapshot_qdata(qspi_virtual_read_data),
@@ -1224,6 +1304,7 @@ module top #(parameter ISSIMU=0)
         .IR_LED(IR_LED),
 
         .LINK_CLK(LINK_CLK),
+        .LINK_CLK_OUT(link_clk_out),
         .LINK_IN(LINK_IN),
         .LINK_OUT(LINK_OUT),
 
@@ -1309,15 +1390,6 @@ module top #(parameter ISSIMU=0)
     wire clk24;
     wire [7:0] debugs;
 
-    assign HDMI_D_P[2] = lcd_on_int;
-    assign HDMI_D_N[2] = hDrawOSD;
-    assign HDMI_D_P[1] = lcd_off_overwrite;
-    assign HDMI_D_N[1] = display_gb_lcd_on;
-    assign HDMI_D_P[0] = display_gb_lcd_vsync;
-    assign HDMI_D_N[0] = display_gb_lcd_mode[1];
-    assign HDMI_CLK_P = display_gb_lcd_clkena;
-    assign HDMI_CLK_N = hGBWrite;
-
     reg hr1;
     reg vr1;
     reg he1;
@@ -1376,8 +1448,8 @@ module top #(parameter ISSIMU=0)
         .PC_STREAM_VALID(cart_usb_tx_valid),
         .PC_STREAM_READY(cart_usb_tx_ready),
 
-        .left(left),
-        .right(right),
+        .left(webcam_l),
+        .right(webcam_r),
 
         .hLineValid(hr1),
         .hEnable(he1),
@@ -1445,6 +1517,8 @@ module top #(parameter ISSIMU=0)
         .MCU_buttons(MCU_buttons),
         .hVolume(volume[6:0]),
         .pmic_sys_status(pmic_sys_status),
+        .legacy_board(legacy_board),
+        .switched_off(switched_off),
         .hHeadphones(hHeadphones),
         .gSecondEna(secondEna),
         .gHalfSecondEna(halfSecondEna),

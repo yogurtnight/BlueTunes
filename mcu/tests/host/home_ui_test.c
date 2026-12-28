@@ -61,23 +61,23 @@ int main(void) {
                                        .CanPlayGbMode = CanPlayGb, .GetBootMenu = GetBoot, .SetBootMenu = SetBoot,
                                        .ReopenMenu = Reopen };
     HomeUI_RegisterBackend(&B);
-    bool Entered;
+    bool Entered; HomeUIGo_t Go;
 
     // FPGA without it: the row isn't there, DOWN goes straight to SD GAMES.
-    assert(HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered) && Entered);
-    assert(Text(Screen, "PLAY CARTRIDGE") && !Text(Screen, "PLAY IN GB MODE"));
+    assert(HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered, &Go) && Entered);
+    assert(Text(Screen, "Play Cartridge") && !Text(Screen, "Play in GB Mode"));
     HomeUI_OnButton(kButton_Down, kButtonState_Pressed);
     assert(HomeUI_OnButton(kButton_A, kButtonState_Pressed) == kHomeUI_GoSdGames);
 
     // FPGA 18.41: the row is there, below PLAY CARTRIDGE (HOME again after a game).
     CanGb = true;
-    IsHeld = false; HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered); IsHeld = true;
-    assert(HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered));
-    assert(Text(Screen, "PLAY IN GB MODE") && Text(Screen, "BOOT MENU: ON"));
+    IsHeld = false; HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered, &Go); IsHeld = true;
+    assert(HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered, &Go));
+    assert(Text(Screen, "Play in GB Mode") && Text(Screen, "Boot Menu: On"));
     HomeUI_OnButton(kButton_Up, kButtonState_Pressed);          // wraps to BOOT MENU
     HomeUI_OnButton(kButton_Down, kButtonState_Pressed);        // PLAY CARTRIDGE
     HomeUI_OnButton(kButton_Down, kButtonState_Pressed);        // PLAY IN GB MODE
-    HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered);
+    HomeUI_Update(Screen, lv_color_hex(0xff3399), &Entered, &Go);
     Snapshot("home-gb-mode");
     assert(HomeUI_OnButton(kButton_A, kButtonState_Pressed) == kHomeUI_GoNowhere);
     assert(GbPlays == 1 && Plays == 0);

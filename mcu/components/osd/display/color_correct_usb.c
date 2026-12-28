@@ -66,9 +66,9 @@ OSD_Result_t ColorCorrectUSB_Draw(void* arg)
         lv_obj_align(_Ctx.pOptionTopTextObj, LV_ALIGN_CENTER, 1, 1);
         lv_label_set_long_mode(_Ctx.pOptionTopTextObj, LV_LABEL_LONG_WRAP);
         lv_obj_set_style_text_align(_Ctx.pOptionTopTextObj, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_width(_Ctx.pOptionTopTextObj, img_option_en.header.w * 0.50);
+        lv_obj_set_width(_Ctx.pOptionTopTextObj, img_option_en.header.w);
         lv_obj_add_style(_Ctx.pOptionTopTextObj, OSD_GetStyleTextBlack(), 0);
-        lv_label_set_text(_Ctx.pOptionTopTextObj, "RAW COLOR");
+        lv_label_set_text(_Ctx.pOptionTopTextObj, Tr("Raw color"));
     }
 
     if (_Ctx.pOptionBtmTextObj == NULL)
@@ -77,9 +77,9 @@ OSD_Result_t ColorCorrectUSB_Draw(void* arg)
         lv_obj_align(_Ctx.pOptionBtmTextObj, LV_ALIGN_CENTER, 1, 1);
         lv_label_set_long_mode(_Ctx.pOptionBtmTextObj, LV_LABEL_LONG_WRAP);
         lv_obj_set_style_text_align(_Ctx.pOptionBtmTextObj, LV_TEXT_ALIGN_CENTER, 0);
-        lv_obj_set_width(_Ctx.pOptionBtmTextObj, img_option_en.header.w * 0.80);
+        lv_obj_set_width(_Ctx.pOptionBtmTextObj, img_option_en.header.w);
         lv_obj_add_style(_Ctx.pOptionBtmTextObj, OSD_GetStyleTextBlack(), 0);
-        lv_label_set_text(_Ctx.pOptionBtmTextObj, "CORRECTED COLOR");
+        lv_label_set_text(_Ctx.pOptionBtmTextObj, Tr("Corrected"));
     }
 
     return kOSD_Result_Ok;
