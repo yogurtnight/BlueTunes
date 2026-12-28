@@ -132,6 +132,28 @@ static void OpenRename(const char *pName)
     Press(kButton_A);
 }
 
+// A Mac's file names have accents (and the parts of kana and Korean) as
+// characters of their own.
+#define MAC "Beyonce\xCC\x81"
+static void TestMacNames(void)
+{
+    static const char *const kNames[][2] = {
+        {MAC " Halo", "Beyonc\xC3\xA9 Halo"},
+        {"\xE3\x81\x8B\xE3\x82\x99", "\xE3\x81\x8C"},                            // ga
+        {"\xE1\x84\x89\xE1\x85\xA1\xE1\x84\x85\xE1\x85\xA1\xE1\x86\xBC", "\xEC\x82\xAC\xEB\x9E\x91"},     // sa-rang
+        {"u\xCC\x88\xCC\x84", "\xC7\x96"},                                       // two accents
+        {"x\xCC\x81y", "xy"}, {"\xCC\x81y", "y"},                                 // none the font has
+        {"\xC3\xA9\xEC\x82\xAC\xE3\x81\x8C", "\xC3\xA9\xEC\x82\xAC\xE3\x81\x8C"},     // as they were
+    };
+    char Out[100];
+    for (size_t k = 0; k < sizeof(kNames) / sizeof(kNames[0]); ++k)
+    {
+        OSD_NameText(kNames[k][0], Out, sizeof(Out), false);
+        assert(strcmp(Out, kNames[k][1]) == 0);
+    }
+    assert(OSD_LetterBytes("e\xCC\x81x") == 3 && OSD_LetterBytes("xe") == 1 && OSD_LetterBytes("\xE1\x84\x85\xE1\x85\xA1\xE1\x86\xBC!") == 9);
+}
+
 int main(void)
 {
     char Long[200] = "";
@@ -171,6 +193,7 @@ int main(void)
 
     lv_init();
     OSD_Common_Init();
+    TestMacNames();
     static lv_disp_draw_buf_t D;
     lv_disp_draw_buf_init(&D, Buffer, NULL, 160 * 144);
     static lv_disp_drv_t V;
@@ -193,8 +216,8 @@ int main(void)
     AudioUI_Draw(&Draw);
     for (int k = 0; k < 3; ++k) Press(kButton_Up);                       // Music
     Press(kButton_A);
+    for (int k = 0; k < 6; ++k) Press(kButton_Down);
     assert(Shows(Screen, "Playlists"));
-    Press(kButton_Down);
     Press(kButton_A);
     assert(Shows(Screen, FR) && Shows(Screen, RU) && Shows(Screen, JP));
     Shot("p-names");
@@ -240,6 +263,26 @@ int main(void)
     Press(kButton_Up);
     Press(kButton_A);
     assert(strcmp(Files[2], MIX "A.m3u8") == 0);
+    Press(kButton_B);
+    Press(kButton_B);
+
+    // A Mac's name: letter and accent are one here, changed or erased together.
+    snprintf(Files[2], 300, "%s", MAC ".m3u8");
+    Press(kButton_A);
+    assert(Shows(Screen, "Beyonc\xC3\xA9"));
+    OpenRename(MAC);
+    Press(kButton_Left);
+    assert(Shows(Screen, "Beyonc[\xC3\xA9]"));
+    Shot("p-mac");
+    Press(kButton_Up);
+    assert(Shows(Screen, "Beyonc[\xC3\xA9]") && Shows(Screen, "START erases this one"));
+    Press(kButton_Left);
+    assert(Shows(Screen, "Beyon[c]\xC3\xA9"));
+    Press(kButton_Right);
+    Erase();
+    Press(kButton_Up);
+    Press(kButton_A);
+    assert(strcmp(Files[2], "BeyoncA.m3u8") == 0);
     Press(kButton_B);
     Press(kButton_B);
 

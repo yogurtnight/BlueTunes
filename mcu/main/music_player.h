@@ -35,6 +35,11 @@ typedef struct MusicStatus {
     char Message[32];       // last notable event, for the UI
     char Source[32];        // folder or playlist being played
     bool Shuffle;
+    bool Waiting;           // paused only until the headphones connect
+    // Clips (MusicPlayer_PlayClip): the last one heard, the last one that ended
+    // by itself or was stopped, and whether that was because of its file.
+    uint32_t HeardClip, EndedClip;
+    bool BadClip;
     uint32_t Generation;    // increments on every change
 } MusicStatus_t;
 
@@ -77,6 +82,17 @@ esp_err_t MusicPlayer_PlayIndex(size_t Index);
 esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Count, size_t Start,
                                const char *pSource, bool Shuffle);
 
+// Plays songs from the library index, from song Start (or MUSIC_START_ANY, as
+// above), without holding them in RAM.
+struct LibraryQueue;
+esp_err_t MusicPlayer_PlayLibrary(const struct LibraryQueue *pQueue, size_t Start, const char *pSource, bool Shuffle);
+
+// Plays one song of the index from the middle, over and over until stopped or
+// followed by something else: PerMille of the way in, or a bit further if
+// it's quiet there. Its name isn't in the status, and next, previous and
+// skimming do nothing. *pClip: its number (see MusicStatus_t).
+esp_err_t MusicPlayer_PlayClip(const struct LibraryQueue *pQueue, unsigned PerMille, uint32_t *pClip);
+
 // Skims through the playing song: Seconds forward (or back, negative). Past
 // the end goes to the next song. Works while paused too.
 void MusicPlayer_Seek(int Seconds);
@@ -93,6 +109,13 @@ esp_err_t MusicPlayer_ShuffleFolder(const char *pDir, size_t *pSongs);
 void MusicPlayer_SetShuffle(bool On);
 void MusicPlayer_SetQueueShuffle(bool On);
 bool MusicPlayer_GetShuffle(void);
+
+// Repeat, remembered across restarts: what's playing from the top again after
+// its last song (the album, playlist, folder or group), or the same song over
+// and over (Next still goes on to the next one).
+typedef enum { kRepeat_Off, kRepeat_All, kRepeat_One, kNumRepeats } MusicRepeat_t;
+MusicRepeat_t MusicPlayer_GetRepeat(void);
+void MusicPlayer_SetRepeat(MusicRepeat_t Mode);
 
 void MusicPlayer_TogglePause(void);
 void MusicPlayer_Pause(void);

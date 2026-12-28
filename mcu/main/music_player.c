@@ -2,6 +2,7 @@
 
 #include "audio_out.h"
 #include "id3.h"
+#include "library.h"
 #include "loudness_scan.h"
 #include "resampler.h"
 #include "sd_card.h"
@@ -73,6 +74,13 @@ enum {
     kScanStopBelow = 25 * 1024,         // free RAM this low: stop measuring, Bluetooth comes first
     kScanKeep_s = 8,                    // a scan cut short still counts if it heard this much
     kLearnMin_s = 30,                   // a song played through is remembered if this long
+
+    // Clips (the song quiz)
+    kClipDrop = 3,                      // frames after a jump that aren't complete yet
+    kClipListen = 9,                    // then listen until here (about 0.15 s): quiet?
+    kClipQuiet = 600,                   // no sample above this (-35 dB)
+    kClipTries = 8,
+    kClipFrom = 80, kClipTo = 800,      // per mille of the song
 };
 
 #define LOUDNESS_CACHE MUSIC_ROOT "/.loudness.txt"
@@ -130,8 +138,8 @@ static TextChunk_t *CatalogText;
 #define ENTRY_TITLE(e) ((e)->pTitle)
 
 // --- Play queue + status (shared, guarded by Lock) ------------------------
-// The queue is either a list of entries (each file is PlaylistDir + "/" +
-// entry) or, for SHUFFLE ALL, the whole library: the folders under MUSIC and
+// The queue is a stretch of the library index (an artist, a genre...), a list
+// of entries (each file is PlaylistDir + "/" + entry) or, for SHUFFLE ALL, the whole library: the folders under MUSIC and
 // how many MP3s each holds; a song's file name is looked up when it starts,
 // so a big library costs a few bytes per folder, not per song.
 // Shuffled, the play order is a keyed permutation (no table).
@@ -143,6 +151,7 @@ typedef struct {
 static SemaphoreHandle_t Lock;
 static char PlaylistDir[kPathSize];
 static char **Playlist;         // list queue (NULL for the library queue)
+static LibraryQueue_t FromIndex; // index queue (Count 0: not one)
 static Folder_t *Folders;       // library queue
 static size_t FolderCount;
 static size_t PlaylistCount;    // songs in the queue
@@ -153,6 +162,10 @@ static bool QueueOwnShuffle;    // it was started shuffled (SHUFFLE ALL, a folde
 static uint32_t ShuffleKey;
 static size_t ShuffleOffset;
 static MusicStatus_t Status;
+static volatile MusicRepeat_t Repeat;       // the setting
+static uint32_t ClipId;             // what's queued is this clip (0: a normal queue)
+static uint32_t LastClip;
+static unsigned ClipAt;             // per mille
 static TaskHandle_t PlayerTask;
 static volatile bool WaitingToStart;    // picked before the headphones were connected
 static const char *StopMessage = "";   // why playback stopped by itself (player task only)
@@ -166,6 +179,7 @@ static int LastErrno;
 
 static const char *const kNvsNamespace = "cm_audio";
 static const char *const kNvsKeyShuffle = "shuffle";
+static const char *const kNvsKeyRepeat = "repeat";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -830,7 +844,8 @@ static void FinishScan(LoudScan_t **ppScan, uint32_t MinSeconds)
     }
 }
 
-static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPath)
+// Clip: the number of the clip this is (0: the whole song), At per mille in.
+static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPath, uint32_t Clip, unsigned At)
 {
     Speed_t Speed = {0};
     FILE *pFile = fopen(pPath, "rb");
@@ -849,6 +864,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         if (Tags.HasGain)
             TagGain = Tags.GainCentiDb + (Tags.GainIsReplayGain ? kSoundFx_ReplayGainOffsetCentiDb
                                                                 : kSoundFx_ItunesOffsetCentiDb);
+        if (Clip != 0) Tags.Title[0] = Tags.Artist[0] = Tags.Album[0] = '\0';      // (not telling)
         xSemaphoreTake(Lock, portMAX_DELAY);
         if (Tags.Title[0] != '\0') Id3_CopyUtf8(Status.Title, sizeof(Status.Title), Tags.Title);
         Id3_CopyUtf8(Status.Artist, sizeof(Status.Artist), Tags.Artist);
@@ -943,6 +959,15 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
 
     Mp3Decoder_Reset(pB->pDec);
 
+    const long AudioBytes = AudioEnd - AudioStart;
+    bool ClipHeard = Clip == 0;
+    int ClipFrames = 0, ClipPeak = 0, ClipTries = 0;
+    if (Clip != 0)
+    {
+        Learn = false;
+        (void)fseek(pFile, AudioStart + (long)((int64_t)AudioBytes * At / 1000), SEEK_SET);
+    }
+
     Resampler_t Resampler = {0};
     uint16_t CurSpeed = SoundFx_GetSpeed();
     bool Seeked = false;
@@ -983,7 +1008,6 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             if (RePause) PendingCmd |= kCmd_Pause;      // seeking while paused: stay paused
             portEXIT_CRITICAL(&CmdLock);
             // Bytes per second: from the header's length, else the average so far, else the first frame.
-            const long AudioBytes = AudioEnd - AudioStart;
             uint32_t Bps = HeaderDuration != 0 ? (uint32_t)(AudioBytes / HeaderDuration)
                          : (Rate != 0 && DecodedFrames >= 2u * Rate) ? (uint32_t)(ConsumedBytes * Rate / DecodedFrames)
                          : FirstKbps * 125u;
@@ -1016,6 +1040,15 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             continue;
         }
 
+        // A clip goes on from the song's start.
+        if (Clip != 0 && Eof && Pos >= Avail && AnyAudio)
+        {
+            (void)fseek(pFile, AudioStart, SEEK_SET);
+            Avail = Pos = 0;
+            Eof = false;
+            ForceRefill = true;
+        }
+
         // Keep the input buffer topped up.
         if (!Eof && (ForceRefill || Avail - Pos < kRefillBelow))
         {
@@ -1036,7 +1069,11 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             Avail += Read;
             ForceRefill = false;
         }
-        if (Pos >= Avail) break;    // finished
+        if (Pos >= Avail)
+        {
+            if (Clip != 0 && AnyAudio && Eof) continue;     // (from the start again, above)
+            break;                                          // finished
+        }
 
         mp3dec_frame_info_t Info;
         const int64_t DecodeStart = esp_timer_get_time();
@@ -1046,6 +1083,7 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
         if (Info.frame_bytes == 0)
         {
             // Not enough data for a frame, or no frame in a full buffer.
+            if (Eof && Clip != 0 && AnyAudio) { Pos = Avail; continue; }
             if (Eof) break;
             if (Pos == 0 && Avail == kInBufBytes) Pos = Avail;   // drop junk
             ForceRefill = true;
@@ -1077,6 +1115,29 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             }
         }
         AnyAudio = true;
+        if (!ClipHeard)
+        {
+            // Not from a quiet spot: look further on.
+            if (++ClipFrames > kClipDrop)
+                for (int k = 0; k < Samples * 2; ++k)
+                    if (abs(pB->Pcm[k]) > ClipPeak) ClipPeak = abs(pB->Pcm[k]);
+            if (ClipFrames < kClipListen) continue;
+            if (ClipPeak < kClipQuiet && ++ClipTries < kClipTries)
+            {
+                At += (kClipTo - kClipFrom) / kClipTries;
+                if (At > kClipTo) At -= kClipTo - kClipFrom;
+                (void)fseek(pFile, AudioStart + (long)((int64_t)AudioBytes * At / 1000), SEEK_SET);
+                Avail = Pos = 0;
+                Eof = false;
+                ForceRefill = true;
+                Mp3Decoder_Reset(pB->pDec);
+                ClipFrames = ClipPeak = 0;
+                continue;
+            }
+            for (int k = 0; k < Samples * 2; ++k)       // in the middle of a sound: no click
+                pB->Pcm[k] = (int16_t)((int32_t)pB->Pcm[k] * (k / 2) / Samples);
+            if (ClipTries > 0) printf("MUSIC clip: quiet spot skipped (%d)\n", ClipTries);
+        }
         const int64_t FxStart = esp_timer_get_time();
         if (Learn)
         {
@@ -1106,6 +1167,15 @@ static TrackEnd_t PlayFile(Buffers_t *pB, const char *pPath, const char *pNextPa
             const int64_t WaitStart = esp_timer_get_time();
             Interrupted = !WriteOut(pB->Out, Produced);
             Speed.WaitUs += esp_timer_get_time() - WaitStart;
+        }
+
+        if (!ClipHeard && !Interrupted)
+        {
+            ClipHeard = true;
+            xSemaphoreTake(Lock, portMAX_DELAY);
+            Status.HeardClip = Clip;
+            ++Status.Generation;
+            xSemaphoreGive(Lock);
         }
 
         DecodedFrames += (uint64_t)Samples;
@@ -1306,11 +1376,18 @@ static void SongPathAt(size_t Pos, char *pPath, size_t PathSize)
     pPath[0] = '\0';
     Folder[0] = '\0';
     size_t InFolder = 0;
+    LibraryQueue_t Index = {0};
+    size_t InIndex = 0;
     xSemaphoreTake(Lock, portMAX_DELAY);
     if (Pos < PlaylistCount)
     {
         size_t Track = TrackAt(Pos);
-        if (Playlist != NULL)
+        if (FromIndex.Count > 0)
+        {
+            Index = FromIndex;
+            InIndex = Track;
+        }
+        else if (Playlist != NULL)
         {
             const int n = snprintf(pPath, PathSize, "%s/%s", PlaylistDir, Playlist[Track]);
             if (n < 0 || n >= (int)PathSize) pPath[0] = '\0';
@@ -1330,9 +1407,23 @@ static void SongPathAt(size_t Pos, char *pPath, size_t PathSize)
         }
     }
     xSemaphoreGive(Lock);
+    if (Index.Count > 0) (void)Library_QueuePath(&Index, InIndex, pPath, PathSize);
     if (Folder[0] != '\0' &&
         (!NthSong(Folder, InFolder, Name, sizeof(Name)) || snprintf(pPath, PathSize, "%s/%s", Folder, Name) >= (int)PathSize))
         pPath[0] = '\0';
+}
+
+// On to the next song; after the last one, with repeat, from the top again (in
+// a new random order, not starting with the song just played). Lock held.
+static void NextPos(void)
+{
+    if (++PlayPos < PlaylistCount || Repeat == kRepeat_Off || ClipId != 0 || PlaylistCount == 0) return;
+    if (QueueShuffled && PlaylistCount > 1)
+    {
+        const size_t Last = TrackAt(PlaylistCount - 1);
+        ShuffleFrom((Last + 1 + esp_random() % (PlaylistCount - 1)) % PlaylistCount);
+    }
+    PlayPos = 0;
 }
 
 static void PlayerMain(void *pArg)
@@ -1436,7 +1527,8 @@ Start:
 
         char Path[2 * kPathSize];
         Folder[0] = '\0';
-        size_t Count, InFolder = 0;
+        size_t Count, InFolder = 0, InIndex = 0;
+        LibraryQueue_t Index = {0};
         xSemaphoreTake(Lock, portMAX_DELAY);
         Count = PlaylistCount;
         if (PlayPos >= Count)
@@ -1446,7 +1538,16 @@ Start:
             break;
         }
         size_t Track = TrackAt(PlayPos);
-        if (Playlist != NULL)
+        const uint32_t Clip = ClipId;
+        const unsigned At = ClipAt;
+        if (FromIndex.Count > 0)
+        {
+            Index = FromIndex;          // (its path is read below, without Lock)
+            InIndex = Track;
+            Path[0] = '\0';
+            Status.Title[0] = Status.Artist[0] = Status.Album[0] = '\0';
+        }
+        else if (Playlist != NULL)
         {
             const char *pEntry = Playlist[Track];
             const int PathLength = snprintf(Path, sizeof(Path), "%s/%s", PlaylistDir, pEntry);
@@ -1478,6 +1579,13 @@ Start:
         ++Status.Generation;
         xSemaphoreGive(Lock);
 
+        if (Index.Count > 0 && Library_QueuePath(&Index, InIndex, Path, sizeof(Path)) && Clip == 0)
+        {
+            xSemaphoreTake(Lock, portMAX_DELAY);
+            TitleFromName(Path, Status.Title, sizeof(Status.Title));
+            ++Status.Generation;
+            xSemaphoreGive(Lock);
+        }
         if (Folder[0] != '\0')
         {
             if (NthSong(Folder, InFolder, Name, sizeof(Name)) &&
@@ -1496,14 +1604,15 @@ Start:
         if (SoundFx_GetSoundCheck() && (pNext = malloc(2 * kPathSize)) != NULL)
         {
             xSemaphoreTake(Lock, portMAX_DELAY);
-            const size_t NextPos = PlayPos + 1;
+            const size_t After = Repeat == kRepeat_One ? PlayPos
+                                 : Repeat == kRepeat_All && PlayPos + 1 >= Count && !QueueShuffled ? 0 : PlayPos + 1;
             xSemaphoreGive(Lock);
-            SongPathAt(NextPos, pNext, 2 * kPathSize);
+            SongPathAt(After, pNext, 2 * kPathSize);
         }
 
         printf("MUSIC playing %s\n", Path);
         AudioOut_SetActive(true);
-        const TrackEnd_t End = PlayFile(pB, Path, pNext);
+        const TrackEnd_t End = PlayFile(pB, Path, pNext, Clip, At);
         free(pNext);
         printf("MUSIC track ended: %d (0=done 1=next 2=prev 3=stop 4=load 5=error) underruns=%lu\n",
                End, (unsigned long)AudioOut_GetUnderruns());
@@ -1527,17 +1636,20 @@ Start:
         }
         else if (End == kEnd_Prev)
         {
-            if (Status.Elapsed_s < kRestartInsteadOfPrev_s && PlayPos > 0) --PlayPos;
+            if (Status.Elapsed_s >= kRestartInsteadOfPrev_s) { }
+            else if (PlayPos > 0) --PlayPos;
+            else if (Repeat != kRepeat_Off && PlaylistCount > 0) PlayPos = PlaylistCount - 1;
         }
         else if (End == kEnd_Error)
         {
             GiveUp = ++Errors >= Count;
-            ++PlayPos;
+            Status.BadClip = Clip != 0;
+            NextPos();
         }
         else    // finished or next
         {
             Errors = 0;
-            ++PlayPos;
+            if (End == kEnd_Next || Repeat != kRepeat_One || ClipId != 0) NextPos();
         }
         xSemaphoreGive(Lock);
 
@@ -1569,6 +1681,7 @@ Exit:
     {
         PlayerTask = NULL;
         Status.State = kMusic_Stopped;
+        Status.EndedClip = ClipId;
         ++Status.Generation;
     }
     xSemaphoreGive(Lock);
@@ -1593,6 +1706,7 @@ esp_err_t MusicPlayer_Init(MusicOutputReadyFn_t Ready)
     {
         uint8_t v;
         if (nvs_get_u8(Handle, kNvsKeyShuffle, &v) == ESP_OK) ShuffleOn = v != 0;
+        if (nvs_get_u8(Handle, kNvsKeyRepeat, &v) == ESP_OK && v < kNumRepeats) Repeat = (MusicRepeat_t)v;
         QueueShuffled = ShuffleOn;
         nvs_close(Handle);
     }
@@ -1650,16 +1764,19 @@ static void FreePlaylist(void)
     Folders = NULL;
     FoldersPacked = false;
     FolderCount = 0;
+    FromIndex.Count = 0;
+    ClipId = 0;
+    Library_SetQueueSlot(-1);
     PlaylistCount = 0;
     PlayPos = 0;
 }
 
-static void SaveShuffle(bool On)
+static void SaveSetting(const char *pKey, uint8_t Value)
 {
     nvs_handle_t Handle;
     if (nvs_open(kNvsNamespace, NVS_READWRITE, &Handle) == ESP_OK)
     {
-        (void)nvs_set_u8(Handle, kNvsKeyShuffle, On ? 1 : 0);
+        (void)nvs_set_u8(Handle, pKey, Value);
         (void)nvs_commit(Handle);
         nvs_close(Handle);
     }
@@ -1670,6 +1787,7 @@ static BaseType_t StartQueue(bool NotConnected, const char *pSource)
 {
     snprintf(Status.Source, sizeof(Status.Source), "%s", pSource != NULL ? pSource : "");
     Status.Message[0] = '\0';
+    Status.BadClip = false;
     if (NotConnected)
     {
         WaitingToStart = true;
@@ -1700,6 +1818,66 @@ const char *MusicPlayer_CatalogDir(void)
     return CatalogDir;
 }
 
+// Starts the queue just set up (PlaylistCount songs) at song Start. Lock held.
+static BaseType_t StartQueueAt(size_t Start, bool NotConnected, const char *pSource, bool Shuffle)
+{
+    QueueOwnShuffle = Shuffle;
+    QueueShuffled = Shuffle || ShuffleOn;
+    Status.Shuffle = QueueShuffled;
+    if (QueueShuffled)
+    {
+        ShuffleFrom(Start == MUSIC_START_ANY ? esp_random() % PlaylistCount : Start);
+        PlayPos = 0;
+    }
+    else
+    {
+        PlayPos = Start == MUSIC_START_ANY ? 0 : Start;
+    }
+    return StartQueue(NotConnected, pSource);
+}
+
+esp_err_t MusicPlayer_PlayLibrary(const LibraryQueue_t *pQueue, size_t Start, const char *pSource, bool Shuffle)
+{
+    if (Lock == NULL || pQueue == NULL || pQueue->Count == 0 || pQueue->Count > UINT16_MAX ||
+        (Start != MUSIC_START_ANY && Start >= pQueue->Count)) return ESP_ERR_INVALID_ARG;
+    const bool NotConnected = OutputReady != NULL && !OutputReady();
+
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    FreePlaylist();
+    FromIndex = *pQueue;
+    PlaylistCount = pQueue->Count;
+    Library_SetQueueSlot(pQueue->Slot);
+    const BaseType_t Created = StartQueueAt(Start, NotConnected, pSource, Shuffle);
+    xSemaphoreGive(Lock);
+
+    if (Created != pdPASS)
+    {
+        UpdateStatus(kMusic_Stopped, "Not enough memory");
+        return ESP_ERR_NO_MEM;
+    }
+    return ESP_OK;
+}
+
+esp_err_t MusicPlayer_PlayClip(const LibraryQueue_t *pQueue, unsigned PerMille, uint32_t *pClip)
+{
+    if (Lock == NULL || pQueue == NULL || pQueue->Count != 1) return ESP_ERR_INVALID_ARG;
+    const bool NotConnected = OutputReady != NULL && !OutputReady();
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    FreePlaylist();
+    FromIndex = *pQueue;
+    PlaylistCount = 1;
+    Library_SetQueueSlot(pQueue->Slot);
+    if (++LastClip == 0) ++LastClip;
+    *pClip = ClipId = LastClip;
+    ClipAt = PerMille;
+    QueueOwnShuffle = QueueShuffled = Status.Shuffle = false;
+    const BaseType_t Created = StartQueue(NotConnected, "");
+    xSemaphoreGive(Lock);
+    if (Created == pdPASS) return ESP_OK;
+    UpdateStatus(kMusic_Stopped, "Not enough memory");
+    return ESP_ERR_NO_MEM;
+}
+
 esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Count, size_t Start,
                                const char *pSource, bool Shuffle)
 {
@@ -1720,19 +1898,7 @@ esp_err_t MusicPlayer_PlayList(const char *pPrefix, char **ppEntries, size_t Cou
     Playlist = ppEntries;
     PlaylistCount = Count;
     snprintf(PlaylistDir, sizeof(PlaylistDir), "%s", pPrefix);
-    QueueOwnShuffle = Shuffle;
-    QueueShuffled = Shuffle || ShuffleOn;
-    Status.Shuffle = QueueShuffled;
-    if (QueueShuffled)
-    {
-        ShuffleFrom(Start == MUSIC_START_ANY ? esp_random() % Count : Start);
-        PlayPos = 0;
-    }
-    else
-    {
-        PlayPos = Start == MUSIC_START_ANY ? 0 : Start;
-    }
-    const BaseType_t Created = StartQueue(NotConnected, pSource);
+    const BaseType_t Created = StartQueueAt(Start, NotConnected, pSource, Shuffle);
     xSemaphoreGive(Lock);
 
     if (Created != pdPASS)
@@ -1887,7 +2053,7 @@ void MusicPlayer_SetShuffle(bool On)
     ShuffleOn = On;
     if (!QueueOwnShuffle) ApplyQueueShuffle(On);
     xSemaphoreGive(Lock);
-    SaveShuffle(On);
+    SaveSetting(kNvsKeyShuffle, On ? 1 : 0);
 }
 
 void MusicPlayer_SetQueueShuffle(bool On)
@@ -1905,6 +2071,21 @@ bool MusicPlayer_GetShuffle(void)
     return ShuffleOn;
 }
 
+MusicRepeat_t MusicPlayer_GetRepeat(void)
+{
+    return Repeat;
+}
+
+void MusicPlayer_SetRepeat(MusicRepeat_t Mode)
+{
+    if (Lock == NULL || Mode >= kNumRepeats) return;
+    xSemaphoreTake(Lock, portMAX_DELAY);
+    Repeat = Mode;
+    ++Status.Generation;
+    xSemaphoreGive(Lock);
+    SaveSetting(kNvsKeyRepeat, (uint8_t)Mode);
+}
+
 void MusicPlayer_SetMessage(const char *pMessage)
 {
     if (Lock == NULL) return;
@@ -1920,18 +2101,19 @@ void MusicPlayer_GetStatus(MusicStatus_t *pStatus)
     if (Lock == NULL) { memset(pStatus, 0, sizeof(*pStatus)); return; }     // not started: stopped
     xSemaphoreTake(Lock, portMAX_DELAY);
     *pStatus = Status;
+    pStatus->Waiting = WaitingToStart;
     xSemaphoreGive(Lock);
 }
 
 void MusicPlayer_Pause(void)  { if (PlayerTask != NULL) SendCommand(kCmd_Pause); }
 void MusicPlayer_Resume(void) { if (PlayerTask != NULL) SendCommand(kCmd_Resume); }
-void MusicPlayer_Next(void)   { if (PlayerTask != NULL) SendCommand(kCmd_Next); }
-void MusicPlayer_Previous(void) { if (PlayerTask != NULL) SendCommand(kCmd_Prev); }
+void MusicPlayer_Next(void)   { if (PlayerTask != NULL && ClipId == 0) SendCommand(kCmd_Next); }
+void MusicPlayer_Previous(void) { if (PlayerTask != NULL && ClipId == 0) SendCommand(kCmd_Prev); }
 void MusicPlayer_Stop(void)   { if (PlayerTask != NULL) SendCommand(kCmd_Stop); }
 
 void MusicPlayer_Seek(int Seconds)
 {
-    if (PlayerTask == NULL || Seconds == 0) return;
+    if (PlayerTask == NULL || Seconds == 0 || ClipId != 0) return;
     portENTER_CRITICAL(&CmdLock);
     SeekDelta += Seconds;
     portEXIT_CRITICAL(&CmdLock);

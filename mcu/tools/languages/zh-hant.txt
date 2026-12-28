@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	按鍵已鎖定 (音量滾輪可用)\nSELECT: 關閉螢幕\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: 選擇音樂  B: 返回\nSTART: 隨機 開/關\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: 播放/暫停  下: 停止\n←/→: 切歌 (長按快轉)  B: 返回\nSTART: 隨機  SELECT: 關閉螢幕\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: 播放/暫停 ↓: 停止 B: 返回\n←/→: 切歌(長按快轉) ↑: 循環\nSTART: 隨機  SELECT: 關閉螢幕\n%s
 Play/Pause
 	播放/暫停
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	離開遊戲
 Pairing failed (%d)
 	配對失敗 (%d)
+Artists
+	藝人
+Albums
+	專輯
+Genres
+	類型
+Year
+	年份
+Folders
+	資料夾
+All Songs
+	所有歌曲
+No artist
+	無藝人
+No album
+	無專輯
+No genre
+	無類型
+No year
+	無年份
+Looking for new songs...
+	正在尋找新歌曲...
+Reading songs...
+	正在讀取歌曲...
+Only new songs are read. B: Back (reading goes on)
+	只讀取新歌曲。B: 返回 (讀取會繼續)
+Sorting songs...
+	正在排序歌曲...
+The SD card is full
+	SD卡已滿
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: 播放  SELECT: 隨機播放  START: 加入播放清單
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: 開啟  SELECT: 隨機播放
+Left/Right: Jump
+	左/右: 跳轉
+START: First/last name
+	START: 名/姓排序
+Sorted as %s
+	排序為 %s
+No other way to sort it
+	沒有其他排序方式
+About
+	關於
+A: Credits
+	A: 致謝
+Built on
+	基於以下專案
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	自由軟體 (GPLv3)：可以複製、修改和分享。不提供擔保。
+Song Quiz
+	猜歌遊戲
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	猜歌名：共10首，每首10秒。會停止播放音樂
+Score
+	得分
+Best
+	最高分
+Correct
+	答對
+Play Again
+	再玩一次
+Back
+	返回
+New best!
+	新紀錄！
+Right!
+	答對了！
+Wrong
+	答錯了
+Time's up
+	時間到
+Get ready...
+	準備…
+A: Pick   B: Pause
+	A: 選擇   B: 暫停
+A: Continue   B: Quit
+	A: 繼續   B: 退出
+The quiz needs at least 5 songs with different titles
+	猜歌遊戲至少需要5首歌名不同的歌曲
+Repeat
+	循環
+All
+	全部
+One
+	單曲
+All: the album, playlist, folder or group again. One: the same song
+	全部: 從頭循環專輯、播放清單、資料夾或分組。單曲: 重複同一首

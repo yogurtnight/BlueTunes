@@ -1,0 +1,77 @@
+# Artists the firmware should know, for sorting the Artists list.
+#
+#   person: Taylor Swift                     sorted under S (Swift, Taylor)
+#   band: Pink Floyd                         sorted as it is, under P
+#   person: Lana Del Rey = Del Rey, Lana     sorted as written after the =
+#
+# One per line, in any order; capitals don't matter. Only artists that are
+# guessed wrong need a line. What someone picks with START on their Chromatic
+# is saved in the same way in MUSIC/artists.txt on their SD card, so lines from
+# there can be copied here.
+# After a change: python tools/make_artist_table.py
+
+# Bands that look like a person's name
+band: Alice in Chains
+band: Ben Folds Five
+band: Brian Jonestown Massacre
+band: Christian Death
+band: Crystal Castles
+band: Crystal Method
+band: Franz Ferdinand
+band: Gene Loves Jezebel
+band: Harvey Danger
+band: Jack Off Jill
+band: Jefferson Airplane
+band: Jefferson Starship
+band: Jethro Tull
+band: Jimmy Eat World
+band: Josef K
+band: Jesus Jones
+band: Joy Division
+band: Kris Kross
+band: Judas Priest
+band: Luna Sea
+band: Mary Mary
+band: Max Webster
+band: Molly Hatchet
+band: Morgan Heritage
+band: Rose Royce
+band: T. Rex
+band: Tommy Tutone
+band: Uriah Heep
+band: Veruca Salt
+band: Nina Sky
+band: Pink Floyd
+band: Wilson Phillips
+band: Van Halen
+band: Bon Jovi
+band: Steely Dan
+band: Meat Loaf
+band: Doja Cat
+band: Lynyrd Skynyrd
+
+# People whose first name isn't one the firmware knows
+person: Alannah Myles
+person: Avril Lavigne
+person: Bonnie Tyler
+person: Bing Crosby
+person: Buddy Holly
+person: Chaka Khan
+person: Chappell Roan
+person: Dua Lipa
+person: Eartha Kitt
+person: Elvis Costello
+person: Elvis Presley
+person: Fats Domino
+person: Frankie Valli
+person: Kanye West
+person: Kendrick Lamar
+person: Louis Armstrong
+person: Miley Cyrus
+person: Miles Davis
+person: Muddy Waters
+person: Ozzy Osbourne
+person: Ringo Starr
+person: Sabrina Carpenter
+person: Thelonious Monk
+person: Van Morrison

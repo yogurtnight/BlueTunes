@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Knapparna är låsta\nVolymhjulet fungerar ändå\nSELECT: Släck skärmen\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Välj musik  B: Tillbaka\nSTART: Blanda på/av\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Spela/Pausa  Ned: Stopp\n←/→: Låt (håll: spola)\nSTART: Blanda  B: Tillbaka\nSELECT: Släck skärmen\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Spela/Pausa  Ned: Stopp\n←/→: Låt (håll: spola)\nSTART: Blanda  Upp: Upprepa\nSELECT: Skärm av  B: Tillbaka\n%s
 Play/Pause
 	Spela/Pausa
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Avsluta spelet
 Pairing failed (%d)
 	Parkopplingen misslyckades (%d)
+Artists
+	Artister
+Albums
+	Album
+Genres
+	Genrer
+Year
+	År
+Folders
+	Mappar
+All Songs
+	Alla låtar
+No artist
+	Ingen artist
+No album
+	Inget album
+No genre
+	Ingen genre
+No year
+	Inget år
+Looking for new songs...
+	Söker efter nya låtar...
+Reading songs...
+	Läser låtar...
+Only new songs are read. B: Back (reading goes on)
+	Bara nya låtar läses. B: Tillbaka (läsningen fortsätter)
+Sorting songs...
+	Sorterar låtar...
+The SD card is full
+	SD-kortet är fullt
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Spela  SELECT: Blanda  START: Till spellista
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Öppna  SELECT: Blanda
+Left/Right: Jump
+	Vänster/Höger: Hoppa
+START: First/last name
+	START: För-/efternamn
+Sorted as %s
+	Sorteras som %s
+No other way to sort it
+	Ingen annan ordning
+About
+	Om
+A: Credits
+	A: Tack till
+Built on
+	Bygger på
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Fri programvara (GPLv3): kopiera, ändra och dela. Ingen garanti.
+Song Quiz
+	Låtquiz
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Gissa låten: 10 låtar, 10 sekunder var. Stoppar musiken
+Score
+	Poäng
+Best
+	Rekord
+Correct
+	Rätt svar
+Play Again
+	Spela igen
+Back
+	Tillbaka
+New best!
+	Nytt rekord!
+Right!
+	Rätt!
+Wrong
+	Fel
+Time's up
+	Tiden är ute
+Get ready...
+	Gör dig redo...
+A: Pick   B: Pause
+	A: Välj   B: Pausa
+A: Continue   B: Quit
+	A: Fortsätt   B: Avsluta
+The quiz needs at least 5 songs with different titles
+	Quizet behöver minst 5 låtar med olika titlar
+Repeat
+	Upprepa
+All
+	Alla
+One
+	En
+All: the album, playlist, folder or group again. One: the same song
+	Alla: albumet, listan, mappen eller gruppen igen. En: samma låt

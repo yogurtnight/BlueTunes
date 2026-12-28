@@ -146,6 +146,50 @@ int main(void)
         T = Read(&At);
         assert(!T.HasGain);
     }
+    // Year: iTunes writes a full date; the recording date wins over the release's.
+    {
+        long At;
+        static const struct { int Version; const char *pId, *pText; unsigned Year; } kYears[] = {
+            {3, "TYER", "1969", 1969}, {4, "TDRC", "2014-09-09T07:00:00Z", 2014}, {3, "TYER", "2014-09-09T07:00:00Z", 2014},
+            {4, "TDRC", "2021-11", 2021}, {3, "TYER", "09/09/2014", 2014}, {4, "TDRL", "1999", 1999},
+            {3, "TYER", "", 0}, {3, "TYER", "0000", 0}, {3, "TYER", "unknown", 0}, {3, "TYER", "99", 0},
+        };
+        for (size_t k = 0; k < sizeof(kYears) / sizeof(kYears[0]); ++k)
+        {
+            TagStart(kYears[k].Version);
+            Frame(kYears[k].Version, kYears[k].pId, kYears[k].Version == 4 ? 3 : 0, kYears[k].pText, strlen(kYears[k].pText));
+            TagEnd(); Audio();
+            assert(Read(&At).Year == kYears[k].Year);
+        }
+        TagStart(4); Frame(4, "TDRC", 3, "1975", 4); Frame(4, "TDRL", 3, "2015", 4); TagEnd(); Audio();
+        assert(Read(&At).Year == 1975);
+        TagStart(4); Frame(4, "TDRL", 3, "2015", 4); Frame(4, "TDRC", 3, "1975", 4); TagEnd(); Audio();
+        assert(Read(&At).Year == 1975);
+
+        static const struct { const char *pText, *pGenre; } kGenre[] = {
+            {"Rock", "Rock"}, {"(17)", "Rock"}, {"17", "Rock"}, {"(17)Hard Rock", "Hard Rock"}, {"(4)(17)", "Disco"}, {"0", "Blues"},
+            {"(79)", "Hard Rock"}, {"(255)", ""}, {"K-Pop", "K-Pop"}, {"((Live)", "(Live)"}, {"(What)", "(What)"}, {"80s", "80s"},
+            {"2020", "2020"}, {"", ""}, {"R&B/Soul", "R&B/Soul"},
+        };
+        for (size_t k = 0; k < sizeof(kGenre) / sizeof(kGenre[0]); ++k)
+        {
+            TagStart(3);
+            Frame(3, "TCON", 0, kGenre[k].pText, strlen(kGenre[k].pText));
+            TagEnd(); Audio();
+            if (strcmp(Read(&At).Genre, kGenre[k].pGenre) != 0) { printf("genre %s: %s\n", kGenre[k].pText, Read(&At).Genre); return 1; }
+        }
+        TagStart(3); Frame(3, "TPE1", 0, "Singer", 6); Frame(3, "TPE2", 0, "Band", 4); TagEnd(); Audio();
+        assert(strcmp(Read(&At).Artist, "Singer") == 0 && strcmp(Read(&At).AlbumArtist, "Band") == 0);
+        TagStart(3); Frame(3, "TPE2", 0, "Band", 4); TagEnd(); Audio();
+        assert(strcmp(Read(&At).Artist, "Band") == 0);
+
+        // ID3v1 only: its year and genre number.
+        Len = 0; Audio();
+        V1("Song", 4, "Me", 2, 1);
+        memcpy(Buf + Len - 128 + 93, "1987", 4);
+        Buf[Len - 1] = 20;
+        assert(Read(&At).Year == 1987 && strcmp(Read(&At).Genre, "Alternative") == 0);
+    }
     puts("PASS: ID3v2.3/2.4 encodings, album art skipped, legacy Japanese/Korean/Windows-1252, ID3v1");
     return 0;
 }

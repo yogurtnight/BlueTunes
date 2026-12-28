@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	버튼 잠김 (음량 조절 가능)\nSELECT: 화면 끄기\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: 음악 고르기  B: 뒤로\nSTART: 셔플 켬/끔\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: 재생/일시정지  아래: 정지\n←/→: 곡 (길게: 감기)  B: 뒤로\nSTART: 셔플  SELECT: 화면 끔\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: 재생  아래: 정지  B: 뒤로\n←/→: 곡 (길게: 감기)  위: 반복\nSTART: 셔플  SELECT: 화면 끔\n%s
 Play/Pause
 	재생/일시정지
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	게임 종료
 Pairing failed (%d)
 	등록 실패 (%d)
+Artists
+	아티스트
+Albums
+	앨범
+Genres
+	장르
+Year
+	연도
+Folders
+	폴더
+All Songs
+	모든 노래
+No artist
+	아티스트 없음
+No album
+	앨범 없음
+No genre
+	장르 없음
+No year
+	연도 없음
+Looking for new songs...
+	새 노래를 찾는 중...
+Reading songs...
+	노래를 읽는 중...
+Only new songs are read. B: Back (reading goes on)
+	새 노래만 읽습니다. B: 뒤로 (읽기는 계속됩니다)
+Sorting songs...
+	노래를 정렬하는 중...
+The SD card is full
+	SD 카드가 가득 찼습니다
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: 재생  SELECT: 셔플  START: 재생목록에 추가
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: 열기  SELECT: 셔플
+Left/Right: Jump
+	좌/우: 건너뛰기
+START: First/last name
+	START: 이름/성
+Sorted as %s
+	정렬 기준: %s
+No other way to sort it
+	다른 순서가 없습니다
+About
+	정보
+A: Credits
+	A: 크레딧
+Built on
+	사용한 프로젝트
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	자유 소프트웨어(GPLv3): 복사, 수정, 공유할 수 있습니다. 보증은 없습니다.
+Song Quiz
+	노래 퀴즈
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	노래 맞히기: 10곡, 곡당 10초. 음악은 멈춥니다
+Score
+	점수
+Best
+	최고 점수
+Correct
+	정답 수
+Play Again
+	다시 하기
+Back
+	뒤로
+New best!
+	최고 기록!
+Right!
+	정답!
+Wrong
+	오답
+Time's up
+	시간 초과
+Get ready...
+	준비...
+A: Pick   B: Pause
+	A: 선택   B: 일시정지
+A: Continue   B: Quit
+	A: 계속   B: 나가기
+The quiz needs at least 5 songs with different titles
+	퀴즈에는 제목이 다른 노래가 5곡 이상 필요합니다
+Repeat
+	반복
+All
+	전체
+One
+	한 곡
+All: the album, playlist, folder or group again. One: the same song
+	전체: 앨범, 재생목록, 폴더, 그룹을 처음부터 다시. 한 곡: 같은 노래

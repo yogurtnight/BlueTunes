@@ -7,8 +7,10 @@ BlueTunes is a fork of [ChroMagic](https://github.com/cursedtoast2/ChroMagic) 1.
 - **Bluetooth headphones.** Pair once, and they reconnect when Bluetooth is on. Several headphones and speakers can be saved. Tested most with AirPods; other Bluetooth headphones (A2DP) should work.
 - **Game sound in your headphones**, from cartridges and SD games. The volume wheel sets the headphones' volume.
 - **An MP3 player** for songs on the SD card, through the headphones or the speaker, while you play or on its own:
-  - albums in track order, read from the songs' tags (ID3), including Japanese, Korean, Chinese and accented characters;
-  - shuffle (everything, a folder or a playlist) and playlists, made on the Chromatic or on a computer;
+  - browse by artist, album, song, genre, year or folder, read from the songs' tags (ID3), including Japanese, Korean, Chinese and accented characters. Artists are sorted by last name, bands by their own name, and LEFT/RIGHT jumps from letter to letter;
+  - albums in track order;
+  - shuffle (everything, or just one artist, album, folder, playlist...), repeat (all or one song) and playlists, made on the Chromatic or on a computer;
+  - Song Quiz: hear a few seconds of one of your songs and pick the right title, faster for more points;
   - Now Playing: a full-screen player that can turn the screen off and lock the buttons, for listening with the console in your pocket. Hold LEFT/RIGHT to skim through a song;
   - Mute Game (game sound off while music plays), Stop Music (game sound back to normal right away) and Auto-Pause (when headphones are unplugged or disconnect);
   - AirPods squeeze to play and pause.
@@ -34,18 +36,18 @@ BlueTunes has two parts, and the installer writes both: the ESP32 firmware (menu
 
 **Windows**
 
-1. Download `bluetunes-v0.3.0-beta.zip` from the [latest release](https://github.com/yogurtnight/BlueTunes/releases). Right-click it, choose **Extract All**, and open the extracted folder.
+1. Download `bluetunes-v0.4.0-beta.zip` from the [latest release](https://github.com/yogurtnight/BlueTunes/releases). Right-click it, choose **Extract All**, and open the extracted folder.
 2. Turn the Chromatic on and connect it by USB. Close ChroMagician and MR Updater.
 3. Double-click **install-bluetunes.bat** and follow the window. It finds the Chromatic by itself, checks it can reach it before changing anything, then writes the ESP32 firmware and the FPGA file. If Windows shows "Windows protected your PC", click **More info**, then **Run anyway**.
 4. When it says **Installed!**, turn the Chromatic off and on with the cable still in, and press MENU. The installer then checks that the new FPGA file is running and shows which board you have. In the menu there's a new **AUDIO** tab after BACKUPS.
 
-**macOS / Linux:** easy installers are planned as an add-on to this release. If you're comfortable with a terminal, you can already use esptool (`pip install esptool`) and openFPGALoader (ChroMagician's or your own) in the `files` folder of the unzipped download, with your port:
+**macOS / Linux:** easy installers are planned. If you're comfortable with a terminal, you can already use esptool (`pip install esptool`) and openFPGALoader (ChroMagician's or your own) in the `files` folder of the unzipped download, with your port:
 ```
 esptool.py --chip esp32 --port PORT --baud 460800 --before default_reset --after hard_reset write_flash --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 bootloader.bin 0x8000 partition-table.bin 0x10000 bluetunes-mcu.bin
 openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.52.fs
 ```
 
-**Updating from v0.1 or v0.2:** run the new installer the same way. Both parts change in v0.3, so let it finish both. Your settings, paired headphones and playlists are kept.
+**Updating from an earlier BlueTunes:** run the new installer the same way, and let it finish both parts. Your settings, paired headphones and playlists are kept. (From v0.3, only the ESP32 firmware is new; the FPGA file is the same 18.52.) SYSTEM → Firmware shows which BlueTunes version you have.
 
 **Going back:** open ChroMagician, then **Firmware**, and install ChroMagic: it replaces both parts. For stock firmware, do that first, then install stock with ModRetro's own updater, [MRUpdater](https://support.modretro.com/en_us/chromatic-firmware-updater-ryhoYnzCx). (ChroMagician's own stock install currently stops with "The stock MCU version could not be determined".) Always swap both parts together: with BlueTunes' FPGA but other ESP32 firmware, games start about 4 seconds late; with BlueTunes' ESP32 firmware but another FPGA, there's no game sound or speaker music through the audio link. The bootloader and partition table BlueTunes writes can stay: stock and ChroMagic run normally with them.
 
@@ -54,10 +56,13 @@ openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.52
 ## Using it
 
 - **Language:** open the menu, go to the first tab (HOME) and pick Language, the third row. A is next, B is previous. START, SELECT, MENU, A and B are called the same in every language.
-- **Music:** put MP3 files in a folder called `MUSIC` at the top of the SD card. Folders inside it work as albums. The firmware creates `MUSIC` the first time you open the music list, which is handy for copying songs over USB.
+- **Music:** put MP3 files in a folder called `MUSIC` at the top of the SD card. Artists, Albums, Songs, Genres and Year use the songs' tags; Folders shows your folders as they are on the card. The first time you open one of the lists, BlueTunes reads the tags of all your songs, which can take a while with a lot of them; after that it only reads new or changed ones. The firmware creates `MUSIC` the first time you open the music list, which is handy for copying songs over USB.
 - **Pairing:** AUDIO → Bluetooth Settings → Bluetooth on → Pair New. For AirPods: in the case, lid open, hold the button on the back until the light flashes white, then pick them from the list.
-- **Shuffle:** press SELECT on a folder in Songs, or on a playlist's Play All, to shuffle just that one. Shuffle All plays everything.
-- **Playlists** are saved in `PLAYLISTS` on the SD card. To add songs, press START on a song or folder. Playlists from a computer (`.m3u8`) can have any name the font can show.
+- **Artists by last name:** "Taylor Swift" is under S, and "Pink Floyd" under P. BlueTunes has a list of artists and guesses the rest. If one is wrong, press START on it in Artists to switch between first and last name. Your choices are saved in `MUSIC/artists.txt` on the SD card.
+- **Shuffle:** press SELECT on an artist, album, genre, year or folder, or on a playlist's Play All, to shuffle just that one. Shuffle All plays everything.
+- **Repeat:** AUDIO → Music → Repeat, or UP in Now Playing. All starts the album, playlist or folder over when it ends; One repeats the song.
+- **Song Quiz** (AUDIO → Music): 10 songs, five titles each, 10 seconds to pick. B pauses. Your best score is saved.
+- **Playlists** are saved in `PLAYLISTS` on the SD card. To add songs, press START on a song, or on a folder in Folders. Playlists from a computer (`.m3u8`) can have any name the font can show.
 - **Game Sound** (AUDIO → Playback Settings) chooses where game sound goes while headphones are connected: headphones or speaker.
 - **Sound Check** is there too, and on by default. So is **Mute Game**; turn it off to hear the game and your music together. On the speaker and wired headphones, the game's sound is lowered to the music's level in steps; if it's too quiet or too loud for you, the serial command `audio gamecut 0|6|12|18` (dB lower, default 18) changes it.
 - **GB mode:** in BACKUPS, press SELECT on a game to mark it (it shows `(GB)`); press SELECT twice on a Color-only game to force it. For a cartridge, pick Play in GB Mode on HOME. Saves work the same either way.
@@ -71,6 +76,7 @@ openFPGALoader --cable gwu2x --write-flash --verify --reset bluetunes-fpga-18.52
 See **[TESTING.md](TESTING.md)** for what to test and how to send a useful report: there's a checklist, and an issue form on GitHub for bugs. The most valuable reports right now:
 
 - **1st edition Chromatics:** not tried yet. The installer shows which board you have; please include that.
+- **Music lists:** are your artists, albums and years right? Artists in the wrong place are worth reporting too, so they can go in the built-in list.
 - **Translations:** no native speaker has checked them yet.
 - **Other headphones and earbuds** (Sony, Bose, Galaxy Buds, cheap ones…): pairing, sound, volume, buttons.
 - **Saves** in SD games while Bluetooth and music are in use.
@@ -82,6 +88,8 @@ See **[TESTING.md](TESTING.md)** for what to test and how to send a useful repor
 - Ripped games whose contents don't match their header checksum are refused (`VIRTUAL_CART=FAIL error=ESP_ERR_INVALID_CRC`): that's almost always a bad rip. Clean the cartridge and rip it again.
 - The FPGA is almost completely full, so new FPGA features will need room made first.
 - Car stereos don't work reliably yet.
+- Only MP3 files play. M4A is planned.
+- In Song Quiz, a song Sound Check hasn't measured yet can take a second or two longer to start.
 - Music on Bluetooth headphones isn't in the webcam sound, only music on the speaker or wired headphones.
 - The SAVING message is always in English, and it doesn't show while the menu is open. A few games that use their save memory all the time may show it when you haven't saved.
 - Newer boards charge more slowly when the battery is cold or hot (below 16 °C or above 43 °C). That's on purpose.
@@ -106,5 +114,7 @@ BlueTunes is free software under the **GNU General Public License v3**, the same
 - The MiSTer Game Boy core, SameBoy's boot ROM sources, and the other projects named in NOTICE.
 - [minimp3](https://github.com/lieff/minimp3) by lieff (public domain, CC0) for MP3 decoding.
 - [Fusion Pixel Font](https://github.com/TakWolf/fusion-pixel-font) by TakWolf (SIL Open Font License 1.1) for the menus and song names.
+
+The full credits are also on the Chromatic: SYSTEM → About.
 
 BlueTunes is not affiliated with ModRetro or with the ChroMagic project. Please report BlueTunes problems here, not to them.

@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Botones bloqueados\nLa rueda de volumen sí funciona\nSELECT: Apagar pantalla\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Elegir música  B: Volver\nSTART: Mezclar sí/no\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Tocar/Pausa  Abajo: Parar\n←/→: Canción (largo: buscar)\nSTART: Mezclar  B: Volver\nSELECT: Apagar pantalla\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Tocar/Pausa  Abajo: Parar\n←/→: Canción (largo: buscar)\nSTART: Mezclar  Arriba: Repetir\nSELECT: Sin pantalla  B: Volver\n%s
 Play/Pause
 	Tocar/Pausa
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Salir del juego
 Pairing failed (%d)
 	Falló la vinculación (%d)
+Artists
+	Artistas
+Albums
+	Álbumes
+Genres
+	Géneros
+Year
+	Año
+Folders
+	Carpetas
+All Songs
+	Todas las canciones
+No artist
+	Sin artista
+No album
+	Sin álbum
+No genre
+	Sin género
+No year
+	Sin año
+Looking for new songs...
+	Buscando canciones nuevas...
+Reading songs...
+	Leyendo canciones...
+Only new songs are read. B: Back (reading goes on)
+	Solo se leen las canciones nuevas. B: Volver (la lectura sigue)
+Sorting songs...
+	Ordenando canciones...
+The SD card is full
+	La tarjeta SD está llena
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Reproducir  SELECT: Mezclar  START: Añadir a lista
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Abrir  SELECT: Mezclar
+Left/Right: Jump
+	Izq/Der: Saltar
+START: First/last name
+	START: Nombre/apellido
+Sorted as %s
+	Ordenado como %s
+No other way to sort it
+	No hay otro orden posible
+About
+	Acerca de
+A: Credits
+	A: Créditos
+Built on
+	Basado en
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Software libre (GPLv3): cópialo, cámbialo y compártelo. Sin garantía.
+Song Quiz
+	Quiz musical
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Adivina la canción: 10 canciones, 10 segundos cada una. Detiene la música
+Score
+	Puntos
+Best
+	Récord
+Correct
+	Aciertos
+Play Again
+	Otra vez
+Back
+	Volver
+New best!
+	¡Nuevo récord!
+Right!
+	¡Bien!
+Wrong
+	Mal
+Time's up
+	Se acabó el tiempo
+Get ready...
+	Prepárate...
+A: Pick   B: Pause
+	A: Elegir   B: Pausa
+A: Continue   B: Quit
+	A: Continuar   B: Salir
+The quiz needs at least 5 songs with different titles
+	El quiz necesita al menos 5 canciones con títulos distintos
+Repeat
+	Repetir
+All
+	Todo
+One
+	Una
+All: the album, playlist, folder or group again. One: the same song
+	Todo: otra vez el álbum, lista, carpeta o grupo. Una: la misma canción

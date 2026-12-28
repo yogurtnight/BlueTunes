@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	ボタンはロック中です\nSELECT: 画面オフ\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: 曲を選ぶ  B: 戻る\nSTART: シャッフル オン/オフ\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: 再生/停止  B: 戻る  下: 終了\n←/→: 曲(長押し: 早送り)\nSTART: ランダム SELECT: 消灯\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: 再生/停止 下: 終了 B: 戻る\n←/→: 曲(長押し送り) 上: 反復\nSTART: ランダム SELECT: 消灯\n%s
 Play/Pause
 	再生/停止
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	ゲームを終了
 Pairing failed (%d)
 	登録できません (%d)
+Artists
+	アーティスト
+Albums
+	アルバム
+Genres
+	ジャンル
+Year
+	年
+Folders
+	フォルダ
+All Songs
+	すべての曲
+No artist
+	アーティストなし
+No album
+	アルバムなし
+No genre
+	ジャンルなし
+No year
+	年なし
+Looking for new songs...
+	新しい曲を探しています...
+Reading songs...
+	曲を読み込み中...
+Only new songs are read. B: Back (reading goes on)
+	読み込むのは新しい曲だけです。B: 戻る (読み込みは続きます)
+Sorting songs...
+	曲を並べ替え中...
+The SD card is full
+	SDカードがいっぱいです
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: 再生  SELECT: シャッフル  START: プレイリストに追加
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: 開く  SELECT: シャッフル
+Left/Right: Jump
+	左右: ジャンプ
+START: First/last name
+	START: 名/姓で並べ替え
+Sorted as %s
+	並び順: %s
+No other way to sort it
+	ほかの順はありません
+About
+	情報
+A: Credits
+	A: クレジット
+Built on
+	使用プロジェクト
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	自由ソフトウェア (GPLv3): コピー・変更・配布は自由です。無保証です。
+Song Quiz
+	曲当てクイズ
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	曲名を当てよう：10曲、各10秒。音楽は止まります
+Score
+	スコア
+Best
+	ベスト
+Correct
+	正解数
+Play Again
+	もう一度
+Back
+	戻る
+New best!
+	新記録！
+Right!
+	正解！
+Wrong
+	不正解
+Time's up
+	時間切れ
+Get ready...
+	準備中…
+A: Pick   B: Pause
+	A: 選ぶ   B: 一時停止
+A: Continue   B: Quit
+	A: 続ける   B: やめる
+The quiz needs at least 5 songs with different titles
+	クイズには、曲名の違う曲が5曲以上必要です
+Repeat
+	リピート
+All
+	全曲
+One
+	1曲
+All: the album, playlist, folder or group again. One: the same song
+	全曲: アルバム・プレイリスト・フォルダなどを繰り返す　1曲: 同じ曲を繰り返す

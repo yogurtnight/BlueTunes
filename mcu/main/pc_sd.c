@@ -3,6 +3,7 @@
 #include "cart_backup.h"
 #include "cart_bulk.h"
 #include "cart_link.h"
+#include "library.h"
 #include "sd_card.h"
 #include "sd_publish.h"
 #include "virtual_cart.h"
@@ -485,6 +486,7 @@ esp_err_t PCSD_Run(void)
 {
     FailureErrno = 0; FailedOp = 0;
     esp_err_t Result = Run();
+    Library_Invalidate();           // songs may have been added or removed
     if (Result == ESP_OK) printf("PCSD PASS error=ESP_OK\n");
     else printf("PCSD FAIL error=%s op=%u errno=%d\n", esp_err_to_name(Result), FailedOp, FailureErrno);
     fflush(stdout);

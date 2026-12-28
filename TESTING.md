@@ -32,7 +32,7 @@ Start the log, reproduce the problem, then copy everything from the start of the
 
 **C. Music**
 - [ ] Songs in `MUSIC` play through the headphones and, with Bluetooth off, through the speaker and the headphone jack.
-- [ ] Album folders play in track order; names show correctly (try songs with Japanese, Korean or accented titles).
+- [ ] Albums and album folders play in track order; names show correctly (try songs with Japanese, Korean or accented titles).
 - [ ] Shuffle, Shuffle All, Play/Pause, and SELECT on a folder or playlist to shuffle it.
 - [ ] Playlists: make one, add songs and folders, rename it, play it, remove songs.
 - [ ] Now Playing: screen off, lock, then unlock and back.
@@ -71,6 +71,16 @@ Start the log, reproduce the problem, then copy everything from the start of the
 - [ ] Auto-Pause on: music pauses when you unplug wired headphones and when Bluetooth disconnects.
 - [ ] Music playing on the speaker moves to Bluetooth headphones when they connect.
 - [ ] Webcam (OBS): the game and music on the speaker or wired headphones are both heard.
+
+**C6. New in v0.4**
+- [ ] AUDIO > Music: Artists, Albums, Songs, Genres and Year show your songs in the right place. LEFT/RIGHT jumps to the next letter.
+- [ ] Add, remove or rename a few songs on the card: the lists are right the next time you open them.
+- [ ] Artists: people are under their last name, bands under their own name. START on an artist switches it, and it's still like that after a restart.
+- [ ] SELECT on an artist, album, genre or year shuffles just that one.
+- [ ] Repeat All (an album starts over) and Repeat One.
+- [ ] Song Quiz: play a full round on the speaker and one on Bluetooth headphones. Does the timer start when you hear the song? Pause with B and go on.
+- [ ] SYSTEM > Firmware shows the BlueTunes version, and SYSTEM > About shows the credits.
+- [ ] A big library (1,000 songs or more): how many songs, and how long did reading them take the first time?
 
 **D. Battery**
 - [ ] Same game, full batteries: how long with Bluetooth off, and with Bluetooth streaming? Approximate times are fine.

@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	ボタンは ロックちゅう\nSELECT: がめんを けす\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: きょくを えらぶ  B: もどる\nSTART: まぜる オン/オフ\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: ならす/とめる  B: もどる\n←/→: きょく  した: おわる\nSTART: まぜる SELECT: くらく\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: ならす ↓: おわる B: もどる\n←/→: きょく ↑: くりかえし\nSTART: まぜる SELECT: くらく\n%s
 Play/Pause
 	ならす/とめる
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	ゲームを おわる
 Pairing failed (%d)
 	とうろくできないよ (%d)
+Artists
+	アーティスト
+Albums
+	アルバム
+Genres
+	ジャンル
+Year
+	ねん
+Folders
+	フォルダ
+All Songs
+	ぜんぶの きょく
+No artist
+	アーティストなし
+No album
+	アルバムなし
+No genre
+	ジャンルなし
+No year
+	ねん なし
+Looking for new songs...
+	あたらしい きょくを さがしているよ...
+Reading songs...
+	きょくを よみこみちゅう...
+Only new songs are read. B: Back (reading goes on)
+	よみこむのは あたらしい きょくだけだよ。B: もどる (よみこみは つづくよ)
+Sorting songs...
+	きょくを ならべているよ...
+The SD card is full
+	SDカードが いっぱいだよ
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: ならす  SELECT: まぜる  START: リストに いれる
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: ひらく  SELECT: まぜる
+Left/Right: Jump
+	ひだり/みぎ: ジャンプ
+START: First/last name
+	START: なまえ/みょうじ
+Sorted as %s
+	ならびじゅん: %s
+No other way to sort it
+	ほかの ならびは ないよ
+About
+	じょうほう
+A: Credits
+	A: クレジット
+Built on
+	つかった もの
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	じゆうな ソフト (GPLv3): コピーも かえるのも くばるのも じゆうです。ほしょうは ありません。
+Song Quiz
+	きょくあてクイズ
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	きょくめいをあてよう：10きょく、10びょうずつ。おんがくはとまります
+Score
+	スコア
+Best
+	ベスト
+Correct
+	せいかい
+Play Again
+	もういちど
+Back
+	もどる
+New best!
+	しんきろく！
+Right!
+	せいかい！
+Wrong
+	ざんねん
+Time's up
+	じかんぎれ
+Get ready...
+	じゅんびちゅう…
+A: Pick   B: Pause
+	A: えらぶ   B: とめる
+A: Continue   B: Quit
+	A: つづける   B: やめる
+The quiz needs at least 5 songs with different titles
+	クイズには なまえのちがう きょくが 5きょくいじょう ひつようです
+Repeat
+	くりかえし
+All
+	ぜんぶ
+One
+	1きょく
+All: the album, playlist, folder or group again. One: the same song
+	ぜんぶ: アルバムや リストを さいしょから また ならすよ。 1きょく: おなじ きょくを ならすよ

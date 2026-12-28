@@ -34,6 +34,8 @@ uint32_t esp_rom_crc32_le(uint32_t crc, const uint8_t *data, size_t size) {
     }
     return ~crc;
 }
+static int LibraryChecks;
+void Library_Invalidate(void) { ++LibraryChecks; }
 int64_t esp_timer_get_time(void) { static int64_t time; return time += 100000; }
 esp_err_t uart_wait_tx_done(int port, TickType_t timeout) { return ESP_OK; }
 esp_err_t uart_flush_input(int port) { return ESP_OK; }

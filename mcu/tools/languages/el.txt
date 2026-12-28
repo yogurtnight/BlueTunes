@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Τα κουμπιά είναι κλειδωμένα\nΗ ένταση λειτουργεί\nSELECT: Σβήσιμο οθόνης\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Διάλεξε μουσική  B: Πίσω\nSTART: Τυχαία ναι/όχι\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Παίξε/Παύση  Κάτω: Τέλος\n←/→: Κομμάτι (κράτα: κύλιση)\nSTART: Τυχαία  B: Πίσω\nSELECT: Σβήσιμο οθόνης\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Παίξε/Παύση  Κάτω: Τέλος\n←/→: Κομμάτι (κράτα: κύλιση)\nSTART: Τυχαία  Πάνω: Επανάλ.\nSELECT: Χωρίς οθόνη  B: Πίσω\n%s
 Play/Pause
 	Παίξε/Παύση
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Έξοδος
 Pairing failed (%d)
 	Η σύζευξη απέτυχε (%d)
+Artists
+	Καλλιτέχνες
+Albums
+	Άλμπουμ
+Genres
+	Είδη
+Year
+	Έτος
+Folders
+	Φάκελοι
+All Songs
+	Όλα τα τραγούδια
+No artist
+	Χωρίς καλλιτέχνη
+No album
+	Χωρίς άλμπουμ
+No genre
+	Χωρίς είδος
+No year
+	Χωρίς έτος
+Looking for new songs...
+	Αναζήτηση νέων τραγουδιών...
+Reading songs...
+	Ανάγνωση τραγουδιών...
+Only new songs are read. B: Back (reading goes on)
+	Διαβάζονται μόνο τα νέα τραγούδια. B: Πίσω (η ανάγνωση συνεχίζεται)
+Sorting songs...
+	Ταξινόμηση τραγουδιών...
+The SD card is full
+	Η κάρτα SD είναι γεμάτη
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Παίξε  SELECT: Τυχαία  START: Σε λίστα
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Άνοιγμα  SELECT: Τυχαία
+Left/Right: Jump
+	Αριστερά/Δεξιά: Άλμα
+START: First/last name
+	START: Όνομα/επώνυμο
+Sorted as %s
+	Ταξινόμηση ως %s
+No other way to sort it
+	Δεν υπάρχει άλλη σειρά
+About
+	Σχετικά
+A: Credits
+	A: Ομάδα
+Built on
+	Βασίζεται σε
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Ελεύθερο λογισμικό (GPLv3): αντιγράψτε, αλλάξτε και μοιραστείτε το. Χωρίς εγγύηση.
+Song Quiz
+	Μουσικό κουίζ
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Βρες το τραγούδι: 10 τραγούδια, 10 δευτερόλεπτα το καθένα. Σταματά τη μουσική
+Score
+	Σκορ
+Best
+	Ρεκόρ
+Correct
+	Σωστά
+Play Again
+	Ξανά
+Back
+	Πίσω
+New best!
+	Νέο ρεκόρ!
+Right!
+	Σωστό!
+Wrong
+	Λάθος
+Time's up
+	Τέλος χρόνου
+Get ready...
+	Ετοιμάσου...
+A: Pick   B: Pause
+	A: Επιλογή   B: Παύση
+A: Continue   B: Quit
+	A: Συνέχεια   B: Έξοδος
+The quiz needs at least 5 songs with different titles
+	Το κουίζ χρειάζεται τουλάχιστον 5 τραγούδια με διαφορετικούς τίτλους
+Repeat
+	Επανάληψη
+All
+	Όλα
+One
+	Ένα
+All: the album, playlist, folder or group again. One: the same song
+	Όλα: ξανά το άλμπουμ, η λίστα, ο φάκελος ή η ομάδα. Ένα: το ίδιο κομμάτι

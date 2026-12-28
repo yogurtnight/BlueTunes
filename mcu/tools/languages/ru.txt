@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Кнопки заблокированы\nКолёсико громкости работает\nSELECT: Погасить экран\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Выбрать музыку  B: Назад\nSTART: Смешать да/нет\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Играть/Пауза  Вниз: Стоп\n←/→: Песня (долго: мотать)\nSTART: Смешать  B: Назад\nSELECT: Погасить экран\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Играть/Пауза  Вниз: Стоп\n←/→: Песня (долго: мотать)\nSTART: Смешать  Вверх: Повтор\nSELECT: Без экрана  B: Назад\n%s
 Play/Pause
 	Играть/Пауза
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Выйти из игры
 Pairing failed (%d)
 	Ошибка сопряжения (%d)
+Artists
+	Исполнители
+Albums
+	Альбомы
+Genres
+	Жанры
+Year
+	Год
+Folders
+	Папки
+All Songs
+	Все песни
+No artist
+	Без исполнителя
+No album
+	Без альбома
+No genre
+	Без жанра
+No year
+	Без года
+Looking for new songs...
+	Поиск новых песен...
+Reading songs...
+	Чтение песен...
+Only new songs are read. B: Back (reading goes on)
+	Читаются только новые песни. B: Назад (чтение продолжится)
+Sorting songs...
+	Сортировка песен...
+The SD card is full
+	SD-карта заполнена
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Играть  SELECT: Перемешать  START: В плейлист
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Открыть  SELECT: Перемешать
+Left/Right: Jump
+	Влево/Вправо: Прыжок
+START: First/last name
+	START: Имя/фамилия
+Sorted as %s
+	Сортируется как %s
+No other way to sort it
+	Другого порядка нет
+About
+	Инфо
+A: Credits
+	A: Авторы
+Built on
+	На основе
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Свободная программа (GPLv3): копируйте, меняйте и делитесь. Без гарантии.
+Song Quiz
+	Викторина
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Угадайте песню: 10 песен по 10 секунд. Останавливает музыку
+Score
+	Очки
+Best
+	Рекорд
+Correct
+	Верно
+Play Again
+	Ещё раз
+Back
+	Назад
+New best!
+	Новый рекорд!
+Right!
+	Верно!
+Wrong
+	Неверно
+Time's up
+	Время вышло
+Get ready...
+	Приготовьтесь...
+A: Pick   B: Pause
+	A: Выбрать   B: Пауза
+A: Continue   B: Quit
+	A: Дальше   B: Выйти
+The quiz needs at least 5 songs with different titles
+	Для викторины нужно не меньше 5 песен с разными названиями
+Repeat
+	Повтор
+All
+	Всё
+One
+	Одна
+All: the album, playlist, folder or group again. One: the same song
+	Всё: альбом, плейлист, папка или группа снова. Одна: та же песня

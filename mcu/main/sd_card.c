@@ -22,7 +22,7 @@ enum {
     // song while a backup may copy (two files) at the same time. Each slot
     // costs a FATFS file object with its own sector buffer, which is why the
     // sector size is set to 512 in sdkconfig.defaults.
-    kMaxOpenFiles = 4,          // song, sound check's next song, a playlist being rewritten (2)
+    kMaxOpenFiles = 7,          // song, sound check's next song, a playlist being rewritten (2), the library's index (3)
     kAllocationUnitSize = 16 * 1024,
     kMountLockWait_ms = 1000,
 };

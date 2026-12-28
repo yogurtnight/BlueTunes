@@ -22,7 +22,9 @@ idf_component_register(SRCS
                         "system/pc_backup_mode.c"
                         "system/rom_browser_ui.c"
                         "system/audio_ui.c"
+                        "system/quiz_ui.c"
                         "system/home_ui.c"
+                        "system/about.c"
                     INCLUDE_DIRS
                         "."
                         "controls/"

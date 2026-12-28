@@ -317,13 +317,57 @@ static const struct {
     {0x1FA75, 0x1FA77, "\xE2\x99\xA5"},
 };
 
+// Accents that are characters of their own, after their letter: names from a
+// Mac have "e" + U+0301 for an accented e.
+static bool IsAccent(uint32_t Cp) { return Cp >= 0x0300 && Cp <= 0x036F; }
+
+static const struct { uint16_t Letter, Accent, Both; } kAccented[] = {
+#include "accent_table.inc"
+};
+
+// Two characters that are one, as that one; 0 if they aren't. Also kana with
+// voicing marks and the parts of a Korean syllable, which Macs split as well.
+static uint32_t Join(uint32_t a, uint32_t b)
+{
+    if (a >= 0x1100 && a <= 0x1112 && b >= 0x1161 && b <= 0x1175) return 0xAC00 + ((a - 0x1100) * 21 + b - 0x1161) * 28;
+    if (a >= 0xAC00 && a <= 0xD7A3 && (a - 0xAC00) % 28 == 0 && b >= 0x11A8 && b <= 0x11C2) return a + b - 0x11A7;
+    if (!IsAccent(b) && b != 0x3099 && b != 0x309A) return 0;
+    size_t Low = 0, High = sizeof(kAccented) / sizeof(kAccented[0]);
+    while (Low < High)
+    {
+        const size_t Mid = (Low + High) / 2;
+        if (kAccented[Mid].Letter == a && kAccented[Mid].Accent == b) return kAccented[Mid].Both;
+        if (kAccented[Mid].Letter < a || (kAccented[Mid].Letter == a && kAccented[Mid].Accent < b)) Low = Mid + 1;
+        else High = Mid;
+    }
+    return 0;
+}
+
+size_t OSD_LetterBytes(const char *pText)
+{
+    const unsigned char *p = (const unsigned char *)pText;
+    size_t n = 1;
+    while ((p[n] & 0xC0) == 0x80) ++n;
+    uint32_t Cp, Next;
+    (void)DecodeUtf8(p, &Cp);
+    while (p[n] >= 0xCC)                        // (the first byte of all that can follow)
+    {
+        const size_t Used = DecodeUtf8(p + n, &Next);
+        const uint32_t Both = Join(Cp, Next);
+        if (Both == 0 && !IsAccent(Next)) break;
+        if (Both != 0) Cp = Both;
+        n += Used;
+    }
+    return n;
+}
+
 // Invisible marks (joiners, variation selectors, direction marks, skin
 // tones...): nothing to draw, but the font would show a box for each.
 static bool Invisible(uint32_t Cp)
 {
     return (Cp >= 0x200B && Cp <= 0x200F) || (Cp >= 0x202A && Cp <= 0x202E) || (Cp >= 0x2060 && Cp <= 0x2064) ||
            (Cp >= 0xFE00 && Cp <= 0xFE0F) || Cp == 0xFEFF || (Cp >= 0xE0000 && Cp <= 0xE007F) ||
-           (Cp >= 0x1F3FB && Cp <= 0x1F3FF);
+           (Cp >= 0x1F3FB && Cp <= 0x1F3FF) || IsAccent(Cp);     // (no letter for it to go on)
 }
 
 static bool InNameFont(uint32_t Cp)
@@ -348,6 +392,17 @@ void OSD_NameText(const char *pIn, char *pOut, size_t OutSize, bool FileName)
             (Cp >= 0xD800 && Cp < 0xE000)) Cp = 0xFFFD;
         if (Cp < 0x20 || Cp == 0x7F || (Cp >= 0x80 && Cp < 0xA0)) Cp = ' ';
         if (FileName && Cp == '_') Cp = ' ';
+        // With the accents after it. One the font lacks is left out.
+        for (uint32_t Whole = Cp, Next; *p >= 0xCC;)
+        {
+            const size_t Length = DecodeUtf8(p, &Next);
+            const uint32_t Both = Join(Whole, Next);
+            if (Both == 0 && !IsAccent(Next)) break;
+            p += Length;
+            if (Both == 0) continue;
+            Whole = Both;
+            if (InNameFont(Both)) Cp = Both;
+        }
         if (Invisible(Cp)) continue;
         if (Cp >= 0x80 && !InNameFont(Cp))
         {

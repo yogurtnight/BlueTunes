@@ -8,7 +8,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - ✅ Equalizer presets (OFF, BASS, TREBLE, VOCAL, BASS+TREBLE) in AUDIO > SOUND.
 - ✅ Sound check (volume levelling between songs), with a limiter so nothing clips. Each song is measured once (the next song in the queue while the current one plays; a quick measurement if a song comes up unmeasured) and remembered in `MUSIC/.loudness.txt`; until then a ReplayGain or iTunes Sound Check (iTunNORM) tag is used if the song has one.
 - More Bluetooth controls (auto-off timer, volume steps).
-- Smarter music library: sort by artist and album, search, recently played, resume where you left off.
+- Smarter music library: search, recently played, resume where you left off. (Sorting by artist and album is in v0.4.)
 - ✅ GAME BOY MODE for cartridges (FPGA 18.41): PLAY IN GB MODE on the HOME screen. The boot ROM reads a bit the console sets and starts the game as on an original Game Boy.
 - ✅ GAME BOY MODE for SD games: Color games that also run on the original Game Boy (Pokemon Gold/Silver, Link's Awakening DX...) can start as a Game Boy game, in the palette chosen for Game Boy games. SELECT on the game in the BACKUPS list. Color-only games can be forced (SELECT twice), to see their "Color only" screen or for testing.
 - ✅ Skimming in MUSIC MODE (hold LEFT/RIGHT), song length shown.
@@ -25,10 +25,17 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - ✅ HOME menu inside the firmware, so it works without an SD card.
 - ✅ Auto-Pause, shuffle for one folder or playlist, 0.025x speed steps.
 
+## v0.4 (beta)
+- ✅ Browse music by artist, album, song, genre and year, with artists sorted by last name.
+- ✅ Song Quiz: guess the song from a few seconds of it.
+- ✅ Repeat: all or one song.
+- ✅ About page with credits, and the BlueTunes version on the Firmware page.
+
 ## Next
 - Installers for Mac and Linux.
+- An Extras section in SYSTEM: a few small games, and maybe a calculator, a stopwatch and a timer.
+- A sleep timer for falling asleep to music.
 - Other systems, starting with NES, Game Gear, Master System, Lynx and Channel F (see below).
-- Browse music by album, artist, year and genre.
 - Audiobooks (M4B) that remember where you left off.
 - An app for copying files and updating, for phones and computers, with faster music copying.
 - More languages: maybe Arabic and Hebrew.

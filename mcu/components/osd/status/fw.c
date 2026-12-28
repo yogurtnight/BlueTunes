@@ -1,5 +1,6 @@
 #include "fw.h"
 
+#include "bluetunes_version.h"
 #include "osd_shared.h"
 #include "lvgl.h"
 #include "esp_log.h"
@@ -29,10 +30,10 @@ enum {
 
     kDetailsPadX_px = kHeaderPadX_px,
     kDetailsPadY_px = kHeaderPadY_px,
-    kDetailsH_px    = 20,
+    kDetailsH_px    = 40,
     kDetailsW_px    = 65,
 
-    kChromaticX_px = -17,  // Relative to bottom right
+    kChromaticX_px = -15,  // Relative to bottom right
     kChromaticY_px = -38,
 
     kTextPadY_px  = kTextH_px + 3,  // Offset between lines of text
@@ -43,6 +44,8 @@ static const lv_point_t DetailsOrigin   = {.x = kOriginX_px + kDetailsPadX_px, .
 static const lv_point_t ChromaticOrigin = {.x = kChromaticX_px, .y = kChromaticY_px};
 static const lv_point_t FWTitleOrigin   = {.x = 0, .y = 0 };  // Relative to DetailsOrigin
 static const lv_point_t FWVerOrigin     = {.x = FWTitleOrigin.x, .y = FWTitleOrigin.y + kTextPadY_px };
+static const lv_point_t BTTitleOrigin   = {.x = 0, .y = FWVerOrigin.y + kTextPadY_px };
+static const lv_point_t BTVerOrigin     = {.x = 0, .y = BTTitleOrigin.y + kTextPadY_px };
 static const lv_point_t MCUTitleOrigin  = {.x = 0, .y = 0 };
 static const lv_point_t MCUVerOrigin    = {.x = MCUTitleOrigin.x + kTitlePadX_px, .y = MCUTitleOrigin.y };
 static const lv_point_t FPGATitleOrigin = {.x = 0, .y = MCUVerOrigin.y + kTextPadY_px };
@@ -61,6 +64,8 @@ typedef struct Firmware {
     lv_obj_t* pFPGAInfo;
     lv_obj_t* pFWTitle;
     lv_obj_t* pFWInfo;
+    lv_obj_t* pBTTitle;
+    lv_obj_t* pBTInfo;
     char ChromaticFWVerStr[kMaxVerLen];
     char AppFWVerStr[kMaxVerLen];
     char FPGAVerStr[kMaxVerLen];
@@ -182,6 +187,24 @@ OSD_Result_t Firmware_Draw(void* arg)
             lv_obj_align(_Ctx.pFWInfo, LV_ALIGN_TOP_LEFT, FWVerOrigin.x, FWVerOrigin.y);
             lv_obj_add_style(_Ctx.pFWInfo, OSD_GetStyleTextWhite(), LV_PART_MAIN);
         }
+
+        // BlueTunes Text
+        if (_Ctx.pBTTitle == NULL)
+        {
+            _Ctx.pBTTitle = lv_label_create(_Ctx.pDetailsObj);
+            lv_label_set_text_static(_Ctx.pBTTitle, "BlueTunes:");
+            lv_obj_align(_Ctx.pBTTitle, LV_ALIGN_TOP_LEFT, BTTitleOrigin.x, BTTitleOrigin.y);
+            lv_obj_add_style(_Ctx.pBTTitle, OSD_GetStyleTextGrey(), LV_PART_MAIN);
+        }
+
+        // BlueTunes Version
+        if (_Ctx.pBTInfo == NULL)
+        {
+            _Ctx.pBTInfo = lv_label_create(_Ctx.pDetailsObj);
+            lv_label_set_text_static(_Ctx.pBTInfo, BLUETUNES_VERSION);
+            lv_obj_align(_Ctx.pBTInfo, LV_ALIGN_TOP_LEFT, BTVerOrigin.x, BTVerOrigin.y);
+            lv_obj_add_style(_Ctx.pBTInfo, OSD_GetStyleTextWhite(), LV_PART_MAIN);
+        }
     }
 
     return kOSD_Result_Ok;
@@ -202,7 +225,9 @@ OSD_Result_t Firmware_OnTransition(void* arg)
         (const lv_obj_t**)&_Ctx.pFPGATitle,
         (const lv_obj_t**)&_Ctx.pFPGAInfo,
         (const lv_obj_t**)&_Ctx.pFWTitle,
-        (const lv_obj_t**)&_Ctx.pFWInfo
+        (const lv_obj_t**)&_Ctx.pFWInfo,
+        (const lv_obj_t**)&_Ctx.pBTTitle,
+        (const lv_obj_t**)&_Ctx.pBTInfo
     };
 
     for (size_t i = 0; i < ARRAY_SIZE(ToDelete); i++)

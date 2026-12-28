@@ -124,6 +124,10 @@ void OSD_SetScrollStyle(lv_obj_t *pLabel);
 
 // UTF-8 text for the name font, kept as it is: valid characters pass through
 // (cut on a character boundary to fit), control characters become spaces and
-// malformed bytes U+FFFD. With FileName, '_' becomes a space too. Always
-// terminates pOut (OutSize > 0).
+// malformed bytes U+FFFD. An accent that is a character of its own (names from
+// a Mac) is joined to its letter. With FileName, '_' becomes a space too.
+// Always terminates pOut (OutSize > 0).
 void OSD_NameText(const char *pIn, char *pOut, size_t OutSize, bool FileName);
+
+// Bytes of the letter pText starts with, its accents included.
+size_t OSD_LetterBytes(const char *pText);

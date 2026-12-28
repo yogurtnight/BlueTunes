@@ -399,3 +399,21 @@ The language is saved by its number: add new ones only at the end of the list in
 ## Checking which board and FPGA file
 
 `fpgarxtrace` on the console shows the FPGA's version message, which is only sent while the menu is open: `8f0602` and then 16 bits (bits 0-5 major, 6-11 minor, bit 13 newer board). The installer's `check-chromatic.ps1` reads the same.
+
+# Version 0.4
+
+Only the ESP32 firmware changed: 0.4 uses the same FPGA 18.52 as 0.3. The version shown under SYSTEM > Firmware and About is in `mcu/components/common/bluetunes_version.h`.
+
+## Music library
+
+`main/library.c` reads every MP3's tags once and keeps them, sorted, in an index file on the SD card (`MUSIC/.library1.bin`). RAM is short, so nothing the size of the library is held in it: sorting is done in pieces on the card. Up to 65,535 songs. The first time a list is opened after a start (or after files changed over USB), names, sizes and dates are compared with the index, and only new or changed songs are read again. A song replaced by one with the same name, size and date keeps its old tags.
+
+A list, album or group plays as a stretch of one of the sorted lists (`LibraryQueue_t`), so the player doesn't need the songs in memory either.
+
+## Artists by last name
+
+What decides, in this order: START on the artist (saved in `MUSIC/artists.txt` on the card), the song's own sort tag, the built-in list, a guess from the first name and typical band words (`main/artist_sort.c`). The built-in list is `mcu/tools/artists/artists.txt`, one `person: Name` or `band: Name` a line. Lines from someone's own `artists.txt` can be copied there. After a change, run `python mcu/tools/make_artist_table.py`.
+
+## Song Quiz and Repeat
+
+`main/song_quiz.c` has the rules and picks the songs from the index, `components/osd/system/quiz_ui.c` draws it, and `MusicPlayer_PlayClip` in `main/music_player.c` plays from somewhere in a song, skipping quiet spots. The timer starts when the clip is heard. An interruption (menu closed, headphones gone) pauses the game, and the round goes on with another song. The best score and the Repeat setting are in NVS.

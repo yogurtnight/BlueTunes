@@ -20,6 +20,9 @@ That's it. The license text has the details.
 | `mcu/` | ESP32 firmware: menus, Bluetooth, music, saves. ESP-IDF 5.3 (`cd mcu`, `idf.py build`). |
 | `mcu/main/bt_audio.c` | Bluetooth headphones (A2DP, AVRCP) |
 | `mcu/main/music_player.c`, `id3.c`, `playlists.c` | MP3 player, tags, playlists |
+| `mcu/main/library.c`, `artist_sort.c`, `song_quiz.c` | Music lists by artist, album, genre and year; sorting by last name; Song Quiz |
+| `mcu/tools/artists/artists.txt` | Artists the firmware knows, for sorting. Additions welcome |
+| `mcu/tools/languages/` | The translations. Corrections welcome |
 | `mcu/main/audio_out.c`, `audio_backend.c` | Audio buffers and routing (headphones, speaker, game sound) |
 | `mcu/components/osd/system/audio_ui.c`, `home_ui.c` | The AUDIO tab and the HOME menu |
 | `mcu/tests/host/` | Tests that run on a PC (CMake) |

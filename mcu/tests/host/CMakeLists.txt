@@ -15,6 +15,9 @@ add_executable(osd_test osd_test.c
   "${FW_ROOT}/components/osd/system/rom_browser_ui.c"
   "${FW_ROOT}/components/osd/system/cart_backup_ui.c"
   "${FW_ROOT}/components/osd/status/fw.c"
+  "${FW_ROOT}/components/osd/system/about.c"
+  "${FW_ROOT}/components/tab/tab_shared.c" "${FW_ROOT}/components/tab/tab_list/tab_list.c"
+  "${FW_ROOT}/components/images/img_arrow_up.c" "${FW_ROOT}/components/images/img_arrow_down.c"
   "${FW_ROOT}/components/menu_mgr/menu_mgr.c"
   "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
   "${FW_ROOT}/components/fonts/fingfai.c"
@@ -27,6 +30,15 @@ add_executable(osd_test osd_test.c
   "${FW_ROOT}/components/images/img_magician_hat.c"
   "${FW_ROOT}/components/images/img_magician_wand.c")
 target_link_libraries(osd_test PRIVATE lvgl_host m)
+add_executable(language_test language_test.c
+  "${FW_ROOT}/components/osd/status/language.c"
+  "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
+  "${FW_ROOT}/components/fonts/fingfai.c"
+  "${FW_ROOT}/components/fonts/jf_dot_k14.c"
+  "${FW_ROOT}/components/fonts/fusion10.c" "${FW_ROOT}/components/fonts/fusion10_zhs.c" "${FW_ROOT}/components/fonts/fusion10_zht.c"
+  "${FW_ROOT}/components/images/img_arrow_up.c" "${FW_ROOT}/components/images/img_arrow_down.c")
+target_link_libraries(language_test PRIVATE lvgl_host m)
+add_test(NAME language_menu COMMAND language_test)
 add_executable(pc_mode_test pc_mode_test.c "${FW_ROOT}/components/osd/system/pc_backup_mode.c")
 target_compile_options(pc_mode_test PRIVATE -ffunction-sections -fdata-sections)
 target_link_options(pc_mode_test PRIVATE -Wl,--gc-sections)
@@ -83,7 +95,7 @@ target_link_libraries(resampler_test PRIVATE m)
 
 # Audio mod: MUSIC tab in the name font (tags, Japanese, Korean, accents)
 add_executable(music_ui_test music_ui_test.c
-  "${FW_ROOT}/components/osd/system/audio_ui.c"
+  "${FW_ROOT}/components/osd/system/audio_ui.c" "${FW_ROOT}/components/osd/system/quiz_ui.c"
   "${FW_ROOT}/components/common/osd_shared.c" "${FW_ROOT}/components/common/lang.c" "${FW_ROOT}/components/common/lang_table.c"
   "${FW_ROOT}/components/fonts/fingfai.c"
   "${FW_ROOT}/components/fonts/jf_dot_k14.c"
@@ -143,3 +155,19 @@ target_compile_options(builtin_rom_test PRIVATE -ffunction-sections -fdata-secti
 target_link_options(builtin_rom_test PRIVATE -Wl,--gc-sections)
 target_link_libraries(builtin_rom_test PRIVATE lvgl_host m)
 add_test(NAME builtin_rom COMMAND builtin_rom_test)
+
+# Music by artist, album, song, genre and year
+add_executable(library_test library_test.c "${FW_ROOT}/main/artist_sort.c")
+target_include_directories(library_test BEFORE PRIVATE "library_stubs" "stubs" "${FW_ROOT}/main" "${FW_ROOT}/components/common")
+target_compile_definitions(library_test PRIVATE MUSIC_ROOT="${CMAKE_CURRENT_BINARY_DIR}/library-fixture")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/library-fixture")
+add_test(NAME library_index COMMAND library_test)
+
+add_executable(artist_sort_test artist_sort_test.c "${FW_ROOT}/main/artist_sort.c")
+target_include_directories(artist_sort_test PRIVATE "${FW_ROOT}/main")
+add_test(NAME artist_sort COMMAND artist_sort_test)
+
+# Song Quiz: its rules
+add_executable(song_quiz_test song_quiz_test.c)
+target_include_directories(song_quiz_test PRIVATE "stubs" "${FW_ROOT}/main" "${FW_ROOT}/components/osd/system")
+add_test(NAME song_quiz COMMAND song_quiz_test)

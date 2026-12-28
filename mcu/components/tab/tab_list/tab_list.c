@@ -28,6 +28,9 @@ enum {
 
     kTextAdjustX_px = 0,
     kTextAdjustY_px = 13,
+    kMaxRows        = 5,        // more rows than this move closer together
+    kTightAdjustY_2px = 21,     // (in half pixels)
+    kTightOffsetY_px = 2,
 
     kDividerOffsetX_px      = 65,
     kDividerOffsetYStart_px = 35,
@@ -41,6 +44,8 @@ enum {
     kRectSelectedYOffset_px = 3,
     kRectSelectedH_px  = 13,
     kRectSelectedW_px  = 58,
+    kTightRectYOffset_px = 2,
+    kTightRectH_px     = 11,
 };
 
 static const char* TAG = "TabList";
@@ -75,8 +80,10 @@ OSD_Result_t TabList_Draw(void* arg)
         return kOSD_Result_Err_NullDataPtr;
     }
 
-    size_t i = 0;
+    size_t i = 0, Rows = 0;
     sys_dnode_t *pNode = NULL;
+    SYS_DLIST_FOR_EACH_NODE(&pList->WidgetList, pNode) ++Rows;
+    const bool Tight = Rows > kMaxRows;
     SYS_DLIST_FOR_EACH_NODE(&pList->WidgetList, pNode) {
         if (pNode == NULL)
         {
@@ -103,7 +110,8 @@ OSD_Result_t TabList_Draw(void* arg)
 
             const lv_point_t TextOrigin = {
                 .x = MenuOrigin.x + ListOrigin.x + TextOffset.x + ( i * TextAdjust.x ),
-                .y = MenuOrigin.y + ListOrigin.y + TextOffset.y + ( i * TextAdjust.y ),
+                .y = MenuOrigin.y + ListOrigin.y + TextOffset.y +
+                     (Tight ? i * kTightAdjustY_2px / 2 - kTightOffsetY_px : i * TextAdjust.y),
             };
 
             // Styled again only when it becomes (un)selected: doing it on
@@ -130,8 +138,9 @@ OSD_Result_t TabList_Draw(void* arg)
 
                     const lv_color_t AccentColor = (((Tab_DrawCtx_t*)arg)->AccentColor);
 
-                    lv_obj_set_size(pList->pSelectedObj, kRectSelectedW_px, kRectSelectedH_px);
-                    lv_obj_set_pos(pList->pSelectedObj, TextOrigin.x - kRectSelectedXOffset_px, TextOrigin.y - kRectSelectedYOffset_px);
+                    lv_obj_set_size(pList->pSelectedObj, kRectSelectedW_px, Tight ? kTightRectH_px : kRectSelectedH_px);
+                    lv_obj_set_pos(pList->pSelectedObj, TextOrigin.x - kRectSelectedXOffset_px,
+                                   TextOrigin.y - (Tight ? kTightRectYOffset_px : kRectSelectedYOffset_px));
                     lv_obj_set_style_border_color(pList->pSelectedObj, AccentColor, 0);
                     lv_obj_set_style_border_width(pList->pSelectedObj, kRectBoundWidth_px, 0);
                     lv_obj_set_style_bg_opa(pList->pSelectedObj, LV_OPA_0, 0);

@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Naka-lock ang mga button\nGumagana pa rin ang volume\nSELECT: Patayin ang screen\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Pumili ng musika  B: Bumalik\nSTART: Shuffle on/off\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Play/Pause  Baba: Ihinto\n←/→: Kanta (hawakan: laktaw)\nSTART: Shuffle  B: Bumalik\nSELECT: Patayin ang screen\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Play/Pause  Baba: Ihinto\n←/→: Kanta (hawakan: laktaw)\nSTART: Shuffle  Taas: Ulitin\nSELECT: Screen off  B: Bumalik\n%s
 Play/Pause
 	Play/Pause
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Lumabas sa laro
 Pairing failed (%d)
 	Hindi na-pair (%d)
+Artists
+	Mga Artist
+Albums
+	Mga Album
+Genres
+	Mga Genre
+Year
+	Taon
+Folders
+	Mga Folder
+All Songs
+	Lahat ng kanta
+No artist
+	Walang artist
+No album
+	Walang album
+No genre
+	Walang genre
+No year
+	Walang taon
+Looking for new songs...
+	Naghahanap ng mga bagong kanta...
+Reading songs...
+	Binabasa ang mga kanta...
+Only new songs are read. B: Back (reading goes on)
+	Mga bagong kanta lang ang binabasa. B: Bumalik (tuloy ang pagbasa)
+Sorting songs...
+	Inaayos ang mga kanta...
+The SD card is full
+	Puno na ang SD card
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: I-play  SELECT: I-shuffle  START: Idagdag sa playlist
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Buksan  SELECT: I-shuffle
+Left/Right: Jump
+	Kaliwa/Kanan: Lumaktaw
+START: First/last name
+	START: Pangalan/apelyido
+Sorted as %s
+	Nakaayos bilang %s
+No other way to sort it
+	Walang ibang ayos
+About
+	Tungkol
+A: Credits
+	A: Credits
+Built on
+	Batay sa
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Malayang software (GPLv3): kopyahin, baguhin at ibahagi. Walang garantiya.
+Song Quiz
+	Song Quiz
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Hulaan ang kanta: 10 kanta, tig-10 segundo. Hihinto ang musika
+Score
+	Puntos
+Best
+	Pinakamataas
+Correct
+	Tama
+Play Again
+	Maglaro ulit
+Back
+	Bumalik
+New best!
+	Bagong rekord!
+Right!
+	Tama!
+Wrong
+	Mali
+Time's up
+	Ubos na ang oras
+Get ready...
+	Humanda...
+A: Pick   B: Pause
+	A: Piliin   B: I-pause
+A: Continue   B: Quit
+	A: Ituloy   B: Umalis
+The quiz needs at least 5 songs with different titles
+	Kailangan ng quiz ng 5 o higit pang kanta na magkaiba ang pamagat
+Repeat
+	Ulitin
+All
+	Lahat
+One
+	Isa
+All: the album, playlist, folder or group again. One: the same song
+	Lahat: uulitin ang album, playlist, folder o grupo. Isa: ang parehong kanta

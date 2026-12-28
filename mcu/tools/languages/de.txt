@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Tasten sind gesperrt\nDas Lautstärkerad geht weiter\nSELECT: Bildschirm aus\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Musik wählen  B: Zurück\nSTART: Mischen an/aus\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Play/Pause  Unten: Stopp\n←/→: Titel (halten: spulen)\nSTART: Mischen  B: Zurück\nSELECT: Bildschirm aus\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Play/Pause  Unten: Stopp\n←/→: Titel (halten: spulen)\nSTART: Mischen  Oben: Wiederh.\nSELECT: Display aus  B: Zurück\n%s
 Play/Pause
 	Play/Pause
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Spiel beenden
 Pairing failed (%d)
 	Koppeln fehlgeschlagen (%d)
+Artists
+	Künstler
+Albums
+	Alben
+Genres
+	Genres
+Year
+	Jahr
+Folders
+	Ordner
+All Songs
+	Alle Titel
+No artist
+	Ohne Künstler
+No album
+	Ohne Album
+No genre
+	Ohne Genre
+No year
+	Ohne Jahr
+Looking for new songs...
+	Suche nach neuen Titeln...
+Reading songs...
+	Titel werden gelesen...
+Only new songs are read. B: Back (reading goes on)
+	Nur neue Titel werden gelesen. B: Zurück (es läuft weiter)
+Sorting songs...
+	Titel werden sortiert...
+The SD card is full
+	Die SD-Karte ist voll
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Abspielen  SELECT: Mischen  START: Zu Playlist
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Öffnen  SELECT: Mischen
+Left/Right: Jump
+	Links/Rechts: Springen
+START: First/last name
+	START: Vor-/Nachname
+Sorted as %s
+	Sortiert als %s
+No other way to sort it
+	Nur so sortierbar
+About
+	Info
+A: Credits
+	A: Credits
+Built on
+	Basiert auf
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Freie Software (GPLv3): kopieren, ändern und weitergeben erlaubt. Ohne Garantie.
+Song Quiz
+	Musikquiz
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Errate das Lied: 10 Lieder, je 10 Sekunden. Stoppt die Musik
+Score
+	Punkte
+Best
+	Rekord
+Correct
+	Richtig
+Play Again
+	Nochmal
+Back
+	Zurück
+New best!
+	Neuer Rekord!
+Right!
+	Richtig!
+Wrong
+	Falsch
+Time's up
+	Zeit abgelaufen
+Get ready...
+	Mach dich bereit...
+A: Pick   B: Pause
+	A: Wählen   B: Pause
+A: Continue   B: Quit
+	A: Weiter   B: Beenden
+The quiz needs at least 5 songs with different titles
+	Das Quiz braucht mindestens 5 Lieder mit verschiedenen Titeln
+Repeat
+	Wiederholen
+All
+	Alles
+One
+	Titel
+All: the album, playlist, folder or group again. One: the same song
+	Alles: Album, Playlist, Ordner oder Gruppe von vorn. Titel: derselbe Titel

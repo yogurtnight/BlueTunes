@@ -1,0 +1,375 @@
+## Room for each menu text in pixels, a line. Texts not listed here scroll.
+HOME
+	84
+DISPLAY
+	84
+CONTROLS
+	84
+PALETTE
+	84
+SYSTEM
+	84
+BACKUPS
+	84
+AUDIO
+	84
+Brightness
+	55
+Silent Mode
+	55
+Language
+	55
+Frame Blend
+	55
+LCD Color
+	55
+Streaming
+	55
+Transitions
+	55
+Low Battery
+	55
+D-Pad
+	55
+HotKeys
+	55
+Firmware
+	55
+Player #
+	55
+Cart Backup
+	55
+C. Magician
+	55
+Serial #
+	55
+Default
+	45
+Brown
+	45
+Blue
+	45
+Pastel
+	45
+Green
+	45
+Red
+	45
+Dark Blue
+	45
+Orange
+	45
+Dark Green
+	50
+Dark Brown
+	50
+Grayscale
+	50
+Yellow
+	50
+Negative
+	50
+8 directions
+	62
+4 directions
+	62
+Hot\nkeys
+	24
+Reset Game
+	72
+MENU+B+A+\nSTART+SELECT
+	72
+Raw color
+	62
+Corrected
+	62
+Off
+	32
+On      1:1
+	62
+Always show
+	62
+Blink
+	62
+Hide
+	62
+Classic
+	39
+Smooth
+	39
+This game\nhas its own\ncolors
+	52
+Hotkey
+	40
+Power save on:\nnew batteries
+	75
+No SD card installed
+	65
+SD card not responding
+	65
+Not enough memory
+	65
+Could not read SD card
+	126
+On
+	32
+Now Playing
+	90
+Locked
+	58
+Nothing playing
+	140
+Stopped
+	80
+> Playing
+	80
+|| Paused
+	80
+Shuffle on
+	66
+Shuffle off
+	66
+Headphones
+	64
+Speaker
+	64
+Hold SELECT+START: Unlock
+	148
+Hold SELECT+START: Lock
+	148
+Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
+	148
+A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
+	148
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	148
+Play/Pause
+	90
+Stop Music
+	90
+Music
+	90
+Bluetooth Settings
+	90
+Playback Settings
+	90
+Songs
+	90
+Playlists
+	90
+Shuffle All
+	90
+Shuffle
+	90
+Bluetooth
+	90
+Device
+	90
+Saved Devices
+	90
+Pair New
+	90
+Aggressive
+	90
+Game Sound
+	90
+Mute Game
+	90
+Sound Check
+	90
+Equalizer
+	90
+Speed
+	90
+Auto-Pause
+	90
+Turning on
+	64
+Turning off
+	64
+Saved
+	64
+None
+	64
+Connected
+	64
+Connecting
+	64
+Searching
+	64
+Waiting
+	64
+Playing
+	64
+Paused
+	64
+No songs in the music folder
+	126
+No songs in this folder
+	126
+Bluetooth is off
+	126
+Searching...\n\nPut AirPods in the case,\nopen the lid, and hold\nthe button on the back
+	126
+No headphones found
+	126
+No saved devices\n\nUse Pair New to add\nheadphones, a speaker\nor a car stereo
+	126
+No music yet\n\nPut MP3 files in a\nfolder called MUSIC\non the SD card
+	126
+Empty folder
+	126
+The playlist is empty
+	126
+>> Skimming
+	80
+<< Skimming
+	80
+Audio not available
+	126
+Done\n%s
+	65
+Failed\n%s\nA: Retry
+	65
+Disable\nC. Magician\nin system\nsettings
+	65
+Back up\nto SD card
+	65
+No game running
+	65
+A: Select\nMENU: Settings
+	128
+Boot Menu: On
+	116
+Boot Menu: Off
+	116
+Play Cartridge
+	116
+Play in GB Mode
+	116
+SD Games
+	116
+Settings
+	116
+Not ready
+	126
+B: Refresh
+	80
+SELECT: GB mode
+	80
+A: Refresh
+	80
+No backups\non SD card
+	126
+Disable C. Magician\nin system settings
+	126
+GB mode: On
+	126
+GB mode: Forced
+	126
+GB mode: Off
+	126
+Color only: Force?
+	126
+Already GB game
+	126
+Couldn't change
+	126
+Music+Game
+	64
+Music only
+	64
+Bass
+	64
+Treble
+	64
+Vocal
+	64
+Bass+Treble
+	64
+Reading ROM
+	65
+Reading save
+	65
+Checking SD
+	65
+Checking cart
+	65
+Starting
+	65
+Unknown
+	65
+Exit Game
+	120
+Artists
+	90
+Albums
+	90
+Genres
+	90
+Year
+	90
+Folders
+	90
+All Songs
+	108
+No artist
+	108
+No album
+	108
+No genre
+	108
+No year
+	108
+Looking for new songs...
+	126
+Reading songs...
+	126
+Sorting songs...
+	126
+The SD card is full
+	126
+No other way to sort it
+	126
+About
+	55
+A: Credits
+	70
+Built on
+	124
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	124
+Song Quiz
+	90
+Score
+	88
+Best
+	88
+Correct
+	88
+Play Again
+	148
+Back
+	148
+New best!
+	148
+Right!
+	80
+Wrong
+	104
+Time's up
+	104
+Get ready...
+	148
+A: Pick   B: Pause
+	148
+A: Continue   B: Quit
+	148
+The quiz needs at least 5 songs with different titles
+	148
+Repeat
+	58
+All
+	64
+One
+	64

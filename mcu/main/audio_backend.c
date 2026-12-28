@@ -7,6 +7,8 @@
 #include "fpga_audio.h"
 #include "fpga_tx.h"
 #include "id3.h"
+#include "library.h"
+#include "song_quiz.h"
 #include "music_player.h"
 #include "playlists.h"
 #include "sd_card.h"
@@ -372,6 +374,29 @@ static esp_err_t PlayPlaylist(size_t Song, bool Shuffle)
     return MusicPlayer_PlayList(PLAYLISTS_ROOT, ppSongs, Count, Song, Name, Shuffle);
 }
 
+// The song lists by artist, album, genre and year.
+_Static_assert((int)kAudioUI_BrowseYears == (int)kLibView_Years && (int)kAudioUI_BrowseFailed == (int)kLibrary_Failed,
+               "the menu's lists are the library's");
+
+static void BrowseOpen(AudioUIBrowse_t View) { Library_Open((LibraryView_t)View); }
+
+static AudioUIBrowseState_t BrowseState(uint32_t *pDone, uint32_t *pTotal, esp_err_t *pError)
+{
+    return (AudioUIBrowseState_t)Library_GetState(pDone, pTotal, pError);
+}
+
+static esp_err_t BrowsePlay(size_t Index, bool Shuffle, size_t *pSongs)
+{
+    LibraryQueue_t Queue;
+    size_t Start;
+    char Source[kAudioUI_NameLength];
+    esp_err_t Result = Library_GetQueue(Index, &Queue, &Start, Source, sizeof(Source));
+    if (Result == ESP_OK) Result = PrepareOutput();
+    if (Result != ESP_OK) return Result;
+    *pSongs = Queue.Count;
+    return MusicPlayer_PlayLibrary(&Queue, Shuffle ? MUSIC_START_ANY : Start, Source, Shuffle);
+}
+
 static AudioUIOutput_t GetOutput(void)
 {
     switch (AudioOut_GetSink())
@@ -683,6 +708,9 @@ static void SetGameStopped(bool Stop)
     GameStopRequested = Stop;
 }
 
+static int GetRepeat(void) { return (int)MusicPlayer_GetRepeat(); }
+static void SetRepeat(int Mode) { MusicPlayer_SetRepeat((MusicRepeat_t)Mode); }
+
 static bool GetGameToHeadphones(void) { return GameToHeadphones; }
 
 static bool GetMuteGame(void) { return MuteGameSetting; }
@@ -925,6 +953,8 @@ esp_err_t AudioBackend_Init(void)
         .GetShuffle = MusicPlayer_GetShuffle,
         .SetShuffle = MusicPlayer_SetShuffle,
         .SetQueueShuffle = MusicPlayer_SetQueueShuffle,
+        .GetRepeat = GetRepeat,
+        .SetRepeat = SetRepeat,
         .GetAutoPause = GetAutoPause,
         .SetAutoPause = SetAutoPause,
         .GetOutput = GetOutput,
@@ -945,6 +975,29 @@ esp_err_t AudioBackend_Init(void)
         .ClosePlaylist = ClosePlaylist,
         .PlayPlaylist = PlayPlaylist,
         .ShuffleFolder = ShuffleFolder,
+
+        .BrowseOpen = BrowseOpen,
+        .BrowseState = BrowseState,
+        .BrowseCount = Library_Count,
+        .BrowseRow = Library_Row,
+        .BrowseArtist = Library_Artist,
+        .BrowseIsSongs = Library_IsSongList,
+        .BrowseEnter = Library_Enter,
+        .BrowseBack = Library_Back,
+        .BrowseJump = Library_Jump,
+        .BrowsePlay = BrowsePlay,
+        .BrowseSongPath = Library_SongPathAtRow,
+        .BrowseCanSwapName = Library_CanSwapName,
+        .BrowseSwapName = Library_SwapName,
+        .BrowseRelease = Library_Release,
+
+        .QuizStart = SongQuiz_Start,
+        .QuizUpdate = SongQuiz_Update,
+        .QuizAnswer = SongQuiz_Answer,
+        .QuizNext = SongQuiz_Next,
+        .QuizPause = SongQuiz_Pause,
+        .QuizStop = SongQuiz_Stop,
+
         .MaxPlaylistName = kPlaylists_MaxName,
 
         .ReopenMenu = ReopenMenu,
@@ -968,6 +1021,7 @@ esp_err_t AudioBackend_Init(void)
         .SetVolume = SetVolume,
         .MaxVolume = kAudioOut_MaxVolume,
     };
+    SongQuiz_Init(PrepareOutput);
     AudioUI_RegisterBackend(&Backend);
     return ESP_OK;
 
@@ -1076,6 +1130,7 @@ esp_err_t AudioBackend_RegisterConsoleCommands(void)
     esp_err_t Err = BtAudio_RegisterConsoleCommand();
     if (Err == ESP_OK) Err = MusicPlayer_RegisterConsoleCommand();
     if (Err == ESP_OK) Err = Playlists_RegisterConsoleCommand();
+    if (Err == ESP_OK) Err = Library_RegisterConsoleCommand();
     if (Err == ESP_OK)
     {
         const esp_console_cmd_t Command = {

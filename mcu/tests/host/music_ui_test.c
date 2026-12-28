@@ -3,11 +3,13 @@
 // is set.
 #include <assert.h>
 #include <stdio.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 #include "lvgl.h"
 #include "osd_shared.h"
 #include "audio_ui.h"
+#include "lang.h"
 #include "tab_shared.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -60,6 +62,55 @@ static char ShuffledDir[300];
 static bool GetShuffle(void) { return ShuffleSetting; }
 static void SetShuffle(bool On) { ShuffleSetting = On; }
 static void SetQueueShuffle(bool On);
+// Artists: three, the first with two albums. Then songs.
+static int BrView = -1, BrLevel, BrPlays, BrShuffles, BrReleases, BrOpens, BrState = kAudioUI_BrowseReady;
+static uint32_t BrDone;
+static esp_err_t BrError;
+static size_t BrPlayed, BrCount = 7;
+static void BrowseOpen(AudioUIBrowse_t View) { BrView = View; BrLevel = View == kAudioUI_BrowseSongs ? 2 : 0; ++BrOpens; }
+static AudioUIBrowseState_t BrowseState(uint32_t *pDone, uint32_t *pTotal, esp_err_t *pError) { *pDone = BrDone; *pTotal = 299; *pError = BrError; return BrState; }
+static size_t BrowseCount(void) { return BrState != kAudioUI_BrowseReady ? 0 : BrLevel == 0 ? BrCount : BrLevel == 1 ? 3 : 5; }
+static bool BrowseRow(size_t Index, char *pName, size_t Size, uint32_t *pSongs)
+{
+    static const char *const kArtists[] = {"The Beatles", "Daft Punk", "TWICE", "YOASOBI", "방탄소년단", "Michael Giacchino & the Orchestra", "No artist"};
+    static const uint32_t kSongs[] = {213, 28, 104, 17, 88, 1204, 3};
+    static const char *const kAlbums[] = {"All Songs", "Formula of Love: O+T=<3", "Eyes Wide Open"};
+    *pSongs = BrLevel == 0 ? kSongs[Index % 7] : BrLevel == 1 ? (uint32_t)(24 - Index * 5) : 0;
+    snprintf(pName, Size, "%s", BrLevel == 0 ? kArtists[Index % 7] : BrLevel == 1 ? kAlbums[Index] : Index == 0 ? "The Feels" : Titles[Index]);
+    return true;
+}
+static void BrowseArtist(size_t Index, char *pName, size_t Size) { snprintf(pName, Size, "%s", BrView == kAudioUI_BrowseSongs ? "YOASOBI" : ""); }
+static bool BrowseIsSongs(void) { return BrLevel == 2; }
+static esp_err_t BrowseEnter(size_t Index) { ++BrLevel; return ESP_OK; }
+static bool BrowseBack(size_t *pSelected) { if (BrLevel == 0 || BrView == kAudioUI_BrowseSongs) return false; --BrLevel; *pSelected = 2; return true; }
+static size_t BrowseJump(size_t Index, bool Forward) { return Forward ? Index + 3 : 0; }
+static esp_err_t BrowsePlay(size_t Index, bool Shuffle, size_t *pSongs) { BrPlayed = Index; *pSongs = 104; ++*(Shuffle ? &BrShuffles : &BrPlays); return ESP_OK; }
+static esp_err_t BrowseSongPath(size_t Index, char *pPath, size_t Size) { snprintf(pPath, Size, "/sdcard/MUSIC/YOASOBI/song%u.mp3", (unsigned)Index); return ESP_OK; }
+static void BrowseRelease(void) { ++BrReleases; }
+static AudioUIQuiz_t Quiz;
+static int QuizStarts, QuizStops, QuizNexts, QuizPauses, QuizAnswered;
+static void SetQuiz(AudioUIQuizState_t State) { Quiz.State = State; ++Quiz.Generation; }
+static void QuizStart(void) { ++QuizStarts; memset(&Quiz, 0, offsetof(AudioUIQuiz_t, Generation)); Quiz.Rounds = 10; Quiz.Right = Quiz.Picked = -1; SetQuiz(kAudioUI_QuizLibrary); }
+static const AudioUIQuiz_t *QuizUpdate(void) { return &Quiz; }
+static void QuizAnswer(int Choice) { QuizAnswered = Choice; }
+static void QuizNext(void) { ++QuizNexts; }
+static void QuizPause(void) { ++QuizPauses; }
+static void QuizStop(void) { ++QuizStops; Quiz.State = kAudioUI_QuizOff; }
+static int Repeat;
+static int GetRepeat(void) { return Repeat; }
+static void SetRepeat(int Mode) { Repeat = Mode; ++Music.Generation; }
+static int BrSwaps;
+static esp_err_t BrSwapResult;
+static bool BrowseCanSwapName(void) { return BrView == kAudioUI_BrowseArtists && BrLevel == 0; }
+static esp_err_t BrowseSwapName(size_t Index, char *pSort, size_t Size) { ++BrSwaps; snprintf(pSort, Size, "Swift, Taylor"); return BrSwapResult; }
+static esp_err_t RefreshPlaylists(size_t *pCount) { *pCount = 1; return ESP_OK; }
+static const char *PlaylistName(size_t Index) { return Index == 0 ? "Bus" : NULL; }
+static size_t PlaylistSongCount(size_t Index) { return 4; }
+static char AddedPath[300];
+static esp_err_t AddToPlaylist(size_t Index, const char *pPath, bool Folder, size_t *pAdded) { snprintf(AddedPath, sizeof(AddedPath), "%s", pPath); *pAdded = 1; return ESP_OK; }
+static void Press(Button_t Button, int Times, void *pCtx) { while (Times-- > 0) AudioUI_OnButton(Button, kButtonState_Pressed, NULL); AudioUI_Draw(pCtx); }
+static void Click(Button_t Button, void *pCtx);
+
 static bool GetAutoPause(void) { return AutoPause; }
 static void SetAutoPause(bool On) { AutoPause = On; }
 static esp_err_t ShuffleFolder(const char *pDir, size_t *pSongs)
@@ -159,6 +210,12 @@ int main(void)
         .GetAutoPause = GetAutoPause, .SetAutoPause = SetAutoPause, .ShuffleFolder = ShuffleFolder,
         .GetSavedName = GetSavedName, .ConnectSavedAt = ConnectSavedAt, .ForgetSavedAt = ForgetSavedAt,
         .GetSoundCheck = GetSoundCheck, .SetSoundCheck = SetSoundCheck, .SoundCheckName = SoundCheckName, .GetEq = GetEq, .SetEq = SetEq,
+        .BrowseOpen = BrowseOpen, .BrowseState = BrowseState, .BrowseCount = BrowseCount, .BrowseRow = BrowseRow, .BrowseArtist = BrowseArtist,
+        .BrowseIsSongs = BrowseIsSongs, .BrowseEnter = BrowseEnter, .BrowseBack = BrowseBack, .BrowseJump = BrowseJump,
+        .BrowsePlay = BrowsePlay, .BrowseSongPath = BrowseSongPath, .BrowseCanSwapName = BrowseCanSwapName, .BrowseSwapName = BrowseSwapName, .BrowseRelease = BrowseRelease,
+        .GetRepeat = GetRepeat, .SetRepeat = SetRepeat,
+        .QuizStart = QuizStart, .QuizUpdate = QuizUpdate, .QuizAnswer = QuizAnswer, .QuizNext = QuizNext, .QuizPause = QuizPause, .QuizStop = QuizStop,
+        .RefreshPlaylists = RefreshPlaylists, .PlaylistName = PlaylistName, .PlaylistSongCount = PlaylistSongCount, .AddToPlaylist = AddToPlaylist,
         .EqName = EqName, .GetMono = GetMono, .SetMono = SetMono, .GetSpeed = GetSpeed, .SetSpeed = SetSpeed,
     };
     AudioUI_RegisterBackend(&Backend);
@@ -176,14 +233,115 @@ int main(void)
     AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);                       // Music
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "Songs") && Text(Screen, "Playlists") && Text(Screen, "Shuffle All") && Text(Screen, "Shuffle"));
+    assert(Text(Screen, "Artists") && Text(Screen, "Albums") && Text(Screen, "Songs") && Text(Screen, "Genres") && Text(Screen, "Year"));
     assert(AudioUI_ClaimedButtons() == 0);
     Snapshot("a-menu-music");
     AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "Music") && !Text(Screen, "Songs"));
+    assert(Text(Screen, "Music") && !Text(Screen, "Artists"));
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // (cursor stayed on Music)
-    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // Songs
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // Artists
+    AudioUI_Draw(&Ctx);
+    {
+        assert(BrOpens == 1 && BrView == kAudioUI_BrowseArtists && AudioUI_ClaimedButtons() != 0);
+        assert(Text(Screen, "The Beatles") && Text(Screen, "213") && Text(Screen, "방탄소년단") && Text(Screen, "88"));
+        Snapshot("browse-artists");
+        Press(kButton_Down, 5, &Ctx);
+        assert(Text(Screen, "1204"));
+        Snapshot("browse-artists-long");
+        // Held DOWN goes on by itself, and stops at the end.
+        Held = 1u << kButton_Down;
+        AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+        for (int k = 0; k < 5; ++k) AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
+        AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+        for (int k = 0; k < 400; ++k) AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "No artist") && !Text(Screen, "The Beatles"));
+        Held = 0;
+        Press(kButton_Up, 4, &Ctx);
+        for (int k = 0; k < 100; ++k) AudioUI_Draw(&Ctx);       // let go: stays
+        // START on an artist: by first or last name.
+        BrSwapResult = ESP_ERR_NOT_SUPPORTED;
+        Click(kButton_Start, &Ctx);
+        assert(BrSwaps == 1 && Text(Screen, "No other way to sort it"));
+        BrSwapResult = ESP_OK;
+        Click(kButton_Start, &Ctx);
+        assert(BrSwaps == 2 && Text(Screen, "Sorted as Swift, Taylor"));
+        Snapshot("browse-swapped");
+        Ticks += 5000; AudioUI_Draw(&Ctx);
+        Snapshot("browse-artists-hint");
+        Press(kButton_A, 1, &Ctx);                                                  // an artist
+        assert(Text(Screen, "All Songs") && Text(Screen, "Eyes Wide Open") && Text(Screen, "19"));
+        Snapshot("browse-albums-of");
+        Click(kButton_Start, &Ctx);                                                 // (not for an album)
+        assert(Text(Screen, "All Songs") && BrSwaps == 2);
+        Click(kButton_Select, &Ctx);
+        assert(BrShuffles == 1 && BrPlayed == 0);
+        Press(kButton_B, 1, &Ctx);                                                  // back from Now Playing
+        Press(kButton_Down, 1, &Ctx);
+        Press(kButton_A, 1, &Ctx);
+        assert(Text(Screen, "The Feels") && Text(Screen, "夜に駆ける"));
+        Snapshot("browse-songs");
+        Press(kButton_Right, 1, &Ctx);
+        Press(kButton_A, 1, &Ctx);
+        assert(BrPlays == 1 && BrPlayed == 3);
+        Press(kButton_B, 1, &Ctx);
+        // START: into a playlist, and back to the same list.
+        for (int k = 0; k < 300; ++k) AudioUI_Draw(&Ctx);
+        Click(kButton_Start, &Ctx);
+        assert(Text(Screen, "Bus"));
+        Press(kButton_Down, 1, &Ctx);
+        Press(kButton_A, 1, &Ctx);
+        assert(strcmp(AddedPath, "/sdcard/MUSIC/YOASOBI/song3.mp3") == 0 && Text(Screen, "The Feels"));
+        // Menu closed for a while: the RAM is freed, the place kept.
+        Visible = false;
+        AudioUI_Draw(&Ctx);
+        const int Released = BrReleases;
+        Ticks += 3100;
+        AudioUI_Draw(&Ctx);
+        assert(BrReleases == Released + 1);
+        Visible = true;
+        AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "The Feels"));
+        Press(kButton_B, 2, &Ctx);
+        assert(Text(Screen, "The Beatles"));
+        Press(kButton_B, 1, &Ctx);
+        assert(Text(Screen, "Artists") && AudioUI_ClaimedButtons() == 0);
+
+        // New songs being read: progress, and errors.
+        BrState = kAudioUI_BrowseChecking;
+        Press(kButton_Down, 2, &Ctx);
+        Press(kButton_A, 1, &Ctx);
+        assert(BrView == kAudioUI_BrowseSongs && Text(Screen, "Looking for new songs..."));
+        BrState = kAudioUI_BrowseReading; BrDone = 120;
+        AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "Reading songs...\n\n120/299"));
+        Snapshot("browse-reading");
+        BrDone = 121;
+        AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "Reading songs...\n\n120/299"));      // (not on every song)
+        for (int k = 0; k < 30; ++k) AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "Reading songs...\n\n121/299"));
+        BrState = kAudioUI_BrowseReady;
+        AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "The Feels"));
+        Snapshot("browse-all-songs");
+        BrState = kAudioUI_BrowseFailed; BrError = ESP_ERR_NO_MEM;
+        AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "Not enough memory"));
+        const int Again = BrOpens;
+        Press(kButton_A, 1, &Ctx);
+        assert(BrOpens == Again + 1);
+        BrState = kAudioUI_BrowseEmpty;
+        AudioUI_Draw(&Ctx);
+        Press(kButton_B, 1, &Ctx);
+        assert(Text(Screen, "Songs"));
+        BrState = kAudioUI_BrowseReady;
+        for (int k = 0; k < 300; ++k) AudioUI_Draw(&Ctx);
+    }
+    Press(kButton_Down, 3, &Ctx);                                                   // Folders
+    assert(Text(Screen, "Folders"));
+    Snapshot("a-menu-music-2");
+    AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
     AudioUI_Draw(&Ctx);
     if (getenv("DUMP")) { lv_obj_update_layout(Screen); Dump(Screen); }
@@ -237,16 +395,16 @@ int main(void)
 
     // Menu closed for a while (a game): the list is freed, then read again
     // with the cursor where it was.
-    const int Opens = LibOpens;
+    const int Opens = LibOpens, Freed = TitleReleases;
     Visible = false;
     AudioUI_Draw(&Ctx);
     assert(LibCloses == 0);
     Ticks += 3100;
     AudioUI_Draw(&Ctx);
-    assert(LibCloses == 1 && TitleReleases == 1);
+    assert(LibCloses == 1 && TitleReleases == Freed + 1);
     Ticks += 5000;
     AudioUI_Draw(&Ctx);
-    assert(LibCloses == 1 && TitleReleases == 1);     // once per closing
+    assert(LibCloses == 1 && TitleReleases == Freed + 1);     // once per closing
     Visible = true;
     AudioUI_Draw(&Ctx);
     assert(LibOpens == Opens + 1);
@@ -387,7 +545,7 @@ int main(void)
     AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);
     AudioUI_OnButton(kButton_Up, kButtonState_Pressed, NULL);                       // Music
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
-    for (int k = 0; k < 2; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
+    for (int k = 0; k < 7; ++k) AudioUI_OnButton(kButton_Down, kButtonState_Pressed, NULL);
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(FolderShuffles == 1 && strcmp(ShuffledDir, "(all)") == 0 && !ShuffleSetting);
     Music.State = kAudioUI_MusicPlaying; Music.Shuffle = true; ++Music.Generation;
@@ -415,7 +573,104 @@ int main(void)
     printf("shuffled folder: %s\n", ShuffledDir);
     assert(FolderShuffles == 3 && strstr(ShuffledDir, "/Live") == NULL);
     AudioUI_OnTransition(NULL);
-    puts("PASS: menus, song lists and Now Playing; saved devices; sound settings");
+
+    // Repeat: a row in Music, and UP in Now Playing.
+    static const Lang_t kAllLangs[] = {kLang_English, kLang_German, kLang_French, kLang_Greek, kLang_JapaneseKana, kLang_ChineseSimplified, kLang_Korean};
+    for (size_t l = 0; l < sizeof(kAllLangs) / sizeof(kAllLangs[0]); ++l)
+    {
+        OSD_SetLanguage(kAllLangs[l]);
+        char Shot[32];
+        Music.State = kAudioUI_MusicStopped; ++Music.Generation;
+        Ticks += 3000; AudioUI_Draw(&Ctx);
+        Press(kButton_A, 1, &Ctx);                                                  // Music
+        Press(kButton_Up, 2, &Ctx);
+        assert(Text(Screen, Tr("Repeat")) && Text(Screen, Tr("Off")));
+        Press(kButton_A, 1, &Ctx); assert(Repeat == 1 && Text(Screen, Tr("All")));
+        snprintf(Shot, sizeof(Shot), "r-menu-%d", (int)l); Snapshot(Shot);
+        Music.State = kAudioUI_MusicPlaying; ++Music.Generation;
+        Click(kButton_Start, &Ctx);                                                 // Now Playing
+        assert(Text(Screen, Tr("Repeat")));
+        snprintf(Shot, sizeof(Shot), "r-now-%d", (int)l); Snapshot(Shot);
+        Press(kButton_Up, 1, &Ctx); assert(Repeat == 2);
+        char One[40]; snprintf(One, sizeof(One), "%s 1", Tr("Repeat")); assert(Text(Screen, One));
+        snprintf(Shot, sizeof(Shot), "r-one-%d", (int)l); Snapshot(Shot);
+        Press(kButton_Up, 1, &Ctx); assert(Repeat == 0 && !Text(Screen, One));
+        Press(kButton_B, 1, &Ctx); Press(kButton_B, 1, &Ctx);
+    }
+
+    // Song Quiz: the last row in Music.
+    Music.State = kAudioUI_MusicStopped; ++Music.Generation;
+    static const Lang_t kLangs[] = {kLang_English, kLang_German, kLang_Greek, kLang_Russian, kLang_JapaneseKana, kLang_ChineseSimplified};
+    for (size_t l = 0; l < sizeof(kLangs) / sizeof(kLangs[0]); ++l)
+    {
+        char Name[40];
+        const char *const Prefix = l == 0 ? "en" : l == 1 ? "de" : l == 2 ? "el" : l == 3 ? "ru" : l == 4 ? "kana" : "zh";
+#define SHOT(What) (snprintf(Name, sizeof(Name), "q-%s-%s", What, Prefix), Snapshot(Name))
+        OSD_SetLanguage(kLangs[l]);
+        Ticks += 3000; AudioUI_Draw(&Ctx);
+        Press(kButton_A, 1, &Ctx);
+        Press(kButton_Up, 1, &Ctx);
+        assert(Text(Screen, Tr("Song Quiz")));
+        SHOT("0menu");
+        const int Starts = QuizStarts, Stops = QuizStops;
+        Press(kButton_A, 1, &Ctx);
+        assert(QuizStarts == Starts + 1 && AudioUI_ClaimedButtons() != 0);
+        Quiz.Library = kAudioUI_BrowseReading; Quiz.Done = 120; Quiz.Total = 299; ++Quiz.Generation;
+        AudioUI_Draw(&Ctx); SHOT("1reading");
+        SetQuiz(kAudioUI_QuizTooFew); AudioUI_Draw(&Ctx); SHOT("2toofew");
+        Quiz.Round = 3; Quiz.Score = 175;
+        SetQuiz(kAudioUI_QuizStarting); AudioUI_Draw(&Ctx); SHOT("3ready");
+        static const char *const kTitles[] = {"The Feels", "\u591c\u306b\u99c6\u3051\u308b", "Supercalifragilisticexpialidocious (Reprise)", "\u00bfQu\u00e9? \u2013 D\u00e9j\u00e0 Vu", "\ubd04\ub0a0"};
+        for (int k = 0; k < 5; ++k) snprintf(Quiz.Titles[k], sizeof(Quiz.Titles[k]), "%s", kTitles[k]);
+        Quiz.TimeLeft = 640;
+        SetQuiz(kAudioUI_QuizPlaying);
+        AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                    // not drawn yet: doesn't count
+        assert(QuizAnswered == 0);
+        AudioUI_Draw(&Ctx);
+        assert(Text(Screen, "The Feels") && Text(Screen, "3/10") && Text(Screen, "175"));
+        SHOT("4playing");
+        Press(kButton_A, 1, &Ctx); assert(QuizAnswered == 2);
+        Press(kButton_Down, 2, &Ctx); Press(kButton_A, 1, &Ctx); assert(QuizAnswered == 4);
+        Press(kButton_Down, 2, &Ctx); Press(kButton_A, 1, &Ctx); assert(QuizAnswered == 1);
+        QuizAnswered = 0;
+        Click(kButton_Start, &Ctx); Click(kButton_Select, &Ctx);                    // nothing
+        Held = (1u << kButton_Start) | (1u << kButton_Select); for (int k = 0; k < 400; ++k) AudioUI_Draw(&Ctx);
+        Held = 0; AudioUI_Draw(&Ctx);
+        assert(!AudioUI_IsLocked() && Quiz.State == kAudioUI_QuizPlaying && Text(Screen, "The Feels"));
+        const int Pauses = QuizPauses;
+        Press(kButton_B, 1, &Ctx); assert(QuizPauses == Pauses + 1 && QuizStops == Stops);
+        Quiz.Right = 1; Quiz.Picked = 1; Quiz.Points = 85; Quiz.Score = 260; snprintf(Quiz.Artist, sizeof(Quiz.Artist), "YOASOBI");
+        SetQuiz(kAudioUI_QuizAnswer); AudioUI_Draw(&Ctx); SHOT("5right");
+        assert(Text(Screen, "YOASOBI") && Text(Screen, "260"));
+        const int Nexts = QuizNexts;
+        Press(kButton_A, 1, &Ctx); assert(QuizNexts == Nexts + 1);
+        Quiz.Picked = 0; Quiz.Points = 0; ++Quiz.Generation; AudioUI_Draw(&Ctx); SHOT("6wrong");
+        assert(Text(Screen, Tr("Wrong")));
+        Quiz.Picked = -1; Quiz.TimeLeft = 0; ++Quiz.Generation; AudioUI_Draw(&Ctx); SHOT("7time");
+        assert(Text(Screen, Tr("Time's up")));
+        snprintf(Quiz.Message, sizeof(Quiz.Message), "Headphones disconnected");
+        SetQuiz(kAudioUI_QuizPaused); AudioUI_Draw(&Ctx); SHOT("8paused");
+        Press(kButton_A, 1, &Ctx); assert(QuizNexts == Nexts + 2);
+        // The menu closed: paused, and still there afterwards.
+        Visible = false; for (int k = 0; k < 100; ++k) AudioUI_Draw(&Ctx);
+        assert(QuizPauses > Pauses + 1 && QuizStops == Stops);
+        Visible = true;
+        Quiz.Score = Quiz.Best = 680; Quiz.Correct = 8; Quiz.NewBest = l % 2 == 0; Quiz.Best = l % 2 ? 720 : 680;
+        SetQuiz(kAudioUI_QuizOver); AudioUI_Draw(&Ctx); SHOT("9over");
+        assert(Text(Screen, "8/10") && !Text(Screen, "3/10"));
+        const int Before = QuizStarts;
+        Press(kButton_A, 1, &Ctx); assert(QuizStarts == Before + 1);
+        SetQuiz(kAudioUI_QuizOver); AudioUI_Draw(&Ctx);
+        Press(kButton_Down, 1, &Ctx); Press(kButton_A, 1, &Ctx);                    // Back
+        assert(QuizStops == Stops + 1 && Text(Screen, Tr("Song Quiz")) && AudioUI_ClaimedButtons() == 0);
+        // Leaving the tab in the middle of it
+        Press(kButton_A, 1, &Ctx);
+        AudioUI_OnTransition(NULL);
+        assert(QuizStops == Stops + 2);
+        AudioUI_Draw(&Ctx);
+    }
+    OSD_SetLanguage(kLang_English);
+    puts("PASS: menus, song lists and Now Playing; saved devices; sound settings; Song Quiz");
     return 0;
 }
 

@@ -25,6 +25,7 @@
 #include "system/pc_backup_mode.h"
 #include "system/rom_browser_ui.h"
 #include "system/audio_ui.h"
+#include "system/about.h"
 #include "osd.h"
 #include "osd_shared.h"
 #include "esp_log.h"
@@ -393,12 +394,13 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
     static MenuTab_t Tab_System = {
         .Widget = {
             .Name = "MenuSystem",
-            .fnDraw = TabList_Draw,
-            .fnOnButton = Tab_OnButton,
-            .fnOnTransition = TabList_OnTransition,
+            .fnDraw = About_DrawTab,
+            .fnOnButton = About_OnTabButton,
+            .fnOnTransition = About_OnTabTransition,
         },
         .pImageDesc = &menu_system,
         .Menu = &SystemList,
+        .fnClaimedButtons = About_ClaimedButtons,
     };
     Tab_System.Accent = lv_color_make(0xFF, 0x33, 0x99);
 
@@ -480,6 +482,21 @@ static void CreateMenuSystem(lv_obj_t *const pScreen)
             ESP_LOGE(TAG, "%s tab item init failed %d", SerialNumber.Widget.Name, eResult);
             return;
         }
+    }
+
+    static TabItem_t About = {
+        .Widget = {
+            .Name = "About",
+            .fnDraw = About_Draw,
+            .fnOnButton = About_OnButton,
+            .fnOnTransition = About_OnTransition,
+        },
+    };
+
+    if ((eResult = Tab_AddItem(pList, &About, pScreen)) != kOSD_Result_Ok)
+    {
+        ESP_LOGE(TAG, "%s tab item init failed %d", About.Widget.Name, eResult);
+        return;
     }
 
     if ((eResult = MenuMgr_AddTab(kTabID_System, &Tab_System)) != kOSD_Result_Ok)

@@ -2,6 +2,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "about.h"
+#include "bluetunes_version.h"
+#include "tab_shared.h"
 #include "lvgl.h"
 #include "menu_mgr.h"
 #include "rom_browser_ui.h"
@@ -109,8 +112,68 @@ static void Snapshot(const char *Name) {
     }
     fclose(pFile);
 }
-static OSD_Result_t FirmwarePage(void *pArg) {
-    return Firmware_Draw(((Tab_DrawCtx_t *)pArg)->pScreen);
+/* The SYSTEM list as in osd_default.c, with the most items it can have. */
+static TabCollection_t SystemList;
+static TabItem_t SystemItems[6] = {
+    { .Widget = { .Name = "Firmware", .fnDraw = Firmware_Draw, .fnOnTransition = Firmware_OnTransition, .fnOnButton = Firmware_OnButton } },
+    { .Widget = { .Name = "Player #" } }, { .Widget = { .Name = "Cart Backup" } }, { .Widget = { .Name = "C. Magician" } }, { .Widget = { .Name = "Serial #" } },
+    { .Widget = { .Name = "About", .fnDraw = About_Draw, .fnOnButton = About_OnButton, .fnOnTransition = About_OnTransition } },
+};
+static const char *LongestText(lv_obj_t *pObj) {
+    const char *pLongest = lv_obj_check_type(pObj, &lv_label_class) ? lv_label_get_text(pObj) : "";
+    for (uint32_t i = 0; i < lv_obj_get_child_cnt(pObj); ++i) {
+        const char *pText = LongestText(lv_obj_get_child(pObj, i));
+        if (strlen(pText) > strlen(pLongest)) pLongest = pText;
+    }
+    return pLongest;
+}
+static void TestAbout(OSD_Widget_t *pMenu, lv_obj_t *Screen) {
+    MenuMgr_SelectTab(kTabID_System); pMenu->fnDraw(Screen);
+    Snapshot("system-firmware");
+    assert(Text(Screen, "BlueTunes:") && Text(Screen, BLUETUNES_VERSION));
+    const uint32_t Before = lv_obj_get_child_cnt(Screen);
+    pMenu->fnOnButton(kButton_Up, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+    assert(Text(Screen, "A: Credits") && !Text(Screen, "CM:"));
+    Snapshot("system-about");
+    for (int Round = 0; Round < 3; ++Round) {
+        pMenu->fnOnButton(kButton_A, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+        assert(!Text(Screen, "Firmware") && !Text(Screen, "A: Credits"));
+        Snapshot("credits-1");
+        pMenu->fnOnButton(kButton_Left, kButtonState_Pressed, NULL);       /* stays here */
+        pMenu->fnOnButton(kButton_Up, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+        assert(!Text(Screen, "Firmware"));
+        for (int k = 0, Page = 2; k < 90; ++k) {
+            pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+            if (k % 5 == 4 && Round == 0) { char Name[20]; snprintf(Name, sizeof(Name), "credits-%d", Page++); Snapshot(Name); }
+        }
+        HeldButtons = 1u << kButton_Up;                                     /* held: all the way back */
+        pMenu->fnOnButton(kButton_Up, kButtonState_Pressed, NULL);
+        for (int k = 0; k < 1000; ++k) pMenu->fnDraw(Screen);
+        HeldButtons = 0;
+        pMenu->fnOnButton(kButton_B, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+        assert(Text(Screen, "Firmware") && Text(Screen, "A: Credits"));
+    }
+    pMenu->fnOnButton(kButton_A, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+    MenuMgr_SelectTab(kTabID_System); pMenu->fnDraw(Screen);              /* the menu closed meanwhile */
+    assert(Text(Screen, "Firmware"));
+    for (int Lang = 0; Lang < kNumLangs; ++Lang) {
+        OSD_SetLanguage(Lang); MenuMgr_Refresh(); pMenu->fnDraw(Screen);
+        char Name[30]; snprintf(Name, sizeof(Name), "about-%02d", Lang); Snapshot(Name);
+        pMenu->fnOnButton(kButton_A, kButtonState_Pressed, NULL);
+        for (int k = 0; k < 13; ++k) { pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen); }
+        snprintf(Name, sizeof(Name), "about-gpl-%02d", Lang); Snapshot(Name);
+        const char *pCredits = LongestText(Screen);                         /* complete, down to the last line */
+        static const char kEnd[] = "Dedicated to the memory of Fat Nucky, the cat who started it all.";
+        assert(strlen(pCredits) > sizeof(kEnd) && strcmp(pCredits + strlen(pCredits) - strlen(kEnd), kEnd) == 0);
+        printf("credits %d: %u bytes\n", Lang, (unsigned)strlen(pCredits));
+        for (int k = 0; k < 120; ++k) { pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen); }
+        snprintf(Name, sizeof(Name), "about-end-%02d", Lang); Snapshot(Name);
+        pMenu->fnOnButton(kButton_B, kButtonState_Pressed, NULL);
+    }
+    OSD_SetLanguage(kLang_English); MenuMgr_Refresh();
+    pMenu->fnOnButton(kButton_Down, kButtonState_Pressed, NULL); pMenu->fnDraw(Screen);
+    assert(lv_obj_get_child_cnt(Screen) == Before && Text(Screen, "CM:"));
+    MenuMgr_SelectTab(kTabID_Backups);
 }
 static void CheckRowHeights(lv_obj_t *pObj, unsigned *pCount) {
     if (lv_obj_check_type(pObj, &lv_label_class) &&
@@ -149,9 +212,14 @@ int main(void) {
         memcpy(pTab, &Template, sizeof(*pTab));
         pTab->Accent = lv_color_hex(0xff3399);
         if (i == kTabID_System) {
-            pTab->Widget.fnDraw = FirmwarePage;
-            pTab->Widget.fnOnTransition = Firmware_OnTransition;
-            pTab->Widget.fnOnButton = Firmware_OnButton;
+            sys_dlist_init(&SystemList.WidgetList);
+            for (int k = 0; k < 6; ++k) Tab_AddItem(&SystemList, &SystemItems[k], Screen);
+            MenuTab_t System = { .pImageDesc = &menu_system, .Menu = &SystemList, .fnClaimedButtons = About_ClaimedButtons };
+            memcpy(pTab, &System, sizeof(*pTab));
+            pTab->Accent = lv_color_hex(0xff3399);
+            pTab->Widget.fnDraw = About_DrawTab;
+            pTab->Widget.fnOnTransition = About_OnTabTransition;
+            pTab->Widget.fnOnButton = About_OnTabButton;
         }
         if (i == kTabID_Backups) {
             pTab->Accent = lv_color_hex(0x66ff66);
@@ -161,6 +229,8 @@ int main(void) {
         }
         assert(MenuMgr_AddTab(i, pTab) == kOSD_Result_Ok);
     }
+    TestAbout(&Menu, Screen);
+    MenuMgr_SelectTab(kTabID_First);
     for (int i = 0; i < kTabID_Backups; ++i)
         Menu.fnOnButton(kButton_Right, kButtonState_Pressed, NULL);
     PCMode = kPCBackupModeState_On;

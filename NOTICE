@@ -12,17 +12,30 @@ The MiSTer boot ROM sources are adapted from SameBoy:
 https://github.com/LIJI32/SameBoy/
 Their MIT license notices are retained in the source files.
 
+Other code:
+uart-for-fpga by Jakub Cabal, the FPGA's serial port (MIT license, notices in
+the source files): https://github.com/jakubcabal/uart-for-fpga
+LVGL, the menu graphics library (MIT license): https://github.com/lvgl/lvgl
+ESP-IDF by Espressif, which the ESP32 firmware is built with (Apache License
+2.0): https://github.com/espressif/esp-idf
+The linked list in mcu/components/dlist is from the Zephyr project, copyright
+Wind River Systems, Inc. (Apache License 2.0):
+https://github.com/zephyrproject-rtos/zephyr
+
 Fonts:
 The menu and name font (mcu/components/fonts/fusion10*.c) is Fusion Pixel Font by
 TakWolf (https://github.com/TakWolf/fusion-pixel-font), built from Ark Pixel
 Font, Boutique Bitmap 9x9 and Galmuri, under the SIL Open Font License 1.1.
 See mcu/components/fonts/LICENSE-fusion-pixel.
+mcu/components/fonts/jf_dot_k14.c is made from the font JF-Dot-K14; it was
+already part of the firmware BlueTunes is based on.
 
 BlueTunes:
 This is a modified version of ChroMagic 1.0.1, changed by yogurtnight in
 2026 (GPLv3 section 5). The changes add Bluetooth
 headphones (A2DP/AVRCP), game audio to Bluetooth, an MP3 player with ID3
-tags, playlists, a now-playing screen and sound settings, menus in 17 languages,
+tags, a music library (by artist, album, song, genre and year), playlists, a
+song quiz, a now-playing screen and sound settings, menus in 17 languages,
 faster saving for SD games, a HOME boot menu, GAME BOY
 MODE (an SD game patch, and a boot ROM change for cartridges based on SameBoy's
 boot ROM sources), and FPGA 18.52 (an audio link between the FPGA and the

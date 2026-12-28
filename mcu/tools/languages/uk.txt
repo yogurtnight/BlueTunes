@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Кнопки заблоковано\nКоліщатко гучності працює\nSELECT: Вимкнути екран\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Вибрати музику  B: Назад\nSTART: Усуміш так/ні\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Грати/Пауза  Вниз: Стоп\n←/→: Пісня (довго: мотати)\nSTART: Усуміш  B: Назад\nSELECT: Вимкнути екран\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Грати/Пауза  Вниз: Стоп\n←/→: Пісня (довго: мотати)\nSTART: Усуміш  Вгору: Повтор\nSELECT: Без екрана  B: Назад\n%s
 Play/Pause
 	Грати/Пауза
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Вийти з гри
 Pairing failed (%d)
 	Помилка сполучення (%d)
+Artists
+	Виконавці
+Albums
+	Альбоми
+Genres
+	Жанри
+Year
+	Рік
+Folders
+	Папки
+All Songs
+	Усі пісні
+No artist
+	Без виконавця
+No album
+	Без альбому
+No genre
+	Без жанру
+No year
+	Без року
+Looking for new songs...
+	Пошук нових пісень...
+Reading songs...
+	Читання пісень...
+Only new songs are read. B: Back (reading goes on)
+	Читаються лише нові пісні. B: Назад (читання триває)
+Sorting songs...
+	Сортування пісень...
+The SD card is full
+	SD-картка заповнена
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Грати  SELECT: Усе всуміш  START: До плейлиста
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Відкрити  SELECT: Усе всуміш
+Left/Right: Jump
+	Вліво/Вправо: Стрибок
+START: First/last name
+	START: Ім'я/прізвище
+Sorted as %s
+	Сортується як %s
+No other way to sort it
+	Іншого порядку немає
+About
+	Інфо
+A: Credits
+	A: Автори
+Built on
+	На основі
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Вільна програма (GPLv3): копіюйте, змінюйте й поширюйте. Без гарантії.
+Song Quiz
+	Вікторина
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Вгадайте пісню: 10 пісень по 10 секунд. Зупиняє музику
+Score
+	Бали
+Best
+	Рекорд
+Correct
+	Правильно
+Play Again
+	Ще раз
+Back
+	Назад
+New best!
+	Новий рекорд!
+Right!
+	Правильно!
+Wrong
+	Неправильно
+Time's up
+	Час вийшов
+Get ready...
+	Приготуйтеся...
+A: Pick   B: Pause
+	A: Вибрати   B: Пауза
+A: Continue   B: Quit
+	A: Далі   B: Вийти
+The quiz needs at least 5 songs with different titles
+	Для вікторини потрібно щонайменше 5 пісень з різними назвами
+Repeat
+	Повтор
+All
+	Усе
+One
+	Одна
+All: the album, playlist, folder or group again. One: the same song
+	Усе: альбом, плейлист, папка чи група знову. Одна: та сама пісня

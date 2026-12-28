@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Przyciski są zablokowane\nPokrętło głośności działa\nSELECT: Wygaś ekran\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Wybierz muzykę  B: Wróć\nSTART: Losowo tak/nie\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Graj/Pauza  Dół: Stop\n←/→: Utwór (długo: przewiń)\nSTART: Losowo  B: Wróć\nSELECT: Wygaś ekran\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Graj/Pauza  Dół: Stop\n←/→: Utwór (długo: przewiń)\nSTART: Losowo  Góra: Powt.\nSELECT: Wygaś ekran  B: Wróć\n%s
 Play/Pause
 	Graj/Pauza
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Zakończ grę
 Pairing failed (%d)
 	Błąd parowania (%d)
+Artists
+	Wykonawcy
+Albums
+	Albumy
+Genres
+	Gatunki
+Year
+	Rok
+Folders
+	Foldery
+All Songs
+	Wszystkie utwory
+No artist
+	Bez wykonawcy
+No album
+	Bez albumu
+No genre
+	Bez gatunku
+No year
+	Bez roku
+Looking for new songs...
+	Szukanie nowych utworów...
+Reading songs...
+	Czytanie utworów...
+Only new songs are read. B: Back (reading goes on)
+	Czytane są tylko nowe utwory. B: Wróć (czytanie trwa dalej)
+Sorting songs...
+	Sortowanie utworów...
+The SD card is full
+	Karta SD jest pełna
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Odtwórz  SELECT: Losowo  START: Dodaj do playlisty
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Otwórz  SELECT: Losowo
+Left/Right: Jump
+	Lewo/Prawo: Przeskocz
+START: First/last name
+	START: Imię/nazwisko
+Sorted as %s
+	Sortowane jako %s
+No other way to sort it
+	Brak innej kolejności
+About
+	Info
+A: Credits
+	A: Autorzy
+Built on
+	Oparte na
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Wolne oprogramowanie (GPLv3): kopiuj, zmieniaj i udostępniaj. Bez gwarancji.
+Song Quiz
+	Quiz muzyczny
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Zgadnij utwór: 10 utworów po 10 sekund. Zatrzymuje muzykę
+Score
+	Punkty
+Best
+	Rekord
+Correct
+	Trafione
+Play Again
+	Jeszcze raz
+Back
+	Wstecz
+New best!
+	Nowy rekord!
+Right!
+	Dobrze!
+Wrong
+	Źle
+Time's up
+	Koniec czasu
+Get ready...
+	Przygotuj się...
+A: Pick   B: Pause
+	A: Wybierz   B: Pauza
+A: Continue   B: Quit
+	A: Dalej   B: Wyjdź
+The quiz needs at least 5 songs with different titles
+	Quiz wymaga co najmniej 5 utworów o różnych tytułach
+Repeat
+	Powtarzaj
+All
+	Wszystko
+One
+	Jeden
+All: the album, playlist, folder or group again. One: the same song
+	Wszystko: znów album, playlista, folder lub grupa. Jeden: ten sam utwór

@@ -68,6 +68,53 @@ typedef enum {
     kAudioUI_OutputSpeaker,
 } AudioUIOutput_t;
 
+typedef enum {
+    kAudioUI_BrowseArtists,
+    kAudioUI_BrowseAlbums,
+    kAudioUI_BrowseSongs,
+    kAudioUI_BrowseGenres,
+    kAudioUI_BrowseYears,
+} AudioUIBrowse_t;
+
+typedef enum {
+    kAudioUI_BrowseChecking,        // looking for new songs
+    kAudioUI_BrowseReading,         // their tags
+    kAudioUI_BrowseSorting,
+    kAudioUI_BrowseReady,
+    kAudioUI_BrowseEmpty,
+    kAudioUI_BrowseFailed,
+} AudioUIBrowseState_t;
+
+// SONG QUIZ (see song_quiz.h)
+enum { kAudioUI_QuizChoices = 5 };
+typedef enum {
+    kAudioUI_QuizOff,
+    kAudioUI_QuizLibrary,           // Library: what the index is doing (or why it isn't there)
+    kAudioUI_QuizTooFew,            // songs with different titles
+    kAudioUI_QuizStarting,          // the song isn't heard yet
+    kAudioUI_QuizPlaying,
+    kAudioUI_QuizAnswer,            // Right and Picked (-1: time's up)
+    kAudioUI_QuizPaused,            // Message: why
+    kAudioUI_QuizOver,
+} AudioUIQuizState_t;
+
+typedef struct {
+    AudioUIQuizState_t State;
+    AudioUIBrowseState_t Library;
+    uint32_t Done, Total;
+    esp_err_t Error;
+    uint8_t Round, Rounds, Correct;
+    uint16_t Score, Best;
+    bool NewBest;
+    char Titles[kAudioUI_QuizChoices][96];
+    char Artist[64];                // with the answer
+    int8_t Right, Picked;
+    uint8_t Points;                 // for this answer
+    uint16_t TimeLeft;              // 1000 to 0 (changes without a new Generation)
+    char Message[32];
+    uint32_t Generation;
+} AudioUIQuiz_t;
+
 // Start value for PlayPlaylist: from the top (or a random song with shuffle).
 #define AUDIO_UI_START_ANY ((size_t)-1)
 
@@ -105,6 +152,8 @@ typedef struct AudioUIBackend {
     bool (*GetShuffle)(void);
     void (*SetShuffle)(bool On);            // the setting
     void (*SetQueueShuffle)(bool On);       // what's playing
+    int (*GetRepeat)(void);                 // 0 off, 1 all of what's playing, 2 the song
+    void (*SetRepeat)(int Mode);
     AudioUIOutput_t (*GetOutput)(void);
 
     // SOUND screen (music): sound check, equalizer presets, mono, speed.
@@ -143,6 +192,36 @@ typedef struct AudioUIBackend {
     // Every song in a folder (full path) and the folders in it, random order.
     // NULL: all music (SHUFFLE ALL).
     esp_err_t (*ShuffleFolder)(const char *pDir, size_t *pSongs);
+
+    // Music by artist, album, song, genre and year: groups of songs, maybe
+    // their albums ("All Songs" first), then songs. BrowseOpen shows a view
+    // from the top; its songs may have to be read first (BrowseState).
+    void (*BrowseOpen)(AudioUIBrowse_t View);
+    AudioUIBrowseState_t (*BrowseState)(uint32_t *pDone, uint32_t *pTotal, esp_err_t *pError);
+    size_t (*BrowseCount)(void);
+    bool (*BrowseRow)(size_t Index, char *pName, size_t NameSize, uint32_t *pSongs);
+    void (*BrowseArtist)(size_t Index, char *pName, size_t NameSize);
+    bool (*BrowseIsSongs)(void);
+    esp_err_t (*BrowseEnter)(size_t Index);
+    bool (*BrowseBack)(size_t *pSelected);
+    size_t (*BrowseJump)(size_t Index, bool Forward);       // to another first letter
+    esp_err_t (*BrowsePlay)(size_t Index, bool Shuffle, size_t *pSongs);
+    esp_err_t (*BrowseSongPath)(size_t Index, char *pPath, size_t PathSize);
+    // The list of artists: sorts the one in a row by first or last name from
+    // the next BrowseOpen on. pSort: how. ESP_ERR_NOT_SUPPORTED: one way only.
+    bool (*BrowseCanSwapName)(void);
+    esp_err_t (*BrowseSwapName)(size_t Index, char *pSort, size_t SortSize);
+    void (*BrowseRelease)(void);                            // frees RAM; the place is kept
+
+    // SONG QUIZ. Update moves the game on: call it often while it's shown.
+    // NULL: not offered.
+    void (*QuizStart)(void);
+    const AudioUIQuiz_t *(*QuizUpdate)(void);
+    void (*QuizAnswer)(int Choice);
+    void (*QuizNext)(void);         // after an answer, or a pause
+    void (*QuizPause)(void);
+    void (*QuizStop)(void);
+
     uint8_t MaxPlaylistName;
 
     // Puts the menu back up (MUSIC MODE's lock keeps it open in a pocket)

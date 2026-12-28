@@ -196,8 +196,8 @@ Buttons are locked\nThe volume wheel still works\nSELECT: Screen off\n%s
 	Boutons verrouillés\nLa molette de volume fonctionne\nSELECT: Éteindre l'écran\n%s
 A: Pick music  B: Back\nSTART: Shuffle on/off\n\n%s
 	A: Choisir la musique  B: Retour\nSTART: Aléatoire oui/non\n\n%s
-A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  B: Back\nSELECT: Screen off\n%s
-	A: Lecture/Pause  Bas: Arrêt\n←/→: Titre (tenir: défiler)\nSTART: Aléatoire  B: Retour\nSELECT: Éteindre l'écran\n%s
+A: Play/Pause  Down: Stop\nLeft/Right: Song (hold: skim)\nSTART: Shuffle  Up: Repeat\nSELECT: Screen off  B: Back\n%s
+	A: Lecture/Pause  Bas: Arrêt\n←/→: Titre (tenir: défiler)\nSTART: Aléatoire  ↑: Répéter\nSELECT: Écran noir  B: Retour\n%s
 Play/Pause
 	Lecture/Pause
 Stop Music
@@ -524,3 +524,91 @@ Exit Game
 	Quitter le jeu
 Pairing failed (%d)
 	Échec de l'association (%d)
+Artists
+	Artistes
+Albums
+	Albums
+Genres
+	Genres
+Year
+	Année
+Folders
+	Dossiers
+All Songs
+	Tous les titres
+No artist
+	Sans artiste
+No album
+	Sans album
+No genre
+	Sans genre
+No year
+	Sans année
+Looking for new songs...
+	Recherche de nouveaux titres...
+Reading songs...
+	Lecture des titres...
+Only new songs are read. B: Back (reading goes on)
+	Seuls les nouveaux titres sont lus. B: Retour (la lecture continue)
+Sorting songs...
+	Tri des titres...
+The SD card is full
+	La carte SD est pleine
+%u/%u  A: Play  SELECT: Shuffle  START: Add to playlist
+	%u/%u  A: Lire  SELECT: Aléatoire  START: Ajouter à une playlist
+%u/%u  A: Open  SELECT: Shuffle
+	%u/%u  A: Ouvrir  SELECT: Aléatoire
+Left/Right: Jump
+	Gauche/Droite: Sauter
+START: First/last name
+	START: Prénom/nom
+Sorted as %s
+	Trié comme %s
+No other way to sort it
+	Pas d'autre tri possible
+About
+	À propos
+A: Credits
+	A: Crédits
+Built on
+	Basé sur
+Free software (GPLv3): copy it, change it and share it. No warranty.
+	Logiciel libre (GPLv3) : copiez-le, modifiez-le, partagez-le. Sans garantie.
+Song Quiz
+	Quiz musical
+Guess the song: 10 songs, 10 seconds each. Stops the music
+	Devinez le titre : 10 morceaux, 10 secondes chacun. Arrête la musique
+Score
+	Score
+Best
+	Record
+Correct
+	Bonnes rép.
+Play Again
+	Rejouer
+Back
+	Retour
+New best!
+	Nouveau record !
+Right!
+	Juste !
+Wrong
+	Faux
+Time's up
+	Temps écoulé
+Get ready...
+	Prêt ?
+A: Pick   B: Pause
+	A: Choisir   B: Pause
+A: Continue   B: Quit
+	A: Continuer   B: Quitter
+The quiz needs at least 5 songs with different titles
+	Le quiz demande au moins 5 morceaux aux titres différents
+Repeat
+	Répéter
+All
+	Tout
+One
+	Un titre
+All: the album, playlist, folder or group again. One: the same song
+	Tout : l'album, la playlist, le dossier ou le groupe en boucle. Un titre : le même

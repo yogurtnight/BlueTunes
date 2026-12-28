@@ -16,6 +16,10 @@ typedef struct {
     char Album[64];
     uint16_t Track;     // 0: not tagged
     uint16_t Disc;      // 0: not tagged
+    uint16_t Year;      // 0: not tagged (from a full date too: iTunes writes 2014-09-09T07:00:00Z)
+    char Genre[48];     // by name, also when the tag has a number
+    char AlbumArtist[64];
+    char ArtistSort[64], AlbumArtistSort[64];   // as they are sorted ("Swift, Taylor")
     // Loudness adjustment written by music software (ReplayGain track gain,
     // else iTunes Sound Check's iTunNORM), in centi-dB.
     int16_t GainCentiDb;

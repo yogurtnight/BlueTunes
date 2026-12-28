@@ -3,7 +3,8 @@
 #include <stdbool.h>
 #include <stddef.h>
 
-// The language of the menus. Saved by number: only add at the end.
+// The language of the menus. Saved by number: only add at the end. The order in
+// the Language menu is in osd/status/language.c.
 typedef enum Lang {
     kLang_English,
     kLang_Spanish,

@@ -395,7 +395,80 @@ static size_t Resync(uint8_t *p, size_t n)
     return w;
 }
 
+// The 80 genres of ID3v1, which newer tags may name by number too.
+static const char kGenres[] =
+    "Blues\0Classic Rock\0Country\0Dance\0Disco\0Funk\0Grunge\0Hip-Hop\0"
+    "Jazz\0Metal\0New Age\0Oldies\0Other\0Pop\0R&B\0Rap\0"
+    "Reggae\0Rock\0Techno\0Industrial\0Alternative\0Ska\0Death Metal\0Pranks\0"
+    "Soundtrack\0Euro-Techno\0Ambient\0Trip-Hop\0Vocal\0Jazz+Funk\0Fusion\0Trance\0"
+    "Classical\0Instrumental\0Acid\0House\0Game\0Sound Clip\0Gospel\0Noise\0"
+    "Alternative Rock\0Bass\0Soul\0Punk\0Space\0Meditative\0Instrumental Pop\0Instrumental Rock\0"
+    "Ethnic\0Gothic\0Darkwave\0Techno-Industrial\0Electronic\0Pop-Folk\0Eurodance\0Dream\0"
+    "Southern Rock\0Comedy\0Cult\0Gangsta\0Top 40\0Christian Rap\0Pop/Funk\0Jungle\0"
+    "Native American\0Cabaret\0New Wave\0Psychedelic\0Rave\0Showtunes\0Trailer\0Lo-Fi\0"
+    "Tribal\0Acid Punk\0Acid Jazz\0Polka\0Retro\0Musical\0Rock & Roll\0Hard Rock\0";
+
+static bool GenreName(unsigned Number, char *pOut, size_t OutSize)
+{
+    const char *p = kGenres;
+    for (; *p != '\0'; p += strlen(p) + 1)
+    {
+        if (Number-- != 0) continue;
+        Id3_CopyUtf8(pOut, OutSize, p);
+        return true;
+    }
+    return false;
+}
+
+// "Rock", "17", "(17)" and "(17)Hard Rock" (the text after a number is the
+// more exact one; "((" is a real bracket).
+static void ParseGenre(const char *p, char *pOut, size_t OutSize)
+{
+    unsigned Number = 0;
+    bool HaveNumber = false;
+    pOut[0] = '\0';
+    while (p[0] == '(' && p[1] >= '0' && p[1] <= '9')
+    {
+        char *pEnd;
+        const unsigned long v = strtoul(p + 1, &pEnd, 10);
+        if (*pEnd != ')') break;
+        if (!HaveNumber) Number = v < 1000 ? (unsigned)v : 999;
+        HaveNumber = true;
+        p = pEnd + 1;
+    }
+    while (*p == ' ') ++p;
+    if (p[0] == '(' && p[1] == '(') ++p;
+    if (*p == '\0')
+    {
+        if (HaveNumber) (void)GenreName(Number, pOut, OutSize);
+        return;
+    }
+    char *pEnd;
+    const unsigned long v = strtoul(p, &pEnd, 10);
+    if (*p >= '0' && *p <= '9' && *pEnd == '\0' && v < 1000 && GenreName((unsigned)v, pOut, OutSize)) return;
+    Id3_CopyUtf8(pOut, OutSize, p);
+}
+
+// The year in a date: the first four digits in a row (2014, 2014-09-09,
+// 2014-09-09T07:00:00Z, 09/09/2014).
+static uint16_t FindYear(const char *p)
+{
+    unsigned Value = 0, Digits = 0;
+    for (;; ++p)
+    {
+        if (*p >= '0' && *p <= '9')
+        {
+            Value = Value * 10 + (unsigned)(*p - '0');
+            if (++Digits == 4) return Value >= 1000 ? (uint16_t)Value : 0;
+            continue;
+        }
+        if (*p == '\0') return 0;
+        Value = Digits = 0;
+    }
+}
+
 typedef enum { kField_None, kField_Title, kField_Artist, kField_AlbumArtist, kField_Album, kField_Track, kField_Disc,
+               kField_Year, kField_ReleaseDate, kField_Genre, kField_ArtistSort, kField_AlbumArtistSort,
                kField_UserText, kField_Comment } Field_t;
 
 static Field_t FieldOf(const char *pId, int Version)
@@ -408,6 +481,10 @@ static Field_t FieldOf(const char *pId, int Version)
         if (!memcmp(pId, "TAL", 3)) return kField_Album;
         if (!memcmp(pId, "TRK", 3)) return kField_Track;
         if (!memcmp(pId, "TPA", 3)) return kField_Disc;
+        if (!memcmp(pId, "TYE", 3)) return kField_Year;
+        if (!memcmp(pId, "TCO", 3)) return kField_Genre;
+        if (!memcmp(pId, "TSP", 3)) return kField_ArtistSort;
+        if (!memcmp(pId, "TS2", 3)) return kField_AlbumArtistSort;
         if (!memcmp(pId, "TXX", 3)) return kField_UserText;
         if (!memcmp(pId, "COM", 3)) return kField_Comment;
         return kField_None;
@@ -418,6 +495,11 @@ static Field_t FieldOf(const char *pId, int Version)
     if (!memcmp(pId, "TALB", 4)) return kField_Album;
     if (!memcmp(pId, "TRCK", 4)) return kField_Track;
     if (!memcmp(pId, "TPOS", 4)) return kField_Disc;
+    if (!memcmp(pId, "TYER", 4) || !memcmp(pId, "TDRC", 4)) return kField_Year;
+    if (!memcmp(pId, "TDRL", 4)) return kField_ReleaseDate;
+    if (!memcmp(pId, "TCON", 4)) return kField_Genre;
+    if (!memcmp(pId, "TSOP", 4)) return kField_ArtistSort;
+    if (!memcmp(pId, "TSO2", 4)) return kField_AlbumArtistSort;
     if (!memcmp(pId, "TXXX", 4)) return kField_UserText;
     if (!memcmp(pId, "COMM", 4)) return kField_Comment;
     return kField_None;
@@ -478,7 +560,7 @@ static bool SkipBytes(Reader_t *r, uint32_t n)
 }
 
 // Reads an ID3v2 tag at the file's start. *pAudio: where the audio starts.
-static bool ReadV2(FILE *pFile, Id3Tags_t *pTags, long *pAudio, char *pAlbumArtist, size_t AlbumArtistSize)
+static bool ReadV2(FILE *pFile, Id3Tags_t *pTags, long *pAudio)
 {
     uint8_t h[10];
     *pAudio = 0;
@@ -548,10 +630,21 @@ static bool ReadV2(FILE *pFile, Id3Tags_t *pTags, long *pAudio, char *pAlbumArti
             {
                 case kField_Title: DecodeText(pText, n, pTags->Title, sizeof(pTags->Title)); break;
                 case kField_Artist: DecodeText(pText, n, pTags->Artist, sizeof(pTags->Artist)); break;
-                case kField_AlbumArtist: DecodeText(pText, n, pAlbumArtist, AlbumArtistSize); break;
+                case kField_AlbumArtist: DecodeText(pText, n, pTags->AlbumArtist, sizeof(pTags->AlbumArtist)); break;
                 case kField_Album: DecodeText(pText, n, pTags->Album, sizeof(pTags->Album)); break;
+                case kField_ArtistSort: DecodeText(pText, n, pTags->ArtistSort, sizeof(pTags->ArtistSort)); break;
+                case kField_AlbumArtistSort: DecodeText(pText, n, pTags->AlbumArtistSort, sizeof(pTags->AlbumArtistSort)); break;
                 case kField_Track: DecodeText(pText, n, Text, sizeof(Text)); pTags->Track = LeadingNumber(Text); break;
                 case kField_Disc: DecodeText(pText, n, Text, sizeof(Text)); pTags->Disc = LeadingNumber(Text); break;
+                case kField_Year:
+                case kField_ReleaseDate:
+                {
+                    DecodeText(pText, n, Text, sizeof(Text));
+                    const uint16_t Year = FindYear(Text);
+                    if (Year != 0 && (Field == kField_Year || pTags->Year == 0)) pTags->Year = Year;
+                    break;
+                }
+                case kField_Genre: DecodeText(pText, n, Text, sizeof(Text)); ParseGenre(Text, pTags->Genre, sizeof(pTags->Genre)); break;
                 case kField_UserText:
                 case kField_Comment:
                 {
@@ -611,6 +704,13 @@ static bool ReadV1(FILE *pFile, Id3Tags_t *pTags)
         pTags->Track = t[126];
         Any = true;
     }
+    if (pTags->Year == 0)
+    {
+        char Text[5] = {0};
+        memcpy(Text, t + 93, 4);
+        pTags->Year = FindYear(Text);
+    }
+    if (pTags->Genre[0] == '\0') (void)GenreName(t[127], pTags->Genre, sizeof(pTags->Genre));
     return Any;
 }
 
@@ -618,10 +718,10 @@ bool Id3_Read(FILE *pFile, Id3Tags_t *pTags, bool ReadV1Tag)
 {
     memset(pTags, 0, sizeof(*pTags));
     if (pFile == NULL) return false;
-    char AlbumArtist[64] = "";
     long Audio = 0;
-    bool Any = ReadV2(pFile, pTags, &Audio, AlbumArtist, sizeof(AlbumArtist));
-    if (pTags->Artist[0] == '\0' && AlbumArtist[0] != '\0') Id3_CopyUtf8(pTags->Artist, sizeof(pTags->Artist), AlbumArtist);
+    bool Any = ReadV2(pFile, pTags, &Audio);
+    if (pTags->Artist[0] == '\0' && pTags->AlbumArtist[0] != '\0')
+        Id3_CopyUtf8(pTags->Artist, sizeof(pTags->Artist), pTags->AlbumArtist);
     if (ReadV1Tag && (pTags->Title[0] == '\0' || pTags->Artist[0] == '\0' || pTags->Album[0] == '\0'))
     {
         Any = ReadV1(pFile, pTags) || Any;
