@@ -202,8 +202,8 @@ Play/Pause
 	播放/暂停
 Stop Music
 	停止音乐
-Music
-	音乐
+Music Library
+	音乐库
 Bluetooth Settings
 	蓝牙设置
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	播放列表
 Reading ROM
 	读取ROM
+Game OK, no save
+	游戏正常，无存档
 Reading save
 	读取存档
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: 发球
 Game over
 	游戏结束
+Show: %s
+	显示: %s
+All games
+	所有游戏
+Dual mode
+	双模式
+Color only
+	仅限彩色
+Makers
+	厂商
+Years
+	年份
+Players
+	人数
+1 player
+	1人
+%u players
+	%u人
+Move games
+	移动游戏
+Moving games
+	正在移动
+Listing games
+	正在查找游戏
+Games moved
+	游戏已移动
+Could not move
+	无法移动
+Name taken: not all moved
+	名称已存在: 部分未移动
+Couldn't list games
+	无法建立列表
+Couldn't read game
+	无法读取游戏
+Exit your game first
+	请先退出游戏
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	将游戏和存档移到\nGame Boy (Color)\n文件夹?
+A: Yes  B: No
+	A: 是  B: 否
+A: Change  B: Back
+	A: 更改  B: 返回
+START: Info
+	START: 信息
+Reading %u/%u
+	读取 %u/%u
+Reading game...
+	正在读取...
+Not in the database
+	数据库中没有
+Listed as: %s
+	分类: %s
+No games here
+	没有游戏
+Action
+	动作
+Adventure
+	冒险
+Board games
+	棋盘
+Card games
+	卡牌
+Casual
+	休闲
+Collection
+	合集
+Demo
+	演示
+Educational
+	教育
+Fighting
+	格斗
+Gambling
+	博彩
+Pinball
+	弹珠台
+Platformer
+	平台
+Puzzle
+	益智
+Quiz
+	问答
+Racing
+	赛车
+Role-playing
+	角色扮演
+Shooter
+	射击
+Simulation
+	模拟
+Sports
+	体育
+Strategy
+	策略
+Other
+	其他
+Rename games
+	重命名游戏
+Renaming games
+	正在重命名
+Games renamed
+	游戏已重命名
+Not all renamed
+	部分未重命名
+Could not rename
+	无法重命名
+Name your files like\nthe games? Saves are\nrenamed as well.
+	将文件名改为游戏名?\n存档也会一起改名。

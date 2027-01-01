@@ -202,8 +202,8 @@ Play/Pause
 	ならす/とめる
 Stop Music
 	おわる
-Music
-	おんがく
+Music Library
+	おんがくライブラリ
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	プレイリスト
 Reading ROM
 	ROMをよむよ
+Game OK, no save
+	ゲームは OK、セーブなし
 Reading save
 	セーブをよむ
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: ボールを うつ
 Game over
 	ゲームオーバー
+Show: %s
+	ひょうじ: %s
+All games
+	すべてのゲーム
+Dual mode
+	りょうたいおう
+Color only
+	カラーせんよう
+Makers
+	メーカー
+Years
+	ねん
+Players
+	プレイにんずう
+1 player
+	1にん
+%u players
+	%uにん
+Move games
+	ゲームをいどう
+Moving games
+	いどうちゅう
+Listing games
+	ゲームをかくにんちゅう
+Games moved
+	いどうしました
+Could not move
+	いどうできません
+Name taken: not all moved
+	おなじなまえあり: いちぶのみ
+Couldn't list games
+	いちらんをつくれません
+Couldn't read game
+	ゲームをよめません
+Exit your game first
+	さきにゲームをおわる
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	ゲームとセーブを\nGame Boy (Color)\nフォルダにいどう?
+A: Yes  B: No
+	A: はい  B: いいえ
+A: Change  B: Back
+	A: かえる  B: もどる
+START: Info
+	START: じょうほう
+Reading %u/%u
+	よみこみ %u/%u
+Reading game...
+	よみこみちゅう...
+Not in the database
+	データベースにありません
+Listed as: %s
+	ぶんるい: %s
+No games here
+	ゲームがありません
+Action
+	アクション
+Adventure
+	アドベンチャー
+Board games
+	ボードゲーム
+Card games
+	カードゲーム
+Casual
+	カジュアル
+Collection
+	コレクション
+Demo
+	デモ
+Educational
+	がくしゅう
+Fighting
+	かくとう
+Gambling
+	ギャンブル
+Pinball
+	ピンボール
+Platformer
+	プラットフォーム
+Puzzle
+	パズル
+Quiz
+	クイズ
+Racing
+	レース
+Role-playing
+	ロールプレイング
+Shooter
+	シューティング
+Simulation
+	シミュレーション
+Sports
+	スポーツ
+Strategy
+	ストラテジー
+Other
+	そのほか
+Rename games
+	ゲームめいにかえる
+Renaming games
+	なまえをへんこうちゅう
+Games renamed
+	なまえをかえました
+Not all renamed
+	いちぶはかえられません
+Could not rename
+	かえられません
+Name your files like\nthe games? Saves are\nrenamed as well.
+	ファイルめいをゲームめいに\nかえますか?\nセーブもかえます。

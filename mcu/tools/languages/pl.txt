@@ -202,8 +202,8 @@ Play/Pause
 	Graj/Pauza
 Stop Music
 	Zatrzymaj
-Music
-	Muzyka
+Music Library
+	Biblioteka muzyki
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Playlista
 Reading ROM
 	Odczyt ROM
+Game OK, no save
+	Gra OK, brak zapisu
 Reading save
 	Odczyt zapisu
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Wypuść piłkę
 Game over
 	Koniec gry
+Show: %s
+	Pokaż: %s
+All games
+	Wszystkie gry
+Dual mode
+	Tryb podwójny
+Color only
+	Tylko kolor
+Makers
+	Producenci
+Years
+	Lata
+Players
+	Gracze
+1 player
+	1 gracz
+%u players
+	Gracze: %u
+Move games
+	Przenieś gry
+Moving games
+	Przenoszenie gier
+Listing games
+	Szukanie gier
+Games moved
+	Gry przeniesione
+Could not move
+	Nie można przenieść
+Name taken: not all moved
+	Nazwa zajęta: nie wszystkie
+Couldn't list games
+	Nie można zrobić listy
+Couldn't read game
+	Nie można odczytać
+Exit your game first
+	Najpierw wyjdź z gry
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Przenieść gry i zapisy\ndo folderu\nGame Boy (Color)?
+A: Yes  B: No
+	A: Tak  B: Nie
+A: Change  B: Back
+	A: Zmień  B: Wróć
+START: Info
+	START: Info
+Reading %u/%u
+	Czytanie %u/%u
+Reading game...
+	Czytanie gry...
+Not in the database
+	Brak w bazie
+Listed as: %s
+	Na liście: %s
+No games here
+	Brak gier
+Action
+	Akcja
+Adventure
+	Przygodowa
+Board games
+	Planszowe
+Card games
+	Karciane
+Casual
+	Casual
+Collection
+	Zbiór gier
+Demo
+	Demo
+Educational
+	Edukacyjna
+Fighting
+	Bijatyka
+Gambling
+	Hazard
+Pinball
+	Pinball
+Platformer
+	Platformowa
+Puzzle
+	Logiczna
+Quiz
+	Quiz
+Racing
+	Wyścigi
+Role-playing
+	RPG
+Shooter
+	Strzelanka
+Simulation
+	Symulacja
+Sports
+	Sport
+Strategy
+	Strategia
+Other
+	Inne
+Rename games
+	Zmień nazwy gier
+Renaming games
+	Zmiana nazw gier
+Games renamed
+	Nazwy zmienione
+Not all renamed
+	Nie wszystkie zmienione
+Could not rename
+	Nie można zmienić nazw
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Nazwać pliki tak jak\ngry? Zapisy także.

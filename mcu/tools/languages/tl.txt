@@ -202,8 +202,8 @@ Play/Pause
 	Play/Pause
 Stop Music
 	Ihinto
-Music
-	Musika
+Music Library
+	Music Library
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Playlist
 Reading ROM
 	Binabasa ROM
+Game OK, no save
+	OK ang laro, walang save
 Reading save
 	Binabasa save
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Pakawalan ang bola
 Game over
 	Tapos na ang laro
+Show: %s
+	Ipakita: %s
+All games
+	Lahat ng laro
+Dual mode
+	Dual mode
+Color only
+	Kulay lang
+Makers
+	Mga gumawa
+Years
+	Mga taon
+Players
+	Mga manlalaro
+1 player
+	1 manlalaro
+%u players
+	%u manlalaro
+Move games
+	Ilipat ang mga laro
+Moving games
+	Inililipat
+Listing games
+	Hinahanap ang mga laro
+Games moved
+	Nailipat ang mga laro
+Could not move
+	Hindi mailipat
+Name taken: not all moved
+	May kapangalan: di lahat
+Couldn't list games
+	Hindi mailista
+Couldn't read game
+	Hindi mabasa ang laro
+Exit your game first
+	Lumabas muna sa laro
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Ilipat ang mga laro at\nsave sa folder na\nGame Boy (Color)?
+A: Yes  B: No
+	A: Oo  B: Hindi
+A: Change  B: Back
+	A: Palitan  B: Bumalik
+START: Info
+	START: Info
+Reading %u/%u
+	Binabasa %u/%u
+Reading game...
+	Binabasa ang laro...
+Not in the database
+	Wala sa database
+Listed as: %s
+	Nakalista: %s
+No games here
+	Walang laro dito
+Action
+	Aksyon
+Adventure
+	Pakikipagsapalaran
+Board games
+	Board game
+Card games
+	Baraha
+Casual
+	Kaswal
+Collection
+	Koleksyon
+Demo
+	Demo
+Educational
+	Pang-edukasyon
+Fighting
+	Labanan
+Gambling
+	Sugal
+Pinball
+	Pinball
+Platformer
+	Platformer
+Puzzle
+	Palaisipan
+Quiz
+	Pagsusulit
+Racing
+	Karera
+Role-playing
+	Role-playing
+Shooter
+	Barilan
+Simulation
+	Simulasyon
+Sports
+	Isports
+Strategy
+	Estratehiya
+Other
+	Iba pa
+Rename games
+	Palitan ang pangalan
+Renaming games
+	Pinapalitan ang pangalan
+Games renamed
+	Napalitan ang pangalan
+Not all renamed
+	Hindi lahat napalitan
+Could not rename
+	Hindi mapalitan
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Ipangalan ang mga file\nsa mga laro? Pati ang\nmga save.

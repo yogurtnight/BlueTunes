@@ -202,8 +202,8 @@ Play/Pause
 	Παίξε/Παύση
 Stop Music
 	Τέλος μουσικής
-Music
-	Μουσική
+Music Library
+	Μουσική βιβλιοθήκη
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Λίστα
 Reading ROM
 	Ανάγν. ROM
+Game OK, no save
+	Παιχνίδι OK, χωρίς save
 Reading save
 	Ανάγν. save
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Ρίξε την μπάλα
 Game over
 	Τέλος παιχνιδιού
+Show: %s
+	Προβολή: %s
+All games
+	Όλα τα παιχνίδια
+Dual mode
+	Διπλή λειτουργία
+Color only
+	Μόνο έγχρωμα
+Makers
+	Εταιρείες
+Years
+	Έτη
+Players
+	Παίκτες
+1 player
+	1 παίκτης
+%u players
+	%u παίκτες
+Move games
+	Μετακίνηση παιχνιδιών
+Moving games
+	Μετακίνηση
+Listing games
+	Αναζήτηση παιχνιδιών
+Games moved
+	Τα παιχνίδια μεταφέρθηκαν
+Could not move
+	Η μετακίνηση απέτυχε
+Name taken: not all moved
+	Όνομα σε χρήση: όχι όλα
+Couldn't list games
+	Η λίστα απέτυχε
+Couldn't read game
+	Αδύνατη η ανάγνωση
+Exit your game first
+	Βγες πρώτα από το παιχνίδι
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Μετακίνηση παιχνιδιών\nκαι αποθηκεύσεων στο\nGame Boy (Color);
+A: Yes  B: No
+	A: Ναι  B: Όχι
+A: Change  B: Back
+	A: Αλλαγή  B: Πίσω
+START: Info
+	START: Πληροφορίες
+Reading %u/%u
+	Ανάγνωση %u/%u
+Reading game...
+	Ανάγνωση...
+Not in the database
+	Δεν υπάρχει στη βάση
+Listed as: %s
+	Στη λίστα: %s
+No games here
+	Κανένα παιχνίδι εδώ
+Action
+	Δράση
+Adventure
+	Περιπέτεια
+Board games
+	Επιτραπέζια
+Card games
+	Χαρτιά
+Casual
+	Απλά
+Collection
+	Συλλογή
+Demo
+	Demo
+Educational
+	Εκπαιδευτικό
+Fighting
+	Πάλη
+Gambling
+	Τυχερά
+Pinball
+	Φλίπερ
+Platformer
+	Πλατφόρμας
+Puzzle
+	Γρίφοι
+Quiz
+	Κουίζ
+Racing
+	Αγώνες
+Role-playing
+	Ρόλων
+Shooter
+	Βολών
+Simulation
+	Προσομοίωση
+Sports
+	Αθλητικά
+Strategy
+	Στρατηγική
+Other
+	Άλλα
+Rename games
+	Μετονομασία παιχνιδιών
+Renaming games
+	Μετονομασία
+Games renamed
+	Τα παιχνίδια μετονομάστηκαν
+Not all renamed
+	Δεν μετονομάστηκαν όλα
+Could not rename
+	Η μετονομασία απέτυχε
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Τα αρχεία να πάρουν το\nόνομα των παιχνιδιών;\nΚαι οι αποθηκεύσεις.

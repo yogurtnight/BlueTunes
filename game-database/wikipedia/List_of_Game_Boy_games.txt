@@ -1,0 +1,6059 @@
+{{Short description|None}}
+{{Use mdy dates|date=August 2026}}
+{{about|titles for the original Game Boy|other lists|Lists of Game Boy games}}
+[[File:Game-Boy-FL.jpg|thumb|130px|The original model of the Game Boy]]
+The [[Game Boy]] portable system has a library of games, which were released in plastic [[ROM cartridge]]s. The Game Boy first launched in [[Japan]] on April 21, 1989, with ''[[Super Mario Land]]'', ''[[Alleyway (video game)|Alleyway]]'', ''[[Baseball (1983 video game)|Baseball]]'', and ''[[Yakuman (video game)|Yakuman]]''.<ref name="Famitsu">{{Cite web|url=https://www.famitsu.com/schedule/gb|title=All Game Boy and GBC games officially released in Japan from 1989 to 2003 |website=[[Famitsu]]}}</ref> For the North American launches, ''[[Tetris (Game Boy video game)|Tetris]]'' and ''[[Tennis (1984 video game)|Tennis]]'' were also featured, while ''Yakuman'' was never released outside of Japan.<ref name="NintendoList"/> The last games to be published for the system were the Japan-only titles ''Shikakui Atama o Maruku Suru: Kanji no Tatsujin'' and ''Shikakui Atama o Maruku Suru: Keisan no Tatsujin'', both released on March 30, 2001.<ref name="Famitsu"/>
+
+This list is initially organized alphabetically by their English titles, or, when Japan-exclusive, their ''[[rōmaji]]'' transliterations; however, it is also possible to sort each column individually by clicking the square icon at the top of each column. The Game Boy system is not [[Region lock|region locked]], meaning that software purchased in any region can be played on any region's hardware. For [[Game Boy Color]] cartridges compatible with the original Game Boy, see those indicated in [[List of Game Boy Color games]].
+{{Compact TOC|pre1=List of games|num=yes|custom1=Applications|custom2=Bundle compilations|custom3=Unlicensed games|seealso=yes|refs=yes}}
+__TOC__
+
+==List of games==
+This is a sortable list of '''{{table row counter|id=softwarelist|ignore=3}}''' games released for the [[Game Boy]] handheld [[video game]] system, excluding any cancelled and unlicensed games.
+
+{{Sticky header}}
+{|class="wikitable plainrowheaders sortable sticky-header-multi" width="auto" id="softwarelist" 
+|+List of Game Boy games
+|-
+!rowspan="2"|Title
+!rowspan="2"|Developer(s)
+!rowspan="2"|Publisher(s)
+!colspan="3"|Release date
+|-
+!Japan<ref>{{cite web |title=GAMEBOY & GAMEBOY COLOR Software List |url=http://tk-nz.game.coocan.jp/gamedatabase/software/DB_NTM1_GB_top.html |website=GAME Data Room |archive-url=https://web.archive.org/web/20180827211308/http://tk-nz.game.coocan.jp/gamedatabase/software/DB_NTM1_GB_top.html |archive-date=August 27, 2018 |language=ja}}</ref><ref name="Famitsu"/>
+!North America<ref name="NintendoList">{{cite web |url=http://www.nintendo.com/consumer/downloads/dmg_games.pdf |publisher=Nintendo of America |access-date=April 13, 2023 |title=Game Boy (original) Games |url-status=dead |archive-url=https://web.archive.org/web/20160402190758/http://www.nintendo.com/consumer/downloads/dmg_games.pdf |archive-date=April 2, 2016 }}</ref><ref name="Nintendo Power">{{cite magazine|title=The Official Game Pak Directory |magazine=[[Nintendo Power]]|publisher=Nintendo of America|pages=5–10|date=May 1993|url=https://www.scribd.com/doc/237712084/Game-Pak-Directory}}</ref>
+!PAL region<ref>{{Cite web|url=https://web.archive.org/web/20040605152127/http://www.nintendo.se/product/archive.asp?mainid=5&subid=12&id=4|title=NINTENDO|website=Nintendo.se|access-date=July 23, 2026}}</ref><ref>{{Cite web|url=https://www.game-boy-database.com/index.php|title=Game Boy Database|website=Game-boy-database.com|access-date=July 23, 2026}}</ref>
+|-
+|<span id="0–9"></span>''[[Tama and Friends#Video games|3 Chōme no Tama: Tama and Friends – 3 Chōme Obake Panic!!]]''
+| Tom Create
+| [[Bandai|B-AI]]
+|{{dts|1994|8|5}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''3-Pun Yosō Umaban Club''
+| Hect
+| Hect
+|{{dts|1992|10|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''4-in-1 Fun Pak''
+| [[Beam Software]]
+| [[Interplay Entertainment|Interplay]] <sup>NA/EU</sup><br />Imagineer <sup>JP</sup>
+|{{dts|1992|12|22}}||{{dts|1992|9}}||{{dts|1992}}
+|-
+|''4-in-1 Funpak: Volume II''
+| [[Beam Software]]
+| [[Interplay Entertainment|Interplay]]
+|{{Unreleased}}||{{dts|1993|8}}||{{dts|1995|9}}
+|-
+|<span id="A"></span>''[[Aah! Harimanada|Aa Harimanada]]''
+| Atelier Double
+| [[ASK Group|ASK Kodansha]]
+|{{dts|1993|7|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Addams Family"|''[[The Addams Family (handheld video game)|The Addams Family]]''
+| [[Ocean Software|Ocean]]
+| Ocean <sup>NA/EU</sup><br />Misawa <sup>JP</sup>
+|{{dts|1992|10|23}}||{{dts|1992|1}}||{{dts|1992|6}}
+|-
+|data-sort-value="Addams Family: Pugsley's Scavenger Hunt"|''[[The Addams Family: Pugsley's Scavenger Hunt]]''
+| Enigma Variations
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1993|7}}||{{dts|1993|7}}
+|-
+|''[[Adventure Island II|Adventure Island]]''<br />''Takahashi Meijin no Boken Jima II'' <sup>JP</sup>
+| [[Hudson Soft]]
+| Hudson Soft
+|{{dts|1992|3|6}}||{{dts|1992|2}}||{{dts|1992|4|23}}
+|-
+|''[[Adventure Island 3|Adventure Island II: Aliens in Paradise]]''<br />''Takahashi Meijin no Boken Jima III'' <sup>JP</sup><br />''Adventure Island II'' <sup>EU</sup>
+|[[Now Production]]
+| [[Hudson Soft]]
+|{{dts|1993|2|26}}||{{dts|1993|2}}||{{dts|1993|10}}
+|-
+|''[[Adventures of Lolo]]''<br />''Lolo no Daibōken'' <sup>JP</sup>
+| [[HAL Laboratory]]
+| Imagineer <sup>JP</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1994|3|25}}||{{Unreleased}}||{{dts|1995|10}}
+|-
+|data-sort-value="Adventures of Rocky and Bullwinkle and Friends"|''[[The Adventures of Rocky and Bullwinkle and Friends (video game)|The Adventures of Rocky and Bullwinkle and Friends]]''
+| [[Imagineering (company)|Imagineering]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1992|10}}||{{Unreleased}}
+|-
+|data-sort-value="Adventures of Star Saver"|''[[The Adventures of Star Saver]]''<br />''Rubble Saver'' <sup>JP</sup>
+| A-Wave
+| [[Taito]] <sup>NA/EU</sup>
+[[King Records (Japan)|King Records]] <sup>JP</sup>
+|{{dts|1991|5|17}}||{{dts|1992|3}}||{{dts|1992|6}}
+|-
+|''[[Aerostar (video game)|Aerostar]]''
+| [[Tokai Communications|Vic Tokai]]
+| Vic Tokai
+|{{dts|1991|6|28}}||{{dts|1991|9}}||{{dts|1992|3}}
+|-
+|''[[After Burst]]''
+| Dual
+| NCS
+|{{dts|1990|10|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Aguri Suzuki F-1 Super Driving]]''
+| [[Daisuke Amaya|Pixel]]
+| LOZC G. Amusements
+|{{dts|1993|5|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Akazukin Cha Cha#Games|Akazukin Cha Cha]]''
+| [[Access (company)|Access]]
+| [[Tomy]]
+|{{dts|1995|4|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Disney's Aladdin (Genesis video game)|Aladdin]]''
+| NMS Software
+| [[Virgin Interactive Entertainment]] <sup>NA/EU</sup><br />[[THQ]] <sup>NA</sup>
+|{{Unreleased}}||{{dts|1995|10}}||{{dts|1994|12|8}}
+|-
+|''[[Alfred Chicken]]''
+| [[Twilight (company)|Twilight]]
+| [[Mindscape (company)|Mindscape]] <sup>NA/EU</sup><br />[[Sunsoft]] <sup>JP</sup>
+|{{dts|1995|7|28}}||{{dts|1994|2}}||{{dts|1993|4}}
+|-
+|''[[Alien Olympics 2044 AD]]''
+| Dark Technologies
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1994|9}}
+|-
+|''[[List of Alien, Predator and Alien vs. Predator games#Alien vs Predator: The Last of His Clan|Alien vs Predator: The Last of His Clan]]''<br />''Alien vs. Predator'' <sup>JP</sup>
+| [[ASK Group|ASK Kodansha]]
+| [[Activision]] <sup>NA</sup>
+ASK Kodansha <sup>JP</sup><br />
+|{{dts|1993|9|24}}||{{dts|1993|11}}||{{Unreleased}}
+|-
+|''[[Alien 3 (video game)|Alien³]]''
+| [[Bits Studios]]
+| [[LJN]] <sup>NA/EU</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1993|7|9}}||{{dts|1993|1}}||{{dts|1993|10|21}}
+|-
+|''[[All-Star Baseball '99]]''
+| [[Realtime Associates]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1998|5}}||{{Unreleased}}
+|-
+|''[[Alleyway (video game)|Alleyway]]''
+||{{hlist|[[Nintendo R&D1]]|[[Intelligent Systems]]}}
+| [[Nintendo]]
+|{{dts|1989|4|21}}||{{dts|1989|8|1}}<ref name="egmsep89">{{cite magazine |title=Electronic Gaming Review Crew |last1=Harris |first1=Steve |last2=Semrad |first2=Ed |last3=Nauert |first3=Donn |last4=Allee |first4=Jim |year=1989 |magazine=[[Electronic Gaming Monthly]] |issue=3 |page=15|url=https://archive.gamehistory.org/item/7186e2fe-dfbb-405f-afe4-1d8c7e593451|via=[[Video Game History Foundation]]|issn=1058-918X}}</ref>||{{dts|1990|9|28}}<ref>{{cite book |title=The Video Games Textbook |publisher=[[CRC Press]] |date=2023 |first=Brian J. |last=Wardyga |isbn=9781000868227 |page=102}}</ref>
+|-
+|''[[Altered Space|Altered Space: A 3-D Alien Adventure]]''
+| [[Software Creations (UK)|Software Creations]]
+| [[Sony Imagesoft]] <sup>NA</sup><br />[[Epic Records Japan|Epic/Sony Records]] <sup>JP</sup><br />[[Hi Tech Expressions]] <sup>EU</sup>
+|{{dts|1991|11|29}}||{{dts|1991|9}}||{{dts|1992|12}}
+|-
+|''[[Amazing Penguin]]''<br />''Osawagase! Penguin Boy'' <sup>JP</sup>
+| [[Natsume Co., Ltd.]]
+| Natsume Co., Ltd.
+|{{dts|1990|8|8}}||{{dts|1990|12}}||{{dts|1992|12}}
+|-
+|data-sort-value="Amazing Spider-Man"|''[[The Amazing Spider-Man (handheld video game)|The Amazing Spider-Man]]''
+| [[Rare (company)|Rare]]
+| [[LJN]] <sup>NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1990|7}}||{{dts|1991|11|21}}
+|-
+|data-sort-value="Amazing Spider-Man 2"|''[[The Amazing Spider-Man 2 (1992 video game)|The Amazing Spider-Man 2]]''
+| [[Bits Studios]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1992|8}}||{{dts|1993|1}}
+|-
+|''[[Amazing Tater]]''<br />''Puzzle Boy II'' <sup>JP</sup>
+| [[Atlus]]
+| Atlus
+|{{dts|1991|8|2}}||{{dts|1992|2}}||{{Unreleased}}
+|-
+|''America Ōdan Ultra Quiz''
+|
+| [[Tomy]]
+|{{dts|1990|12|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''America Ōdan Ultra Quiz Part 2''
+|
+| [[Tomy]]
+|{{dts|1991|12|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''America Ōdan Ultra Quiz Part 3''
+|
+| [[Tomy]]
+|{{dts|1992|11|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''America Ōdan Ultra Quiz Part 4''
+|
+| [[Tomy]]
+|{{dts|1993|10|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Amida''
+| Sofix
+| Coconuts Japan
+|{{dts|1990|10|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Animal Breeder''
+|
+| J-Wing
+|{{dts|1997|9|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Animal Breeder 2''
+|
+| J-Wing
+|{{dts|1998|5|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Animaniacs (video game)|Animaniacs]]''
+| [[Factor 5]]
+| [[Konami]]
+|{{Unreleased}}||{{dts|1995|7}}||{{dts|1995|07|27}}
+|-
+|''[[Megami Tensei Gaiden: Last Bible|Another Bible]]''
+| Dice
+| [[Atlus]]
+|{{dts|1995|3|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Aoki Densetsu Shoot!#Video game|Aoki Densetsu Shoot!]]''
+|
+| [[Banpresto]]
+|{{dts|1995|4|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Arcade Classic No. 1: [[Asteroids (video game)|Asteroids]] / [[Missile Command]]''
+| [[The Code Monkeys]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1995|7}}||{{dts|1995|10|26}}
+|-
+|''Arcade Classic No. 2: [[Centipede (video game)|Centipede]] / [[Millipede (video game)|Millipede]]''
+| [[The Code Monkeys]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1995|8}}||{{dts|1995|11|23}}
+|-
+|''Arcade Classic No. 3: [[Galaga]] / [[Galaxian]]''<br />''Galaga & Galaxian'' <sup>JP</sup>
+| [[Namco]]
+| Namco <sup>JP</sup><br />[[Nintendo]] <sup>NA/EU</sup>
+|{{dts|1995|7|14}}||{{dts|1995|9}}||{{dts|1995|12|14}}
+|-
+|''Arcade Classic No. 4: [[Defender (1981 video game)|Defender]] / [[Joust (video game)|Joust]]''
+| [[WMS Industries|Williams]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1995|10}}||{{dts|1995|12|14}}
+|-
+|''Arcade Classics: [[Breakout (video game)#Super Breakout|Super Breakout]] / [[Battlezone (1980 video game)|Battlezone]]''
+| [[THQ|Black Pearl Software]]
+| Black Pearl Software
+|{{Unreleased}}||{{dts|1996|10}}||{{dts|1996|10}}
+|-
+|''[[Aretha (video game)|Aretha]]''
+| Japan Art Media
+| Yanoman
+|{{dts|1990|11|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Aretha II]]''
+| Japan Art Media
+| Yanoman
+|{{dts|1991|9|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Aretha III''
+| Japan Art Media
+| Yanoman
+|{{dts|1992|10|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Asmik-kun World 2]]''
+| Cyclone System
+| [[Asmik Ace|Asmik Ace Entertainment]]
+|{{dts|1991|5|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Asterix (1993 video game)|Asterix]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|4}}
+|-
+|''[[Asterix & Obelix (video game)|Asterix & Obelix]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|4}}
+|-
+|''[[Asteroids (video game)|Asteroids]]''
+| [[The Code Monkeys]]
+| [[Accolade, Inc.|Accolade]]
+|{{Unreleased}}||{{dts|1992|2}}||{{dts|1992|7}}
+|-
+|''[[Astro Rabby]]''
+| Cyclone System
+| [[Information Global Service|IGS]]
+|{{dts|1990|10|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Atomic Punk]]''<br />''Bomber Boy'' <sup>JP</sup><br />''Dynablaster'' <sup>EU</sup>
+| [[Hudson Soft]]
+| Hudson Soft
+|{{dts|1990|8|31}}||{{dts|1991|5}}||{{dts|1991|7}}
+|-
+|''[[Attack of the Killer Tomatoes (1991 video game)|Attack of the Killer Tomatoes]]''<br />''Killer Tomato'' <sup>JP</sup>
+| Equilibrium
+| [[THQ]] <sup>NA</sup><br />[[Nintendo]] <sup>EU</sup><br />Altron <sup>JP</sup>
+|{{dts|1993|3|19}}||{{dts|1992|1}}||{{dts|1992|12}}
+|-
+|''[[Avenging Spirit]]''<br />''Phantasm'' <sup>JP</sup>
+| [[Jaleco]]
+| Jaleco
+|{{dts|1992|11|6}}||{{dts|1992|12}}||{{dts|1993|2}}
+|-
+|''[[Ayakashi no Shiro]]''
+|
+| [[SETA Corporation]]
+|{{dts|1990|5|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="B"></span>''[[Baby T-Rex]]'' <sup>EU</sup><br />''[[We're Back! A Dinosaur's Story (film)#Release and promotion|We're Back! A Dinosaur's Story]]''<br />''[[Bamse#Films and other media|Bamse]]'' <sup>SW</sup><br />''[[Agro (puppet)|AgroSoar]]'' <sup>AU</sup>
+| [[Beam Software]]
+| [[Hi Tech Expressions]] <sup>NA</sup><br />[[Krome Studios Melbourne|Laser Beam Entertainment]] <sup>AU/EU</sup>
+|{{Unreleased}}||{{dts|1993|10}}||{{dts|1993|8}}
+|-
+|''Bakenō TV '94''
+| Graphic Research
+| [[Asmik Ace|Asmik Ace Entertainment]]
+|{{dts|1994|10|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Bakenō V3''
+| Graphic Research
+| [[Asmik Ace|Asmik Ace Entertainment]]
+|{{dts|1993|12|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Bakuchō Retrieve Master''
+| [[Tose (company)|TOSE]]
+| [[Konami]]
+|{{dts|1998|10|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Bakuchō Retsuden Shō: Hyper Fishing''
+|
+| Starfish
+|{{dts|1998|7|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Balloon Kid]]''
+||{{hlist|[[Nintendo R&D1]]|Pax Softnica}}
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1990|10|5}}||{{dts|1991|1|31}}
+|-
+|''Banishing Racer''
+|
+| [[Jaleco]]
+|{{dts|1991|7|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Barbie: Game Girl]]''
+| [[Imagineering (company)|Imagineering]]
+| [[Hi Tech Expressions]]
+|{{Unreleased}}||{{dts|1992|10}}||{{dts|1992|10}}
+|-
+|''[[Bart Simpson's Escape from Camp Deadly]]''<br />''Bart no Survival Camp'' <sup>JP</sup>
+| [[Imagineering (company)|Imagineering]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1993|2|26}}||{{dts|1991|11}}||{{dts|1993|02}}
+|-
+|''[[Baseball (1983 video game)|Baseball]]''
+| [[Intelligent Systems]]
+| [[Nintendo]]
+|{{dts|1989|4|21}}||{{dts|1989|8|1}}<ref name="egmsep89"/>||{{dts|1995|12}}
+|-
+|''[[Bases Loaded (video game)|Bases Loaded]]''<br />''Baseball Kids'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Jaleco]]
+|{{dts|1990|3|15}}||{{dts|1990|7}}||{{Unreleased}}
+|-
+|''Bass Fishing Tatsujin Techō''
+|
+| Starfish
+|{{dts|1996|6|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Batman Forever (video game)|Batman Forever]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1995|10|27}}||{{dts|1995|9|7}}<ref>{{cite magazine|url=https://archive.org/details/game-pro-issue-74-september-1995_202308/page/n1/mode/2up|title=THE REAL GAME BEGINS THURSDAY, SEPTEMBER 7TH|magazine=[[GamePro]]|issue=74|publisher=[[International Data Group|IDG]]|date=September 1995|page=1}}</ref>||{{dts|1995|9|28}}
+|-
+|''[[Batman: Return of the Joker]]''
+| [[Sunsoft]]
+| Sunsoft
+|{{dts|1992|3|28}}||{{dts|1992|5}}||{{dts|1992|11|26}}
+|-
+|''[[Batman: The Animated Series (video game)|Batman: The Animated Series]]''
+| [[Konami]]
+| Konami
+|{{Unreleased}}||{{dts|1993|11}}||{{dts|1993|11}}
+|-
+|''[[Batman: The Video Game (Game Boy video game)|Batman: The Video Game]]''<br />''Batman'' <sup>JP</sup>
+| [[Sunsoft]]
+| Sunsoft
+|{{dts|1990|4|13}}||{{dts|1990|6}}||{{dts|1991|12|15}}
+|-
+|''[[Battle Arena Toshinden (Game Boy)|Battle Arena Toshinden]]''<br />''Nettō Toshinden'' <sup>JP</sup>
+| Betop
+| [[Takara]] <sup>JP</sup><br />[[Nintendo]] <sup>NA</sup><br />Laguna <sup>EU</sup>
+|{{dts|1996|3|22}}||{{dts|1996|11}}||{{dts|1996|7}}
+|-
+|''[[Battle Bull]]''
+| [[Jorudan]]
+| [[SETA Corporation]]
+|{{dts|1990|11|30}}||{{dts|1991|1}}||{{Unreleased}}
+|-
+|''[[Battle City (video game)|Battle City]]''
+| Nova Games
+| Nova Games
+|{{dts|1991|8|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Compati Hero#Battle Crusher|Battle Crusher]]''
+| Sun L
+| [[Banpresto]]
+|{{dts|1995|1|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Compati Hero#Battle Dodge Ball|Battle Dodge Ball]]''
+| Sun L
+| [[Banpresto]]
+|{{dts|1992|10|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Battle of Kingdom]]''
+| Lenar
+| [[Meldac]]
+|{{dts|1991|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Battle of Olympus"|''[[The Battle of Olympus]]''
+| [[Radical Entertainment]]
+| Imagineer
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|03}}
+|-
+|''[[Battle Pingpong]]''
+| [[Quest Corporation|Quest]]
+| Quest
+|{{dts|1990|8|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Battle Space''
+|
+| [[Namco]]
+|{{dts|1992|12|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Battle Unit Zeoth]]''
+| [[Jaleco]]
+| Jaleco
+|{{dts|1990|12|21}}||{{dts|1991|7}}||{{dts|1992|5}}
+|-
+|''[[Battleship (1993 video game)|Battleship]]''<br />''Kaisen Game: Navy Blue'' <sup>JP</sup>
+| [[Pack-In-Video]]
+| Use Corporation <sup>JP</sup><br />[[Mindscape (company)|Mindscape]] <sup>NA/EU</sup>
+|{{dts|1989|12|22}}||{{dts|1992|12}}||{{dts|1993|9}}
+|-
+|''[[Battletoads (Game Boy)|Battletoads]]''
+| [[Rare (company)|Rare]]
+| [[Tradewest]] <sup>NA/EU</sup><br />NCS <sup>JP</sup>
+|{{dts|1994|1|7}}||{{dts|1991|11}}||{{dts|1993|2|25}}
+|-
+|''[[Battletoads/Double Dragon|Battletoads & Double Dragon: The Ultimate Team]]''
+| [[Rare (company)|Rare]]
+| [[Tradewest]] <sup>NA</sup><br />[[Sony Imagesoft]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1993|12}}||{{dts|1993|4}}
+|-
+|''[[Battletoads (1991 video game)#Game Boy|Battletoads in Ragnarok's World]]''
+| [[Rare (company)|Rare]]
+| [[Tradewest]]
+|{{Unreleased}}||{{dts|1993|6}}||{{dts|1993|7}}
+|-
+|''[[MTV's Beavis and Butt-Head|Beavis and Butt-head]]''
+| [[Torus Games]]
+| [[GT Interactive]]
+|{{Unreleased}}||{{dts|1999|3}}||{{dts|1999|3}}
+|-
+|''[[Beethoven: The Ultimate Canine Caper|Beethoven]]''
+| Unexpected Development
+| [[Hi Tech Expressions]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|1}}
+|-
+|''[[Beetlejuice (handheld video game)|Beetlejuice]]''
+| [[Rare (company)|Rare]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1992|1}}||{{Unreleased}}
+|-
+|''[[Best of the Best: Championship Karate]]''<br />''The Kick Boxing'' <sup>JP</sup>
+| [[Loriciels]]
+| [[Electro Brain]] <sup>NA</sup><br />Loriciels <sup>EU</sup><br />[[Telenet Japan|Micro World]] <sup>JP</sup>
+|{{dts|1993|3|19}}||{{dts|1992|12}}||{{dts|1993|2}}
+|-
+|''[[Crash 'n' the Boys: Street Challenge#Game Boy version|Bikkuri Nekketsu Shin Kiroku! Dokodemo Kin Medal]]''
+| Million Corp.
+| [[Technōs Japan]]
+|{{dts|1993|7|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Bill & Ted's Excellent Game Boy Adventure: A Bogus Journey!]]''
+| [[Beam Software]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1991|8}}||{{dts|1992|3}}
+|-
+|''[[Bill Elliott's NASCAR Challenge#NES and Game Boy versions|Bill Elliott's NASCAR Fast Tracks]]''
+| [[Distinctive Software]]
+| [[Konami]]
+|{{Unreleased}}||{{dts|1991|12}}||{{Unreleased}}
+|-
+|''Bionic Battler''<br />''VS Battler'' <sup>JP</sup>
+| Copya Systems
+| Use Corporation <sup>JP</sup><br />[[Electro Brain]] <sup>NA</sup>
+|{{dts|1990|8|10}}||{{dts|1992|11}}||{{Unreleased}}
+|-
+|''[[Bionic Commando (1992 video game)|Bionic Commando]]''
+| [[Minakuchi Engineering]]
+| [[Capcom]]
+|{{dts|1992|7|24}}||{{dts|1992|10}}||{{dts|1993|4}}
+|-
+|''[[List of Sailor Moon video games#Bishōjo Senshi Sailor Moon|Bishōjo Senshi Sailor Moon]]''
+| [[Arc System Works]]
+| [[Bandai Namco Holdings|Angel]]
+|{{dts|1992|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Sailor Moon video games#Bishōjo Senshi Sailor Moon R|Bishōjo Senshi Sailor Moon R]]''
+| [[Bandai Namco Holdings|Angel]]
+| Angel
+|{{dts|1994|4|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Black Bass: Lure Fishing]]''<br />''Hyper Black Bass'' <sup>JP</sup>
+| Hot B
+| Hot B
+|{{dts|1992|8|28}}||{{dts|1994|1}}||{{Unreleased}}
+|-
+|''[[Blades of Steel]]''
+| [[Konami]]
+| [[Ultra Games]] <sup>NA</sup><br />[[Ultra Games|Palcom Software]] <sup>EU</sup><br />Konami <sup>JP</sup>
+|{{dts|1992|11|27}}||{{dts|1991|8}}||{{dts|1992|2|27}}
+|-
+|''[[Blaster Master Jr.|Blaster Master Boy]]''<br />''Blaster Master Jr.'' <sup>EU</sup><br />''Bomber King: Scenario 2'' <sup>JP</sup>
+| [[Sunsoft]]
+| [[Sunsoft]]
+|{{dts|1991|8|23}}||{{dts|1992|2}}||{{dts|1992|3}}
+|-
+|''Block Kuzushi GB''
+| OeRSTED
+| Pow
+|{{dts|1995|12|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Timeball|Blodia]]''
+|
+| [[Tonkin House]]
+|{{dts|1990|4|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Blues Brothers"|''[[The Blues Brothers (video game)|The Blues Brothers]]''
+| [[Titus Software]]
+| Titus Software
+|{{Unreleased}}||{{dts|1992|6}}||{{dts|1993|5|19}}
+|-
+|data-sort-value="Blues Brothers: Jukebox Adventure"|''[[The Blues Brothers: Jukebox Adventure]]''
+| [[Titus Software]]
+| Titus Software
+|{{Unreleased}}||{{Unreleased}}||{{dts|1994|7}}
+|-
+|''Bo Jackson: Two Games In One''
+| Equilibrium
+| [[THQ]]
+|{{Unreleased}}||{{dts|1991|6}}||{{Unreleased}}
+|-
+|''Boggle Plus''
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[Parker Brothers]]
+|{{Unreleased}}||{{dts|1992|2}}||{{Unreleased}}
+|-
+|''[[Bomb Jack]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|02|25}}
+|-
+|''[[Bomberman GB#Bomberman GB 2|Bomberman GB]]''<br />''Bomberman GB 2'' <sup>JP</sup>
+| {{hlist|S-Plan|A.I}}
+| [[Hudson Soft]] <sup>JP</sup><br />[[Nintendo]] <sup>NA</sup><br />[[Virgin Interactive Entertainment]] <sup>EU</sup>
+|{{dts|1995|8|10}}||{{dts|1998|4|10}}||{{dts|1995|10}}
+|-
+|''[[Bomberman GB#Bomberman GB 3|Bomberman GB 3]]''
+| A.I
+| [[Hudson Soft]] 
+|{{dts|1996|12|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Bonk's Adventure]]''<br />''GB Genjin'' <sup>JP</sup><br />''B.C. Kid'' <sup>EU</sup>
+| {{hlist|[[Red Company]]|Mutech}}
+| [[Hudson Soft]]
+|{{dts|1992|11|27}}||{{dts|1992|12}}||{{dts|1993|02}}
+|-
+|''[[Bonk's Revenge]]''<br />''GB Genjin 2'' <sup>JP</sup><br />''B.C. Kid 2'' <sup>EU</sup>
+| A.I
+| [[Hudson Soft]]
+|{{dts|1994|10|21}}||{{dts|1994|11}}||{{dts|1995|5}}
+|-
+|''[[Booby Kids|Booby Boys]]''
+| [[Nichibutsu]]
+| Nichibutsu
+|{{dts|1993|6|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Boomer's Adventure in ASMIK World]]''<br />''Teke! Teke! Asmik-kun World'' <sup>JP</sup>
+| Dual
+| [[Asmik Ace|Asmik Ace Entertainment]] <sup>JP</sup><br />Asmik Corporation of America <sup>NA</sup>
+|{{dts|1989|12|27}}||{{dts|1990|4}}||{{Unreleased}}
+|-
+|''[[Boulder Dash (video game)|Boulder Dash]]''
+| [[Beam Software]]
+| [[Victor Interactive Software]] <sup>JP</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|9|21}}||{{Unreleased}}||{{dts|1991|11}}
+|-
+|''[[Boxxle]]''<br />''Sōkoban'' <sup>JP</sup>
+| Atelier Double
+| [[Pony Canyon]] <sup>JP</sup><br />[[Fujisankei Communications International|FCI]] <sup>NA/EU</sup>
+|{{dts|1989|9|1}}||{{dts|1990|2}}||{{dts|1992|2|27}}
+|-
+|''[[Boxxle II]]''<br />''Sōkoban 2'' <sup>JP</sup>
+| Atelier Double
+| [[Pony Canyon]] <sup>JP</sup><br />[[Fujisankei Communications International|FCI]] <sup>NA</sup>
+|{{dts|1990|6|22}}||{{dts|1992|6}}||{{Unreleased}}
+|-
+|''Brain Drain''
+| Visual Impact
+| [[Acclaim Entertainment|Acclaim]] <sup>NA</sup><br />Acclaim Japan <sup>JP</sup><br />[[Bandai]] <sup>EU</sup>
+|{{dts|1998|7|31}}||{{dts|1998|3}}||{{dts|1997|11}}
+|-
+|''Brainbender''<br />''Migrain'' <sup>JP</sup>
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[Electro Brain]] <sup>NA</sup><br />Gremlin Graphics <sup>EU</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1992|4|24}}||{{dts|1991|11}}||{{dts|1994|12}}
+|-
+|''[[Bram Stoker's Dracula (handheld video game)|Bram Stoker's Dracula]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Sony Imagesoft]]
+|{{Unreleased}}||{{dts|1993|9}}||{{dts|1993|10}}
+|-
+|''[[BreakThru!]]''
+| [[Realtime Associates]]
+| [[Spectrum HoloByte]]
+|{{Unreleased}}||{{dts|1995|1}}||{{Unreleased}}
+|-
+|''[[Bubble Bobble]]''
+| [[Taito]]
+| Taito
+|{{dts|1990|12|7}}||{{dts|1991|3}}||{{dts|1992|01|30}}
+|-
+|''[[Bubble Bobble Part 2]]''<br />''Bubble Bobble Junior'' <sup>JP</sup>
+| [[OLM, Inc.|OLM]]<br />[[Taito]]
+| Taito
+|{{dts|1993|5|28}}||{{dts|1993|7}}||{{dts|1994|8}}
+|-
+|''[[Bubble Ghost]]''
+| Opera House
+| [[Fujisankei Communications International|FCI]] <sup>NA/EU</sup><br />[[Pony Canyon]] <sup>JP</sup>
+|{{dts|1990|12|21}}||{{dts|1990|11}}||{{dts|1992|8|27}}
+|-
+|''[[Bubsy II]]''
+| [[Accolade, Inc.|Accolade]]
+| Telstar <sup>EU</sup><br />Accolade <sup>NA</sup>
+|{{Unreleased}}||{{dts|1995|8}}||{{dts|1995|8}}
+|-
+|data-sort-value="Bugs Bunny Crazy Castle"|''[[The Bugs Bunny Crazy Castle]]''<br />''Mickey Mouse'' <sup>JP</sup>
+| [[Kemco|Kotobuki Systems]]
+| [[Kemco]]
+|{{dts|1989|9|5}}||{{dts|1990|3}}||{{dts|1991|8|22}}
+|-
+|data-sort-value="Bugs Bunny Crazy Castle 2"|''[[The Bugs Bunny Crazy Castle 2]]''<br />''Mickey Mouse II'' <sup>JP</sup><br />''Mickey Mouse'' <sup>EU</sup><br />''[[List of Hugo video games#Hugo (1994 Game Boy game)|Hugo]]'' <sup>EU</sup>
+| [[Kemco|Kotobuki Systems]]
+| [[Kemco]] <br />Laguna <sup>{{abbr|EU|Released under "Hugo"}}</sup>
+|{{dts|1991|4|26}}||{{dts|1991|9}}||{{dts|1992|6}}
+|-
+|''[[Burai Fighter|Burai Fighter Deluxe]]''<br />''Burai Senshi Deluxe'' <sup>JP</sup>
+| [[KID]]
+| [[Taito]] <sup>JP</sup><br />[[Taxan]] <sup>NA/EU</sup>
+|{{dts|1990|6|27}}||{{dts|1991|1}}||{{dts|1992|12|05}}
+|-
+|''[[BurgerTime|BurgerTime Deluxe]]''
+| [[Data East]]
+| Data East
+|{{dts|1991|2|15}}||{{dts|1991|3}}||{{dts|1992|2}}
+|-
+|''Burning Paper''
+| [[Daisuke Amaya|Pixel]]
+| LOZC G. Amusements
+|{{dts|1993|2|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Puzzle Bobble 2|Bust-A-Move 2: Arcade Edition]]''<br />''Puzzle Bobble GB'' <sup>JP</sup>
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />[[Taito]] <sup>JP</sup>
+|{{dts|1998|4|10}}||{{dts|1998|2}}||{{dts|1998|2}}
+|-
+|''[[Puzzle Bobble 3|Bust-a-Move 3 DX]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Taito]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1998|10}}
+|-
+|''[[Pang (video game)|Buster Brothers]]''<br />''Pang'' <sup>EU</sup>
+| 
+| [[Hudson Soft]]
+|{{Unreleased}}||{{dts|1993|10}}||{{dts|1993|10}}
+|-
+|<span id="C"></span>''Caesars Palace''
+| Magnin and Associates
+| [[Mastertronic|Arcadia Systems]] <sup>NA</sup><br />[[Ocean Software|Ocean]] <sup>EU</sup><br />Coconuts Japan <sup>JP</sup>
+|{{dts|1992|8|7}}||{{dts|1991|6}}||{{dts|1992|4}}
+|-
+|''Capcom Quiz: Hatena? no Daibōken''
+|
+| [[Capcom]]
+|{{dts|1990|12|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Captain America and The Avengers]]''
+| [[Realtime Associates]]
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1994|2}}||{{Unreleased}}
+|-
+|''[[Captain Tsubasa|Captain Tsubasa J: Zenkoku Seiha Heno Chōsen]]''
+|
+| [[Bandai]]
+|{{dts|1995|9|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Captain Tsubasa|Captain Tsubasa VS]]''
+| Graphic Research
+| [[Tecmo]]
+|{{dts|1992|3|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Card Game''
+| Marionette
+| Coconuts Japan
+|{{dts|1990|6|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Casino FunPak''
+| [[Beam Software]]
+| [[Interplay Entertainment|Interplay]]
+|{{Unreleased}}||{{dts|1995|1}}||{{dts|1995|10}}
+|-
+|''[[Casper (video game)#Game Boy game|Casper]]''
+| Bonsai Entertainment
+| [[Natsume Inc.]] <sup>NA</sup><br />Laguna <sup>EU</sup>
+|{{Unreleased}}||{{dts|1996|11}}||{{dts|1997|5}}
+|-
+|''[[Nebulus (video game)|Castelian]]''<br />''Kyoro-Chan Land'' <sup>JP</sup>
+| [[Bits Studios]]
+| [[Triffix Entertainment|Triffix]] <sup>NA</sup><br />[[Square Enix Europe|The Sales Curve]] <sup>EU</sup><br />Hiro <sup>JP</sup>
+|{{dts|1992|10|30}}||{{dts|1991|5}}||{{dts|1991|2}}
+|-
+|''[[Castle Quest (1993 video game)|Castle Quest]]''
+| 
+|[[Hudson Soft]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|10}}
+|-
+|''[[Castlevania II: Belmont's Revenge]]''
+| [[Konami]]
+| Konami
+|{{dts|1991|7|12}}||{{dts|1991|8}}||{{dts|1992|11|26}}
+|-
+|''[[Castlevania Legends]]''
+| [[Konami#Former subsidiaries|Konami Computer Entertainment Nagoya]]
+| Konami
+|{{dts|1997|11|27}}||{{dts|1998|3}}||{{dts|1998|3|26}}
+|-
+|''[[Castlevania: The Adventure]]''
+| [[Konami]]
+| Konami
+|{{dts|1989|10|27}}||{{dts|1989|12}}||{{dts|1991|10|31}}
+|-
+|''[[Catrap]]''
+| [[Kodansha]]
+| [[Kodansha]] <sup>JP</sup><br />[[Asmik Corp. of America]] <sup>NA</sup>
+|{{dts|1990|6|1}}||{{dts|1990|9}}||{{Unreleased}}
+|-
+|''[[Cave Noire]]''
+| [[Konami]]
+| Konami
+|{{dts|1991|4|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Centipede (video game)|Centipede]]''
+| [[Accolade, Inc.|Accolade]]
+| Accolade
+|{{Unreleased}}||{{dts|1992|12}}||{{dts|1992|11}}
+|-
+|''Chacha-Maru Panic''
+|
+| [[Human Entertainment]]
+|{{dts|1991|4|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Chachamaru Bōkenki 3: Abyss no Tō''
+|
+| [[Human Entertainment]]
+|{{dts|1991|8|2}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Chalvo 55''
+| Japan System Supply
+| Japan System Supply
+|{{dts|1997|2|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Championship Pool]]''
+| Bitmasters
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1993|11}}||{{Unreleased}}
+|-
+|''[[Chase H.Q.]]''<br />''Taito Chase H.Q.'' <sup>JP</sup>
+| [[Bits Studios]]
+| [[Taito]] <sup>NA/JP</sup><br />[[Bandai]] <sup>EU</sup>
+|{{dts|1991|1|11}}||{{dts|1990|12}}||{{dts|1991|08|22}}
+|-
+|data-sort-value="Chessmaster"|''[[Chessmaster|The Chessmaster]]''
+| [[Park Place Productions]]
+| [[Hi Tech Expressions]] <sup>NA</sup><br />[[Nintendo]] <sup>EU</sup><br />Altron <sup>JP</sup>
+|{{dts|1994|10|28}}||{{dts|1991|1}}||{{dts|1991|04|30}}
+|-
+|''[[Chibi Maruko-chan#Video games|Chibi Maruko-Chan 2 : Deluxe Maruko World]]''
+| [[KID]]
+| [[Takara]]
+|{{dts|1991|9|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Chibi Maruko-chan#Video games|Chibi Maruko-Chan 3 : Mezase! Game Taishō no Maki]]''
+| [[KID]]
+| [[Takara]]
+|{{dts|1992|3|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Chibi Maruko-chan#Video games|Chibi Maruko Chan 4: Korega Nihon Dayo Ōji Sama]]''
+| [[KID]]
+| [[Takara]]
+|{{dts|1992|8|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Chibi Maruko-chan#Video games|Chibi Maruko Chan: Maruko Deluxe Gekijō]]''
+| [[KID]]
+| [[Takara]]
+|{{dts|1995|5|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Chibi Maruko-chan#Video games|Chibi Maruko Chan: Okozukai Daisakusen]]''
+| [[KID]]
+| [[Takara]]
+|{{dts|1990|12|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Wacky Races (1968 TV series)|Chiki Chiki Machine Mō Race]]''
+|
+| [[Atlus]]
+|{{dts|1992|3|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Chiki Chiki Tengoku''
+|
+| J-Wing
+|{{dts|1995|4|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Chikyū Kaihō Gun ZAS]]''
+| [[Technology and Entertainment Software|T&E Soft]]
+| T&E Soft
+|{{dts|1992|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Choplifter II]]''
+| [[Beam Software]]
+| [[Victor Interactive Software]] <sup>JP</sup><br />[[JVC Kenwood Victor Entertainment|JVC Musical Industries]] <sup>NA/EU</sup>
+|{{dts|1991|6|21}}||{{dts|1991|9}}||{{dts|1992|06|11}}
+|-
+|''[[Choplifter III]]''
+| [[Perfect Entertainment|Teeny Weeny Games]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1997|12|18}}
+|-
+|''Chō Majin Eiyūden: Wataru Mazekko Monster''
+| Alpha Unit
+| [[Banpresto]]
+|{{dts|1997|12|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Chō Majin Eiyūden: Wataru Mazekko Monster 2''
+| Alpha Unit
+| [[Banpresto]]
+|{{dts|1998|8|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Super Yo-Yo|Chōsoku Spinner]]''
+| Amble
+| [[Hudson Soft]]
+|{{dts|1998|9|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Chuck Rock]]''
+| [[Spidersoft]]
+| [[Sony Imagesoft]]
+|{{Unreleased}}||{{dts|1993|12}}||{{dts|1993|11}}
+|-
+|''[[Cliffhanger (video game)|Cliffhanger]]''
+| [[Spidersoft]]
+| [[Sony Imagesoft]]
+|{{Unreleased}}||{{dts|1993|12}}||{{dts|1993|12}}
+|-
+|''Collection Pocket''
+|
+| [[Kaga Create|Naxat Soft]]
+|{{dts|1997|11|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[College Slam]]''
+| [[Acclaim Studios Austin|Iguana Entertainment]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1996|3}}||{{Unreleased}}
+|-
+|''[[Contra III: The Alien Wars|Contra: The Alien Wars]]''<br />''Contra Spirits''<sup>JP</sup><br />''Probotector 2''<sup>EU</sup>
+| [[Factor 5]]
+| [[Konami]]
+|{{dts|1994|9|23}}||{{dts|1994|10}}||{{dts|1994|9}}
+|-
+|''Cool Ball''<br />''Pop Up'' <sup>EU</sup>
+| [[Bit Managers]]
+| [[Infogrames]] <sup>EU</sup><br />[[Takara]] <sup>NA</sup>
+|{{Unreleased}}||{{dts|1994|8}}||{{dts|1992|5}}
+|-
+|''[[Las Vegas Cool Hand|Cool Hand]]''
+| [[Rockstar Lincoln|Tarantula Studios]]
+| [[Take-Two Interactive]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1998|10}}
+|-
+|''[[Cool Spot]]''
+| NMS Software
+| [[Virgin Interactive Entertainment]]
+|{{Unreleased}}||{{dts|1994|10}}||{{dts|1994|7|28}}
+|-
+|''[[Cool World (1992 video game)|Cool World]]''
+| [[Twilight (company)|Twilight]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1993|6}}||{{dts|1993|7}}
+|-
+|''[[Cosmo Tank]]''
+| Asuka Technologies
+| [[Atlus]]
+|{{dts|1990|6|8}}||{{dts|1990|9}}||{{Unreleased}}
+|-
+|''[[Crayon Shin-chan#Console and handheld|Crayon Shin-Chan 2: Ora to Wanpaku Gokko Dazo]]''
+| [[Tose (company)|TOSE]]
+| Banalex
+|{{dts|1993|10|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Crayon Shin-chan#Console and handheld|Crayon Shin-Chan 3: Ora no Gokigen Athletic]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1994|3|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Crayon Shin-chan#Console and handheld|Crayon Shin-Chan 4: Ora no Itazura Dai Henshin]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1994|8|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Crayon Shin-chan#Console and handheld|Crayon Shin-Chan: Ora no Gokigen Collection]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1996|12|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Crayon Shin-chan#Console and handheld|Crayon Shin-Chan: Ora to Shiro ha Otomodachi Dayo]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1993|4|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Crystal Quest]]''
+| [[NovaLogic]]
+| [[Data East]]
+|{{Unreleased}}||{{dts|1991|9}}||{{Unreleased}}
+|-
+|''Cult Jump''
+| Sun L
+| [[Bandai]]
+|{{dts|1993|9|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Cultmaster: Ultraman ni Miserarete''
+| Minato Giken
+| [[Bandai]]
+|{{dts|1993|3|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Cutthroat Island (video game)|Cutthroat Island]]''
+| [[Software Creations (UK)|Software Creations]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1996|1}}||{{dts|1996|1|25}}
+|-
+|''Cyraid''<br />''Bakuretsu Senshi Warrior'' <sup>JP</sup>
+| [[Epoch Co.|Epoch]] & SAS Sakata
+| Epoch <sup>JP</sup><br />Nexoft <sup>NA</sup>
+|{{dts|1990|4|13}}||{{dts|1991|3}}||{{Unreleased}}
+|-
+|<span id="D"></span>''[[Daedalian Opus]]''<br />''Bōken! Puzzle Road'' <sup>JP</sup>
+| [[Tokai Communications|Vic Tokai]]
+| Vic Tokai
+|{{dts|1990|4|20}}||{{dts|1990|7}}||{{Unreleased}}
+|-
+|''[[Daffy Duck: The Marvin Missions]]''<br />''Daffy Duck'' <sup>EU</sup><br />''Looney Tunes Series: Daffy Duck'' <sup>JP</sup>
+| [[Sunsoft]]
+| Sunsoft
+|{{dts|1994|9|30}}||{{dts|1995|1}}||{{dts|1995|2|23}}
+|-
+|''[[2nd Super Robot Wars|Dainiji Super Robot Taisen G]]''
+| Winkysoft
+| [[Banpresto]]
+|{{dts|1995|6|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Daikaijū Monogatari: Miracle of the Zone''
+| {{hlist|A.I|[[Birthday (company)|Birthday]]}}
+| [[Hudson Soft]]
+|{{dts|1998|3|5}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Hammerin' Harry|Daiku no Gen-san: Robot Teikoku no Yabō]]''
+|
+| [[Irem]]
+|{{dts|1994|3|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Daisenryaku#Console/handheld|Daisenryaku]]''
+|
+| Hiro
+|{{dts|1991|6|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Darkman (video game)|Darkman]]''
+|
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1992|12}}||{{dts|1992|11}}
+|-
+|''[[Darkwing Duck (Capcom video game)|Darkwing Duck]]''
+| 
+| [[Capcom]]
+|{{Unreleased}}||{{dts|1993|2}}||{{dts|1993|10|21}}
+|-
+|''[[The Rescue of Princess Blobette|David Crane's The Rescue of Princess Blobette]]''<br />''Fushigi na Blobby: Princess Blob wo Tsukue!'' <sup>JP</sup>
+| [[Imagineering (company)|Imagineering]]
+| [[Jaleco]] <sup>JP</sup><br />[[Absolute Entertainment]] <sup>NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|11|9}}||{{dts|1991|5}}||{{dts|1991|10}}
+|-
+|''[[Days of Thunder (video game)|Days of Thunder]]''
+| [[Argonaut Games]]
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1992|1}}||{{dts|1992|2}}
+|-
+|''[[Dead Heat Scramble]]''
+| Copya System
+| Copya System <sup>JP</sup><br />[[Electro Brain]] <sup>NA</sup>
+|{{dts|1990|4|20}}||{{dts|1990|12}}||{{Unreleased}}
+|-
+|''[[Dennis the Menace (video game)|Dennis the Menace]]''<br />''Dennis'' <sup>EU</sup>
+| [[Ocean Software|Ocean]]
+| Ocean
+|{{Unreleased}}||{{dts|1994|2}}||{{dts|1993|12}}
+|-
+|''[[Desert Strike|Desert Strike: Return to the Gulf]]''
+| [[Ocean Software|Ocean]]
+| [[THQ|Malibu Games]] <sup>NA</sup><br />Ocean Software <sup>EU</sup>
+|{{Unreleased}}||{{dts|1995|2}}||{{dts|1994|11}}
+|-
+|''[[Dexterity (video game)|Dexterity]]''<br />''Funny Field'' <sup>JP</sup>
+| [[SNK]]
+| SNK
+|{{dts|1990|6|15}}||{{dts|1990|7}}||{{dts|1992|1}}
+|-
+|''[[Dick Tracy (video game)#Game Boy version|Dick Tracy]]''
+| [[Realtime Associates]]
+| [[Bandai]]
+|{{Unreleased}}||{{dts|1991|12}}||{{Unreleased}}
+|-
+|''[[Dig Dug]]''
+| [[Now Production]]
+| [[Namco]]
+|{{Unreleased}}||{{dts|1992|9}}||{{dts|1992|10}}
+|-
+|''Dino Breeder''
+| Digital Kids
+| J-Wing
+|{{dts|1997|8|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Dino Breeder 2''
+|
+| J-Wing
+|{{dts|1998|6|5}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Race Days|Dirty Racing]]''
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[Jaleco]]
+|{{dts|1993|1|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Dodge Boy''
+| [[Tose (company)|TOSE]]
+| [[Tonkin House]]
+|{{dts|1991|12|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Donkey Kong (1994 video game)|Donkey Kong]]''
+||{{hlist|[[Nintendo Entertainment Analysis & Development|Nintendo EAD]]|Pax Softnica}}
+| [[Nintendo]]
+|{{dts|1994|6|14}}||{{dts|1994|6}}||{{dts|1994|9|24}}
+|-
+|''[[Donkey Kong Land]]''
+| [[Rare (company)|Rare]]
+| [[Nintendo]]
+|{{dts|1995|7|27}}||{{dts|1995|6}}||{{dts|1995|8|24}}
+|-
+|''[[Donkey Kong Land 2]]''
+| [[Rare (company)|Rare]]
+| [[Nintendo]]
+|{{dts|1996|11|23}}||{{dts|1996|9|23}}<ref>{{Cite web |date=23 September 1996 |title=''Donkey Kong Land 2: Diddy's Kong Quest'' |url=http://www.nintendo.com/newsroom/pr/092696.html |archive-url=https://web.archive.org/web/19970606100657fw_/http://www.nintendo.com/newsroom/pr/092696.html |archive-date=6 June 1997 |access-date=17 July 2024 |website=[[Nintendo]]}}</ref>||{{dts|1996|11|28}}
+|-
+|''[[Donkey Kong Land III]]''
+| [[Rare (company)|Rare]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1997|10}}||{{dts|1997|10|30}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon 2: Animal Wakusei Densetsu]]''
+| Agenda
+| [[Epoch Co.|Epoch]]
+|{{dts|1992|12|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon Kart]]''
+| [[Epoch Co.|Epoch]]
+| Epoch
+|{{dts|1998|3|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no GameBoy de Asobōyo DX10]]''
+| [[Epoch Co.|Epoch]]
+| Epoch
+|{{dts|1998|11|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy 1: Shōichi Koguko Kanji]]''
+|
+| [[Epoch Co.|Epoch]]
+|{{dts|1997}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy 2: Shōichi Sansū Keisan]]''
+|
+| [[Epoch Co.|Epoch]]
+|{{dts|1997}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy 3: Ku Ku Master]]''
+|
+| [[Epoch Co.|Epoch]]
+|{{dts|1997}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy 4: Shōni Kokugo Kanji]]''
+|
+| [[Epoch Co.|Epoch]]
+|{{dts|1997}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy 5: Shōni Sansū Keisan]]''
+|
+| [[Epoch Co.|Epoch]]
+|{{dts|1997}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy 6: Gakushū Kanji Master 1006]]''
+|
+| [[Epoch Co.|Epoch]]
+|{{dts|1998}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon: Taiketsu Himitsu Dogu!!]]''
+| [[Epoch Co.|Epoch]] & SAS Sakata
+| Epoch
+|{{dts|1991|3|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Double Dragon (video game)#Game Boy|Double Dragon]]''
+| [[Technōs Japan]]
+| Technōs Japan <sup>JP</sup><br />[[Tradewest]] <sup>NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|7|20}}||{{dts|1990|8}}||{{dts|1991|01|31}}
+|-
+|''[[Double Dragon 3: The Rosetta Stone|Double Dragon 3: The Arcade Game]]''
+| [[Square Enix Europe|The Sales Curve]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1992|8}}||{{dts|1992|09}}
+|-
+|''[[Double Dragon II (Game Boy)|Double Dragon II]]''<br />''Nekketsu Kōha Kunio-Kun: Bangai Rantōhen'' <sup>JP</sup>
+| [[Technōs Japan]]
+| Technōs Japan <sup>JP</sup><br />[[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup>
+|{{dts|1990|12|7}}||{{dts|1991|12}}||{{dts|1991|12}}
+|-
+|''[[Double Dribble (video game)|Double Dribble: 5 on 5]]''<br />''Konamic Basket'' <sup>JP</sup><br />''HyperDunk'' <sup>EU</sup>
+| [[Konami]]
+| Konami
+|{{dts|1992|9|25}}||{{dts|1991|12}}||{{dts|1994|2}}
+|-
+|''Double Yakuman''
+| Imagesoft
+| [[VAP (company)|VAP]]
+|{{dts|1993|3|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Double Yakuman II''
+| Imagesoft
+| [[VAP (company)|VAP]]
+|{{dts|1993|9|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Double Yakuman Jr.''
+| Imagesoft
+| [[VAP (company)|VAP]]
+|{{dts|1993|8|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kunio-kun#Downtown Nekketsu Kōshinkyoku: Dokodemo Daiundōkai|Downtown Nekketsu Kōshinkyoku: Dokodemo Daiundōkai]]''
+| Million Corp.
+| [[Technōs Japan]]
+|{{dts|1992|7|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kunio-kun#Downtown Special: Kunio-kun's Historical Period Drama!|Downtown Special: Kunio-Kun no Jidaigeki Dayo Zenin Shūgō!]]''
+| [[Technōs Japan]]
+| Technōs Japan
+|{{dts|1993|12|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Dr. Franken#Game Boy edition|Dr. Franken]]''
+| MotiveTime
+| [[Kemco]] <sup>JP/NA</sup><br />[[Elite Systems]] <sup>EU</sup>
+|{{dts|1992|12|18}}||{{dts|1992|12}}||{{dts|1992|7}}
+|-
+|''[[Dr. Franken#Legacy|Dr. Franken II]]''
+| MotiveTime
+| [[Jaleco]] <sup>NA</sup><br />[[Elite Systems]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1997|10}}||{{dts|1993|7}}
+|-
+|''[[Dr. Mario]]''
+| [[Nintendo R&D1]]
+| Nintendo
+|{{dts|1990|7|27}}||{{dts|1990|12}}||{{dts|1991|4|30}}
+|-
+|''[[List of Dragon Ball video games#Dragon Ball Z: Goku Gekitōden|Dragon Ball Z: Goku Gekitōden]]''
+| [[BEC (company)|BEC Co., Ltd (Bandai Entertainment Company)]]
+| [[Bandai]]
+|{{dts|1995|8|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Dragon Ball video games#Dragon Ball Z: Goku Hishōden|Dragon Ball Z: Goku Hishōden]]''
+| [[BEC (company)|BEC Co., Ltd (Bandai Entertainment Company)]]
+| [[Bandai]]
+|{{dts|1994|11|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Dragon Slayer Gaiden: Nemuri no Ōkan''
+| Agenda
+| [[Epoch Co.|Epoch]]
+|{{dts|1992|3|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Dragon Slayer (video game)|Dragon Slayer I]]''
+| [[Nihon Falcom|Falcom]]
+| [[Epoch Co.|Epoch]]
+|{{dts|1990|8|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Dragon's Lair: The Legend]]''<br />''Dragon's Lair'' <sup>JP</sup>
+| MotiveTime
+| [[Ubisoft]] <sup>NA</sup><br />[[Epic Records Japan|Epic/Sony Records]] <sup>JP</sup><br />[[Elite Systems]] <sup>EU</sup>
+|{{dts|1991|10|25}}||{{dts|1991|1}}||{{dts|1992|4|23}}
+|-
+|''[[DragonHeart: Fire & Steel|DragonHeart]]''
+| [[Torus Games]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1996|5}}||{{dts|1996|10}}
+|-
+|''[[Dropzone]]''
+| [[Eurocom]]
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|2}}
+|-
+|''[[DuckTales (video game)|DuckTales]]''
+|[[Capcom]]
+|Capcom
+|{{dts|1990|9|21}}||{{dts|1990|11}}||{{dts|1991|12|05}}
+|-
+|''[[DuckTales 2]]''
+| 
+| [[Capcom]]
+|{{dts|1993|12|3}}||{{dts|1993|11}}||{{dts|1994|04|28}}
+|-
+|''[[List of Enix games#Game Boy|Dungeon Land]]''
+| Random House
+| [[Enix]]
+|{{dts|1992|12|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''DX Bakenō Z''
+| Graphic Research
+| [[Asmik Ace|Asmik Ace Entertainment]]
+|{{dts|1992|4|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="E"></span>''[[Earthworm Jim (video game)|Earthworm Jim]]''
+| [[Eurocom]]
+| [[Playmates Interactive Entertainment]]
+|{{Unreleased}}||{{dts|1995|9}}||{{dts|1995|10|26}}
+|-
+|''Eijukugo Target 1000''
+| C-Lab
+| Imagineer
+|{{dts|1997|3|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Eiken 2-Kyū Level no Kaiwa Hyūgen 333''
+|
+| Imagineer
+|{{dts|1997|10|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Eitango Target 1900''
+| C-Lab
+| Imagineer
+|{{dts|1996|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Elevator Action]]''
+| [[Taito]] 
+| Taito
+|{{dts|1991|8|9}}||{{dts|1991|12}}||{{dts|1991|12}}
+|-
+|''[[Striker (video game)|Elite Soccer]]''<br />''World Cup Striker'' <sup>JP</sup><br />''Soccer'' <sup>EU</sup>
+| [[Denton Designs]]
+| Coconuts Japan <sup>JP</sup><br />[[GameTek]] <sup>NA/EU</sup>
+|{{dts|1994|6|17}}||{{dts|1994|8}}||{{dts|1994|8}}
+|-
+|''[[Family Stadium#Game Boy|Extra Bases]]''<br />''Famista'' <sup>JP</sup>
+| [[Namco]]
+| Namco <sup>JP</sup><br />[[Bandai]] <sup>NA</sup>
+|{{dts|1990|9|14}}||{{dts|1991|4}}||{{Unreleased}}
+|-
+|<span id="F"></span>''[[F1 Race|F-1 Race]]''
+| [[Nintendo R&D1]]
+| Nintendo
+|{{dts|1990|11|9}}||{{dts|1991|2|3}}||{{dts|1991|10|10}}
+|-
+|''[[F-15 Strike Eagle (video game)|F-15 Strike Eagle]]''
+| NMS Software
+| [[MicroProse]]
+|{{Unreleased}}||{{dts|1993|6}}||{{dts|1993|7}}
+|-
+|''[[Satoru Nakajima F-1 Hero GB World Championship '91#Game Sequel|F1 Pole Position]]''<br />''Satoru Nakajima Kanshū F-1 Hero GB '92: The Graded Driver'' <sup>JP</sup>
+| Natsu System
+| [[Varie]] <sup>JP</sup><br />[[Ubisoft]] <sup>NA</sup>
+|{{dts|1992|8|11}}||{{dts|1993|12}}||{{dts|1993|12}}
+|-
+|''[[MIDI Maze#Faceball 2000|Faceball 2000]]''
+| Xanth Software
+| Bullet-Proof Software
+|{{Unreleased}}||{{dts|1991|12}}||{{Unreleased}}
+|-
+|''Family Jockey''
+| Use Corporation
+| [[Namco]]
+|{{dts|1991|3|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Family Jockey 2: Meiba no Kettō''
+| Use Corporation
+| [[Namco]]
+|{{dts|1993|8|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Family Stadium#Game Boy|Famista 2]]''
+|
+| [[Namco]]
+|{{dts|1992|7|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Family Stadium#Game Boy|Famista 3]]''
+|
+| [[Namco]]
+|{{dts|1993|10|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Fastest Lap''
+| [[KID]]
+| [[VAP (company)|VAP]] <sup>JP</sup><br />[[Nippon TV|NTVIC]] <sup>NA</sup>
+|{{dts|1991|3|20}}||{{dts|1992|2}}||{{Unreleased}}
+|-
+|''[[Felix the Cat (video game)|Felix the Cat]]''
+| A.I
+| [[Hudson Soft]] <sup>NA</sup><br />[[Sony|Sony Electronics]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1993|7}}||{{dts|1993|10}}
+|-
+|''[[F-1 Hero MD#Nintendo Entertainment System/Game Boy|Ferrari Grand Prix Challenge]]''<br />''Ferrari'' <sup>JP</sup>
+| [[System 3 (software company)|System 3]]<br />[[NMS Software]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Coconuts Japan <sup>JP</sup>
+|{{dts|1992|11|13}}||{{dts|1992|9}}||{{dts|1992|10}}
+|-
+|data-sort-value="Fidgetts"|''[[The Fidgetts]]''
+| Game Over
+| [[Elite Systems]] <sup>EU</sup><br />Coconuts Japan <sup>JP</sup><br />[[Jaleco]] <sup>NA</sup>
+|{{dts|1994|4|22}}||{{dts|1997|10}}||{{dts|1993|11}}
+|-
+|''[[FIFA International Soccer]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1995|2}}||{{dts|1995|2}}
+|-
+|''[[FIFA Soccer 96]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1995|12}}||{{dts|1995|11|23}}
+|-
+|''[[FIFA 97|FIFA Soccer 97]]''<br />''FIFA 97'' <sup>EU</sup>
+| [[Tiertex Design Studios]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|11}}||{{dts|1996|12|19}}
+|-
+|''[[FIFA: Road to World Cup 98]]''
+| [[Tiertex Design Studios]]
+| [[THQ]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1998}}
+|-
+|''Fighting Simulator: 2-in-1 Flying Warriors''<br />''Hiryu no Ken Gaiden'' <sup>JP</sup>
+| [[Culture Brain]]
+| Culture Brain
+|{{dts|1990|12|22}}||{{dts|1992|4}}||{{dts|1992}}
+|-
+|''[[Final Fantasy Adventure]]''<br />''Seiken Densetsu: Final Fantasy Gaiden'' <sup>JP</sup><br />''Mystic Quest <sup>EU</sup>''
+| [[Square (video game company)|Square]]
+| Square <sup>JP/NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1991|6|28}}||{{dts|1991|11}}||{{dts|1993|06|17}}
+|-
+|data-sort-value="Final Fantasy Legend"|''[[The Final Fantasy Legend]]''<br />''Makai Tōshi SaGa'' <sup>JP</sup>
+| [[Square (video game company)|Square]]
+| Square
+|{{dts|1989|12|15}}||{{dts|1990|9}}||{{Unreleased}}
+|-
+|''[[Final Fantasy Legend II]]''<br />''SaGa 2: Hihō Densetsu'' <sup>JP</sup>
+| [[Square (video game company)|Square]]
+| Square
+|{{dts|1990|12|14}}||{{dts|1991|11}}||{{Unreleased}}
+|-
+|''[[Final Fantasy Legend III]]''<br />''SaGa 3: Jikū no Hasha'' <sup>JP</sup>
+| [[Square (video game company)|Square]]
+| Square
+|{{dts|1991|12|13}}||{{dts|1993|8}}||{{Unreleased}}
+|-
+|''Final Reverse''
+| Shōei System
+| [[Toei Animation]]
+|{{dts|1991|4|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Fire Fighter''
+| [[Perfect Entertainment|Teeny Weeny Games]]
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|5}}
+|-
+|''Fish Dude''<br />''Uoozu'' <sup>JP</sup>
+| Salio
+| [[Towa Chiki]] <sup>JP</sup><br />[[SOFEL]] <sup>NA</sup>
+|{{dts|1990|10|5}}||{{dts|1991|4}}||{{Unreleased}}
+|-
+|''[[Fist of the North Star: 10 Big Brawls for the King of the Universe]]''<br />''Hokuto no Ken: Seizetsu Jūban Shōbu'' <sup>JP</sup>
+| Shōei System
+| [[Toei Animation]] <sup>JP</sup><br />[[Electro Brain]] <sup>NA</sup>
+|{{dts|1989|12|22}}||{{dts|1990|4}}||{{Unreleased}}
+|-
+|''Flappy Special''
+|
+| [[Victor Interactive Software]]
+|{{dts|1990|3|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Flash"|''[[The Flash (video game)#Game Boy version|The Flash]]''
+| Equilibrium
+| [[THQ]]
+|{{Unreleased}}||{{dts|1992|3}}||{{dts|1992|8}}
+|-
+|''Fleet Commander Vs.''
+|
+| [[ASCII Corporation]]
+|{{dts|1991|8|2}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Flintstones"|''[[The Flintstones (film)|The Flintstones]]''
+| [[Twilight (company)|Twilight]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1994|12}}||{{dts|1994|12}}
+|-
+|data-sort-value="Flintstones: King Rock Treasure Island"|''[[List of The Flintstones media#Video games|The Flintstones: King Rock Treasure Island]]''
+| [[Taito]]
+| Taito
+|{{Unreleased}}||{{dts|1993|2}}||{{dts|1993|2}}
+|-
+|''[[Plotting (video game)|Flipull: An Exciting Cube Game]]''
+| [[Taito]]
+| Taito
+|{{dts|1990|3|16}}||{{dts|1990|4}}||{{Unreleased}}
+|-
+|''[[Soccer (1991 video game)|Football International]]''<br />''Soccer'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Tonkin House]] <sup>JP</sup><br />[[Bandai]] <sup>EU</sup>
+|{{dts|1991|6|7}}||{{Unreleased}}||{{dts|1992|5}}
+|-
+|''[[Foreman for Real]]''
+| [[Software Creations (UK)|Software Creations]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{dts|1995|10|27}}||{{dts|1995|9}}||{{dts|1995|9|28}}
+|-
+|''[[Fortified Zone]]''
+| [[Jaleco]]
+| Jaleco
+|{{dts|1991|2|26}}||{{dts|1991|9}}||{{dts|1992|3|19}}
+|-
+|''[[Frank Thomas Big Hurt Baseball]]''
+| [[Realtime Associates]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1995|12}}||{{dts|1995|11}}
+|-
+|''Franky, Joe & Dirk: On The Tiles''
+| Audio Visual Magic
+| [[Elite Systems]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|3}}
+|-
+|''[[Frisky Tom]]''
+| [[Nichibutsu]]
+| Nichibutsu
+|{{dts|1995|7|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Frogger]]''
+| [[Majesco]]
+| Majesco
+|{{Unreleased}}||{{dts|1998|8}}||{{Unreleased}}
+|-
+|''[[Mystery Dungeon: Shiren the Wanderer|Fushigi no Dungeon: Furai no Shiren GB: Tsukikagemura no Kaibutsu]]''
+| [[Spike Chunsoft|Chunsoft]]
+| Chunsoft
+|{{dts|1996|11|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="G"></span>''G-Arms: Operation Gundam''
+|
+| [[Bandai]]
+|{{dts|1991|5|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''G1 King! 3-Hitsu no Yosōya''
+| Graphic Research
+| [[Tokai Communications|Vic Tokai]]
+|{{dts|1993|3|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Gakken Kanyōku: Kotowaza 210''
+|
+| Imagineer
+|{{dts|1998|1|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Gakken Rekishi 512''
+| Sun-Tec
+| Imagineer
+|{{dts|1998|5|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Gakken Shiaza Jukugo 288''
+|
+| Imagineer
+|{{dts|1998|1|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Game & Watch Gallery]]''
+||{{hlist|[[Nintendo R&D1]]|[[Tose (company)|TOSE]]}}
+| Nintendo
+|{{dts|1997|2|1}}||{{dts|1997|5}}||{{dts|1997|8|28}}
+|-
+|''[[Game Boy Gallery]]''
+| [[Tose (company)|TOSE]]
+| [[Nintendo]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|4|27}}
+|-
+|''[[Game & Watch Gallery 2]]''
+| [[Tose (company)|TOSE]]
+| [[Nintendo]]
+|{{dts|1997|9|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Game Boy Wars]]''
+| [[Intelligent Systems]]
+| [[Nintendo]]
+|{{dts|1991|5|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Game Boy Wars#Game Boy Wars Turbo|Game Boy Wars Turbo]]''
+| [[Hudson Soft]]
+| Hudson Soft
+|{{dts|1997|6|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Game de Hakken!! Tamagotchi 2''
+| Tom Create
+| [[Bandai]]
+|{{dts|1997|10|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Game de Hakken!! Tamagotchi Osucchi to Mesucchi''
+| Tom Create
+| [[Bandai]]
+|{{dts|1998|1|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Game of Harmony"|''[[E-Motion|The Game of Harmony]]''
+| [[The Code Monkeys]]
+| [[Accolade, Inc.|Accolade]]
+|{{Unreleased}}||{{dts|1991|2}}||{{Unreleased}}
+|-
+|''[[Gamera#Video games|Gamera: Daikaijū Kūchū Kessen]]''
+| [[KID]]
+| [[Bandai Namco Holdings|Angel]]
+|{{dts|1995|3|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ganbare Goemon: Sarawareta Ebisumaru!]]''
+| [[Konami]]
+| Konami
+|{{dts|1991|12|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kid Niki: Radical Ninja#Ports and related releases|Ganso!! Yancha-Maru]]''
+|
+| [[Irem]]
+|{{dts|1991|7|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Gargoyle's Quest]]''
+| [[Capcom]]
+| Capcom<sup>NA/JP</sup><br />[[Nintendo]]<sup>EU</sup>
+|{{dts|1990|5|2}}||{{dts|1990|7}}||{{dts|1991|4|11}}
+|-
+|''[[Gauntlet II]]''
+| Eastridge Technology
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1991|9}}||{{dts|1992|02}}
+|-
+|''[[GB Genjin Land: Viva! Chikkun Ōkoku]]''
+| {{hlist|A.I|Amble}}
+| [[Hudson Soft]]
+|{{dts|1994|4|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''GB Pachi-Slot Hisshōhō Jr.''
+|
+| [[Sammy Corporation]]
+|{{dts|1994|7|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Gear Works''
+| Teque Interactive
+| [[Sony Imagesoft]]
+|{{Unreleased}}||{{dts|1993|10}}||{{dts|1993|10}}
+|-
+|''[[GeGeGe no Kitarō#Video games|Gegege no Kitarō: Yōkai Sōzōshu Arawaru!]]''
+| Act Japan
+| [[Bandai]]
+|{{dts|1996|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Gekitō Power Modeler''
+| Japan System Supply
+| [[Capcom]]
+|{{dts|1998|11|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Gem Gem''
+| Graphic Research
+| [[Tokai Communications|Vic Tokai]]
+|{{dts|1991|3|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Genjin Kotts''
+| [[KID]]
+| [[Bandai|B-AI]]
+|{{dts|1995|3|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Genki Bakuhatsu Ganbaruger]]''
+| Sun L
+| [[Tomy]]
+|{{dts|1992|11|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[George Foreman's KO Boxing]]''
+| [[Beam Software]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1992|9}}||{{dts|1992|11}}
+|-
+|data-sort-value="Getaway: High Speed II"|''[[The Getaway: High Speed II]]''
+| Unexpected Development
+| [[WMS Industries|Williams]]
+|{{Unreleased}}||{{dts|1995|12}}||{{Unreleased}}
+|-
+|''[[New Ghostbusters II|Ghostbusters II]]''<br />''Ghostbusters 2'' <sup>JP</sup>
+| [[HAL Laboratory]]
+| [[Activision]] <sup>EU/NA</sup><br />HAL Laboratory <sup>JP</sup>
+|{{dts|1990|10|16}}||{{dts|1990|12}}||{{dts|1992|1|30}}
+|-
+|''Ginga''
+| Hot B
+| Hot B
+|{{dts|1990|12|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Go! Go! Ackman#Video game adaptations|Go Go Ackman]]''
+|
+| [[Banpresto]]
+|{{dts|1995|8|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Go! Go! Hitchhike''
+| Ocarina System
+| J-Wing
+|{{dts|1998|7|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Go! Go! Tank]]''
+| Copya Systems
+| Copya Systems <sup>JP</sup><br />[[Electro Brain]] <sup>NA</sup>
+|{{dts|1990|11|30}}||{{dts|1991|5}}||{{Unreleased}}
+|-
+|''[[Goal! (video game)|Goal!]]''<br />''J.Cup Soccer'' <sup>JP</sup><br />''Takeda Nobuhiro no Ace Striker'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Jaleco]]
+|{{dts|1993|7|23}}||{{dts|1993|8}}||{{dts|1993|9}}
+|-
+|''[[God Medicine|God Medicine: Fantasy Sekai no Tanjō]]''
+| [[Konami|KCE Nagoya]]
+| [[Konami]]
+|{{dts|1993|7|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Godzilla (Game Boy)|Godzilla]]''<br />''Gojira-kun: Kaiju Daikoshin'' <sup>JP</sup>
+| [[Compile (company)|Compile]]
+| [[Toho]] <sup>NA/JP</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|12|18}}||{{dts|1990|10}}||{{dts|1992|8|27}}
+|-
+|''[[Golf (1984 video game)|Golf]] ''
+||{{hlist|[[Nintendo R&D2]]|[[HAL Laboratory]]}} 
+| Nintendo
+|{{dts|1989|11|28}}||{{dts|1990|2}}||{{dts|1990|09|28}}
+|-
+|''Gōkaku Boy Series - 99 Nendo Ban Eitango Center 1500''
+| C-Lab
+| Imagineer
+|{{dts|1998|7|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Nemesis II (Game Boy)|Gradius: The Interstellar Assault]]''<br />''Nemesis II'' <sup>JP</sup><br />''Nemesis II: The Return of the Hero'' <sup>EU</sup>
+| [[Konami]]
+| Konami
+|{{dts|1991|8|9}}||{{dts|1992|1}}||{{dts|1992|7}}
+|-
+|''[[Grander Musashi|Grander Musashi RV]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1998|7|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Great Greed]]''<br />''Bitamīna Ōkoku Monogatari'' <sup>JP</sup>
+| [[Namco]]
+| Namco
+|{{dts|1992|9|17}}||{{dts|1993|4}}||{{Unreleased}}
+|-
+|''[[Gremlins 2: The New Batch (video game)|Gremlins 2: The New Batch]]'' 
+| [[Sunsoft]]
+| Sunsoft
+|{{dts|1990|12|21}}||{{dts|1991|1}}||{{dts|1992|4|23}}
+|-
+|<span id="H"></span>''HAL Wrestling''<br />''Pro Wrestling'' <sup>JP</sup>
+| [[Human Entertainment]]
+| Human Entertainment <sup>JP</sup><br />[[HAL Laboratory]] <sup>NA</sup>
+|{{dts|1990|9|14}}||{{dts|1990|12}}||{{Unreleased}}
+|-
+|''[[Hammerin' Harry|Hammerin' Harry: Ghost Building Company]]''<br />''Daiku no Gen-san: Ghost Building Company'' <sup>JP</sup>
+| Tamtex
+| [[Irem]]
+|{{dts|1992|7|31}}||{{n/a|Cancelled}}||{{dts|1993|6}}
+|-
+|''[[Harvest Moon GB]]''<br />''Bokujō Monogatari GB'' <sup>JP</sup>
+| [[Victor Interactive Software]]
+| Victor Interactive Software <sup>JP</sup><br />[[Natsume Inc.]] <sup>NA</sup>
+|{{dts|1997|12|19}}||{{dts|1998|8}}||{{Unreleased}}
+|-
+|''[[Hatris]]''
+| Bullet-Proof Software
+| Bullet-Proof Software
+|{{dts|1991|7|19}}||{{dts|1991|5}}||{{Unreleased}}
+|-
+|''Hayaoshi Quiz: Ōza Ketteisen''
+|
+| [[Jaleco]]
+|{{dts|1998|7|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Boxing (1990 video game)|Heavyweight Championship Boxing]]''<br />''Boxing'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Tonkin House]] <sup>JP</sup><br />[[Activision]] <sup>NA</sup>
+|{{dts|1990|5|18}}||{{dts|1990|9}}||{{Unreleased}}
+|-
+|''[[Heiankyo Alien]]''
+| Hyperware
+| [[Meldac]]
+|{{dts|1990|1|14}}||{{dts|1990|4}}||{{Unreleased}}
+|-
+|''[[Tensai Bakabon|Heisei Tensai Bakabon]]''
+|
+| [[Namco]]
+|{{dts|1992|2|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Glory of Heracles (series)|Heracles no Eikō: Ugokidashita Kamigami]]''
+| [[Data East]] & SAS Sakata
+| Data East
+|{{dts|1992|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Disney's Hercules (video game)|Hercules]]''
+| [[Tiertex Design Studios]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1997|7}}||{{dts|1997|11|27}}
+|-
+|''Hero Shugo!! Pinball Party''
+|
+| [[Jaleco]]
+|{{dts|1990|1|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Hiden Inyo Kikoho: Ca Da''
+|
+| Yonezawa PR21
+|{{dts|1991|11|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Higashio Osamu Kanshū Pro Yakyū Stadium '91''
+|
+| [[Tokuma Shoten]]
+|{{dts|1991|8|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Higashio Osamu Kanshū Pro Yakyū Stadium '92''
+|
+| [[Tokuma Shoten]]
+|{{dts|1992|7|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[High Stakes Gambling]]''
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[Electro Brain]]
+|{{Unreleased}}||{{dts|1992|6}}||{{Unreleased}}
+|-
+|''[[Hit the Ice]]''
+| [[Taito]]
+| [[Taito]]
+|{{Unreleased}}||{{dts|1992|10}}||{{dts|1992|11}}
+|-
+|''Hitori de Dekirumon! Cooking Densetsu''
+| [[Jorudan]]
+| [[VAP (company)|VAP]]
+|{{dts|1992|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Home Alone (video game)#Game Boy|Home Alone]]''
+| [[Imagineering (company)|Imagineering]]
+| [[THQ]] <sup>NA/EU</sup><br />Altron <sup>JP</sup>
+|{{dts|1992|6|26}}||{{dts|1991|11}}||{{dts|1992|10|29}}
+|-
+|''[[Home Alone 2 (video game)|Home Alone 2: Lost in New York]]''
+| [[Imagineering (company)|Imagineering]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1992|10}}||{{dts|1992|10}}
+|-
+|''[[List of shogi video games#Game Boy|Hon Shogi]]''
+|
+| Imagineer
+|{{dts|1994|11|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Hong Kong''
+| Onion Software
+| [[Tokuma Shoten]]
+|{{dts|1990|8|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Honmei Boy''
+| [[Nichibutsu]]
+| Nichibutsu
+|{{dts|1994|10|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Honō no Dōkyūji: Dodge Danpei#Video games|Honō no Dōkyūji: Dodge Danpei]]''
+| [[Hudson Soft]]
+| Hudson Soft
+|{{dts|1992|4|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Hook (film)#Video games|Hook]]''
+| Painting by Numbers
+| [[Sony Imagesoft]] <sup>JP/NA</sup><br />[[Ocean Software|Ocean]] <sup>EU</sup>
+|{{dts|1992|4|3}}||{{dts|1992|4}}||{{dts|1992|10|29}}
+|-
+|''[[Hudson Hawk (video game)|Hudson Hawk]]''
+| [[Ocean Software|Ocean]]
+| [[Sony Imagesoft]] <sup>NA</sup><br />[[Epic Records Japan|Epic/Sony Records]] <sup>JP</sup>
+|{{dts|1992|3|13}}||{{dts|1991|12}}||{{Unreleased}}
+|-
+|''[[List of Hugo video games#Game Boy series|Hugo 2]]''
+| [[Bit Managers]]
+| Laguna
+|{{Unreleased}}||{{Unreleased}}||{{dts|1997|10}}
+|-
+|data-sort-value="Humans"|''[[The Humans (video game)|The Humans]]''
+| [[Imagitec Design]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1992|12}}||{{dts|1996|4|25}}
+|-
+|data-sort-value="Hunchback of Notre Dame"|''[[The Hunchback of Notre Dame (1996 film)#Video games|The Hunchback of Notre Dame]]''
+| [[Tiertex Design Studios]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1997|3}}||{{dts|1997|9}}
+|-
+|data-sort-value="Hunt for Red October"|''[[The Hunt for Red October (console game)|The Hunt for Red October]]''
+| [[Beam Software]]
+| [[Hi Tech Expressions]] <sup>NA/EU</sup><br />Altron <sup>JP</sup>
+|{{dts|1992|4|28}}||{{dts|1991|5}}||{{dts|1992|6|11}}
+|-
+|''Hyper Black Bass '95''
+|
+| Black Label Games
+|{{dts|1995|10|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Hyper Lode Runner|Hyper Lode Runner: The Labyrinth of Doom]]''<br />''Hyper Lode Runner'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1989|9|21}}||{{dts|1990|2}}||{{dts|1991|10|31}}
+|-
+|<span id="I"></span>''[[Fortified Zone 2|Ikari no Yōsai 2]]''
+|
+| [[Jaleco]]
+|{{dts|1992|2|21}}||{{Unreleased}}||{{Unreleased}}{{efn|name=Retro Re-release| Although unlicensed by Nintendo for the European market, this game received an official release with permission of the current rights holder in 2025 under the title ''[[Fortified Zone 2]]''.<ref>{{cite web|url=https://www.timeextension.com/news/2025/05/a-game-boy-hidden-gem-from-jaleco-is-set-to-get-its-western-debut-next-month|work=Time Extension|publisher=Hookshot Media|title=A Game Boy "Hidden Gem" From Jaleco Is Set To Get Its Western Debut Next Month|date=May 19, 2025|first=Jack|last=Yarwood|access-date=July 3, 2026|archive-url=https://web.archive.org/web/20250519160704/https://www.timeextension.com/news/2025/05/a-game-boy-hidden-gem-from-jaleco-is-set-to-get-its-western-debut-next-month|archive-date=May 19, 2025|url-status=live}}</ref>}}
+|-
+|''In Your Face''
+| [[Jaleco]]
+| Jaleco
+|{{Unreleased}}||{{dts|1990|12}}||{{Unreleased}}
+|-
+|data-sort-value="Incredible Crash Dummies"|''[[The Incredible Crash Dummies#Video games|The Incredible Crash Dummies]]''
+| [[Software Creations (UK)|Software Creations]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1992|11}}||{{dts|1993|1}}
+|-
+|''[[Indiana Jones and the Last Crusade: The Action Game|Indiana Jones and the Last Crusade]]''<br />''Indiana Jones: Saigo no Seisen'' <sup>JP</sup>
+| NMS Software
+| [[Ubisoft]] <sup>NA/EU</sup><br />Coconuts Japan <sup>JP</sup>
+|{{dts|1994|12|23}}||{{dts|1994|7}}||{{dts|1996|12|19}}
+|-
+|data-sort-value="Indien Dans La Ville"|''[[Un indien dans la ville|Un Indien Dans La Ville]]''
+| [[Titus Software]]
+| Titus Software
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|10}}
+|-
+|''[[Initial D#Games|Initial D Gaiden]]''
+| [[MTO (video game company)|MTO]]
+| [[ASK Group|Kodansha]]
+|{{dts|1998|3|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[International Superstar Soccer#Portable|International Superstar Soccer]]''<br />''World Soccer GB'' <sup>JP</sup>
+| [[Konami|KCE Nagoya]]
+| [[Konami]]
+|{{dts|1998|6|4}}||{{dts|1998|10}}||{{dts|1998|6}}
+|-
+|''Ippatsu Gyakuten: DX Bakenō''
+| Graphic Research
+| [[Asmik Ace|Asmik Ace Entertainment]]
+|{{dts|1991|5|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Iron Man and X-O Manowar in Heavy Metal]]''
+| [[Realtime Associates]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1996|11|14}}<ref>{{Cite web |date=2016-06-18 |title=Press release: 1996-11-14: Acclaim Entertainment releases IRON MAN/X-O MANOWAR IN HEAVY METAL |url=https://segaretro.org/Press_release:_1996-11-14:_Acclaim_Entertainment_releases_IRON_MAN/X-O_MANOWAR_IN_HEAVY_METAL |website=Sega Retro |language=en}}</ref>||{{dts|1996|8}}
+|-
+|''Ishida Masao no Tsumego Paradise''
+|
+| [[Pony Canyon]]
+|{{dts|1990|12|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ishido: The Way of Stones]]''
+| Nexoft
+| [[ASCII Corporation]] <sup>JP</sup><br />Nexoft <sup>NA</sup>
+|{{dts|1990|8|2}}||{{dts|1990|11}}||{{Unreleased}}
+|-
+|''Itsudemo! Nyan to Wonderful''
+| Yoshidayama Workshop
+| [[Banpresto]]
+|{{dts|1998|6|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="J"></span>''[[J-League Fighting Soccer|J-League Fighting Soccer: The King of Ace Strikers]]''
+| Graphic Research
+| [[Information Global Service|IGS]]
+|{{dts|1992|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''J-League Live '95''
+| Graphic Research
+| [[Electronic Arts Victor]]
+|{{dts|1995|4|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''J-League Supporter Soccer''
+|
+| J-Wing
+|{{dts|1998|6|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[J-League Winning Goal]]''
+| Graphic Research
+| [[Electronic Arts Victor]]
+|{{dts|1994|4|2}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Jack Nicklaus Golf''
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[Tradewest]]
+|{{Unreleased}}||{{dts|1992|5}}||{{dts|1993|2}}
+|-
+|''[[James Bond 007 (1998 video game)|James Bond 007]]''
+| [[Saffire (company)|Saffire]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1998|2|9}}<ref>{{Cite web |date=February 5, 1998 |title=Nintendo: James Bond 007 |url=http://www.nintendo.com/gb/bond/index.html |archive-url=https://web.archive.org/web/19980205055307/http://www.nintendo.com/gb/bond/index.html |archive-date=February 5, 1998}}</ref>||{{dts|1998|1|29}}
+|-
+|''Janken Man''
+|
+| NCS
+|{{dts|1991|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Janshirō''
+|
+| [[Sammy Corporation]]
+|{{dts|1992|3|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Janshirō II: Sekai Saikyō no Janshi''
+|
+| [[Sammy Corporation]]
+|{{dts|1994|3|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Jantaku Boy''
+|
+| [[Namco]]
+|{{dts|1992|1|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Jeep Jamboree: Off Road Adventure]]''
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[Virgin Interactive Entertainment]]
+|{{Unreleased}}||{{dts|1992|7}}||{{Unreleased}}
+|-
+|''[[Jelly Boy]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|2}}
+|-
+|''[[Merchandise based on Jeopardy!#Handhelds|Jeopardy!]]''
+| Data Design Interactive
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1991|3}}||{{Unreleased}}
+|-
+|''[[Merchandise based on Jeopardy!#Handhelds|Jeopardy! Platinum Edition]]''
+| Data Design Interactive
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1996|12}}||{{Unreleased}}
+|-
+|''[[Merchandise based on Jeopardy!#Handhelds|Jeopardy! Sports Edition]]''
+| Data Design Interactive
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1994|5}}||{{Unreleased}}
+|-
+|''[[Merchandise based on Jeopardy!#Handhelds|Jeopardy! Teen Tournament]]''
+| Data Design Interactive
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1996|12}}||{{Unreleased}}
+|-
+|data-sort-value="Jetsons: Robot Panic"|''[[The Jetsons#Video games|The Jetsons: Robot Panic]]''
+| Act Japan
+| [[Taito]]
+|{{Unreleased}}||{{dts|1992|10}}||{{dts|1993|4|29}}
+|-
+|''Jikū Senki Mu''
+| [[Hudson Soft]]
+| Hudson Soft
+|{{dts|1991|9|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Jimmy Connors Tennis]]''<br />''Jimmy Connors no Pro Tennis Tour'' <sup>JP</sup><br />''Yannick Noah Tennis'' <sup>EU</sup>
+| NMS Software
+| Misawa <sup>JP</sup><br />[[Ubisoft]] <sup>NA/EU</sup>
+|{{dts|1993|7|23}}||{{dts|1998|5}}||{{dts|1993|8}}
+|-
+|''[[Jinsei Game#Game Boy|Jinsei Game]]''
+|
+| [[Takara]]
+|{{dts|1995|6|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Jinsei Game#Game Boy|Jinsei Game Densetsu]]''
+|
+| [[Takara]]
+|{{dts|1991|6|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Joe & Mac]]''<br />''Joe & Mac: Caveman Ninja'' <sup>EU</sup>
+| MotiveTime
+| [[Data East]] <sup>NA</sup><br />[[Elite Systems]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1993|6}}||{{dts|1993|09|23}}
+|-
+|''[[Jordan vs. Bird: One on One]]''<br />''Michael Jordan: One on One'' <sup>JP</sup>
+| [[Imagineering (company)|Imagineering]]
+| [[Electronic Arts]] <sup>NA/EU</sup><br />[[Electronic Arts Victor]] <sup>JP</sup>
+|{{dts|1993|7|16}}||{{dts|1992|2}}||{{dts|1992|5}}
+|-
+|''[[Judge Dredd (1995 video game)|Judge Dredd]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1995|10|27}}||{{dts|1995|6}}||{{dts|1995|08|24}}
+|-
+|data-sort-value="Jungle Book"|''[[The Jungle Book (video game)|The Jungle Book]]''
+| [[Eurocom]]
+| [[Virgin Interactive Entertainment]]
+|{{Unreleased}}||{{dts|1994|8}}||{{dts|1994|08|25}}
+|-
+|''[[Jungle King Tar-chan#Games|Jungle no Ōja Tar-chan]]''
+| Sun L
+| [[Bandai]]
+|{{dts|1994|7|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Jungle Strike]]''
+| [[Ocean Software|Ocean]]
+| [[THQ|Malibu Games]] <sup>NA</sup><br />Ocean <sup>EU</sup>
+|{{Unreleased}}||{{dts|1995|6}}||{{dts|1995|4}}
+|-
+|''Jungle Wars''
+| Atelier Double
+| [[Pony Canyon]]
+|{{dts|1991|6|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Jurassic Park (NES video game)|Jurassic Park]]''
+| [[Ocean Software|Ocean]]
+| Ocean
+|{{Unreleased}}||{{dts|1993|8}}||{{dts|1993|12|16}}
+|-
+|''[[Jurassic Park 2: The Chaos Continues|Jurassic Park Part 2: The Chaos Continues]]''
+| [[Ocean Software|Ocean]]
+| Ocean
+|{{Unreleased}}||{{dts|1994|12}}||{{dts|1995|1}}
+|-
+|<span id="K"></span>''[[Kaeru no Tame ni Kane wa Naru]]''
+| [[Intelligent Systems]]
+| [[Nintendo]]
+|{{dts|1992|9|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kaijū-ō Godzilla]]''
+|
+| [[Bandai]]
+|{{dts|1993|12|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kaisen Game: Navy Blue 90''
+| Use Corporation
+| Use Corporation
+|{{dts|1990|12|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kamen Rider SD#Video games|Kamen Rider SD: Hashire! Mighty Riders]]''
+|
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1993|8|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kandume Monsters''
+|
+| I'Max
+|{{dts|1998|3|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Musashi, the Samurai Lord|Karakuri Kengō Den Musashi Lord]]''
+| [[Tose (company)|TOSE]]
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1991|4|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Karamuchō no Daijiken''
+| Freeqsoft
+| Starfish
+|{{dts|1997|12|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kaseki Sōsei Reborn''
+| Freeqsoft
+| Starfish
+|{{dts|1998|7|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kachiuma Yosō Keiba Kizoku''
+|
+| [[King Records (Japan)|King Records]]
+|{{dts|1993|8|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kachiuma Yosō Keiba Kizoku EX '94''
+|
+| [[King Records (Japan)|King Records]]
+|{{dts|1994|7|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kachiuma Yosō Keiba Kizoku EX '95''
+|
+| [[King Records (Japan)|King Records]]
+|{{dts|1995|4|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kattobi Road''
+| [[Now Production]]
+| [[Namco]]
+|{{dts|1993|10|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Keitai Keiba Eight Special''
+|
+| Imagineer
+|{{dts|1994|11|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ken Griffey, Jr. Presents Major League Baseball#Game Boy version|Ken Griffey, Jr. Presents Major League Baseball]]''
+| [[Software Creations (UK)|Software Creations]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1997|7}}||{{dts|1997|10}}
+|-
+|''[[Yaiba|Kenyū Densetsu Yaiba]]''
+|
+| [[Banpresto]]
+|{{dts|1994|3|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kibihara Hinshutsu Eibunpō: Gohō Mondai 1000''
+| Sun-Tec
+| Imagineer
+|{{dts|1998|4|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kid Dracula (1993 video game)|Kid Dracula]]''<br />''Akumajō Special: Boku Dracula-kun'' <sup>JP</sup>
+| [[Konami]]
+| Konami
+|{{dts|1993|1|3}}||{{dts|1993|3}}||{{dts|1993|3}}
+|-
+|''[[Kid Icarus: Of Myths and Monsters]]''
+||{{hlist|[[Nintendo R&D1]]|[[Tose (company)|TOSE]]}}
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1991|11}}||{{dts|1992|5|21}}
+|-
+|''[[Armored Police Metal Jack#Video games|Kikō Keisatsu Metal Jack]]''
+| [[KID]]
+| [[Takara]]
+|{{dts|1992|1|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Killer Instinct (1994 video game)|Killer Instinct]]''
+| [[Rare (company)|Rare]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1995|11}}||{{dts|1995|12|14}}
+|-
+|data-sort-value="King of Fighters '95"|''[[The King of Fighters '95]]''<br />''Nettō The King of Fighters '95'' <sup>JP</sup>
+| Gaibran
+| [[Takara]] <sup>JP</sup><br />[[Nintendo]] <sup>NA</sup><br />Laguna <sup>EU</sup>
+|{{dts|1996|4|26}}||{{dts|1997|2}}||{{dts|1996|8}}
+|-
+|data-sort-value="King of Fighters: Heat of Battle"|''[[The King of Fighters '96|The King of Fighters: Heat of Battle]]''<br />''Nettō The King of Fighters '96'' <sup>JP</sup>
+|Gaibran
+| [[Takara]] <sup>JP</sup><br />Laguna <sup>EU</sup>
+|{{dts|1997|8|8}}||{{Unreleased}}||{{dts|1998|7}}
+|-
+|''[[Kingdom Crusade]]''<br />''The Legend of Prince Valiant'' <sup>EU</sup>
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[Ocean Software|Ocean]] <sup>EU</sup><br />[[Electro Brain]] <sup>NA</sup>
+|{{Unreleased}}||{{dts|1992|11}}||{{dts|1992|11}}
+|-
+|''[[Goldfish Warning!#Video games|Kingyo Chūihō! 2 Gyopichan o Sagase!]]''
+| [[KID]]
+| [[Bandai|B-AI]]
+|{{dts|1992|11|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Goldfish Warning!#Video games|Kingyo Chūihō! Wapiko no Waku Waku Stamp Rally!]]''
+| Tom Create
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1991|12|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kininkō Maroku Oni''
+| Winkysoft
+| [[Banpresto]]
+|{{dts|1990|12|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kinnikuman#Video games|Kinnikuman: The Dream Match]]''
+|
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1992|9|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kirby's Block Ball]]''
+||{{hlist|[[Tose (company)|TOSE]]|[[Nintendo R&D1]]}}
+| [[Nintendo]]
+|{{dts|1995|12|14}}||{{dts|1996|5|13}}<ref>{{cite book |title=Nintendo E3 1996 Press Kit |date=1996 |publisher=Nintendo |url=https://files.virtual-boy.com/topic/993002/corporate-folder-1-scaled-1.jpg}}</ref>||{{dts|1996|8|29}}
+|-
+|''[[Kirby's Dream Land]]''
+| [[HAL Laboratory]]
+| [[Nintendo]]
+|{{dts|1992|4|24}}||{{dts|1992|8}}||{{dts|1992|8|3}}
+|-
+|''[[Kirby's Dream Land 2]]''
+| [[HAL Laboratory]]
+| [[Nintendo]]
+|{{dts|1995|3|21}}||{{dts|1995|5}}||{{dts|1995|7|31}}
+|-
+|''[[Kirby's Pinball Land]]''
+| [[HAL Laboratory]]
+| [[Nintendo]]
+|{{dts|1993|11|27}}||{{dts|1993|11}}||{{dts|1994|8|25}}
+|-
+|''[[Kirby's Star Stacker]]''
+| [[HAL Laboratory]]
+| [[Nintendo]]
+|{{dts|1997|1|25}}||{{dts|1997|4}}||{{dts|1997|8|28}}
+|-
+|''Kitchen Panic''
+| Bits Laboratory
+| Coconuts Japan
+|{{dts|1991|5|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kiteretsu Daihyakka#Games|Kiteretsu Daihyakka: Bōken Ōedo Juraki]]''
+|
+| Video System
+|{{dts|1994|7|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Hammerin' Harry|Kizuchida Quiz da Gen-San Da!]]''
+| Tamtex
+| [[Irem]]
+|{{dts|1992|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Klax (video game)|Klax]]'' (Hudson)
+||[[Hudson Soft]]
+||Hudson Soft
+|{{dts|1990|12|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Klax (video game)|Klax]]'' (Mindscape)
+||Eastridge Technology 
+||[[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1991|7}}||{{Unreleased}}
+|-
+|''Knight Quest''
+| Lenar
+| [[Taito]]
+|{{dts|1991|9|13}}||{{dts|1992|7}}||{{Unreleased}}
+|-
+|''Koi Wa Kakehiki''
+| Graphic Research
+| [[Pony Canyon]]
+|{{dts|1991|7|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Konami GB Collection Vol.1]]''
+| [[Tose (company)|TOSE]]
+| [[Konami]]
+|{{dts|1997|9|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Konami GB Collection Vol.2]]''
+| [[Tose (company)|TOSE]]
+| [[Konami]]
+|{{dts|1997|12|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Konami GB Collection Vol.3]]''
+| [[Tose (company)|TOSE]]
+| [[Konami]]
+|{{dts|1998|2|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Konami GB Collection Vol.4]]''
+| [[Tose (company)|TOSE]]
+| [[Konami]]
+|{{dts|1998|3|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Konchū Hakase''
+| Ocarina System
+| J-Wing
+|{{dts|1998|8|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Koro Dice''
+| A-Wave
+| [[King Records (Japan)|King Records]]
+|{{dts|1990|12|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kōkiatsu Boy''
+| [[Konami|KCE Shinjuku]]
+| [[Konami]]
+|{{dts|1998|7|2}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kōkō Nyūshideru Jun: Chugaku Eijukugo 350''
+| C-Lab
+| Imagineer
+|{{dts|1997|7|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kōkō Nyūshideru Jun: Chugaku Eitango 1700''
+| C-Lab
+| Imagineer
+|{{dts|1997|6|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kōkō Nyūshideru Jun: Kanji Mondai no Seifuku''
+| C-Lab
+| Imagineer
+|{{dts|1997|8|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kōkō Nyūshideru Jun: Rekishi Nendai Anki Point 240''
+| C-Lab
+| Imagineer
+|{{dts|1997|9|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Kōkō Nyūshideru Jun: Rika Anki Point 250''
+| C-Lab
+| Imagineer
+|{{dts|1997|10|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Krusty's Fun House]]''<br />''Krusty World'' <sup>JP</sup>
+| [[Audiogenic]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1994|7|29}}||{{dts|1993|1}}||{{dts|1994|10|27}}
+|-
+|''Kuma no Pūtarō: Takara Sagashi da Ooiri Game Battle!''
+| Eleca
+| [[Takara]]
+|{{dts|1996|2|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kung-Fu Master (video game)|Kung-Fu Master]]''<br />''Spartan X'' <sup>JP</sup>
+| [[Irem]]
+| Irem <sup>JP/NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|12|11}}||{{dts|1991|2}}||{{dts|1991|12|05}}
+|-
+|''[[Gulliver Boy#Video games|Kūsō Kagaku Sekai Gulliver Boy: Kūsō Kagaku Puzzle – Puritto Pon]]''
+|
+| [[Bandai]]
+|{{dts|1995|4|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kwirk]]''<br />''Puzzle Boy'' <sup>JP</sup>
+| [[Atlus]]
+| Atlus <sup>JP</sup><br />[[Acclaim Entertainment|Acclaim]] <sup>NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1989|11|24}}||{{dts|1990|3}}||{{dts|1990|12|07}}
+|-
+|<span id="L"></span>''[[Lamborghini American Challenge]]''
+| [[Titus Software]]
+| Titus Software
+|{{Unreleased}}||{{dts|1994|4}}||{{dts|1993|12}}
+|-
+|''[[Last Action Hero (video game)|Last Action Hero]]''
+| [[Bits Studios]]
+| [[Sony Imagesoft]]
+|{{Unreleased}}||{{dts|1993|10}}||{{dts|1993|10}}
+|-
+|data-sort-value="Lawnmower Man"|''[[The Lawnmower Man (video game)|The Lawnmower Man]]''<br />''Virtual Wars'' <sup>JP</sup>
+| [[Square Enix Europe|The Sales Curve]]
+| The Sales Curve <sup>EU</sup><br />Coconuts Japan <sup>JP</sup>
+|{{dts|1994|2|11}}||{{Unreleased}}||{{dts|1993|11}}
+|-
+|''Lazlos' Leap''<br />''Solitaire'' <sup>JP</sup>
+| Hect
+| Hect <sup>JP</sup><br />DTMC <sup>NA</sup>
+|{{dts|1992|6|26}}||{{dts|1992|10}}||{{Unreleased}}
+|-
+|''Legend: Ashita e no Tsubasa''
+|
+| [[Quest Corporation|Quest]]
+|{{dts|1991|5|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Legend of the River King]]''<br />''Kawa no Nushi Tsuri 3'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Victor Interactive Software]] <sup>JP</sup><br />[[Natsume Inc.]] <sup>NA</sup>
+|{{dts|1997|9|19}}||{{dts|1998|8}}||{{Unreleased}}
+|-
+|data-sort-value="Legend of Zelda: Link's Awakening"|''[[The Legend of Zelda: Link's Awakening]]''
+| [[Nintendo Entertainment Analysis & Development|Nintendo EAD]]
+| [[Nintendo]]
+|{{dts|1993|6|6}}<ref>{{cite web|url=https://www.nintendo.co.jp/n02/dmg/zlj/index.html|script-title=ja:ゼルダの伝説 夢をみる島|language=ja|publisher=[[Nintendo|Nintendo Co., Ltd]]|archive-url=https://web.archive.org/web/20081216082603/http://www.nintendo.co.jp/n02/dmg/zlj/index.html|archive-date=December 16, 2008|url-status=live}}</ref>||{{dts|1993|8|6}}<ref>{{cite book|editor=Thorpe, Patrick|title=The Legend of Zelda Encyclopedia|chapter=Archives: The Legend of Zelda: Link's Awakening|chapter-url=https://archive.org/details/TheLegendOfZeldaEncyclopedia/page/n221/mode/2up|pages=217|date=2018|isbn=978-1-5067-0643-6|publisher=[[Dark Horse Comics]]}}</ref>||{{dts|1993|11|18}}
+|-
+|''[[Lemmings (video game)|Lemmings]]''
+| [[Ocean Software|Ocean]]
+| Imagineer <sup>JP</sup><br />Ocean <sup>NA/EU</sup>
+|{{dts|1993|9|23}}||{{dts|1994|8}}||{{dts|1993|1}}
+|-
+|''[[Lemmings 2: The Tribes]]''
+| [[Rockstar North|DMA Design]]
+| [[Psygnosis]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1994|11}}
+|-
+|''[[Lethal Weapon (video game)#NES and Game Boy version|Lethal Weapon]]''
+| [[Eurocom]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1993|4}}||{{dts|1993|7}}
+|-
+|''Lingo''
+| PCSL Software
+| Altron
+|{{Unreleased}}||{{Unreleased}}||{{dts|1994}}
+|-
+|data-sort-value="Lion King"|''[[The Lion King (video game)|The Lion King]]''
+| Dark Technologies
+| [[Virgin Interactive Entertainment]]
+|{{Unreleased}}||{{dts|1995|4}}||{{dts|1995|3|30}}
+|-
+|''Little Master 2: Raikō no Kishi''
+| Zener Works
+| [[Tokuma Shoten]]
+|{{dts|1992|3|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Little Master: Likebahn no Densetsu''
+| Zener Works
+| [[Tokuma Shoten]]
+|{{dts|1991|4|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Little Mermaid"|''[[The Little Mermaid (video game)|The Little Mermaid]]''
+| Great
+| [[Capcom]]
+|{{Unreleased}}||{{dts|1993|2}}||{{dts|1994|6|23}}
+|-
+|''[[Lock 'n' Chase]]''
+| [[Data East]]
+| Data East
+|{{dts|1990|5|11}}||{{dts|1990|7}}||{{dts|1996|12}}
+|-
+|''[[Looney Tunes (1992 video game)|Looney Tunes]]''<br />''Looney Tunes: Bugs Bunny to Yukai na Nakama Tachi'' <sup>JP</sup>
+| [[Sunsoft]]
+| Sunsoft
+|{{dts|1992|12|22}}||{{dts|1992|10}}||{{dts|1992|12}}
+|-
+|''[[Loopz]]''
+| [[Argonaut Games]]
+| [[Mindscape (company)|Mindscape]]
+|{{dts|1991|3|15}}||{{dts|1991|3}}||{{dts|1992|3}}
+|-
+|data-sort-value="Lost World: Jurassic Park"|''[[The Lost World: Jurassic Park (handheld game)|The Lost World: Jurassic Park]]''<br />''Le Monde Perdu: Jurassic Park'' <sup>EU/FR</sup>
+| [[Torus Games]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1997|12}}||{{dts|1997|12}}
+|-
+|''[[Lucky Luke#Video games|Lucky Luke]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1997|06|24}}
+|-
+|''Lucle''
+| [[Tokai Communications|Vic Tokai]]
+| Vic Tokai <sup>JP</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1994|3|25}}||{{Unreleased}}||{{dts|1994|11}}
+|-
+|''[[Lunar Lander (1979 video game)|Lunar Lander]]''
+|
+| [[Pack-In-Video]]
+|{{dts|1990|9|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="M"></span>''[[Speed Racer#Video games|Mach Go Go Go]]''
+| [[Tose (company)|TOSE]]
+| [[Tomy]]
+|{{dts|1997|8|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Madden NFL '95|Madden '95]]''
+| Halestorm
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994|11}}
+|-
+|''[[Madden NFL '96|Madden '96]]''
+| Halestorm
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1995|10}}||{{dts|1995|11}}
+|-
+|''[[Madden NFL 97|Madden '97]]''
+| [[Tiertex Design Studios]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|11}}||{{Unreleased}}
+|-
+|''[[Magical Taruruto-kun#Video games|Magical Taruruto-kun]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1991|6|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Magical Taruruto-kun#Video games|Magical Taruruto-kun 2: Rivar Zone Panic!!]]''
+| Tom Create
+| [[Bandai]]
+|{{dts|1992|7|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Magnetic Soccer''
+| [[Nintendo]]
+| Nintendo
+|{{Unreleased}}||{{Unreleased}}||{{dts|1992|8}}
+|-
+|''[[Magic Knight Rayearth#Video games|Mahō Kishi Rayearth]]''
+| Pandora Box
+| [[Tomy]]
+|{{dts|1995|6|2}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Magic Knight Rayearth#Video games|Mahō Kishi Rayearth 2nd: The Missing Colors]]''
+| Pandora Box
+| [[Tomy]]
+|{{dts|1995|10|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mahōjin Guru Guru#Games|Mahōjin GuruGuru: Yūsha to Kukuri no Daibōken]]''
+| [[KID]]
+| [[Takara]]
+|{{dts|1995|4|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Gargoyle's Quest II|Makai-Mura Gaiden: The Demon Darkness]]''
+| Sun L
+| [[Capcom]]
+|{{dts|1993|4|16}}||{{n/a|Cancelled}}||{{Unreleased}}
+|-
+|''Malibu Beach Volleyball''<br />''Seaside Volley'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Tonkin House]] <sup>JP</sup><br />[[Activision]] <sup>NA</sup>
+|{{dts|1989|10|31}}||{{dts|1990|3}}||{{Unreleased}}
+|-
+|''[[Marble Madness]]''
+| Eastridge Technology
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1991|5}}||{{dts|1992|5|21}}
+|-
+|''Marchen Club''
+|
+| [[Kaga Create|Naxat Soft]]
+|{{dts|1992|9|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mario's Picross]]''
+||{{hlist|[[Jupiter Corporation|Jupiter]]|[[Creatures Inc.|Ape]]}}
+| [[Nintendo]]
+|{{dts|1995|3|14}}||{{dts|1995|3}}||{{dts|1995|7|27}}
+|-
+|''[[Marmalade Boy#Games|Marmalade Boy]]''
+| Tom Create
+| [[Bandai]]
+|{{dts|1995|1|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Maru's Mission]]''<br />''Oira Jajamaru! Sekai Daiboken'' <sup>JP</sup>
+| [[Tose (company)|TOSE]]
+| [[Jaleco]]
+|{{dts|1990|9|28}}||{{dts|1991|3}}||{{Unreleased}}
+|-
+|''Masakari Densetsu: Kintarō Action-Hen''
+| [[Tose (company)|TOSE]]
+| [[Tonkin House]]
+|{{dts|1992|8|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Masakari Densetsu: Kintaro RPG-Hen''
+| Tomcat System
+| [[Tonkin House]]
+|{{dts|1994|10|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Karateka (video game)|Master Karateka]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai|Bandai Shinsei]]
+|{{dts|1989|12|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Matthias Sammer Soccer''<br />''J-League Big Wave Soccer'' <sup>JP</sup>
+| [[Jupiter Corporation]]
+| [[Tomy]] <sup>JP</sup><br />Laguna <sup>EU</sup>
+|{{dts|1995|11|24}}||{{Unreleased}}||{{dts|1997|5}}
+|-
+|''[[Donald in Maui Mallard|Maui Mallard in Cold Shadow]]''
+| Bonsai Entertainment
+| [[Sunsoft]]
+|{{Unreleased}}||{{dts|1998|8}}||{{Unreleased}}
+|-
+|data-sort-value="Maus, Die"|''Die Maus''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1997|12}}
+|-
+|''Max''<br />''Rubble Saver II'' <sup>JP</sup>
+| A-Wave
+| [[King Records (Japan)|King Records]] <sup>JP</sup><br />[[Infogrames]] <sup>EU</sup>
+|{{dts|1992|3|6}}||{{Unreleased}}||{{dts|1992}}
+|-
+|''[[Medabots#Video games|Medarot: Kabuto Version]]''
+| [[Natsume Co., Ltd.]]
+| Imagineer
+|{{dts|1997|11|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Medabots#Video games|Medarot: Kuwagata Version]]''
+| [[Natsume Co., Ltd.]]
+| Imagineer
+|{{dts|1997|11|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Medabots#Video games|Medarot Parts Collection]]''
+| [[Natsume Co., Ltd.]]
+| Imagineer
+|{{dts|1998|3|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Medabots#Video games|Medarot Parts Collection 2]]''
+| [[Natsume Co., Ltd.]]
+| Imagineer
+|{{dts|1998|5|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mega Man II (Game Boy)|Mega Man II]]''
+| [[Thinking Rabbit]]
+| [[Capcom]] <sup>JP/NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1991|12|20}}||{{dts|1992|02}}||{{dts|1992|12|17}}
+|-
+|''[[Mega Man III (Game Boy)|Mega Man III]]''
+| [[Minakuchi Engineering]]
+| [[Capcom]] <sup>JP/NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1992|12|11}}||{{dts|1992|12}}||{{dts|1993|12|16}}
+|-
+|''[[Mega Man IV (Game Boy)|Mega Man IV]]''
+| [[Minakuchi Engineering]]
+| [[Capcom]] 
+|{{dts|1993|10|29}}||{{dts|1993|12}}||{{dts|1996|2|22}}
+|-
+|''[[Mega Man V (Game Boy)|Mega Man V]]''
+| [[Minakuchi Engineering]]
+| [[Capcom]] 
+|{{dts|1994|7|22}}||{{dts|1994|9}}||{{dts|1996|4|25}}
+|-
+|''[[Mega Man: Dr. Wily's Revenge]]''
+| [[Minakuchi Engineering]]
+| [[Capcom]] <sup>JP/NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1991|7|26}}||{{dts|1991|12}}||{{dts|1992|6|11}}
+|-
+|''[[Megalit]]''
+| [[ASCII Corporation]]
+| [[Asmik Ace|Asmik Ace Entertainment]] <sup>JP</sup><br />[[Takara]] <sup>NA/EU</sup>
+|{{dts|1991|8|9}}||{{dts|1992|12}}||{{dts|1993|03}}
+|-
+|''[[Megami Tensei Gaiden: Last Bible]]''
+| Multimedia Intelligence Transfer
+| [[Atlus]]
+|{{dts|1992|12|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Megami Tensei Gaiden: Last Bible|Megami Tensei Gaiden: Last Bible II]]''
+| Multimedia Intelligence Transfer
+| [[Atlus]]
+|{{dts|1993|11|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Case Closed video games#Meitantei Conan: Chika Yūenchi Satsujin Jiken|Meitantei Conan: Chika Yūenchi Satsujin Jiken]]''
+| Act Japan
+| [[Bandai]]
+|{{dts|1996|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Case Closed video games#Meitantei Conan: Giwaku no Gōka Ressha|Meitantei Conan: Giwaku no Gōka Ressha]]''
+|
+| [[Bandai]]
+|{{dts|1998|8|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mercenary Force]]''<br />''Tenjin Kaisen'' <sup>JP</sup>
+| Lenar
+| [[Meldac]] <sup>JP/NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|4|27}}||{{dts|1990|10}}||{{dts|1991|12}}
+|-
+|''[[Metal Masters]]''
+| [[Bit Managers]]
+| [[Electro Brain]]
+|{{Unreleased}}||{{dts|1993|12}}||{{Unreleased}}
+|-
+|''[[Metroid II: Return of Samus]]''
+| [[Nintendo R&D1]]
+| Nintendo
+|{{dts|1992|1|21}}||{{dts|1991|11}}||{{dts|1992|5|21}}
+|-
+|''[[Mickey Mouse: Magic Wands!]]''<br />''Mickey Mouse V: Mahō no Stick'' <sup>JP</sup>
+| [[Kemco|Kotobuki Systems]]
+| [[Kemco]] <sup>JP</sup><br />[[Nintendo]] <sup>NA/EU</sup>
+|{{dts|1993|12|22}}||{{dts|1998|5}}||{{dts|1995|10}}
+|-
+|''[[Mickey's Dangerous Chase]]''<br />''Mickey's Chase'' <sup>JP</sup>
+| [[Now Production]]
+| [[Capcom]] <sup>NA/EU</sup><br />[[Kemco]] <sup>JP</sup>
+|{{dts|1992|12|18}}||{{dts|1991|5}}||{{dts|1992|8|27}}
+|-
+|''[[Mickey's Ultimate Challenge]]''
+| Designer Software
+| [[Hi Tech Expressions]]
+|{{Unreleased}}||{{dts|1994|5}}||{{dts|1994|8}}
+|-
+|''[[Micro Machines (video game)|Micro Machines]]''
+| [[Mindscape (company)|Mindscape]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1995|1}}||{{dts|1995|1}}
+|-
+|''[[Micro Machines 2: Turbo Tournament]]''
+| [[Codemasters]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|12}}
+|-
+|''[[Midori no Makibaō]]''
+| [[Tose (company)|TOSE]]
+| [[Tomy]]
+|{{dts|1996|12|21}}||{{Unreleased}}||{{dts|1995|12}}
+|-
+|''[[Mighty Morphin Power Rangers (video game)#Game Boy|Mighty Morphin Power Rangers]]''
+| Tom Create
+| [[Bandai]]
+|{{Unreleased}}||{{dts|1994|8}}||{{dts|1994|8}}
+|-
+|''[[Mighty Morphin Power Rangers: The Movie (video game)#Game Boy|Mighty Morphin Power Rangers: The Movie]]''
+| Tom Create
+| [[Bandai]]
+|{{Unreleased}}||{{dts|1995|8}}||{{dts|1995|12}}
+|-
+|''[[Mikeneko Homuzu no Kishido]]''
+|
+| [[ASK Group|ASK Kodansha]]
+|{{dts|1991|2|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Milon's Secret Castle]]''<br />''Milon no Meikyū Kumikyoku'' <sup>JP</sup>
+| Make Software
+| [[Hudson Soft]]
+|{{dts|1993|3|26}}||{{dts|1993|3}}||{{dts|1995|1}}
+|-
+|''[[Miner 2049er]]''
+| Eastridge Technology
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1992|10}}||{{Unreleased}}
+|-
+|''[[Minesweeper (video game)|Minesweeper]]''
+| [[Arc System Works]]
+| [[Pack-In-Video]]
+|{{dts|1991|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Mini 4 Boy''
+|
+| J-Wing
+|{{dts|1996|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Mini 4 Boy II''
+|
+| J-Wing
+|{{dts|1997|9|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mini-Putt]]''
+|
+| A-Wave
+|{{dts|1991|4|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Bakusō Kyōdai Let's & Go!!#Games|Mini-Yonku GB: Let's & Go!!]]''
+| [[Jupiter Corporation]]
+| [[ASCII Corporation]]
+|{{dts|1997|5|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Bakusō Kyōdai Let's & Go!!#Games|Mini-Yonku GB: Let's & Go!! All-Star Battle MAX]]''
+| [[Jupiter Corporation]]
+| [[ASCII Corporation]]
+|{{dts|1998|6|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Miracle Adventure of Esparks''
+| Sun L
+| [[Tomy]]
+|{{dts|1992|12|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Missile Command]]''
+| [[The Code Monkeys]]
+| [[Accolade, Inc.|Accolade]]
+|{{Unreleased}}||{{dts|1992|3}}||{{dts|1992|10}}
+|-
+|''Mogu Mogu Gombo: Harukanaru Chō Ryōri Densetsu''
+|
+| [[Bandai]]
+|{{dts|1995|6|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Mogura de Pon!''
+|
+| [[Athena (game developer)|Athena]]
+|{{dts|1994|4|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mole Mania]]''
+||{{hlist|Pax Softnica|[[Nintendo Entertainment Analysis & Development|Nintendo EAD]]}}
+| [[Nintendo]]
+|{{dts|1996|7|21}}||{{dts|1997|2}}||{{dts|1997|2}}
+|-
+|''[[Momotaro Densetsu|Momotaro Collection]]''
+| A.I
+| [[Hudson Soft]]
+|{{dts|1996|8|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Momotaro Densetsu|Momotaro Collection 2]]''
+|  A.I
+| [[Hudson Soft]]
+|{{dts|1996|12|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Momotaro Densetsu|Momotaro Dengeki: Momotaro Thunderbolt]]''
+| [[Now Production]]
+| [[Hudson Soft]]
+|{{dts|1993|8|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Momotaro Densetsu|Momotaro Dengeki 2: Momotaro Thunderbolt]]''
+|[[Now Production]]
+| [[Hudson Soft]]
+|{{dts|1994|12|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Momotaro Densetsu|Momotaro Densetsu Gaiden]]''
+| [[Hudson Soft]]
+| [[Hudson Soft]]
+|{{dts|1991|12|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Momotaro Dentetsu|Momotarō Dentetsu Jr.: Zenkoku Ramen Meguri no Maki]]''
+| Make Software
+| [[Hudson Soft]]
+|{{dts|1998|7|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Money Idol Exchanger]]''
+| Face
+| [[Athena (game developer)|Athena]]
+|{{dts|1997|8|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Monopoly (1991 video game)|Monopoly]]''
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[Tomy]] <sup>JP</sup><br />[[Parker Brothers]] <sup>NA</sup><br />[[Konami]] <sup>EU</sup>
+|{{dts|1991|12|20}}||{{dts|1991|12}}||{{dts|1998|9}}
+|-
+|''Monster * Race''
+|
+| [[Koei]]
+|{{dts|1998|3|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Monster * Race Okawari''
+|
+| [[Koei]]
+|{{dts|1998|10|2}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Monster Maker''
+|
+| [[SOFEL]]
+|{{dts|1990|12|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Monster Maker 2: Uru no Hiten''
+|
+| [[SOFEL]]
+|{{dts|1993|3|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Monster Maker: Barcode Saga''
+| [[Jorudan]]
+| [[Namco]]
+|{{dts|1993|8|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Monster Max]]''
+| [[Rare (company)|Rare]]
+| [[Titus Software]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1994|8}}<ref>{{cite magazine|url=https://archive.org/details/games-world-02/page/6/mode/2up|title=Monster Max|magazine=[[Games World]]|issue=2|date=August 1994|pages=118–119|access-date=23 February 2023}}</ref>
+|-
+|''Monster Truck''
+| Another
+| [[Varie]]
+|{{dts|1990|10|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Monster Truck Wars''
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994|11}}
+|-
+|''[[Montezuma's Return!|Montezuma's Return]]''
+| Utopia Technologies
+| [[Take-Two Interactive]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1998|10}}
+|-
+|''[[Mortal Kombat (1992 video game)|Mortal Kombat]]''<br />''Mortal Kombat: Shinken Kōrin Densetsu'' <sup>JP</sup>
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1993|12|24}}||{{dts|1993|9|13}}<ref>{{cite magazine|url=https://archive.org/details/game-pro-issue-50-september-1993/page/n6/mode/1up|title=PREPARE YOURSELF MORTAL MONDAY SEPTEMBER 13|magazine=[[GamePro]]|issue=50|publisher=[[International Data Group|IDG]]|date=September 1993|page=5}}</ref>||{{dts|1993|9|13}}<ref>{{cite news |url=https://retrocdn.net/images/8/84/DailyMirror_UK_1993-09-10_13.jpg |title=Dixons Get Ready for Mortal Monday |date=September 10, 1993 |newspaper=[[Daily Mirror]]}}</ref>
+|-
+|''[[Mortal Kombat 3]]''
+| [[Software Creations (UK)|Software Creations]]
+| [[WMS Industries|Williams]]
+|{{Unreleased}}||{{dts|1995|10|13}}<ref>{{cite magazine|url=https://archive.org/details/electronic-gaming-monthly-issue-074-september-1995_202301/page/n22/mode/1up|title=THERE ARE MANY WAYS TO DIE. ONLY ONE CAN MAKE YOU IMMORTAL. MK3. BE CAREFUL. IT'S COMING HOME. FRIDAY 13, OCTOBER 1995|magazine=[[Electronic Gaming Monthly]]|issue=74|date=September 1995|page=23}}</ref>||{{dts|1995|10}}
+|-
+|''[[Mortal Kombat II]]''<br />''Mortal Kombat II: Kyūkyoku Shinken'' <sup>JP</sup>
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1994|11|11}}||{{dts|1994|9|9}}<ref>{{cite magazine|url=https://archive.org/details/Electronic_Gaming_Monthly_62/page/n186/mode/1up|title=NOTHING, NOTHING CAN PREPARE YOU KOMING FRIDAY SEPTEMBER 9|magazine=[[Electronic Gaming Monthly]]|issue=62|date=September 1994|page=185}}</ref>||{{dts|1994|9|9}}<ref>{{cite news |url=https://retrocdn.net/images/7/72/DailyMirror_UK_1994-09-09_11.jpg |title=Dixons Unleashed Today! |date=September 9, 1994 |newspaper=[[Daily Mirror]]}}</ref>
+|-
+|''[[Motocross Maniacs]]''
+| [[Konami]]
+| Konami <sup>JP/EU</sup><br />[[Ultra Games]] <sup>NA</sup><br />
+|{{dts|1989|9|20}}||{{dts|1990|1}}||{{dts|1991|4}}
+|-
+|''[[Mouse Trap Hotel]]''
+| [[Imagineering (company)|Imagineering]]
+| [[Electro Brain]]
+|{{Unreleased}}||{{dts|1992|10}}||{{Unreleased}}
+|-
+|''Mr. Chin's Gourmet Paradise''
+| [[Romstar]]
+| Romstar
+|{{n/a|Cancelled}}||{{dts|1990|10}}||{{Unreleased}}
+|-
+|''[[Mr. Do!]]''
+| [[Ocean Software|Ocean]]
+| Ocean
+|{{Unreleased}}||{{dts|1992|11}}||{{dts|1992|5}}
+|-
+|''Mr. Go no Baken Tekichū Sube''
+|
+| [[Taito]]
+|{{dts|1994|4|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mr. Nutz]]''
+| [[Ocean Software|Ocean]]
+| Ocean
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|12}}
+|-
+|''[[Ms. Pac-Man]]''
+| [[Namco]]
+| Namco
+|{{Unreleased}}||{{dts|1993|10}}||{{dts|1994|4}}
+|-
+|''[[Muhammad Ali Heavyweight Boxing]]''
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[Virgin Interactive Entertainment]]
+|{{Unreleased}}||{{dts|1993|7}}||{{dts|1993|11}}
+|-
+|''[[Disney's Mulan (video game)|Mulan]]''
+| [[Tiertex Design Studios]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1998|10}}||{{dts|1998|12|11}}
+|-
+|''[[Mysterium (video game)|Mysterium]]''
+| [[Maxis]]
+| [[Asmik Ace Entertainment|Asmik Corporation of America]] <sup>NA</sup><br />[[VAP (company)|VAP]] <sup>JP</sup>
+|{{dts|1993|7|23}}||{{dts|1991|7}}||{{Unreleased}}
+|-
+|''[[Mystical Ninja Starring Goemon (Game Boy video game)|Mystical Ninja Starring Goemon]]''
+| [[Konami#Former Subsidiaries|Konami Computer Entertainment Nagoya]]
+| [[Konami]]
+|{{dts|1997|12|4}}||{{dts|1998|4}}||{{dts|1998|4|9}}
+|-
+|<span id="N"></span>''Nada Asatarō & Kojima Takeo no Jissen Mahjong Kyōshitsu''
+|
+| Gaps
+|{{dts|1998|12|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Nada Asatarō no Powerful Mahjong: Tsugi no Itte 100 Dai''
+| [[Affect (company)|Affect]]
+| [[Yojigen]]
+|{{dts|1994|12|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Nail 'n' Scale]]''<br />''Dragon Tail'' <sup>JP</sup>
+| Bit2
+| I'Max <sup>JP</sup><br />[[Data East]] <sup>NA/EU</sup>
+|{{dts|1990|12|13}}||{{dts|1992|4}}||{{dts|1992|5}}
+|-
+|''Namco Classic''
+| [[Tose (company)|TOSE]]
+| [[Namco]]
+|{{dts|1991|12|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Namco Gallery#Volume 1|Namco Gallery Vol. 1]]''
+| [[Tose (company)|TOSE]]
+| [[Namco]]
+|{{dts|1996|7|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Namco Gallery#Volume 2|Namco Gallery Vol. 2]]''
+| [[Tose (company)|TOSE]]
+| [[Namco]]
+|{{dts|1996|11|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Namco Gallery#Volume 3|Namco Gallery Vol. 3]]''
+| [[Tose (company)|TOSE]]
+| [[Namco]]
+|{{dts|1997|7|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Papuwa#Video games|Nangoku Shōnen Papuwa-kun: Ganmadan no Yabō]]''
+| Daft
+| [[Enix]]
+|{{dts|1994|3|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Nanonote''
+|
+| [[Konami]]
+|{{dts|1992|8|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Navy Blue 98''
+| Use Corporation
+| Shōei System
+|{{dts|1998|2|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Navy SEALS (video game)|Navy SEALs]]''
+| [[Ocean Software|Ocean]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1991|9}}||{{dts|1991|9}}
+|-
+|''[[NBA All-Star Challenge]]''
+| [[Beam Software]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1991|2}}||{{dts|1991|9}}
+|-
+|''[[NBA All-Star Challenge#Game Boy sequel|NBA All-Star Challenge 2]]''
+| [[Beam Software]]
+| [[LJN]] <sup>NA/EU</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1993|4|16}}||{{dts|1992|5}}||{{dts|1993|2}}
+|-
+|''[[NBA Jam (1993 video game)|NBA Jam]]''
+| [[Beam Software]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994|11|24}}
+|-
+|''[[NBA Jam#NBA Jam: Tournament Edition|NBA Jam: Tournament Edition]]''
+| [[Torus Games]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1995|10|27}}||{{dts|1995|6}}||{{dts|1995|6|29}}
+|-
+|''[[NBA Live 96]]''
+| [[Tiertex Design Studios]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|3}}||{{dts|1996|1|22}}
+|-
+|''[[Nectaris series|Nectaris GB]]''
+| Tam Tam
+| [[Hudson Soft]]
+|{{dts|1998|2|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Nekketsu Kōkō Dodgeball Bu: Kyōteki! Dodge Soldier no Maki]]''
+| Million Corp.
+| [[Technōs Japan]]
+|{{dts|1991|11|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kunio-kun#Nekketsu! Beach Volley da yo: Kunio-kun|Nekketsu! Beach Volley dayo Kunio-Kun]]''
+| Million Corp.
+| [[Technōs Japan]]
+|{{dts|1994|7|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Nekojara Monogatari''
+|
+| [[Kemco]]
+|{{dts|1990|12|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Nemesis (Game Boy)|Nemesis]]''
+| [[Konami]]
+| Konami <sup>JP/EU</sup><br />[[Ultra Games]] <sup>NA</sup>
+|{{dts|1990|2|23}}||{{dts|1990|4}}||{{dts|1992|01|30}}
+|-
+|''[[Fatal Fury 2#Nettou Garou Densetsu 2|Nettō Garō Densetsu 2: Aratanaru Tatakai]]''
+| Sun L
+| [[Takara]]
+|{{dts|1994|7|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Real Bout Fatal Fury Special|Nettō Real Bout Garō Densetsu Special]]''
+| Gaibrain
+| [[Takara]]
+|{{dts|1998|3|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Samurai Shodown III|Nettō Samurai Spirits: Zankuro Musōken]]''
+| Betop
+| [[Takara]]
+|{{dts|1996|8|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="New Chessmaster"|''[[Chessmaster|The New Chessmaster]]''
+| [[Park Place Productions]]
+| [[Hi Tech Expressions]] <sup>NA</sup><br />Altron <sup>JP</sup>
+|{{dts|1998|1|30}}||{{dts|1993|4}}||{{Unreleased}}
+|-
+|''NFL Football''
+| [[Konami]]
+| Konami
+|{{Unreleased}}||{{dts|1990|4}}||{{Unreleased}}
+|-
+|''[[NFL Quarterback Club#Game Boy version|NFL Quarterback Club]]''
+| [[Beam Software]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1993|11}}||{{dts|1994|2}}
+|-
+|''[[NFL Quarterback Club 96]]''
+| [[Blizzard North|Condor]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1995|10|27}}<ref>{{cite magazine|url=https://archive.org/details/electronic-gaming-monthly-issue-075-october-1995/page/n18/mode/1up|title=Evolve or Die. NFL Quarterback Club 96 Coming October 27. Either you Have it, or you Don't|magazine=[[Electronic Gaming Monthly]]|issue=75|date=October 1995|page=19}}</ref>||{{dts|1995|10}}
+|-
+|''NFL Quarterback Club II''<br />''NFL Quarterback Club '95'' <sup>JP</sup>
+| [[Blizzard North|Condor]]
+| [[LJN]] <sup>NA/EU</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1995|3|17}}||{{dts|1995|3}}||{{dts|1995|3}}
+|-
+|''[[NHL 96]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|7}}||{{dts|1996|3|28}}
+|-
+|''[[NHL 95|NHL Hockey 95]]''
+| [[THQ|Malibu Games]]
+| Malibu Games
+|{{Unreleased}}||{{dts|1995|6}}||{{dts|1995|9|28}}
+|-
+|''Nichibutsu Mahjong: Yoshimoto Gekijō''
+| [[Nichibutsu]]
+| Nichibutsu
+|{{dts|1994|11|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Nigel Mansell's World Championship Racing]]''
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[Nintendo]] <sup>EU</sup><br />[[GameTek]] <sup>NA</sup>
+|{{Unreleased}}||{{dts|1993|8}}||{{dts|1993|8}}
+|-
+|''Nihonshi Target 201''
+| C-Lab
+| Imagineer
+|{{dts|1996|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Nikkan Berutomo Club''
+|
+| I'Max
+|{{dts|1998|6|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ninja Boy]]''<br />''Super Chinese Land'' <sup>JP</sup>
+| [[Culture Brain]]
+| Culture Brain
+|{{dts|1990|4|20}}||{{dts|1990|11}}||{{dts|1992|7}}
+|-
+|''[[Ninja Boy 2]]''<br />''Super Chinese Land 2'' <sup>JP</sup>
+| [[Culture Brain]]
+| Culture Brain
+|{{dts|1991|11|29}}||{{dts|1993|4}}||{{dts|1993|4}}
+|-
+|''[[Ninja Gaiden Shadow]]''<br />''Ninja Ryūkenden GB: Matenrō Kessen'' <sup>JP</sup><br />''Shadow Warriors: Ninja Gaiden'' <sup>EU</sup>
+| [[Natsume Co., Ltd.]]
+| [[Tecmo]]
+|{{dts|1991|12|13}}||{{dts|1991|12}}||{{dts|1992|06|11}}
+|-
+|''[[Ninja Taro]]''<br />''Sengoku Ninja-Kun'' <sup>JP</sup>
+| NMK
+| UPL <sup>JP</sup><br />[[Sammy Corporation|American Sammy]] <sup>NA</sup>
+|{{dts|1991|3|8}}||{{dts|1992|9}}||{{Unreleased}}
+|-
+|''[[Ninku#Game list|Ninku]]''
+| [[Tose (company)|TOSE]]
+| [[Tomy]]
+|{{dts|1995|7|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ninku#Game list|Ninku Dai-2-Tama: Ninku Sensōhen]]''
+| [[Tose (company)|TOSE]]
+| [[Tomy]]
+|{{dts|1995|11|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Nintama Rantarō video games#Game Boy|Nintama Rantarō GB]]''
+|
+| [[Culture Brain]]
+|{{dts|1995|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Nintama Rantarō video games#Game Boy|Nintama Rantarō GB: Eawase Challenge Puzzle]]''
+|
+| [[Culture Brain]]
+|{{dts|1998|6|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Nintendo World Cup#Game Boy|Nintendo World Cup]]''<br />''Nekketsu Koko Soccer Bu: World Cup Hen'' <sup>JP</sup>
+| [[Technōs Japan]]
+| Technōs Japan <sup>JP</sup><br />[[Nintendo]] <sup>NA/EU</sup>
+|{{dts|1991|4|26}}||{{dts|1991|6}}||{{dts|1991|7|18}}
+|-
+|''Nippon Daihyō Team: Eikō no Eleven''
+| [[Jupiter Corporation]]
+| [[Tomy]]
+|{{dts|1998|5|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Nobunaga's Ambition#Mobile platforms|Nobunaga's Ambition]]''<br />''Nobunaga no Yabō Game Boy Ban'' <sup>JP</sup>
+| [[Koei]]
+| Koei
+|{{dts|1990|10|10}}||{{dts|1991|3}}||{{Unreleased}}
+|-
+|''[[Nontan|Nontan to Issho: Kuru Kuru Puzzle]]''
+| [[Game Freak]]
+| [[Victor Interactive Software]]
+|{{dts|1994|4|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Noobow''
+|[[Irem]]
+| Irem
+|{{dts|1992|12|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="O"></span>''[[Oddworld: Abe's Oddysee|Oddworld Adventures]]''
+| [[Saffire (company)|Saffire]]
+| [[GT Interactive]]
+|{{Unreleased}}||{{dts|1998|12}}||{{dts|1998|12}}
+|-
+|''[[Olympic Summer Games (video game)|Olympic Summer Games: Atlanta 1996]]''
+| [[Tiertex Design Studios]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|6}}||{{dts|1996|6|27}}
+|-
+|''Oni II: Innin Densetsu''
+| Pandora Box
+| [[Banpresto]]
+|{{dts|1992|2|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Oni III: Kuro no Hakaishin''
+| Pandora Box
+| [[Banpresto]]
+|{{dts|1993|2|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Oni IV: Kishin no Ketsuzoku''
+| Pandora Box
+| [[Banpresto]]
+|{{dts|1994|3|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Oni V: Innin no Tsugumono''
+| Pandora Box
+| [[Banpresto]]
+|{{dts|1995|3|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Onigashima Pachinko-Ten''
+| Marionette
+| Coconuts Japan
+|{{dts|1991|2|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Operation C (video game)|Operation C]]''<br />''Contra'' <sup>JP</sup><br />''Probotector'' <sup>EU</sup>
+| [[Konami]]
+| Konami <sup>JP</sup><br />[[Ultra Games]] <sup>NA</sup><br />[[Ultra Games|Palcom Software]] <sup>EU</sup>
+|{{dts|1991|1|8}}||{{dts|1991|2}}||{{dts|1992|5|21}}
+|-
+|''[[Othello (1986 video game)|Othello]]''
+|
+| Kawada <sup>JP</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|2|9}}||{{Unreleased}}||{{dts|1991|10}}
+|-
+|''Othello World''
+| Dice
+| Tsukuda Original
+|{{dts|1994|9|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Otogi Banashi Taisen''
+| Sun L
+| [[Yojigen]]
+|{{dts|1995|8|4}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Ottos Ottifanten: Baby Brunos's Nightmare''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1998|10}}
+|-
+|''[[Out of Gas (video game)|Out of Gas]]''
+| [[Realtime Associates]]
+| [[Fujisankei Communications International|FCI]]
+|{{Unreleased}}||{{dts|1992|8}}||{{Unreleased}}
+|-
+|''Oyatsu Quiz Mogumogu Q''
+|
+| Starfish
+|{{dts|1997|9|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="P"></span>''[[Pac-Attack]]''<br />''Pac-Panic'' <sup>JP/EU</sup>
+| [[Now Production]]
+| [[Namco]]
+|{{dts|1994|12|9}}||{{dts|1994|12}}||{{dts|1995|9}}
+|-
+|''[[Pac-In-Time]]''
+| [[Kalisto Entertainment]]
+| [[Namco]] <sup>JP/NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1995|1|3}}||{{dts|1995|2}}||{{dts|1995|1}}<ref>{{cite magazine |author=<!-- not stated --> |date=January 1995 |title=Namco a Go Go |url=https://archive.org/details/nintendo-magazine-system-uk-28-january-1995/page/n9/mode/2up |magazine=[[Official Nintendo Magazine|Nintendo Magazine System (UK)]] |publisher=[[Ascential|EMAP]] |issue=28 |page=10}}</ref> 
+|-
+|''[[Pac-Man]]''
+| [[Namco]]
+| Namco
+|{{dts|1990|11|16}}||{{dts|1991|4}}||{{dts|1992|3|19}}
+|-
+|''Pachi-Slot Hisshō Guide GB''
+|
+| Magifact
+|{{dts|1995|1|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachi-Slot Kids''
+|
+| Coconuts Japan
+|{{dts|1993|6|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachi-Slot Kids 2''
+| Aisystem Tokyo
+| Coconuts Japan
+|{{dts|1994|6|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachi-Slot Kids 3''
+| Aisystem Tokyo
+| Coconuts Japan
+|{{dts|1995|3|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachi-Slot World Cup '94''
+|
+| [[I'MAX]]
+|{{dts|1994|7|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Hammerin' Harry|Pachinko CR Daiku no Gen-San GB]]''
+|
+| [[Telenet Japan]]
+|{{dts|1998|3|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachinko Data Card: Chō Ataru-kun''
+|
+| Boss Communications
+|{{dts|1999|1|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachinko Kaguya Hime''
+| Marionette
+| Coconuts Japan
+|{{dts|1992|10|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachinko Monogatari Gaiden''
+| Atelier Double
+| [[KSS (company)|KSS]]
+|{{dts|1995|6|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachinko Seiyūki''
+| Marionette
+| Coconuts Japan
+|{{dts|1991|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachinko Time''
+| Marionette
+| Coconuts Japan
+|{{dts|1989|12|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachiokun''
+| Soft Machine
+| Coconuts Japan
+|{{dts|1993|11|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachiokun 2''
+| Aisystem Tokyo
+| Coconuts Japan
+|{{dts|1994|11|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachiokun 3''
+| Aisystem Tokyo
+| Coconuts Japan
+|{{dts|1995|4|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pachiokun Puzzle Castle''
+| Marionette
+| Coconuts Japan
+|{{dts|1994|4|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Pagemaster"|''[[The Pagemaster (video game)|The Pagemaster]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Fox Interactive]] <sup>NA</sup><br />[[Virgin Interactive Entertainment]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994|11}}
+|-
+|''Painter Momopie''
+|
+| Sigma Enterprises
+|{{dts|1990|12|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Palamedes (video game)|Palamedes]]''
+| Natsu System
+| Hot B <sup>JP</sup><br />[[Takara]] <sup>EU</sup>
+|{{dts|1990|10|12}}||{{Unreleased}}||{{dts|1992|5}}
+|-
+|''[[Panel Action Bingo]]''
+| Locus
+| [[Fujisankei Communications International|FCI]]
+|{{Unreleased}}||{{dts|1993|11}}||{{Unreleased}}
+|-
+|''Panel no Ninja Kesamaru''
+| [[Epoch Co.|Epoch]] & SAS Sakata
+| Epoch Co.|Epoch
+|{{dts|1992|5|2}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Paperboy (video game)|Paperboy]]''
+| Eastridge Technology
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1990|7}}||{{dts|1991|10|31}}
+|-
+|''[[Paperboy 2]]''
+| Eastridge Technology
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1992|4}}||{{dts|1992|6}}
+|-
+|''[[Parasol Henbē]]''
+| [[Epoch Co.|Epoch]] & SAS Sakata
+| Epoch
+|{{dts|1990|11|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Parasol Stars|Parasol Stars: Rainbow Islands II]]''
+| [[Ocean Software|Ocean]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1992|10}}
+|-
+|''[[Parodius! From Myth to Laughter|Parodius]]''<br />''Parodius da!'' <sup>JP</sup>
+| [[Konami]]
+| Konami <sup>JP</sup><br />[[Ultra Games|Palcom Software]] <sup>EU</sup>
+|{{dts|1991|4|5}}||{{Unreleased}}||{{dts|1992|9}}
+|-
+|''[[Patlabor#Video games|Patlabor: The Mobile Police]]''
+|
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1990|8|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Peetan''
+| Inter State
+| [[Kaneko]]
+|{{dts|1991|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Peke to Poko no Daruman Busters''
+| [[Birthday (company)|Birthday]]
+| [[Banpresto]]
+|{{dts|1991|8|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Penguin Land]]''
+| Atelier Double
+| [[Pony Canyon]]
+|{{dts|1990|3|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Penguin Wars]]''<br />''Penguin-Kun Wars Vs.'' <sup>JP</sup><br />''King of the Zoo'' <sup>EU</sup>
+| [[ASCII Corporation]]
+| ASCII Corporation <sup>JP</sup><br />Nexoft <sup>NA</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1990|3|30}}||{{dts|1990|7}}||{{dts|1990|12}}
+|-
+|''Penta Dragon''
+| Japan Art Media
+| Yanoman
+|{{dts|1992|7|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[PGA Tour (video game series)#PGA European Tour (1994)|PGA European Tour]]''
+| Unexpected Development
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1995|4}}||{{dts|1995|9|28}}
+|-
+|''[[PGA Tour 96]]''
+| Unexpected Development
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1995|11}}||{{dts|1996|1|25}}
+|-
+|''[[Mario's Picross#Legacy|Picross 2]]''
+||{{hlist|[[Jupiter Corporation|Jupiter]]|[[Creatures Inc.]]}}
+| [[Nintendo]]
+|{{dts|1996|10|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Out to Lunch (video game)|Pierre le Chef is... Out to Lunch]]''
+| [[Mindscape (company)|Mindscape]]
+| Mindscape
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|12}}
+|-
+|''[[Pinball Dreams]]''
+| [[Spidersoft]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1993|8}}||{{dts|1993|11}}
+|-
+|''[[Pinball Fantasies]]''
+| [[Spidersoft]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1995|2}}||{{dts|1997|7|27}}
+|-
+|''[[Pinball Dreams#Pinball Mania|Pinball Mania]]''
+| [[Spidersoft]]
+| [[GameTek]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995|1}}
+|-
+|''[[Revenge of the 'Gator]]''<br />''Pinball: Revenge of the 'Gator'' <sup>EU</sup>
+| [[HAL Laboratory]]
+| HAL Laboratory<sup>NA/JP</sup><br />[[Nintendo]] <sup>EU</sup>
+|{{dts|1989|10|18}}||{{dts|1990|3}}||{{dts|1991|1|31}}
+|-
+|''[[Pingu|Pingu: Sekai de Ichiban Genki na Penguin]]''
+| Tom Create
+| [[Bandai|B-AI]]
+|{{dts|1993|12|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Pinocchio (video game)|Pinocchio]]''
+| NMS Software
+| [[THQ|Black Pearl Software]] <sup>NA</sup><br />[[Virgin Interactive Entertainment]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1996|10}}||{{dts|1996|8|29}}
+|-
+|''[[Pipe Mania|Pipe Dream]]''
+| Bullet-Proof Software
+| Bullet-Proof Software
+|{{dts|1990|7|3}}||{{dts|1990|9}}||{{Unreleased}}
+|-
+|''[[Pit-Fighter]]''
+| Eastridge Technology
+| [[THQ]]
+|{{Unreleased}}||{{dts|1992|6}}||{{dts|1992|10}}
+|-
+|''Play Action Football''
+| [[Tose (company)|TOSE]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1990|12}}||{{Unreleased}}
+|-
+|''[[Disney's Pocahontas (video game)|Pocahontas]]''
+| [[THQ|Black Pearl Software]]
+| [[Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|4}}||{{dts|1996|12|19}}
+|-
+|''Pocket Bass Fishing''
+|
+| Bottom Up
+|{{dts|1998|4|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Battle''
+|
+| Sigma Enterprises
+|{{dts|1992|4|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Pocket Bomberman]]''
+| [[Hudson Soft]]
+| Hudson Soft
+|{{dts|1997|12|12}}||{{Unreleased}}||{{dts|1998|1}}
+|-
+|''Pocket Densha''
+|
+| Coconuts Japan
+|{{dts|1998|10|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Family GB''
+| Outback
+| [[Hudson Soft]]
+|{{dts|1998|8|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Golf''
+|
+| Bottom Up
+|{{dts|1998|9|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Kanjirō''
+| [[Jupiter Corporation]]
+| Shingakusha
+|{{dts|1998|1|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Kyorochan#Video games|Pocket Kyorochan]]''
+| [[Jupiter Corporation]]
+| [[Tomy]]
+|{{dts|1998|2|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Love''
+| [[KID]]
+| KID
+|{{dts|1997|7|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Love 2''
+| [[KID]]
+| KID
+|{{dts|1998|3|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Mahjong''
+|
+| Bottom Up
+|{{dts|1997|7|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Pokémon Red, Blue, and Yellow|Pocket Monsters Midori]]''
+||[[Game Freak]]
+| [[Nintendo]]
+|{{dts|1996|02|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Puyo Puyo 2|Pocket Puyo Puyo 2]]''
+| [[Compile (company)|Compile]]
+| Compile
+|{{dts|1996|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of shogi video games#Game Boy|Pocket Shogi]]''
+|
+| Bottom Up
+|{{dts|1998|9|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pocket Stadium''
+|
+| [[Atlus]]
+|{{dts|1990|12|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Pokémon Red, Blue, and Yellow|Pokémon Blue Version]]''
+||[[Game Freak]]
+| [[Nintendo]]
+|{{dts|1996|10|15}}||{{dts|1998|9|28}}<ref name="PR1998">{{cite web|title=Game Boy's Pokémon Unleashed on September 28!|url=https://www.nintendo.com/corp/press/100298.html|publisher=Nintendo|access-date=29 March 2014|archive-url=https://web.archive.org/web/19990501171038/http://www.nintendo.com/corp/press/100298.html|archive-date=May 1, 1999|location=Redmond, Washington|date=September 28, 1998}}</ref>||{{dts|1999|10|5}}<ref>{{cite web |title=Pokémon Blue Version |url=https://www.nintendo.co.uk/Games/Game-Boy/Pokemon-Blue-Version-266054.html |website=Nintendo of Europe |access-date=21 February 2019 |archive-date=5 May 2013 |archive-url=https://archive.today/20130505043846/http://www.nintendo.co.uk/Games/Game-Boy/Pokemon-Blue-Version-266054.html |url-status=live }}</ref>
+|-
+|''[[Pokémon Red, Blue, and Yellow|Pokémon Red Version]]''
+||[[Game Freak]]
+| [[Nintendo]]
+|{{dts|1996|2|27}}||{{dts|1998|9|28}}<ref name="PR1998"/>||{{dts|1999|10|5}}<ref>{{cite web |title=Pokémon Red Version |url=https://www.nintendo.co.uk/Games/Game-Boy/Pokemon-Red-Version-266109.html |website=Nintendo of Europe |access-date=21 February 2019 |archive-date=5 May 2013 |archive-url=https://archive.today/20130505070833/http://www.nintendo.co.uk/Games/Game-Boy/Pokemon-Red-Version-266109.html |url-status=live }}</ref>
+|-
+|''[[Pokémon Yellow|Pokémon Yellow Version: Special Pikachu Edition]]''
+||[[Game Freak]]
+| [[Nintendo]]
+|{{dts|1998|9|12}}||{{dts|1999|10|19}}<ref>{{cite web |url=https://www.pokemon.com/us/pokemon-video-games/pokemon-yellow-special-pikachu-edition |publisher=Nintendo of America |access-date=June 8, 2025 |title=Pokémon Yellow Special Pikachu Edition|archive-url=https://web.archive.org/web/20250427072244/https://www.pokemon.com/us/pokemon-video-games/pokemon-yellow-special-pikachu-edition |archive-date=April 27, 2025 }}</ref>||{{dts|2000|6|16}}
+|-
+|''[[Pokonyan!|Pokonyan! Yume no Daibōken]]''
+|
+| [[Toho]]
+|{{dts|1994|8|5}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Ponta to Hinako no Chindōchū: Yūjō Hen''
+|
+| [[Kaga Create|Naxat Soft]]
+|{{dts|1990|12|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Pop'n TwinBee]]''<br />''TwinBee Da!!'' <sup>JP</sup>
+| [[Konami]]
+| Konami
+|{{dts|1990|10|12}}||{{Unreleased}}||{{dts|1994|3}}
+|-
+|''[[Popeye (Game Boy)|Popeye]]''
+| Sigma Enterprises
+| Sigma Enterprises
+|{{dts|1990|4|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Popeye 2]]''
+| Copya Systems
+| Sigma Enterprises <sup>JP</sup><br />[[Activision]] <sup>NA/EU</sup>
+|{{dts|1991|11|22}}||{{dts|1993|10}}||{{dts|1993|04|29}}
+|-
+|''[[Populous (video game)|Populous]]''<br />''Populous Gaiden'' <sup>JP</sup>
+| Enigma Variations
+| Imagineer
+|{{dts|1993|5|28}}||{{Unreleased}}||{{dts|1993|4}}
+|-
+|''Power Mission''
+| Graphic Research
+| [[VAP (company)|VAP]] <sup>JP</sup><br />[[Nippon TV|NTVIC]] <sup>NA</sup>
+|{{dts|1990|8|24}}||{{dts|1991|1}}||{{Unreleased}}
+|-
+|''Power Pro GB''
+| [[Konami|KCE Nagoya]]
+| [[Konami]]
+|{{dts|1998|3|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Head On (video game)|Power Racer]]''<br />''Head On'' <sup>JP</sup>
+| Graphic Research
+| [[Tecmo]]
+|{{dts|1990|12|7}}||{{dts|1990|12}}||{{dts|1991|8}}
+|-
+|''[[Prehistorik 2#Prehistorik Man|Prehistorik Man]]''<br />''P-Man'' <sup>JP</sup>
+| [[Titus Software]]
+| [[Kemco]] <sup>JP</sup><br />Titus Software
+|{{dts|1995|12|22}}||{{dts|1996|1}}||{{dts|1996|7|25}}
+|-
+|''Pri Pri: Primitive Princess!''
+|
+| [[Sunsoft]]
+|{{dts|1990|12|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Primal Rage]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Time Warner Interactive]]
+|{{Unreleased}}||{{dts|1995|7}}||{{dts|1995|7}}
+|-
+|''[[Prince of Persia (1989 video game)|Prince of Persia]]''
+| [[Broderbund]]
+| [[Virgin Interactive Entertainment]] <sup>NA</sup><br />NCS <sup>JP</sup><br />[[Mindscape (company)|Mindscape]] <sup>EU</sup>
+|{{dts|1992|7|24}}||{{dts|1992|1}}||{{dts|1993|1|28}}
+|-
+|''Pro Mahjong Kiwame GB''
+|
+| [[Athena (game developer)|Athena]]
+|{{dts|1994|12|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Viking Child|Prophecy: The Viking Child]]''
+| [[Imagitec Design]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1992|7}}||{{dts|1993|10}}
+|-
+|data-sort-value="Punisher: The Ultimate Payback"|''[[The Punisher: The Ultimate Payback!|The Punisher: The Ultimate Payback]]''
+| [[Beam Software]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1991|7}}||{{Unreleased}}
+|-
+|''Purikura Pocket 2: Kareshi Kaizō Daisakusen''
+|
+| [[Atlus]]
+|{{dts|1997|11|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Purikura Pocket 3: Talent Debut Daisakusen''
+| Avit
+| [[Atlus]]
+|{{dts|1998|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Purikura Pocket: Fukanzen Joshikōsei Manual''
+|
+| [[Atlus]]
+|{{dts|1997|10|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Puyo Puyo (video game)|Puyo Puyo]]''
+| Winkysoft
+| [[Banpresto]]
+|{{dts|1994|7|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Nintama Rantarō video games#Game Boy|Puzzle Nintama Rantarō GB]]''
+|
+| [[Culture Brain]]
+|{{dts|1996|11|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Puzznic]]''
+|
+| [[Taito]]
+|{{dts|1990|7|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Pyramids of Ra]]''
+| [[MICROS Systems|MICROS]]
+| [[Matchbox (brand)|Matchbox]]
+|{{Unreleased}}||{{dts|1993|4}}||{{Unreleased}}
+|-
+|<span id="Q"></span>''[[QBillion]]''
+| [[SETA Corporation]]
+| SETA Corporation
+|{{dts|1989|12|22}}||{{dts|1990|4}}||{{Unreleased}}
+|-
+|''[[Q*bert|Q*bert for Game Boy]]''
+| [[Realtime Associates]]
+| [[Jaleco]]
+|{{dts|1992|1|14}}||{{dts|1992|2}}||{{dts|1992|09|17}}
+|-
+|''[[Qix]]''
+| [[Minakuchi Engineering]]
+| [[Nintendo]]
+|{{dts|1990|4|13}}||{{dts|1990|5}}||{{dts|1990|9|28}}
+|-
+|''[[Quarth]]''
+| [[Konami]]
+| [[Ultra Games]]
+|{{dts|1990|3|16}}||{{dts|1990|12}}||{{Unreleased}}
+|-
+|''Quiz Nihon Mukashi Banashi: Athena no Hatena''
+|[[Athena (game developer)|Athena]]
+| Athena
+|{{dts|1992|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Quiz Sekai wa Show by Shōbai!!''
+| Sun L
+| [[Takara]]
+|{{dts|1992|8|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="R"></span>''[[R-Type]]''
+| [[Bits Studios]]
+| [[Irem]]
+|{{dts|1991|3|19}}||{{dts|1991|5}}||{{dts|1991|11|21}}
+|-
+|''[[R-Type II]]''
+| [[Bits Studios]]
+| [[Irem]]
+|{{dts|1992|12|11}}||{{n/a|Cancelled}}||{{dts|1992|12}}
+|-
+|''[[Race Drivin']]''
+| [[Argonaut Games]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1993|1}}||{{dts|1993|1}}
+|-
+|''[[Racing Damashii]]''
+| [[Irem]]
+| Irem
+|{{dts|1991|2|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Radar Mission]]''
+||{{hlist|[[Nintendo R&D1]]|Pax Softnica}}
+| Nintendo
+|{{dts|1990|10|23}}||{{dts|1991|2}}||{{dts|1991|9|19}}
+|-
+|''[[Raging Fighter]]''<br />''Outburst'' <sup>JP</sup>
+| [[Konami]]
+| Konami
+|{{dts|1993|3|26}}||{{dts|1993|6}}||{{dts|1993|6}}
+|-
+|''[[Rampart (video game)|Rampart]]''
+|
+| [[Jaleco]]
+|{{dts|1992|10|30}}||{{dts|1993}}||{{dts|1993|2}}
+|-
+|''[[List of Ranma ½ video games#Ranma ½: Character Q&A!! (Ranma ½: Kakugeki Mondou!!)|Ranma ½: Kakugeki Mondō!!]]''
+| Sun L
+| [[Banpresto]]
+|{{dts|1993|8|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Ranma ½ video games#Ranma ½ (Ranma ½: Kakuren Bodesu Match)|Ranma ½: Kakuren Bodesu Match]]''
+|
+| [[Banpresto]]
+|{{dts|1990|7|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Ranma ½ video games#Ranma ½: Vehement Melee Chapter (Ranma ½: Netsuretsu Kakutōhen)|Ranma ½: Netsuretsu Kakutōhen]]''
+|
+| [[Banpresto]]
+|{{dts|1992|7|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ray-Thunder]]''
+| [[Nichibutsu]]
+| Nichibutsu
+|{{dts|1991|2|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Real Ghostbusters"|''[[The Real Ghostbusters (1993 video game)|The Real Ghostbusters]]''<br />''Mickey Mouse IV: Mahō no Labyrinth'' <sup>JP</sup><br />''Garfield Labyrinth'' <sup>EU</sup>
+| [[Kemco|Kotobuki Systems]]
+| [[Kemco]] <sup>JP/EU</sup><br />[[Activision]] <sup>NA</sup>
+|{{dts|1993|4|23}}||{{dts|1993|10}}||{{dts|1993|9}}<ref>{{Cite magazine |date=October 1993 |title=Game Boy: Garfield |magazine=Nintendo Game Zone |publisher=[[Future plc|Future Publishing]] |issue=12 |page=38}}</ref>
+|-
+|''Reibun de Oboeru: Chūgaku Eitango 1132''
+| Tomcat System
+| Imagineer
+|{{dts|1998|3|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Reibun de Oboeru: Kyūkyoku no Kobun Tango''
+| Tomcat System
+| Imagineer
+|{{dts|1998|12|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Ren & Stimpy Show: Space Cadet Adventures"|''[[The Ren & Stimpy Show#Video games|The Ren & Stimpy Show: Space Cadet Adventures]]''
+| [[Imagineering (company)|Imagineering]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1992|11}}||{{Unreleased}}
+|-
+|data-sort-value="Ren & Stimpy Show: Veediots!"|''[[The Ren & Stimpy Show#Video games|The Ren & Stimpy Show: Veediots!]]''
+| Eastridge Technology
+| THQ
+|{{Unreleased}}||{{dts|1993|10}}||{{dts|1993|12}}
+|-
+|''Renju Club: Gomoku Narabe''
+| Natsu System
+| Hect
+|{{dts|1996|5|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Rentaiō''
+|
+| Visit
+|{{dts|1994|9|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Rats!]]''<br />''Reservoir Rat'' <sup>EU</sup>
+| [[Tarantula Studios]]
+| [[Take-Two Interactive]]
+|{{Unreleased}}||{{dts|1998|12|14}}||{{dts|1998|10}}
+|-
+|''[[Riddick Bowe Boxing]]''
+| Equilibrium
+| Extreme Entertainment Group <sup>NA</sup><br />[[GameTek]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1994|1}}||{{dts|1995|10}}
+|-
+|''Ring Rage''
+| [[Taito]]
+| Taito <sup>JP</sup><br />[[Natsume Inc.]] <sup>NA</sup>
+|{{dts|1993|1|29}}||{{dts|1998|4}}||{{Unreleased}}
+|-
+|''[[Road Rash (1991 video game)|Road Rash]]''
+| [[The Code Monkeys]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{dts|1994|6}}||{{dts|1994|11}}
+|-
+|''Roadster''
+| [[Tose (company)|TOSE]]
+| [[Tonkin House]]
+|{{dts|1990|10|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Robin Hood: Prince of Thieves (video game)|Robin Hood: Prince of Thieves]]''
+| [[Bits Studios]]
+| [[Virgin Interactive Entertainment]]
+|{{Unreleased}}||{{dts|1993|6}}||{{dts|1993|5|19}}
+|-
+|''[[RoboCop (1988 video game)|RoboCop]]''
+|
+| [[Ocean Software|Ocean]] <sup>NA/EU</sup><br />[[Epic Records Japan|Epic/Sony Records]] <sup>JP</sup>
+|{{dts|1991|3|1}}||{{dts|1990|12}}||{{dts|1991|08}}
+|-
+|''[[RoboCop 2 (video game)|RoboCop 2]]''
+| Painting by Numbers
+| [[Ocean Software|Ocean]] <sup>NA</sup><br />[[Epic Records Japan|Epic/Sony Records]] <sup>JP</sup>
+|{{dts|1992|3|19}}||{{dts|1991|11}}||{{Unreleased}}
+|-
+|''[[RoboCop Versus The Terminator]]''
+| Unexpected Development
+| [[Interplay Entertainment|Interplay]]
+|{{Unreleased}}||{{dts|1994|8}}||{{dts|1995|4}}
+|-
+|''Rock'n! Monster!!''
+| Eleca
+| Hori
+|{{dts|1994|7|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Rod Land]]''<br />''Yōsei Monogatari: RodLand'' <sup>JP</sup>
+| [[Eurocom]]
+| [[Jaleco]] <sup>JP</sup><br />[[Square Enix Europe|Storm]] <sup>EU</sup>
+|{{dts|1993|5|21}}||{{Unreleased}}||{{dts|1993|4}}
+|-
+|''[[Roger Clemens' MVP Baseball]]''<br />''MVP Baseball'' <sup>JP</sup>
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[LJN]] <sup>NA</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1993|8|27}}||{{dts|1992|9}}||{{Unreleased}}
+|-
+|''[[Rolan's Curse]]''<br />''Velious: Roland no Majū'' <sup>JP</sup>
+| NMK
+| [[Sammy Corporation]] <sup>JP</sup><br />American Sammy <sup>NA</sup>
+|{{dts|1990|10|26}}||{{dts|1991|1}}||{{Unreleased}}
+|-
+|''[[Rolan's Curse II|Rolan's Curse 2]]''<br />''Velious II: Fukushū no Jashin'' <sup>JP</sup>
+| NMK
+| [[Sammy Corporation]] <sup>JP</sup><br />American Sammy <sup>NA</sup>
+|{{dts|1992|2|21}}||{{dts|1992|10}}||{{Unreleased}}
+|-
+|data-sort-value="Rugrats Movie"|''[[The Rugrats Movie (video game)|The Rugrats Movie]]''
+| [[Software Creations (UK)|Software Creations]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1998|12}}||{{Unreleased}}
+|-
+|<span id="S"></span>''[[Darius II (video game)|Sagaia]]''
+| [[Act Japan]]
+| [[Taito]]
+|{{dts|1991|12|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ninja Spirit|Saigo no Nindō: Ninja Spirit]]''
+| [[Bits Studios]]
+| [[Irem]]
+|{{dts|1993|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Saint Paradise''
+|
+| [[Bandai]]
+|{{dts|1992|11|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Sakigake!! Otokojuku#Video games|Sakigake!! Otokojuku: Meikōshima Kessen]]''
+|
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1990|8|4}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[SameGame]]''
+| Shimada Kikaku<br />A.I
+| [[Hudson Soft]]
+|{{dts|1997|4|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Samurai Shodown (video game)|Samurai Shodown]]''<br />''Nettō Samurai Spirits'' <sup>JP</sup>
+| [[Takara]]
+| Takara
+|{{dts|1994|6|30}}||{{dts|1994|11}}||{{dts|1994|11}}
+|-
+|''[[Romance of the Three Kingdoms (video game series)#List of games in the series|Sangokushi Game Boy Han]]''
+| [[Koei]]
+| Koei
+|{{dts|1992|9|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Sanrio Carnival''
+| [[Scitron|Scitron & Art]]
+| [[Character Soft]]
+|{{dts|1991|5|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Sanrio Carnival 2''
+|
+| [[Character Soft]]
+|{{dts|1993|3|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Sanrio Uranai Party''
+|
+| Imagineer
+|{{dts|1997|12|5}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Satoru Nakajima F-1 Hero GB World Championship '91]]''
+| Natsu System
+| [[Varie]]
+|{{dts|1991|12|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Scotland Yard''
+| Shōei System
+| [[Toei Animation]]
+|{{dts|1990|12|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Gundam video games#Game Boy|SD Gundam Gaiden: Lacroan Heroes]]''
+| [[Human Entertainment]]
+| [[Bandai]]
+|{{dts|1990|10|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Gundam video games#Game Boy|SD Gundam: SD Sengokuden: Kunitori Monogatari]]''
+|
+| [[Bandai]]
+|{{dts|1990|3|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Gundam video games#Game Boy|SD Gundam: Sengokuden 2: Tenka Tōitsuhen]]''
+|
+| [[Bandai]]
+|{{dts|1992|1|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Gundam video games#Game Boy|SD Gundam: SD Sengokuden 3: Chijō Saikyōhen]]''
+|
+| [[Bandai]]
+|{{dts|1992|9|4}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Hiryū no Ken#Games|SD Hiryū no Ken Gaiden]]''
+|[[Culture Brain]]
+| Culture Brain
+|{{dts|1995|4|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Hiryū no Ken#Games|SD Hiryū no Ken Gaiden 2]]''
+|[[Culture Brain]]
+| Culture Brain
+|{{dts|1996|9|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Lupin III video games|SD Lupin Sansei: Kinko Yaburi Daisakusen]]''
+| Nova Games
+| [[Banpresto]]
+|{{dts|1990|4|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Sea Battle]]'' <sup>EU</sup><br/ >''Bataille Navale'' <sup>FR</sup><br />''Schiffe Versenken'' <sup>DE</sup>
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1998|11}}
+|-
+|''[[seaQuest DSV]]''
+| Unexpected Development
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994|11}}
+|-
+|''Selection I & II: [[The Sword of Hope|Erabareshi Mono]] & [[The Sword of Hope II|Ankoku no Fūin]]''
+|[[Kemco]]
+| Kemco
+|{{dts|1998|5|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Sensible Soccer#Games in the series|Sensible Soccer: European Champions]]''
+| [[Sensible Software]]
+| [[Sony Imagesoft]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1994|2}}
+|-
+|''[[Serpent (video game)|Serpent]]''<br />''Kakomunja'' <sup>JP</sup>
+| Dual
+| [[Kaga Create|Naxat Soft]] <sup>JP</sup><br />[[Taxan]] <sup>NA</sup>
+|{{dts|1990|4|6}}||{{dts|1990|11}}||{{Unreleased}}
+|-
+|''[[Shanghai (video game)|Shanghai]]''
+| [[HAL Laboratory]]
+| HAL Laboratory
+|{{dts|1989|7|28}}||{{dts|1990|6}}||{{Unreleased}}
+|-
+|''Shanghai Pocket''
+| [[Sunsoft]]
+| Sunsoft
+|{{dts|1998|8|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Shaq Fu]]''
+| Unexpected Development
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1995|10}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru''
+|
+| Imagineer
+|{{dts|1998|6|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Jōshiki no Sho''
+|
+| Imagineer
+|{{dts|2000|3|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Kanji no Tatsujin''
+|
+| Imagineer
+|{{dts|2001|3|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Keisan no Tatsujin''
+|
+| Imagineer
+|{{dts|2001|3|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Kokugo Battle-Hen''
+|
+| Imagineer
+|{{dts|1999|9|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Nanmon no Sho''
+|
+| Imagineer
+|{{dts|2000|3|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Rika Battle-Hen''
+|
+| Imagineer
+|{{dts|1999|11|5}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Sansū Battle-Hen''
+|
+| Imagineer
+|{{dts|1999|3|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Shakai Battle-Hen''
+|
+| Imagineer
+|{{dts|1999|7|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikakui Atama o Maruku Suru: Zukei no Tatsujin''
+|
+| Imagineer
+|{{dts|2000|10|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shikinjō''
+| Shōei System
+| [[Toei Animation]]
+|{{dts|1991|7|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shin Keiba Kizoku Pocket Jockey''
+| Graphic Research
+| [[King Records (Japan)|King Records]]
+|{{dts|1998|10|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shin Nippon Pro Wrestling: Tōkon Sanjushi''
+|
+| [[Varie]]
+|{{dts|1993|1|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Gundam video games#Game Boy|Shin SD Gundam Gaiden: Knight Gundam Monogatari]]''
+| Tom Create
+| [[Bandai]]
+|{{dts|1994|9|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Shinri Game"|''The Shinri Game''
+|
+| Visit
+|{{dts|1994|6|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Shinri Game 2: Osala-Hen"|''The Shinri Game 2: Osaka-Hen''
+|
+| Visit
+|{{dts|1994|10|14}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Future GPX Cyber Formula#Video games|Shinseiki GPX Cyber Formula]]''
+|
+| [[Varie]]
+|{{dts|1992|2|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Shippū! Iron Leaguer#Video games|Shippū! Iron Leaguer]]''
+| Sun L
+| [[Bandai]]
+|{{dts|1994|3|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shisenshō: Match-Mania''
+| Tamtex
+| [[Irem]]
+|{{dts|1990|7|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of shogi video games#Game Boy|Shogi]]''
+|
+| [[Pony Canyon]]
+|{{dts|1989|12|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of shogi video games#Game Boy|Shogi Saikyō]]''
+|
+| [[Magical Company]]
+|{{dts|1994|12|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shōnen Ashibe: Yūenchi Panic''
+|
+| [[Takara]]
+|{{dts|1991|9|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Shuyaku Sentai Irem Fighter''
+|
+| [[Irem]]
+|{{dts|1993|7|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Side Pocket]]''
+| [[Data East]]
+| Data East <sup>JP/NA</sup><br /> [[Nintendo]] <sup>EU</sup>
+|{{dts|1990|9|21}}||{{dts|1990|11}}||{{dts|1991|9|19}}
+|-
+|data-sort-value="Simpsons: Bart & the Beanstalk"|''[[The Simpsons: Bart & the Beanstalk]]''<br />''Bart no Jack to Mame no Ki'' <sup>JP</sup>
+| [[Software Creations (UK)|Software Creations]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Acclaim Japan <sup>JP</sup>
+|{{dts|1994|9|30}}||{{dts|1994|2}}||{{dts|1994|2}}
+|-
+|data-sort-value="Simpsons: Bart vs. The Juggernauts"|''[[The Simpsons: Bart vs. The Juggernauts]]''
+| [[Imagineering (company)|Imagineering]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1992|9}}||{{dts|1992|10}}
+|-
+|data-sort-value="Simpsons: Itchy & Scratchy in Miniature Golf Madness"|''[[The Simpsons: Itchy & Scratchy in Miniature Golf Madness]]''
+| [[Beam Software]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994|11}}
+|-
+|''[[Skate or Die: Bad 'N Rad]]''
+| [[Konami]]
+| Konami
+|{{Unreleased}}||{{dts|1990|9}}||{{dts|1991|10|31}}
+|-
+|''[[Skate or Die: Tour de Thrash]]''
+| [[Realtime Associates]]
+| [[EA Sports]]
+|{{Unreleased}}||{{dts|1991|6}}||{{Unreleased}}
+|-
+|''[[Slam Dunk (manga)#Video games|Slam Dunk: Gakeppuchi no Kesshō League]]''
+|
+| [[Bandai]]
+|{{dts|1994|8|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Slam Dunk (manga)#Video games|Slam Dunk 2: Zenkoku e no Tip Off]]''
+|
+| [[Bandai]]
+|{{dts|1995|3|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Small Soldiers (video game)|Small Soldiers]]''
+| [[Tiertex Design Studios]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1998|11}}||{{dts|1998|12|18}}
+|-
+|data-sort-value="Smurfs"|''[[List of The Smurfs video games#The Smurfs|The Smurfs]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{dts|1998|10}}||{{dts|1996|5|30}}
+|-
+|data-sort-value="Smurfs 2: The Smurfs Travel The World"|''[[List of The Smurfs video games#The Smurfs Travel The World|The Smurfs 2: The Smurfs Travel The World]]''
+| [[Infogrames]]
+| Infogrames
+|{{Unreleased}}||{{Unreleased}}||{{dts|1996|12|19}}
+|-
+|data-sort-value="Smurfs 3: The Smurfs' Nightmare"|''[[List of The Smurfs video games#The Smurfs' Nightmare|The Smurfs 3: The Smurfs' Nightmare]]''
+| [[Infogrames]]
+| Infogrames
+|{{Unreleased}}||{{Unreleased}}||{{dts|1997|12|18}}
+|-
+|''[[Snake Rattle 'n' Roll#Sequel|Sneaky Snakes]]''
+| [[Rare (company)|Rare]]
+| [[Tradewest]]
+|{{Unreleased}}||{{dts|1991|6}}||{{dts|1992|2}}
+|-
+|''[[Peanuts filmography#Video games|Snoopy no Hajimete no Otsukai]]''
+| [[Kemco|Kotobuki Systems]]
+| [[Kemco]]
+|{{dts|1996|12|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Snoopy's Magic Show]]''
+| [[Kemco]]
+| Kemco
+|{{dts|1990|4|28}}||{{dts|1990|10}}||{{dts|1992|2|27}}
+|-
+|''[[Snow Bros|Snow Bros. Jr.]]''
+| [[Kaga Create|Naxat Soft]]
+| Naxat Soft <sup>JP</sup><br />[[Capcom]] <sup>NA/EU</sup>
+|{{dts|1991|5|24}}||{{dts|1992|1}}||{{dts|1992|7}}
+|-
+|''[[Soccer Mania]]''<br />''Soccer Boy'' <sup>JP</sup>
+| Kitty Group
+| [[Epic Records Japan|Epic/Sony Records]] <sup>JP</sup><br />[[Sony Imagesoft]] <sup>NA</sup>
+|{{dts|1990|4|27}}||{{dts|1992|2}}||{{Unreleased}}
+|-
+|''[[Solar Striker]]''
+||{{hlist|[[Nintendo R&D1]]|[[Minakuchi Engineering]]}}
+| [[Nintendo]]
+|{{dts|1990|1|26}}||{{dts|1990|2}}||{{dts|1990|9|28}}
+|-
+|''[[Soldam]]''
+|[[Jaleco]]
+| Jaleco
+|{{dts|1993|8|6}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Solitaire FunPak''
+| [[Beam Software]]
+| [[Interplay Entertainment|Interplay]]
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1995|10}}
+|-
+|''[[Solomon's Club]]''
+| Graphic Research
+| [[Tecmo]]
+|{{dts|1991|4|5}}||{{dts|1991|4}}||{{dts|1992|01|30}}
+|-
+|''[[Bugs Bunny: Crazy Castle 3|Soreyuke!! Kid]]''
+| [[Kemco|Kotobuki Systems]]
+| [[Kemco]]
+|{{dts|1997|7|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Space Invaders Part II#Legacy|Space Invaders (1990)]]''
+| [[Taito]]
+| Taito
+|{{dts|1990|3|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Space Invaders video games|Space Invaders (1994)]]''
+| [[Taito]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1994|10}}||{{dts|1995|05|23}}
+|-
+|''[[Spanky's Quest]]''<br />''Lucky Monkey'' <sup>JP</sup>
+| [[Natsume Co., Ltd.]]
+| Natsume Co., Ltd.
+|{{dts|1991|4|26}}||{{dts|1992|7}}||{{dts|1992|4}}
+|-
+|''[[Speedball 2: Brutal Deluxe]]''
+| [[Spidersoft]]
+| [[Mindscape (company)|Mindscape]]
+|{{Unreleased}}||{{dts|1992|10}}||{{dts|1992|11}}
+|-
+|''[[List of Looney Tunes video games#Speedy Gonzales series|Speedy Gonzales]]''<br />''Soreyuke! Speedy Gonzales'' <sup>JP</sup>
+| Citizen Software
+| [[Sunsoft]]
+|{{dts|1994|4|29}}||{{dts|1993|7}}||{{dts|1994|1|27}}
+|-
+|''[[The Amazing Spider-Man 3: Invasion of the Spider-Slayers|Spider-Man 3: Invasion of the Spider-Slayers]]''
+| [[Bits Studios]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1993|7}}||{{dts|1993|7}}
+|-
+|''[[Spider-Man and the X-Men in Arcade's Revenge]]''
+| Unexpected Development
+| [[LJN]]
+|{{Unreleased}}||{{dts|1993|12}}||{{dts|1993|12}}
+|-
+|''[[Spirou (video game)|Spirō]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1996|5}}
+|-
+|''Splitz''<br />''Splitz: Nigaoe 15 Game'' <sup>JP</sup>
+| Enigma Variations
+| Imagineer
+|{{dts|1993|6|25}}||{{Unreleased}}||{{dts|1993|3}}
+|-
+|''Sports Illustrated for Kids: The Ultimate Triple Dare!''
+| Halestorm
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1994|4}}||{{Unreleased}}
+|-
+|''[[Sports Illustrated: Championship Football & Baseball]]''
+| Halestorm
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1993|10}}||{{Unreleased}}
+|-
+|''Sports Illustrated: Golf Classic''<br />''Golf Classic''<sup>EU</sup>
+| Unexpected Development
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1994|10}}||{{dts|1994|10}}
+|-
+|''[[Spot: The Cool Adventure]]''<br />''McDonaldland'' <sup>EU</sup><br />''Spot: Cool Adventure'' <sup>JP</sup>
+| [[Visual Concepts]]
+| [[Ocean Software|Ocean]] <sup>EU</sup><br />[[Virgin Interactive Entertainment]] <sup>NA/JP</sup>
+|{{dts|1994|2|11}}||{{dts|1993|1}}||{{dts|1992|11}}
+|-
+|''[[Spot: The Video Game]]''<br />''Spot'' <sup>JP</sup>
+| [[Software Creations (UK)|Software Creations]]
+| [[Virgin Interactive Entertainment]] <sup>NA</sup><br />Bullet-Proof Software <sup>JP</sup><br />[[Hi Tech Expressions]] <sup>EU</sup>
+|{{dts|1992|10|16}}||{{dts|1991|9}}||{{dts|1992|11}}
+|-
+|''[[Spud's Adventure]]''<br />''Totsugeki! Valetions'' <sup>JP</sup>
+| [[Atlus]]
+| Atlus
+|{{dts|1991|1|25}}||{{dts|1991|6}}||{{Unreleased}}
+|-
+|''[[Spy vs. Spy (1984 video game)|Spy vs. Spy: Operation Boobytrap]]''<br />''Trappers Tengoku: Spy vs. Spy'' <sup>JP</sup>
+| [[Kemco]]
+| Kemco
+|{{dts|1992|5|2}}||{{dts|1992|9}}||{{dts|1997|3}}
+|-
+|''[[Square Deal: The Game of Two Dimensional Poker]]''<br />''Cadillac II'' <sup>JP</sup>
+| Hect
+| Hect <sup>JP</sup><br />DTMC <sup>NA</sup>
+|{{dts|1990|11|30}}||{{dts|1992|4}}||{{Unreleased}}
+|-
+|''Star Sweep''
+| Fupac
+| Axela
+|{{dts|1997|12|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Star Trek Generations: Beyond the Nexus]]''
+| [[Imagineering (company)|Imagineering]]
+| [[Absolute Entertainment]] <sup>NA</sup><br />[[GameTek]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994|11}}
+|-
+|''[[Star Trek: 25th Anniversary (Game Boy video game)|Star Trek: 25th Anniversary]]''
+| [[Visual Concepts]]
+| [[Ultra Games]] <sup>NA</sup><br />[[Ultra Games|Palcom Software]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1992|2}}||{{dts|1992|10}}
+|-
+|''[[Star Trek: The Next Generation (1993 video game)|Star Trek: The Next Generation]]''
+| [[Imagineering (company)|Imagineering]]
+| [[Absolute Entertainment]] <sup>NA</sup><br />[[GameTek]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1993|6}}||{{dts|1993|11}}
+|-
+|''[[Star Wars (1991 video game)|Star Wars]]''
+| NMS Software
+| [[Capcom]] <sup>NA</sup><br />[[Ubisoft]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1992|11}}||{{dts|1993|6|17}}
+|-
+|''[[Star Wars: The Empire Strikes Back (1992 video game)|Star Wars: The Empire Strikes Back]]''
+| NMS Software
+| [[Ubisoft]] <sup>EU</sup><br />[[Capcom]] <sup>NA</sup>
+|{{Unreleased}}||{{dts|1993|1}}||{{dts|1993|4}}
+|-
+|''[[List of Stargate games#Stargate (1994, handheld)|Stargate]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1994|12}}||{{dts|1995|4|27}}
+|-
+|''StarHawk''
+| NMS Software
+| [[Accolade, Inc.|Accolade]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|6}}
+|-
+|''[[Stop That Roach!]]''<br />''Hoi Hoi: Game Boy Ban'' <sup>JP</sup>
+| [[Koei]]
+| Koei
+|{{dts|1994|2|18}}||{{dts|1994|6}}||{{Unreleased}}
+|-
+|''[[Street Fighter II: The World Warrior#Game Boy|Street Fighter II]]''
+| Sun L
+| [[Capcom]] <sup>JP</sup><br />[[Nintendo]] <sup>NA/EU</sup>
+|{{dts|1995|8|11}}||{{dts|1995|9}}||{{dts|1995|11|23}}
+|-
+|''[[Street Racer (1994 video game)|Street Racer]]''
+| [[Vivid Image]]
+| [[Ubisoft]]
+|{{dts|1996|9|27}}||{{dts|1996|12}}||{{dts|1997|2|27}}
+|-
+|''[[Sumo Fighter: Tōkaidō Basho|Sumo Fighter]]''<br />''Sumo Fighter: Tōkaidō Basho'' <sup>JP</sup>
+| [[KID]]
+| I'Max <sup>JP</sup><br />DTMC <sup>NA</sup>
+|{{dts|1991|4|26}}||{{dts|1993|3}}||{{Unreleased}}
+|-
+|''Sunsoft Grand Prix''<br />''F1 Boy'' <sup>JP</sup>
+| Lenar
+| [[ASK Group|ASK Kodansha]] <sup>JP</sup><br />[[Sunsoft]] <sup>EU</sup>
+|{{dts|1990|9|28}}||{{Unreleased}}||{{dts|1992}}
+|-
+|''[[Burst Ball Barrage!! Super B-Daman|Super B-Daman: Fighting Phoenix]]''
+| Amble
+| [[Hudson Soft]]
+|{{dts|1997|7|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Super Battletank|Super Battletank: War in the Gulf]]''
+| Panoramic Software<br />Eastridge Technology
+| [[Absolute Entertainment]] <sup>NA</sup><br />[[GameTek]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1994|4}}||{{dts|1996|5}}
+|-
+|''[[Bikkuriman|Super Bikkuriman: Densetsu no Sekiban]]''
+| Tom Create
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1992|12|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[The Black Bass (1986 video game)#Sequels|Super Black Bass]]''<br />''Super Black Bass Pocket'' <sup>JP</sup>
+| Starfish
+| Starfish <sup>JP</sup><br />Hot B <sup>NA</sup>
+|{{dts|1996|12|28}}||{{dts|1998|11}}||{{Unreleased}}
+|-
+|''[[The Black Bass (1986 video game)#Sequels|Super Black Bass Pocket 2]]''
+| Starfish
+| Starfish
+|{{dts|1997|6|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Super Breakout]]''
+|[[Morning Star Multimedia]]
+|[[Majesco]]
+|{{Unreleased}}||{{dts|1998-12}}||{{Unreleased}}
+|-
+|''Super Chase H.Q.''
+| ITL
+| [[Taito]]
+|{{Unreleased}}||{{dts|1994|1}}||{{dts|1994|9}}
+|-
+|''[[Super Chinese Fighter GB]]''
+|[[Culture Brain]]
+| Culture Brain
+|{{dts|1996|12|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Super Chinese Land 1-2-3 Dash''
+|[[Culture Brain]]
+| Culture Brain
+|{{dts|1996|9|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Super Chinese Land 3]]''
+|[[Culture Brain]]
+| Culture Brain
+|{{dts|1995|1|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Super Hunchback]]''
+|[[Ocean Software|Ocean]]
+| Ocean <sup>NA/EU</sup><br />Imagineer <sup>JP</sup>
+|{{dts|1992|6|26}}||{{dts|1992|4}}||{{dts|1992|10}}
+|-
+|''[[James Pond 2|Super James Pond]]''
+| Millennium Interactive
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1993|9}}
+|-
+|''[[Kick Off (series)#Super Kick-Off|Super Kick Off]]''<br />''Pro Soccer'' <sup>JP</sup>
+| Enigma Variations
+| Imagineer
+|{{dts|1992|3|27}}||{{Unreleased}}||{{dts|1992|7|30}}
+|-
+|''[[Super Mario Land]]''
+| [[Nintendo R&D1]]
+| Nintendo
+|{{dts|1989|4|21}}||{{dts|1989|8}}||{{dts|1990|9|28}}<ref>{{Cite web|url=https://www.nintendolife.com/reviews/2011/06/super_mario_land_3dsvc|title=Review: Super Mario Land (3DS eShop / GB)|date=June 7, 2011|website=Nintendo Life|access-date=July 23, 2026}}</ref>
+|-
+|''[[Super Mario Land 2: 6 Golden Coins]]''
+| [[Nintendo R&D1]]
+| Nintendo
+|{{dts|1992|10|21}}||{{dts|1992|11}}||{{dts|1993|1|28}}
+|-
+|''[[Momotaro Dentetsu#Console games|Super Momotaro Dentetsu]]''
+| [[Hudson Soft]]
+| Hudson Soft
+|{{dts|1991|3|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Momotaro Dentetsu#Console games|Super Momotaro Dentetsu II]]''
+| Make Software
+| [[Hudson Soft]]
+|{{dts|1994|2|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Super Off Road]]''
+| NMS Software
+| [[Tradewest]]
+|{{Unreleased}}||{{dts|1992|11}}||{{dts|1992|11}}
+|-
+|''[[Super Pachinko Taisen]]''
+| Kan's
+| [[Banpresto]]
+|{{dts|1995|6|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Super R.C. Pro-Am]]''
+| [[Rare (company)|Rare]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1991|10}}||{{dts|1992|4|23}}
+|-
+|''[[List of Super Robot Wars video games#Tactical role-playing games|Super Robot Taisen]]''
+| Winkysoft
+| [[Banpresto]]
+|{{dts|1991|4|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Super Scrabble''
+| [[Imagineering (company)|Imagineering]]
+| [[Milton Bradley Company]]
+|{{Unreleased}}||{{dts|1991|3}}||{{Unreleased}}
+|-
+|''[[Super Star Wars: Return of the Jedi]]''
+| [[Realtime Associates]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1995|11}}||{{dts|1995}}
+|-
+|''Super Street Basketball''
+| C-Lab
+| [[VAP (company)|VAP]]
+|{{dts|1992|3|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Super Street Basketball 2''
+| Arcadia
+| [[VAP (company)|VAP]]
+|{{dts|1994|9|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Superman video games#Standalone games|Superman]]''
+| [[Titus Software]]
+| Titus Software
+|{{Unreleased}}||{{dts|1997|12}}||{{dts|1998|1|29}}
+|-
+|''[[Swamp Thing (video game)|Swamp Thing]]''
+| Equilibrium
+| [[THQ]]
+|{{Unreleased}}||{{dts|1992|10}}||{{dts|1992|10}}
+|-
+|data-sort-value="Sword of Hope"|''[[The Sword of Hope]]''
+| [[Kemco]]
+| Seika Corporation
+|{{dts|1989|12|28}}||{{dts|1991|6}}||{{dts|1993|03|25}}
+|-
+|data-sort-value="Sword of Hope II"|''[[The Sword of Hope II]]''
+| [[Kemco]]
+| Kemco
+|{{dts|1992|9|4}}||{{dts|1996|9}}||{{Unreleased}}
+|-
+|<span id="T"></span>''[[Terminator 2: Judgment Day (arcade game)|T2: The Arcade Game]]''
+| [[Beam Software]]
+| [[LJN]] <sup>NA/EU</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1994|2|25}}||{{dts|1992|11}}||{{dts|1992|12}}
+|-
+|''Taikyoku Renju''
+|
+| [[Towa Chiki]]
+|{{dts|1990|2|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Tail 'Gator]]''<br />''Shippo de Bun'' <sup>JP</sup>
+| [[Natsume Co., Ltd.]]
+| Natsume Co., Ltd. <sup>NA/EU</sup><br />[[VAP (company)|VAP]]
+|{{dts|1992|1|24}}||{{dts|1991|6}}||{{dts|1992|11}}
+|-
+|''Taiyō no Tenshi Marlow: O Hanabatake wa Dai-Panic''
+|[[Technōs Japan]]
+| Technōs Japan
+|{{dts|1994|5|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[The Brave Fighter of Sun Fighbird#Video Games|Taiyō no Yūsha Fighbird GB]]''
+| Japan System House
+| [[Irem]]
+|{{dts|1991|12|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[TaleSpin (Capcom video game)|TaleSpin]]''
+| Dual
+| [[Capcom]] <sup>NA</sup><br />[[Bandai]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1992|12}}||{{dts|1993|09|23}}
+|-
+|''[[Tamagotchi (Game Boy video game)|Tamagotchi]]''<br />''Game de Hakken!! Tamagotchi'' <sup>JP</sup>
+| Tom Create
+| [[Bandai]]
+|{{dts|1997|6|27}}||{{dts|1997|10}}||{{dts|1997|12|18}}
+|-
+|''[[Tarzan: Lord of the Jungle]]''
+| [[Eurocom]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1994|10}}||{{dts|1996|05|30}}
+|-
+|''[[Tasmania Story#Video game|Tasmania Story]]''<br />''Tasmania Monogatari'' <sup>JP</sup>
+|[[Pony Canyon]]
+| Pony Canyon <sup>JP</sup><br />[[Fujisankei Communications International|FCI]] <sup>NA</sup>
+|{{dts|1990|7|27}}||{{dts|1991|4}}||{{Unreleased}}
+|-
+|''[[Taz-Mania (video game)|Taz-Mania]]''<br />''Looney Tunes 2: Tazmanian Devil in Island Chase'' <sup>EU</sup>
+| David A. Palmer Productions
+| [[Sunsoft]]
+|{{Unreleased}}||{{dts|1994|9}}||{{dts|1994|11}}
+|-
+|''Taz-Mania 2''<br />''Taz-Mania'' <sup>EU</sup>
+| [[Beam Software]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1997|1}}||{{dts|1997|2|27}}
+|-
+|''[[Tecmo Bowl]]''<br />''Tecmo Bowl GB'' <sup>JP</sup>
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[Tecmo]]
+|{{dts|1991|9|27}}||{{dts|1991|9}}||{{Unreleased}}
+|-
+|''[[Teenage Mutant Ninja Turtles II: Back from the Sewers]]''<br />''Teenage Mutant Ninja Turtles 2'' <sup>JP</sup><br />''Teenage Mutant Hero Turtles II: Back From the Sewers'' <sup>EU</sup>
+| [[Konami]]
+| Konami
+|{{dts|1991|11|15}}||{{dts|1991|12}}||{{dts|1992|5|21}}
+|-
+|''[[Teenage Mutant Ninja Turtles III: Radical Rescue]]''<br />''Teenage Mutant Ninja Turtles 3: Turtles Kiki Ippatsu'' <sup>JP</sup><br />''Teenage Mutant Hero Turtles III: Radical Rescue'' <sup>EU</sup>
+| [[Konami]]
+| Konami
+|{{dts|1993|11|26}}||{{dts|1993|11}}||{{dts|1993|11|27}}
+|-
+|''[[Teenage Mutant Ninja Turtles: Fall of the Foot Clan]]''<br />''Teenage Mutant Ninja Turtles'' <sup>JP</sup><br />''Teenage Mutant Hero Turtles: Fall of the Foot Clan'' <sup>EU</sup>
+| [[Konami]]
+| Konami <sup>JP/EU</sup><br />[[Ultra Games]] <sup>NA</sup>
+|{{dts|1990|8|3}}||{{dts|1990|8}}||{{dts|1991|7|18}}
+|-
+|''Tekichū Rush''
+|
+| Japan Clary Business
+|{{dts|1993|7|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Tekkyu Fight! The Great Battle Gaiden]]''
+| Sun L
+| [[Banpresto]]
+|{{dts|1993|7|30}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Tenchi wo Kurau#Related games|Tenchi o Kurau]]''
+| Sun L
+| [[Capcom]]
+|{{dts|1994|4|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Tenjin Kaisen 2: Yomihon Yumegoyomi''
+| KAZe
+| [[Meldac]]
+|{{dts|1992|3|13}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Tennis (1984 video game)|Tennis]]''
+||{{hlist|[[Nintendo R&D1]]|[[Intelligent Systems]]}}
+| Nintendo
+|{{dts|1989|5|29}}||{{dts|1989|8}}||{{dts|1990|9|28}}
+|-
+|''[[Terminator 2 (Game Boy video game)|Terminator 2: Judgement Day]]''
+| [[Bits Studios]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1992|1}}||{{dts|1992|7|30}}
+|-
+|''[[Tesserae (video game)|Tesserae]]''
+| [[Eurocom]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1993|8}}||{{dts|1996|4}}
+|-
+|''[[Tetris (Game Boy video game)|Tetris]]''
+| [[Nintendo R&D1]]
+| [[Nintendo]]
+|{{dts|1989|6|14}}||{{dts|1989|8}}||{{dts|1990|9|28}}<ref>{{Cite web|url=https://www.nintendolife.com/games/gameboy/tetris|title=Tetris (GB)|date=November 26, 2024|website=Nintendo Life|access-date=July 23, 2026}}</ref>
+|-
+|''[[Tetris 2 (1993 video game)|Tetris 2]]''
+||{{hlist|[[Nintendo R&D1]]|[[Tose (company)|TOSE]]}}
+| [[Nintendo]]
+|{{dts|1994|6|14}}||{{dts|1993|12}}||{{dts|1994|10|27}}
+|-
+|''[[Tetris Attack]]''<br />''Yoshi no Panepon'' <sup>JP</sup>
+| [[Intelligent Systems]]
+| [[Nintendo]]
+|{{dts|1996|10|26}}||{{dts|1996|8}}||{{dts|1996|11|28}}
+|-
+|''[[Tetris Blast]]''<br />''Super Bombliss'' <sup>JP</sup>
+||{{hlist|Bullet-Proof Software|[[Tose (company)|TOSE]]}}
+| Bullet-Proof Software <sup>JP</sup><br />[[Nintendo]] <sup>NA/EU</sup>
+|{{dts|1995|3|17}}||{{dts|1996|1}}||{{dts|1996|3|28}}
+|-
+|''[[Tetris Plus]]''
+| [[Natsume Co., Ltd.]]
+| [[Jaleco]] <sup>JP</sup><br />[[Nintendo]] <sup>NA/EU</sup>
+|{{dts|1996|12|27}}||{{dts|1997|8}}||{{dts|1996|11|28}}
+|-
+|''Thunderbirds''
+| [[KID]]
+| [[Bandai|B-AI]]
+|{{dts|1993|2|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Tintin in Tibet (video game)|Tintin in Tibet]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1996|4}}
+|-
+|''[[Prisoners of the Sun (video game)|Tintin: Prisoners of the Sun]]''
+| [[Bit Managers]]
+| [[Infogrames]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1997|3}}
+|-
+|''[[Tiny Toon Adventures 2: Montana's Movie Madness]]''<br />''Tiny Toon Adventures 2: Buster Bunny no Kattobi Daibōken'' <sup>JP</sup>
+| [[Konami]]
+| Konami
+|{{dts|1993|12|22}}||{{dts|1993|11}}||{{dts|1994|2|24}}
+|-
+|''[[Tiny Toon Adventures: Babs' Big Break]]''<br />''Tiny Toon Adventures'' <sup>JP</sup>
+| [[Konami]]
+| Konami
+|{{dts|1992|2|1}}||{{dts|1992|2}}||{{dts|1992|9|17}}
+|-
+|''[[Tiny Toon Adventures: Wacky Sports Challenge|Tiny Toon Adventures: Wacky Sports]]''<br />''Tiny Toon Adventures 3: Doki Doki Sports Festival'' <sup>JP</sup>
+| [[Konami]]
+| Konami
+|{{dts|1994|11|25}}||{{dts|1994|12}}||{{dts|1994|12}}
+|-
+|''Tip Off''<br />''GB Basketball'' <sup>JP</sup>
+| Enigma Variations
+| Imagineer
+|{{dts|1993|3|19}}||{{Unreleased}}||{{dts|1993}}
+|-
+|''[[Titus the Fox]]''
+| Aqua Pacific
+| [[Titus Software]]
+|{{Unreleased}}||{{dts|1993|6}}||{{dts|1993|6}}
+|-
+|''Tokio Senki: Eiyū Retsuden''
+|
+| [[Human Entertainment]]
+|{{dts|1992|1|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Tokoro's Mahjong Jr.''
+|
+| [[Tokai Communications|Vic Tokai]]
+|{{dts|1994|12|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Disney video games#Rhythm games|Tokyo Disneyland: Fantasy Tour]]''
+| [[Tose (company)|TOSE]]
+| [[Tomy]]
+|{{dts|1998|7|24}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Disney video games#Mickey Mouse games|Tokyo Disneyland: Mickey no Cinderella Shiro Mystery Tour]]''
+| Graphic Research
+| [[Tomy]]
+|{{dts|1995|12|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Tom and Jerry video games#Game Boy games|Tom & Jerry]]''
+| [[Beam Software]]
+| [[Hi Tech Expressions]] <sup>NA/EU</sup><br />Altron <sup>JP</sup>
+|{{dts|1992|12|18}}||{{dts|1992|10}}||{{dts|1993|3|25}}
+|-
+|''[[Tom and Jerry: Frantic Antics]]''<br />''Tom & Jerry 2: The Movie'' <sup>EU</sup><br />''Tom and Jerry Part 2'' <sup>JP</sup>
+| [[Beam Software]]
+| [[Hi Tech Expressions]] <sup>NA/EU</sup><br />Altron <sup>JP</sup>
+|{{dts|1994|1|14}}||{{dts|1993|10}}||{{dts|1994|3|31}}
+|-
+|''[[Top Gun: Guts and Glory]]''
+| [[Distinctive Software]]
+| [[Konami]]
+|{{Unreleased}}||{{dts|1993|1}}||{{dts|1993|1}}
+|-
+|''[[Top Rank Tennis]]''<br />''Top Ranking Tennis'' <sup>EU</sup>
+| Pax Softnica
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1993|5}}||{{dts|1994|7|28}}
+|-
+|''Torpedo Range''
+| [[SETA Corporation]]
+| SETA Corporation 
+|{{dts|1991|4|27}}||{{dts|1996|11}}||{{Unreleased}}
+|-
+|''[[Total Carnage]]''
+|[[Midway Games]]
+| [[THQ|Malibu Games]]
+|{{Unreleased}}||{{dts|1994|2}}||{{dts|1994|2}}
+|-
+|''[[Tottemo! Luckyman#Video games|Tottemo! Lucky Man: Lucky Cookie Minna Daisuki!!]]''
+|[[Bandai]]
+| Bandai
+|{{dts|1994|9|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|data-sort-value="Tower of Druaga"|''[[The Tower of Druaga]]''
+| [[Tose (company)|TOSE]]
+| [[Bandai Namco Holdings|Angel]]
+|{{dts|1990|12|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Toxic Crusaders (1992 video game)|Toxic Crusaders]]''
+| [[Realtime Associates]]
+| [[Bandai]]
+|{{Unreleased}}||{{dts|1992|9}}||{{Unreleased}}
+|-
+|''[[Toy Story (video game)|Toy Story]]''
+| [[Tiertex Design Studios]]
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|5}}||{{dts|1996|06|27}}
+|-
+|''[[Track & Field (video game)|Track & Field]]''<br />''Konamic Sports in Barcelona'' <sup>JP</sup>
+| [[Konami]]
+| Konami
+|{{dts|1992|7|17}}||{{dts|1992|9}}||{{dts|1993|03|25}}
+|-
+|''[[Track Meet]]''<br />''Track Meet: Mezase! Barcelona'' <sup>JP</sup><br />''Litti's Summer Sports'' <sup>DE</sup>
+| [[Interplay Entertainment|Interplay]]
+| Interplay <sup>NA/EU</sup><br />Hiro <sup>JP</sup>
+|{{dts|1992|2|14}}||{{dts|1991}}||{{dts|1992|11|26}}
+|-
+|''[[Trax (video game)|Trax]]''<br />''Totsugeki! Ponkotsu Tank'' <sup>JP</sup>
+| [[HAL Laboratory]]
+| HAL Laboratory <sup>JP</sup><br />[[Electro Brain]] <sup>NA/EU</sup>
+|{{dts|1991|1|8}}||{{dts|1991|9}}||{{dts|1992|3}}
+|-
+|''[[Trip World]]''
+| [[Sunsoft]]
+| Sunsoft
+|{{dts|1992|11|27}}||{{Unreleased}}||{{dts|1993}}
+|-
+|''[[True Lies (video game)|True Lies]]''
+| [[Beam Software]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1995|2}}||{{dts|1995|6|29}}
+|-
+|''Trump Boy''
+|
+| [[Pack-In-Video]]
+|{{dts|1990|3|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Trump Boy II''
+|
+| [[Pack-In-Video]]
+|{{dts|1990|11|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Trump Collection GB''
+|
+| Bottom Up
+|{{dts|1997|11|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Tsume Go Series 1: Fujisawa Hideyuki Meiyo Kisei''
+|
+| [[Magical Company]]
+|{{dts|1994|10|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of shogi video games#Game Boy|Tsume Shogi Hyakuban Shōbu]]''
+| C-Lab
+| Imagineer
+|{{dts|1994|4|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of shogi video games#Game Boy|Tsume Shogi Mondai Teikyō: Shogi Sekai]]''
+| Use Corporation
+| I'Max
+|{{dts|1994|4|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of shogi video games#Game Boy|Tsume Shogi: Kanki Godan]]''
+|
+| [[Magical Company]]
+|{{dts|1994|10|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Tsuri Sensei''
+| Ocarina System
+| J-Wing
+|{{dts|1998|9|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Tumblepop]]''
+| [[Data East]]
+| Data East 
+|{{dts|1992|11|20}}||{{dts|1993|3}}||{{Unreleased}}
+|-
+|''[[Turn and Burn: The F-14 Dogfight Simulator]]''<br />''Phantom Air Mission'' <sup>EU</sup>
+| [[Imagineering (company)|Imagineering]]
+| [[Absolute Entertainment]] <sup>NA</sup> <br />[[Activision]]<sup>EU</sup>
+|{{Unreleased}}||{{dts|1992|5}}||{{dts|1992|11}}
+|-
+|''[[Turok: Battle of the Bionosaurs]]''<br />''Turok'' <sup>JP</sup>
+| [[Bit Managers]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Starfish <sup>JP</sup>
+|{{dts|1998|8|7}}||{{dts|1997|12}}||{{dts|1997|12}}
+|-
+|''[[Turrican]]''
+| [[The Code Monkeys]]
+| [[Accolade, Inc.|Accolade]]
+|{{Unreleased}}||{{dts|1991|11}}||{{dts|1992|4}}
+|-
+|''[[TV Champion (video game)|TV Champion]]''
+| Tom Create
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1994|10|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Twin''
+|[[Athena (game developer)|Athena]]
+| Athena
+|{{dts|1992|1|31}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="U"></span>''[[Tekkaman Blade#Video games|Uchū no Kishi Tekkaman Blade]]''
+| Sun L
+| [[Yutaka (video game company)|Yutaka]]
+|{{dts|1992|12|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Space Battleship Yamato|Uchū Senkan Yamato]]''
+|
+| Bec
+|{{dts|1992|7|17}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Ultima: Runes of Virtue]]''<br />''Ultima'' <sup>JP</sup>
+| [[Origin Systems]]
+| [[Pony Canyon]] <sup>JP</sup><br />[[Fujisankei Communications International|FCI]] <sup>NA</sup>
+|{{dts|1991|12|14}}||{{dts|1992|7}}||{{Unreleased}}
+|-
+|''[[Ultima: Runes of Virtue|Ultima: Runes of Virtue II]]''<br />''Ultima 2'' <sup>JP</sup>
+| [[Origin Systems]]
+| [[Pony Canyon]] <sup>JP</sup><br />[[Fujisankei Communications International|FCI]] <sup>NA</sup>
+|{{dts|1993|11|19}}||{{dts|1994|3}}||{{Unreleased}}
+|-
+|''[[Ultra Golf]]''<br />''Konamic Golf'' <sup>JP</sup><br />''Konami Golf'' <sup>EU</sup>
+| [[Konami]]
+| Konami <sup>JP/EU</sup><br />[[Ultra Games]] <sup>NA</sup>
+|{{dts|1991|11|1}}||{{dts|1992|3}}||{{dts|1994|4}}
+|-
+|''Ultraman''
+|
+| Bec
+|{{dts|1991|12|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Ultraman Ball''
+|
+| Bec
+|{{dts|1994|12|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Ultraman Chō Tōshi Gekiden''
+|
+| [[Bandai Namco Holdings|Angel]]
+|{{dts|1994|8|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Ultraman Club: Teki Kaijū o Hakken Seyo!''
+| [[Tose (company)|TOSE]]
+| [[Bandai]]
+|{{dts|1990|5|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of River King video games#Umi no Nushi Tsuri 2|Umi no Nushi Tsuri 2]]''
+| [[Tose (company)|TOSE]]
+| [[Pack-In-Video]]
+|{{dts|1998|7|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Undercover Cops: Hakaishin Garumaa|Undercover Cops Gaiden: Hakaishin Garumaa]]''
+|
+| [[Irem]]
+|{{dts|1993|12|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Turrican II: The Final Fight#Universal Soldier|Universal Soldier]]''
+| [[The Code Monkeys]]
+| [[Accolade, Inc.|Accolade]]
+|{{Unreleased}}||{{dts|1992|12}}||{{dts|1994|09|29}}
+|-
+|''[[Uno (card game)#Video games|Uno 2: Small World]]''
+| [[Jupiter Corporation]]
+| [[Tomy]]
+|{{dts|1995|3|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Uno (card game)#Video games|Uno: Small World]]''
+|
+| [[Tomy]]
+|{{dts|1993|11|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Urban Strike]]''
+| Borta
+| [[THQ|Black Pearl Software]]
+|{{Unreleased}}||{{dts|1996|11}}||{{dts|1996|11}}
+|-
+|''[[Urusei Yatsura#Other media|Urusei Yatsura: Miss Tomobiki o Sagase!]]''
+| [[KID]]
+| Yanoman
+|{{dts|1992|7|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="V"></span>''[[V-Rally: Championship Edition]]''
+| Velez & Dubail
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1998|6}}
+|-
+|''Vattle Giuce''
+|
+| [[Information Global Service|IGS]]
+|{{dts|1991|7|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Vegas Stakes]]''
+| [[HAL Laboratory]]
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1995|12}}||{{dts|1995|12}}
+|-
+|''[[Compati Hero#''Versus Hero: Kakutō-Ō e no Michi''|Versus Hero: Kakutō-Ō e no Michi]]''
+|
+| [[Banpresto]]
+|{{dts|1992|8|7}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Volley Fire''
+|
+| [[Toei Animation]]
+|{{dts|1990|6|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="W"></span>''[[Wario Blast|Wario Blast: Featuring Bomberman!]]''<br />''[[Bomberman GB]]'' <sup>JP</sup>
+| A.I
+| [[Hudson Soft]] <sup>JP</sup> <br />[[Nintendo]] <sup>NA/EU</sup>
+|{{dts|1994|8|10}}||{{dts|1994|11}}||{{dts|1995|6|29}}
+|-
+|''[[Wario Land II]]''
+| [[Nintendo R&D1]]
+| Nintendo
+|{{n/a|Cancelled}}||{{dts|1998|3}}||{{dts|1998|3|26}}
+|-
+|''[[Wario Land: Super Mario Land 3]]''
+| [[Nintendo R&D1]]
+| Nintendo
+|{{dts|1994|1|21}}||{{dts|1994|2}}||{{dts|1994|5|13}}
+|-
+|''[[Waterworld (video game)|Waterworld]]''
+| [[PAM Development]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{n/a|Cancelled}}||{{dts|1995|11}}
+|-
+|''[[Wave Race]]''
+||{{hlist|Pax Softnica|[[Nintendo Entertainment Analysis & Development|Nintendo EAD]]}}
+| [[Nintendo]]
+|{{Unreleased}}||{{dts|1992|7}}||{{dts|1997|6|24}}
+|-
+|''[[Wayne's World (video game)|Wayne's World]]''
+| [[Radical Entertainment]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1993|11}}||{{Unreleased}}
+|-
+|''[[WCW: The Main Event|WCW World Championship Wrestling: The Main Event]]''<br />''WCW Wrestling: The Main Event'' <sup>EU</sup>
+| [[Beam Software]]
+| [[Fujisankei Communications International|FCI]]
+|{{Unreleased}}||{{dts|1994|2}}||{{dts|1994|2}}
+|-
+|''[[Wedding Peach#Games|Wedding Peach: Jamapii Panic]]''
+| Atelier Double
+| [[KSS (company)|KSS]]
+|{{dts|1995|12|8}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Welcome Nakayoshi Park''
+| Tom Create
+| [[Bandai]]
+|{{dts|1994|3|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Wheel of Fortune video games#Handheld games|Wheel of Fortune]]''<br />''Glücksrad'' <sup>DE</sup>
+| Data Design Interactive
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1990|9}}||{{dts|1992|12}}
+|-
+|''[[Who Framed Roger Rabbit (1991 video game)|Who Framed Roger Rabbit]]''
+| [[Capcom]]
+| Capcom
+|{{Unreleased}}||{{dts|1991|11}}||{{dts|1993|2|25}}
+|-
+|''[[WildSnake]]''<br />''Super Snakey'' <sup>JP</sup>
+| Bullet-Proof Software
+| [[Spectrum HoloByte]] <sup>NA</sup> <br />[[Yojigen]] <sup>JP</sup>
+|{{dts|1994|12|20}}||{{dts|1994|9}}||{{Unreleased}}
+|-
+|''Winner's Horse''
+| NCS
+| NCS
+|{{dts|1991|9|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Winter Olympics (video game)|Winter Olympic Games: Lillehammer '94]]''<br />''Winter Gold'' <sup>EU</sup>
+| Unexpected Development
+| [[U.S. Gold]]
+|{{Unreleased}}||{{dts|1994|1}}||{{dts|1994|11}}
+|-
+|''[[Wizardry (video game series)|Wizardry Gaiden 1: Suffering of the Queen]]''
+| [[Sir-Tech]]
+| [[ASCII Corporation]]
+|{{dts|1991|10|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Wizardry (video game series)|Wizardry Gaiden 2: Curse of the Ancient Emperor]]''
+| [[Sir-Tech]]
+| [[ASCII Corporation]]
+|{{dts|1992|12|26}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Wizardry (video game series)|Wizardry Gaiden 3: Scripture of the Dark]]''
+| [[Sir-Tech]]
+| [[ASCII Corporation]]
+|{{dts|1993|9|25}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Wizards & Warriors X: The Fortress of Fear]]''
+| [[Rare (company)|Rare]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1990|1}}||{{dts|1990|11}}
+|-
+|''[[WordZap]]''
+| [[Realtime Associates]]
+| [[Jaleco]]
+|{{Unreleased}}||{{dts|1992|9}}||{{Unreleased}}
+|-
+|''[[Wordtris]]''
+| [[Realtime Associates]]
+| [[Spectrum HoloByte]]
+|{{Unreleased}}||{{dts|1992|11}}||{{Unreleased}}
+|-
+|''World Beach Volley: 1992 GB Cup''<br />''World Beach Volley: 1991 GB Cup'' <sup>JP</sup>
+| Graphic Research
+| [[Information Global Service|IGS]] <sup>JP</sup><br />[[Taito]] <sup>EU</sup>
+|{{dts|1991|12|13}}||{{n/a|Cancelled}}||{{dts|1992|10}}
+|-
+|''World Bowling''
+| [[Athena (game developer)|Athena]]
+| Athena <sup>JP</sup><br />[[Romstar]] <sup>NA</sup>
+|{{dts|1990|1|13}}||{{dts|1990|4}}||{{Unreleased}}
+|-
+|''[[F-1 Spirit (series)#F-1 Spirit (Game Boy)|World Circuit Series]]''<br />''F-1 Spirit'' <sup>JP</sup><br />''The Spirit of F-1'' <sup>EU</sup>
+| [[Konami]]
+| Konami <sup>JP/EU</sup><br />[[Ultra Games]] <sup>NA</sup>
+|{{dts|1991|2|28}}||{{dts|1992|3}}||{{dts|1992|7}}
+|-
+|''[[World Cup 98 (video game)|World Cup 98]]''
+| [[Tiertex Design Studios]]
+| [[THQ]]
+|{{Unreleased}}||{{dts|1998|6}}||{{dts|1998|6}}
+|-
+|''[[World Cup USA '94]]''
+| [[Tiertex Design Studios]]
+| [[Sunsoft]] <sup>JP</sup><br />[[U.S. Gold]] <sup>EU</sup>
+|{{dts|1994|7|29}}||{{n/a|Cancelled}}||{{dts|1994|7}}
+|-
+|''[[World Heroes 2 Jet]]''<br />''Nettō World Heroes 2 Jet'' <sup>JP</sup>
+| [[Takara]]
+| Takara
+|{{dts|1995|2|24}}||{{dts|1995|8}}||{{dts|1995|8}}
+|-
+|''World Ice Hockey''
+|
+| [[Athena (game developer)|Athena]]
+|{{dts|1991|4|12}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Worms (1995 video game)|Worms]]''
+| [[Team17]]
+| [[Ocean Software|Ocean]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1997|12|18}}
+|-
+|''[[WWF King of the Ring (video game)|WWF King of the Ring]]''
+| Eastridge Technology
+| [[LJN]] <sup>NA/EU</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1994|3|25}}||{{dts|1993|9}}||{{dts|1993|11}}
+|-
+|''[[WWF Raw (1994 video game)|WWF Raw]]''
+| [[Realtime Associates]]
+| [[LJN]]
+|{{Unreleased}}||{{dts|1994|9}}||{{dts|1994|12}}
+|-
+|''[[WWF Superstars (handheld video game)|WWF Superstars]]''
+| [[Rare (company)|Rare]]
+| [[LJN]] <sup>NA/EU</sup><br />Hot B <sup>JP</sup>
+|{{dts|1992|2|14}}||{{dts|1991|4}}||{{dts|1991|8}}
+|-
+|''[[WWF Superstars 2]]''
+| [[Acclaim Studios Salt Lake City|Sculptured Software]]
+| [[LJN]] <sup>NA/EU</sup><br />[[Acclaim Entertainment|Acclaim Japan]] <sup>JP</sup>
+|{{dts|1993|5|21}}||{{dts|1992|8}}||{{dts|1992|10}}
+|-
+|''[[WWF War Zone#Game Boy game|WWF War Zone]]''
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]]
+|{{Unreleased}}||{{dts|1998|6}}||{{dts|1998|7}}
+|-
+|<span id="X"></span>''[[X (1992 video game)|X]]''
+||{{hlist|[[Argonaut Games]]|[[Nintendo R&D1]]}}
+| Nintendo
+|{{dts|1992|5|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Xenon 2 Megablast]]''
+| [[Perfect Entertainment|Teeny Weeny Games]]
+| [[Mindscape (company)|Mindscape]] <sup>NA/EU</sup><br />PCM Complete <sup>JP</sup>
+|{{dts|1992|12|25}}||{{dts|1992|10}}||{{dts|1992}}
+|-
+|''Xerd no Densetsu''
+| Graphic Research
+| [[Tokai Communications|Vic Tokai]]
+|{{dts|1991|10|18}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Xerd no Densetsu 2: Xerd!! Gishin no Ryōiki''
+| Graphic Research
+| [[Tokai Communications|Vic Tokai]]
+|{{dts|1993|2|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="Y"></span>''[[Yakuman (video game)|Yakuman]]''
+| [[Intelligent Systems]]
+| [[Nintendo]]
+|{{dts|1989|4|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Yamakawa Ichimonittō Nihonshi B Yōgo Mondaishū''
+| C-Lab
+| Imagineer
+|{{dts|1998|4|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Yamakawa Ichimonittō Sekaishi B Yōgo Mondaishū''
+| C-Lab
+| Imagineer
+|{{dts|1998|3|20}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Yogi Bear's Gold Rush]]''<br />''Yogi Bear in Yogi Bear's Goldrush'' <sup>EU</sup>
+| [[Twilight (company)|Twilight]]
+| [[GameTek]] <sup>NA</sup><br />[[Sunsoft]] <sup>EU</sup>
+|{{Unreleased}}||{{dts|1994|10}}||{{dts|1994|11|24}}
+|-
+|''[[Yoshi (video game)|Yoshi]]''<br />''Mario & Yoshi'' <sup>PAL</sup>
+| [[Game Freak]]
+| [[Nintendo]]
+|{{dts|1991|12|14}}||{{dts|1992|7}}||{{dts|1992|12|17}}
+|-
+|''[[Yoshi's Cookie]]''
+| [[Tose (company)|TOSE]]
+| [[Nintendo]]
+|{{dts|1992|11|21}}||{{dts|1993|4}}||{{dts|1993|4|28}}
+|-
+|''[[List of Yu-Gi-Oh! video games#Games|Yu-Gi-Oh! Duel Monsters]]''
+| [[Konami|KCE Shinjuku]]
+| [[Konami]]
+|{{dts|1998|12|16}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of YuYu Hakusho video games#1990s|Yū Yū Hakusho]]''
+| [[Tomy]]
+| Tomy
+|{{dts|1993|7|23}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of YuYu Hakusho video games#1990s|Yū Yū Hakusho Dai-Ni-Dan: Ankoku Bujutsu Kai Hen]]''
+|
+| [[Tomy]]
+|{{dts|1993|12|10}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of YuYu Hakusho video games#1990s|Yū Yū Hakusho Dai-San-Dan: Makai no Tobira]]''
+|
+| [[Tomy]]
+|{{dts|1994|6|3}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of YuYu Hakusho video games#1990s|Yū Yū Hakusho Dai-Yon-Dan: Makai Tōitsu Hen]]''
+|
+| [[Tomy]]
+|{{dts|1994|12|9}}||{{Unreleased}}||{{Unreleased}}
+|-
+|<span id="Z"></span>''Z-Kai Kyūkyoku no Eigo Kōbun 285''
+| Tomcat System
+| Imagineer
+|{{dts|1997|11|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Z-Kai Kyūkyoku no Eijukugo 1017''
+| Tomcat System
+| Imagineer
+|{{dts|1997|10|1}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Z-Kai Kyūkyoku no Eitango 1500''
+| Tomcat System
+| Imagineer
+|{{dts|1997|7|11}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Zen-Nippon Pro Wrestling Jet''
+| Geo Factory
+| NCS
+|{{dts|1994|7|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Zen the Intergalactic Ninja#Video game|Zen: Intergalactic Ninja]]''
+| [[Konami]]
+| Konami
+|{{Unreleased}}||{{dts|1993}}||{{dts|1995|7}}
+|-
+|''[[Matchless Raijin-Oh#Game Appearances|Zettai Muteki Raijin-Oh]]''
+|
+| [[Tomy]]
+|{{dts|1991|12|28}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[List of Zoids video games#Zoids Densetsu (Zoids Legend) (Game Boy)|Zoids Densetsu]]''
+| Nova Games
+| [[Tomy]]
+|{{dts|1990|6|15}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Zool|Zool: Ninja of the "Nth" Dimension]]''
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[GameTek]] <sup>NA</sup><br />Gremlin Graphics<sup>EU</sup>
+|{{Unreleased}}||{{dts|1993}}||{{dts|1994|2}}
+|-
+|''[[Zoop]]''
+| Hookstone
+| [[Viacom (original)|Viacom New Media]] <sup>NA/EU</sup><br />Yanoman <sup>JP</sup>
+|{{dts|1997|1|31}}||{{dts|1995|11}}||{{dts|1995|10}}
+|}
+
+===Applications===
+{| class="wikitable plainrowheaders sortable" style="font-size:90%;" id="applist"
+|-
+!rowspan="2"|Title
+!rowspan="2"|Developer(s)
+!rowspan="2"|Publisher(s)
+!colspan="3"|Release date
+|-
+!Japan
+!North America
+!Europe
+|-
+|''[[Game Boy Camera]]''
+| {{hlist|[[Creatures Inc.]]|[[Nintendo]]|[[Jupiter Corporation]]}}
+| [[Nintendo]]
+|{{dts|1998-02-21}}||{{dts|1998-06-01}}||{{dts|1998-06-04}}
+|-
+|''Gyogun Tanchiki: Pocket Sonar''
+| 
+| [[Bandai]]
+|{{dts|1998}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''InfoGenius Productivity Pak: Berlitz French Translator''
+| [[Imagineering (company)|Imagineering]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1991|9}}||{{dts|1991}}
+|-
+|''InfoGenius Productivity Pak: Berlitz Spanish Translator''
+| [[Imagineering (company)|Imagineering]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1991|9}}||{{dts|1991}}
+|-
+|''InfoGenius Productivity Pak: Frommer's Travel Guide''
+| [[NovaLogic]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1991|9}}||{{Unreleased}}
+|-
+|''InfoGenius Productivity Pak: Personal Organizer and Phone Book''
+| [[Imagineering (company)|Imagineering]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1991|9}}||{{dts|1991}}
+|-
+|''InfoGenius Productivity Pak: Spell Checker and Calculator''
+| [[Imagineering (company)|Imagineering]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1991|9}}||{{Unreleased}}
+|}
+
+===Bundle compilations===
+{| class="wikitable plainrowheaders sortable"  style="font-size:90%;" id="softwarelist"
+|-
+!rowspan="2"|Title
+!rowspan="2"|Developer(s)
+!rowspan="2"|Publisher(s)
+!colspan="3"|Release date
+|-
+!Japan
+!North America
+!Europe
+|-
+|''Bomberman Collection''
+| A.I
+| [[Hudson Soft]]
+|{{dts|1996|7|21}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Bugs Bunny Collection''
+| [[Kemco|Kotobuki Systems]]
+| [[Kemco]]
+|{{dts|1997|12|19}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Bonk (video game series)#Games|Genjin Collection]]''
+| A.I
+| [[Hudson Soft]]
+|{{dts|1996|11|22}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''[[Mortal Kombat (1992 video game)|Mortal Kombat]] & [[Mortal Kombat II]]''<br />''Mortal Kombat I & II'' <sup>EU</sup>
+| [[Acclaim Cheltenham|Probe Entertainment Limited]]
+| [[Acclaim Entertainment|Acclaim]] <sup>NA/EU</sup><br />Starfish <sup>JP</sup>
+|{{dts|1998|9|10}}||{{dts|1997|11}}||{{dts|1997|11}}
+|-
+|''Pachiokun Game Gallery''
+|
+| Coconuts Japan
+|{{dts|1996|11|29}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Pinball Deluxe''
+| [[Spidersoft]]
+| [[GameTek]]
+|{{Unreleased}}||{{Unreleased}}||{{dts|1995}}
+|-
+|''[[Race Days]]''
+| [[Gremlin Interactive|Gremlin Graphics]]
+| [[GameTek]]
+|{{Unreleased}}||{{dts|1994|11}}||{{dts|1994}}
+|-
+|''[[Sports Collection]]''
+| [[Tose (company)|TOSE]]
+| [[Tonkin House]]
+|{{dts|1996|9|27}}||{{Unreleased}}||{{Unreleased}}
+|-
+|''Taito Variety Pack''
+|
+| [[Taito]]
+|{{dts|1997|2|28}}||{{Unreleased}}||{{Unreleased}}
+|}
+
+===Unlicensed games===
+====Before the discontinuation of the Game Boy====
+{| class="wikitable plainrowheaders sortable" style="font-size:90%;"
+|-
+! Title
+! Developer(s)
+! Publisher(s)
+! Release date
+! Region
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|2nd Space]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|A-Force: Armour Force]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Ant Soldiers]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Arctic Zone]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Black Forest Tale]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Bomb Disposer]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Captain Knick-Knack]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1999}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Crazy Burger]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1991}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Dan Laser]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1990}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Deep: Final Mission]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1990}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Duck Adventures]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Exodus: Journey to the Promised Land]]''
+| [[Color Dreams]]
+| [[Wisdom Tree]]
+| {{dts|1992}}
+| North America
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Explosive Brick]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1994}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Hong Kong Mahjung]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Japan's Mahjong]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Joshua & the Battle of Jericho]]''
+| [[Wisdom Tree]]
+| Wisdom Tree
+| {{dts|1992}}
+| North America
+|-
+|''[[King James Version|King James Bible]]''
+| [[Wisdom Tree]]
+| Wisdom Tree
+| {{dts|1994}}
+| North America
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Magic Maze]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Magical Tower]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''NIV Bible & the 20 Lost Levels of Joshua''
+| [[Wisdom Tree]]
+| Wisdom Tree
+| {{dts|1996}}
+| North America
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Railway]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Sky Ace]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Spiritual Warfare (video game)|Spiritual Warfare]]''
+| [[Wisdom Tree]]
+| Wisdom Tree
+| {{dts|1992}}
+| North America
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Store Tris 2]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''Story of Lasama''
+| Unknown
+| Gowin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Street Race]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Taiwan Mahjong]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Trap & Turn]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Vex Block]]''
+| [[Thin Chen Enterprise|Commin]]
+| Commin
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Worm Visitor]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Zipball]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1993}}
+| Asia
+|-
+|''[[Thin Chen Enterprise#Game Boy/Game Boy Color|Zoo Block]]''
+| [[Thin Chen Enterprise|Sachen]]
+| Sachen
+| {{dts|1990}}
+| Asia
+|}
+
+====After the discontinuation of the Game Boy====
+{{no sources section|date=July 2026}}
+{| class="wikitable plainrowheaders sortable" style="font-size:90%;"
+|-
+! Title
+! Developer(s)
+! Publisher(s)
+! Release date
+! Region
+|-
+|''2021: Moon Escape ''
+| Spacebot Interactive
+| Incube8games
+| {{dts|2024}}
+| North America
+|-
+|''Batty Zabella''
+| Ice.Cold.Blood
+| Retro Room
+| {{dts|2022}}
+| North America
+|-
+|''BIG2SMALL''
+| mdsteele
+| Retro Room
+| {{dts|2022}}
+| North America, Europe
+|-
+|''Deadeus''
+| IZMA
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''Death Planet''
+| Mackerel Interactive
+| insideGadgets
+| {{dts|2019}}
+| North America
+|-
+|''Dragonborne''
+| Spacebot Interactive
+| Spacebot Interactive
+| {{dts|2021}}
+| North America
+|-
+|''Fydo's Magic Tiles''
+| Malamute
+| Malamute
+| {{dts|2024}}
+| North America
+|-
+|''GB Studio Central Gameboy Pixel Art Jam 2023''
+| GB Studio Central
+| insideGadgets
+| {{dts|2023}}
+| North America
+|-
+|''Gelatinous: Humanity Lost''
+| Steven Long
+| Retro Room
+| {{dts|2023}}
+| North America
+|-
+|''Genesis''
+| 7FH
+| Incube8games
+| {{dts|2021}}
+| North America
+|-
+|''Genesis 2''
+| 7FH
+| Incube8games
+| {{dts|2024}}
+| North America
+|-
+|''Gunship ''
+| 7FH
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''IndestructoTank!''
+| The Exp
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''Leo Legend''
+| Greenboy Cartridge Games
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''The Little Tales Of Alexandria''
+| MrE
+| insideGadgets
+| {{dts|2024}}
+| North America
+|-
+|''Lunar Journey''
+| Greenboy Cartridge Games
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''Magic & Legend: Time Knights''
+| Legendary Monkey Magic
+| Retro Room
+| {{dts|2022}}
+| North America
+|-
+|''Magipanels ''
+| Bownly
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''Melon Journey Pocket''
+| Poppy Works
+| [[Limited Run Games]]
+| {{dts|2023}}
+| North America
+|-
+|''Micro Doctor ''
+| Greenboy Cartridge Games
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''Ninja Twins''
+| Mackerel Interactive 
+| insideGadgets
+| {{dts|2023}}
+| North America
+|-
+|''Patchy Matchy''
+| Malamute
+| [[Palmer Luckey|Modretro]]
+| {{dts|2024}}
+| North America
+|-
+|''Phobos Dere.GB''
+| AppSir Games
+| [[Limited Run Games]]
+| {{dts|2023}}
+| North America
+|-
+|''Quartet''
+| Photon Storm
+| insideGadgets
+| {{dts|2021}}
+| North America
+|-
+|''Quest Arrest''
+| Ice.Cold.Blood
+| Retro Room
+| {{dts|2020}}
+| North America
+|-
+|''Rod Land''
+| Retro-Bit
+| [[Limited Run Games]]
+| {{dts|2024}}
+| North America
+|-
+|''The Shapeshifter''
+| Greenboy Cartridge Games
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''The Shapeshifter 2''
+| Greenboy Cartridge Games
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''Song Of Morus - Gala Of Battle''
+| SunnyChowTheGuy
+| Retro Room
+| {{dts|2023}}
+| North America
+|-
+|''Submarine 9 ''
+| Greenboy Cartridge Games
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''Super Connard''
+| Furrtek Software
+| Furrtek Software
+| {{dts|2013}}
+| Europe
+|-
+|''Take It Racing 2 ''
+| Robert Doman
+| Robert Doman
+| {{dts|2023}}
+| North America
+|-
+|''Tobu Tobu Girl''
+| Tangram Games
+| First Press Games
+| {{dts|2017}}
+| North America, Europe, Japan
+|-
+|''Tower of Hanoi''
+| Mackerel Interactive
+| insideGadgets
+| {{dts|2019}}
+| North America
+|-
+|''Traumatarium ''
+| Eligos Games
+| Broke Studio
+| {{dts|2022}}
+| North America
+|-
+|''Traumatarium Penitent''
+| Eligos Games
+| [[Palmer Luckey|Modretro]]
+| {{dts|2024}}
+| North America
+|-
+|''Where Is My Body?''
+| Greenboy Cartridge Games
+| Incube8games
+| {{dts|2022}}
+| North America
+|-
+|''L'Abbaye des morts''
+| Alekmaul Studio
+| Broke Studio
+| {{dts|2025}}
+| Europe
+|-
+|''Fortified Zone 2''
+| Jaleco & City Connection
+| Broke Studio
+| {{dts|2025}}
+| Europe
+|-
+|''Lost Treasure of Lima''
+| drgd retro
+| Broke Studio
+| {{dts|2024}}
+| Europe
+|-
+|''Inspector Waffles Early Days''
+| Goloso Games
+| Broke Studio
+| {{dts|2024}}
+| Europe
+|-
+|''SOLASTRA''
+| Vorvy
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Escape from Blackwood Camp''
+| Rhinochoc
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Escape 2042''
+| OrionSoft
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Dangerous Demolition''
+| Dr. Ludos
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Sushi Gun + Birdie Bartender''
+| MetagameMike
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Blupi's Adventures''
+| initmaster
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Dashosaur DX''
+| Sleeping Panda Games
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Paws & Perils: Out Of This World''
+| Stuart Software
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Yume Tenshi''
+| GoreFreak
+| Broke Studio
+| {{dts|2026}}
+| Europe
+|-
+|''Year 2031''
+| Game Brewery
+| Game Brewery
+| {{dts|2025}}
+| Europe
+|-
+|''Luft Gears''
+| Game Brewery
+| Game Brewery
+| {{dts|2025}}
+| Europe
+|-
+|''Stains of Decay''
+| Game Brewery
+| Game Brewery
+| {{dts|2026}}
+| Europe
+|-
+|''A Solution''
+| Per Martinson
+| DragonBox
+| {{dts|2025}}
+| Europe
+|-
+|''Snow Bros. Nick & Tom''
+| Toaplan
+| [[Limited Run Games]]
+| {{dts|2025}}
+| North America
+|-
+|''Jelly Boy''
+| Probe Software
+| [[Limited Run Games]]
+| {{dts|2025}}
+| North America
+|-
+|''Dragon's Lair''
+| MotiveTime Limited
+| Incube8games
+| {{dts|2025}}
+| North America
+|-
+|''Flap Happy''
+| Refresh Games
+| [[Mega Cat Studios]]
+| {{dts|2024}}
+| North America
+|-
+|''Kudzu''
+| Pie for Breakfast Studios
+| [[Mega Cat Studios]], 8-Bit Legit
+| {{dts|2024}}
+| North America
+|-
+|''Retroid''
+| Jonas Fischbach
+| [[Mega Cat Studios]]
+| {{dts|2024}}
+| North America
+|-
+|''Academic Quest''
+| Two-Headed Boy
+| Two-Headed Boy
+| {{dts|2026}}
+| North America
+|-
+|''Black Tower Enigma''
+| Ogre Pixel
+| Ogre Pixel
+| {{dts|2026}}
+| North America
+|-
+|''Bun Adventure''
+| Jorunna
+| Kawa Entertainment
+| {{dts|2026}}
+| North America
+|-
+|''Jett Rider mini H.E.R.O.''
+| JanduSoft
+| JanduSoft
+| {{dts|2026}}
+| North America
+|-
+|''Squirrel Falls''
+| Rocket Games
+| Bitmap Soft
+| {{dts|2025}}
+| Europe
+|-
+|''Far After''
+| Brent Lattery (SuitNtie)
+| Bitmap Soft
+| {{dts|2023}}
+| Europe
+|-
+|''Powerball''
+| Ruben Retro
+| Bitmap Soft
+| {{dts|2024}}
+| Europe
+|-
+|''Brookwood Pocket Tactics''
+| Werebear Games – Jared Chansen
+| Bitmap Soft
+| {{dts|2024}}
+| Europe
+|-
+|''Glory Hunters''
+| 2think Design Studio – César Arminio
+| Bitmap Soft
+| {{dts|2026}}
+| Europe
+|-
+|''Yõsei Wars''
+| Felix M A – Nekete
+| Bitmap Soft
+| {{dts|2023}}
+| Europe
+|-
+|''Ruby & Rusty – Save the Crows''
+| Max Oakland
+| Bitmap Soft
+| {{dts|2022}}
+| Europe
+|-
+|''Pineapple Kid''
+| MHZ Games
+| Bitmap Soft
+| {{dts|2021}}
+| Europe
+|-
+|''Tales of Monsterland''
+| Joel Jarman
+| Bitmap Soft
+| {{dts|2021}}
+| Europe
+|-
+|''Magic Life Counter''
+| Falk Tattoos
+| Falk Tattoos
+| {{dts|2026}}
+| North America
+|-
+|''Shadow Island''
+| Davey Greenman
+| Davey Greenman
+| {{dts|2026}}
+| North America
+|-
+|''Triple Threat Terror''
+| Gonçalo Fernandes
+| Gonçalo Fernandes
+| {{dts|2025}}
+| North America
+|-
+|''Land of the Free''
+| Gonçalo Fernandes
+| Gonçalo Fernandes
+| {{dts|2026}}
+| North America
+|-
+|''Cel Story''
+| Cel
+| Phoenix Ware
+| {{dts|2024}}
+| Europe
+|-
+|''COMMODORE 16+4 PACK FOR GAME BOY DMG''
+| László Rajcsányi
+| insideGadgets
+| {{dts|2024}}
+| North America
+|}
+
+==See also==
+*[[Lists of video games]]
+*[[List of cancelled Game Boy games]]
+*[[List of Game Boy Color games]]
+*[[List of Game Boy Advance games]]
+*[[List of multiplayer Game Boy games]]
+*[[List of Super Game Boy games]]
+*[[List of Nintendo DS games]]
+*[[List of Nintendo 3DS games]]
+*[[List of Virtual Console games for Nintendo 3DS]]
+
+==Notes==
+{{notelist}}
+==References==
+{{Reflist}}
+
+{{Game Boy line}}
+{{Video game lists by platform}}
+
+[[Category:Lists of Game Boy games| ]]
+[[Category:Lists of video games by platform|Game Boy]]

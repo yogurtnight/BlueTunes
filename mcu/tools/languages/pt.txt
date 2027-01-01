@@ -202,8 +202,8 @@ Play/Pause
 	Tocar/Pausar
 Stop Music
 	Parar música
-Music
-	Música
+Music Library
+	Biblioteca musical
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Playlist
 Reading ROM
 	Lendo a ROM
+Game OK, no save
+	Jogo OK, sem save
 Reading save
 	Lendo o save
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Lançar a bola
 Game over
 	Fim de jogo
+Show: %s
+	Ver: %s
+All games
+	Todos os jogos
+Dual mode
+	Modo duplo
+Color only
+	Só em cores
+Makers
+	Empresas
+Years
+	Anos
+Players
+	Jogadores
+1 player
+	1 jogador
+%u players
+	%u jogadores
+Move games
+	Mover jogos
+Moving games
+	Movendo jogos
+Listing games
+	Buscando jogos
+Games moved
+	Jogos movidos
+Could not move
+	Não foi possível mover
+Name taken: not all moved
+	Nome em uso: nem todos
+Couldn't list games
+	Não foi possível listar
+Couldn't read game
+	Não foi possível ler
+Exit your game first
+	Saia do jogo primeiro
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Mover seus jogos e\nsaves para a pasta\nGame Boy (Color)?
+A: Yes  B: No
+	A: Sim  B: Não
+A: Change  B: Back
+	A: Mudar  B: Voltar
+START: Info
+	START: Info
+Reading %u/%u
+	Lendo %u/%u
+Reading game...
+	Lendo jogo...
+Not in the database
+	Não está no banco
+Listed as: %s
+	Listado como: %s
+No games here
+	Nenhum jogo aqui
+Action
+	Ação
+Adventure
+	Aventura
+Board games
+	Tabuleiro
+Card games
+	Cartas
+Casual
+	Casual
+Collection
+	Coletânea
+Demo
+	Demo
+Educational
+	Educativo
+Fighting
+	Luta
+Gambling
+	Azar
+Pinball
+	Pinball
+Platformer
+	Plataforma
+Puzzle
+	Quebra-cabeça
+Quiz
+	Perguntas
+Racing
+	Corrida
+Role-playing
+	RPG
+Shooter
+	Tiro
+Simulation
+	Simulação
+Sports
+	Esportes
+Strategy
+	Estratégia
+Other
+	Outros
+Rename games
+	Renomear jogos
+Renaming games
+	Renomeando jogos
+Games renamed
+	Jogos renomeados
+Not all renamed
+	Nem todos renomeados
+Could not rename
+	Não foi possível renomear
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Dar aos arquivos o nome\ndos jogos? Os saves\ntambém.

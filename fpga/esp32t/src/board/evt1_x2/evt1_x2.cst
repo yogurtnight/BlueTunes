@@ -268,7 +268,7 @@ GROUP usb_uvc_fifo_read_timing = { "u_usb_top/u_usb_device_controller_top/u_usb_
 GRP_LOC usb_uvc_fifo_read_timing R[18:28]C[15:27];
 
 GROUP psram_reset_release = { "memrst_fclk_sync_*_s0" };
-GRP_LOC psram_reset_release R[25:28]C[69:89];
+GRP_LOC psram_reset_release R[25:28]C[77:84];
 
 // Audio link with the ESP32 (esp_audio_link.v). The music input is pulled
 // down so it reads silence while the ESP32 doesn't drive it.

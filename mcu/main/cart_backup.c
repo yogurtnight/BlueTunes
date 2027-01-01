@@ -1,4 +1,6 @@
 #include "cart_backup.h"
+#include "games.h"
+#include "game_table.h"
 
 #include "esp_heap_caps.h"
 #include "sd_publish.h"
@@ -75,6 +77,7 @@ typedef struct {
     uint64_t Write_us;
     uint64_t Checksum_us;
     uint32_t Checksum;
+    uint32_t Crc;
     bool Active;
 } RomWriter_t;
 
@@ -403,6 +406,7 @@ static void RomWriterTask(void *pArg)
             BankSum += RomBankBuffers[BufferIndex][i];
         }
         pWriter->Checksum += BankSum;
+        pWriter->Crc = esp_rom_crc32_le(pWriter->Crc, RomBankBuffers[BufferIndex], kBankSize);
         pWriter->Checksum_us += esp_timer_get_time() - Start_us;
         Start_us = esp_timer_get_time();
         if (pWriter->Result == ESP_OK &&
@@ -478,15 +482,71 @@ static esp_err_t StopRomWriter(RomWriter_t *pWriter)
     return pWriter->Result;
 }
 
+// Where the last block couldn't be read, for the screen, and how many banks had
+// to be read again in this backup.
+static char FailWhere[48];
+static unsigned Rereads;
+
+static void NoteFailedBlock(const char *pStage, uint32_t Bank, uint32_t Offset, esp_err_t Error)
+{
+    char pKind[24];
+    uint16_t Byte;
+    uint8_t Bits;
+    if (Error != ESP_ERR_INVALID_CRC) snprintf(pKind, sizeof(pKind), "%.20s", esp_err_to_name(Error));
+    else if (CartBulk_FindBadByte(&Byte, &Bits))
+        snprintf(pKind, sizeof(pKind), "%s %03X %02X", CartBulk_BadBlockWasStable() ? "SAME" : "DIFF", Byte, Bits);
+    else snprintf(pKind, sizeof(pKind), "%s MANY", CartBulk_BadBlockWasStable() ? "SAME" : "DIFF");
+    snprintf(FailWhere, sizeof(FailWhere), "%s %02lX %04lX\n%s", pStage,
+             (unsigned long)Bank, (unsigned long)Offset, pKind);
+    printf("CARTBACKUP_FAIL_STAGE=%s bank=%lu offset=%04lx error=%s kind=%s rereads=%u\n",
+           pStage, (unsigned long)Bank, (unsigned long)Offset, esp_err_to_name(Error), pKind, Rereads);
+}
+
+enum { kBankTries = 4 };
+
+// One ROM bank. When a block doesn't arrive intact, the bank is selected and
+// read from its start again.
+static esp_err_t ReadRomBank(const CartInfo_t *pInfo, uint32_t Bank,
+                             MapperWriteCache_t *pCache, uint8_t *pOut,
+                             uint32_t *pCrc, const char *pStage)
+{
+    const uint32_t CrcBefore = pCrc != NULL ? *pCrc : 0;
+    esp_err_t Result = ESP_FAIL;
+    for (unsigned Try = 0; Try < kBankTries; ++Try)
+    {
+        if (Try > 0)
+        {
+            ++Rereads;
+            ESP_RETURN_ON_ERROR(CartBulk_ReadRangeAbort(), TAG, "stop ROM bank range");
+            memset(pCache, 0, sizeof(*pCache));
+            if (pCrc != NULL) *pCrc = CrcBefore;
+            vTaskDelay(pdMS_TO_TICKS(20));
+        }
+        ESP_RETURN_ON_ERROR(BeginRomBankRange(pInfo, Bank, pCache),
+                            TAG, "begin ROM bank range");
+        for (uint32_t Offset = 0; Offset < kBankSize; Offset += sizeof(CartIoBuffer))
+        {
+            uint8_t *const pBlock = pOut != NULL ? &pOut[Offset] : CartIoBuffer;
+            Result = CartBulk_ReadRangeNext(pBlock);
+            if (Result != ESP_OK)
+            {
+                NoteFailedBlock("ROM", Bank, Offset, Result);
+                break;
+            }
+            if (pCrc != NULL) *pCrc = esp_rom_crc32_le(*pCrc, pBlock, sizeof(CartIoBuffer));
+            CartBackupUI_SetProgress((uint8_t)((Bank * kBankSize + Offset) *
+                                               80u / pInfo->RomSize), pStage);
+        }
+        if (Result == ESP_OK) return CartBulk_ReadRangeEnd();
+    }
+    return Result;
+}
+
 static esp_err_t DumpRom(const CartInfo_t *pInfo, RomWriter_t *pWriter)
 {
     const uint32_t Banks = pInfo->RomSize / kBankSize;
     const int64_t Start_us = esp_timer_get_time();
     MapperWriteCache_t MapperCache = {0};
-    uint64_t Begin_us = 0;
-    uint64_t Read_us = 0;
-    uint64_t Ui_us = 0;
-    uint64_t End_us = 0;
 
     for (uint32_t Bank = 0; Bank < Banks; ++Bank)
     {
@@ -500,34 +560,8 @@ static esp_err_t DumpRom(const CartInfo_t *pInfo, RomWriter_t *pWriter)
         {
             return pWriter->Result;
         }
-        int64_t StepStart_us = esp_timer_get_time();
-        ESP_RETURN_ON_ERROR(BeginRomBankRange(pInfo, Bank, &MapperCache),
-                            TAG, "begin ROM bank range");
-        Begin_us += esp_timer_get_time() - StepStart_us;
-        for (uint32_t Offset = 0; Offset < kBankSize;
-             Offset += sizeof(CartIoBuffer))
-        {
-            StepStart_us = esp_timer_get_time();
-            uint8_t *const pBlock = &RomBankBuffers[BufferIndex][Offset];
-            esp_err_t Result = CartBulk_ReadRangeNext(pBlock);
-            Read_us += esp_timer_get_time() - StepStart_us;
-            if (Result != ESP_OK)
-            {
-                printf("CARTBACKUP_FAIL_STAGE=rom-read bank=%lu offset=%04lx error=%s\n",
-                       (unsigned long)Bank, (unsigned long)Offset,
-                       esp_err_to_name(Result));
-                return Result;
-            }
-            StepStart_us = esp_timer_get_time();
-            CartBackupUI_SetProgress((uint8_t)((Bank * kBankSize + Offset) *
-                                               80u / pInfo->RomSize),
-                                     "Reading ROM");
-            Ui_us += esp_timer_get_time() - StepStart_us;
-        }
-        StepStart_us = esp_timer_get_time();
-        ESP_RETURN_ON_ERROR(CartBulk_ReadRangeEnd(), TAG,
-                            "finish ROM bank range");
-        End_us += esp_timer_get_time() - StepStart_us;
+        ESP_RETURN_ON_ERROR(ReadRomBank(pInfo, Bank, &MapperCache, RomBankBuffers[BufferIndex],
+                                        NULL, "Reading ROM"), TAG, "read ROM bank");
         if (xQueueSend(pWriter->WorkQueue, &BufferIndex,
                        portMAX_DELAY) != pdTRUE)
         {
@@ -540,9 +574,72 @@ static esp_err_t DumpRom(const CartInfo_t *pInfo, RomWriter_t *pWriter)
                    (long long)((esp_timer_get_time() - Start_us) / 1000));
         }
     }
-    printf("CARTBACKUP_ROM_TIMING begin_us=%llu read_us=%llu ui_us=%llu end_us=%llu\n",
-           (unsigned long long)Begin_us, (unsigned long long)Read_us,
-           (unsigned long long)Ui_us, (unsigned long long)End_us);
+    return ESP_OK;
+}
+
+// Reads the whole ROM once more, only for its CRC32 (no writer runs).
+static esp_err_t ReadRomCrc(const CartInfo_t *pInfo, uint32_t *pCrc)
+{
+    MapperWriteCache_t MapperCache = {0};
+    *pCrc = 0;
+    for (uint32_t Bank = 0; Bank < pInfo->RomSize / kBankSize; ++Bank)
+    {
+        ESP_RETURN_ON_ERROR(ReadRomBank(pInfo, Bank, &MapperCache, NULL, pCrc,
+                                        "Checking cart"), TAG, "read ROM bank");
+    }
+    return ESP_OK;
+}
+
+// The whole save memory for a backup. A cartridge without a save chip can still
+// name one in its header; its data lines then float, and some block never
+// matches its check. Once anything in a bank misread, only two reads that agree
+// count. ESP_ERR_INVALID_CRC: no stable data, nothing to keep.
+static esp_err_t ReadRamCarefully(const CartInfo_t *pInfo, DataSinkFn_t Sink,
+                                  void *pSinkContext, uint8_t *pBank)
+{
+    enum { kSaveTries = 8 };
+    for (uint32_t Start = 0; Start < pInfo->RamSize; Start += kRamBankSize)
+    {
+        const uint32_t Bank = Start / kRamBankSize;
+        const uint32_t Left = pInfo->RamSize - Start;
+        const uint32_t Size = Left < kRamBankSize ? Left : kRamBankSize;
+        const uint32_t Blocks = (Size + kCartBulkBlockSize - 1) / kCartBulkBlockSize;
+        bool Misread = false, Have = false, Done = false;
+        uint32_t Last = 0;
+        for (unsigned Try = 0; Try < kSaveTries && !Done; ++Try)
+        {
+            CartMapperPlan_t Plan;
+            if (!CartMapper_PlanRamEnable(&pInfo->Mapper, &Plan)) return ESP_ERR_NOT_SUPPORTED;
+            ESP_RETURN_ON_ERROR(ApplyMapperPlan(&Plan, "enable cartridge RAM"), TAG, "RAM enable");
+            if (!CartMapper_PlanRamBank(&pInfo->Mapper, Bank, &Plan)) return ESP_ERR_NOT_SUPPORTED;
+            ESP_RETURN_ON_ERROR(ApplyMapperPlan(&Plan, "select RAM bank"), TAG, "RAM bank");
+            ESP_RETURN_ON_ERROR(CartBulk_ReadRangeBegin(0xa000, (uint8_t)Blocks), TAG, "begin save bank");
+            esp_err_t Result = ESP_OK;
+            for (uint32_t Block = 0; Block < Blocks && Result == ESP_OK; ++Block)
+            {
+                Result = CartBulk_ReadRangeNext(&pBank[Block * kCartBulkBlockSize]);
+                if (Result != ESP_OK) NoteFailedBlock("SAVE", Bank, Block * kCartBulkBlockSize, Result);
+            }
+            if (Result != ESP_OK)
+            {
+                const esp_err_t Abort = CartBulk_ReadRangeAbort();
+                if (Result != ESP_ERR_INVALID_CRC) return Result;
+                if (Abort != ESP_OK) return Abort;
+                Misread = true;
+                ++Rereads;
+                continue;
+            }
+            ESP_RETURN_ON_ERROR(CartBulk_ReadRangeEnd(), TAG, "finish save bank");
+            const uint32_t Crc = esp_rom_crc32_le(0, pBank, Size);
+            Done = !Misread || (Have && Crc == Last);
+            Have = true;
+            Last = Crc;
+        }
+        if (!Done) return ESP_ERR_INVALID_CRC;
+        for (uint32_t i = 0; pInfo->Mapper.Kind == kCartMapper_Mbc2 && i < Size; ++i) pBank[i] &= 0x0f;
+        ESP_RETURN_ON_ERROR(Sink(pSinkContext, pBank, Size), TAG, "consume RAM");
+        CartBackupUI_SetProgress((uint8_t)(80u + (Start + Size) * 20u / pInfo->RamSize), "Reading save");
+    }
     return ESP_OK;
 }
 
@@ -595,8 +692,7 @@ static esp_err_t ReadRam(const CartInfo_t *pInfo, DataSinkFn_t Sink,
         esp_err_t Result = CartBulk_ReadRangeNext(CartIoBuffer);
         if (Result != ESP_OK)
         {
-            printf("CARTBACKUP_FAIL_STAGE=save-read bank=%u offset=%04x error=%s\n",
-                   Bank, Offset, esp_err_to_name(Result));
+            NoteFailedBlock("SAVE", Bank, Offset, Result);
             return Result;
         }
         if (pInfo->Mapper.Kind == kCartMapper_Mbc2)
@@ -632,7 +728,8 @@ static esp_err_t FileDataSink(void *pContext, const uint8_t *pData,
 
 static esp_err_t DumpRam(const CartInfo_t *pInfo, FILE *pFile)
 {
-    return ReadRam(pInfo, FileDataSink, pFile, true);
+    // (The ROM writer is done with its buffers.)
+    return ReadRamCarefully(pInfo, FileDataSink, pFile, RomBankBuffers[0]);
 }
 
 static void RestoreMapper(const CartInfo_t *pInfo)
@@ -669,7 +766,8 @@ static void MakeFileStem(const char *pTitle, char Stem[kFileStemSize])
     }
 }
 
-static void MakePaths(const CartInfo_t *pInfo,
+// pSuffix: "" or what comes behind the name.
+static void MakePaths(const CartInfo_t *pInfo, const char *pSuffix,
                       char RomFinal[kPathSize],
                       char RomTemp[kPathSize],
                       char RomOld[kPathSize],
@@ -679,16 +777,18 @@ static void MakePaths(const CartInfo_t *pInfo,
 {
     char Stem[kFileStemSize];
     MakeFileStem(pInfo->Title, Stem);
+    strlcat(Stem, pSuffix, sizeof(Stem));
     const char *RomExtension = pInfo->IsColor ? "gbc" : "gb";
-    snprintf(RomFinal, kPathSize, "%s/%s.%s", BackupDirectory, Stem,
+    const char *const Folder = Games_BackupFolder(Stem, RomExtension);
+    snprintf(RomFinal, kPathSize, "%s/%s.%s", Folder, Stem,
              RomExtension);
-    snprintf(RomTemp, kPathSize, "%s/%s.%s.tmp", BackupDirectory, Stem,
+    snprintf(RomTemp, kPathSize, "%s/%s.%s.tmp", Folder, Stem,
              RomExtension);
-    snprintf(RomOld, kPathSize, "%s/%s.%s.old", BackupDirectory, Stem,
+    snprintf(RomOld, kPathSize, "%s/%s.%s.old", Folder, Stem,
              RomExtension);
-    snprintf(SaveFinal, kPathSize, "%s/%s.sav", BackupDirectory, Stem);
-    snprintf(SaveTemp, kPathSize, "%s/%s.sav.tmp", BackupDirectory, Stem);
-    snprintf(SaveOld, kPathSize, "%s/%s.sav.old", BackupDirectory, Stem);
+    snprintf(SaveFinal, kPathSize, "%s/%s.sav", Folder, Stem);
+    snprintf(SaveTemp, kPathSize, "%s/%s.sav.tmp", Folder, Stem);
+    snprintf(SaveOld, kPathSize, "%s/%s.sav.old", Folder, Stem);
 }
 
 static bool EqualsIgnoreCase(const char *pLeft, const char *pRight)
@@ -1598,7 +1698,11 @@ static esp_err_t RunBackup(void)
     char SaveFinal[kPathSize] = {0}, SaveTemp[kPathSize] = {0};
     char SaveOld[kPathSize] = {0};
     char ErrorDetail[32] = {0};
+    bool Modified = false;
+    bool SaveUnreadable = false;
 
+    FailWhere[0] = '\0';
+    Rereads = 0;
     CartBackupUI_SetProgress(0, "Checking SD");
     Result = SDCard_Mount(&pCard);
     if (Result != ESP_OK)
@@ -1654,6 +1758,16 @@ static esp_err_t RunBackup(void)
             snprintf(ErrorDetail, sizeof(ErrorDetail), "TYPE %02X\n%.20s",
                      Info.Raw[0x47], pTypeName);
         }
+        else if (Result == ESP_ERR_INVALID_RESPONSE || Result == ESP_ERR_INVALID_CRC)
+        {
+            // What came instead of the logo and the title: FF FF or 00 00 when
+            // the contacts don't touch.
+            const uint8_t *const r = Info.Raw;
+            printf("CARTBACKUP_HEADER");
+            for (size_t k = 0; k < sizeof(Info.Raw); ++k) printf(" %02x", r[k]);
+            printf("\n");
+            snprintf(ErrorDetail, sizeof(ErrorDetail), "HEADER\n%02X%02X %02X%02X", r[4], r[5], r[0x34], r[0x35]);
+        }
         goto Cleanup;
     }
     printf("CARTBACKUP_START title=\"%s\" type=0x%02x mapper=\"%s\" rom=%lu save=%lu rtc=%u rumble=%u\n",
@@ -1663,7 +1777,7 @@ static esp_err_t RunBackup(void)
            Info.Mapper.HasRtc ? 1u : 0u,
            Info.Mapper.HasRumble ? 1u : 0u);
 
-    MakePaths(&Info, RomFinal, RomTemp, RomOld,
+    MakePaths(&Info, "", RomFinal, RomTemp, RomOld,
               SaveFinal, SaveTemp, SaveOld);
     Result = SDPublish_Recover(RomFinal, RomOld);
     if (Result == ESP_OK && Info.RamSize > 0)
@@ -1703,7 +1817,18 @@ static esp_err_t RunBackup(void)
                                    Info.Raw[0x4f];
         if ((uint16_t)GlobalSum != Info.GlobalChecksum)
         {
-            Result = ESP_ERR_INVALID_CRC;
+            // The console ignores this checksum, and repros or patched games
+            // often have a wrong one. Read correctly is what comes out the
+            // same twice.
+            uint32_t Again = 0;
+            const uint32_t Crc = RomWriter.Crc;
+            Result = ReadRomCrc(&Info, &Again);
+            const bool ReadTwice = Result == ESP_OK;
+            Modified = Result == ESP_OK && Again == Crc;
+            if (Result == ESP_OK && !Modified) Result = ESP_ERR_INVALID_CRC;
+            printf("CARTBACKUP_AGAIN crc=%08lx/%08lx\n", (unsigned long)Crc, (unsigned long)Again);
+            printf("CARTBACKUP_CHECKSUM read=%04x header=%04x\n", (unsigned)(GlobalSum & 0xffff), Info.GlobalChecksum);
+            if (ReadTwice && !Modified) snprintf(ErrorDetail, sizeof(ErrorDetail), "CHECKSUM\n%04X / %04X", (unsigned)(GlobalSum & 0xffff), Info.GlobalChecksum);
         }
     }
     printf("CARTBACKUP_ROM_PIPELINE elapsed_ms=%lld sd_write_us=%llu checksum_us=%llu\n",
@@ -1713,6 +1838,31 @@ static esp_err_t RunBackup(void)
     if (Result != ESP_OK)
     {
         goto Cleanup;
+    }
+    if (Modified)
+    {
+        // Another name, unless it is a known game that came like this: it must
+        // not replace the backup of the original, nor its save.
+        GameInfo_t Known;
+        GameTable_Find("", "", &RomWriter.Crc, &Known);
+        Modified = (Known.Notes & kGameNote_Exact) == 0;
+    }
+    if (Modified)
+    {
+        char Temp[kPathSize];
+        memcpy(Temp, RomTemp, sizeof(Temp));
+        MakePaths(&Info, " (modified)", RomFinal, RomTemp, RomOld,
+                  SaveFinal, SaveTemp, SaveOld);
+        memcpy(RomTemp, Temp, sizeof(Temp));        // (it is written already)
+        Result = SDPublish_Recover(RomFinal, RomOld);
+        if (Result == ESP_OK && Info.RamSize > 0)
+        {
+            Result = SDPublish_Recover(SaveFinal, SaveOld);
+        }
+        if (Result != ESP_OK)
+        {
+            goto Cleanup;
+        }
     }
 
     if (Info.RamSize > 0)
@@ -1730,6 +1880,17 @@ static esp_err_t RunBackup(void)
             goto Cleanup;
         }
         Result = DumpRam(&Info, pSave);
+        if (Result == ESP_ERR_INVALID_CRC)
+        {
+            // Keep the game. An earlier backup's save stays as it is.
+            printf("CARTBACKUP_SAVE=UNREADABLE %s\n", FailWhere);
+            (void)fclose(pSave);
+            pSave = NULL;
+            (void)unlink(SaveTemp);
+            SaveUnreadable = true;
+            Info.RamSize = 0;
+            Result = ESP_OK;
+        }
         if (Result != ESP_OK)
         {
             goto Cleanup;
@@ -1795,7 +1956,13 @@ static esp_err_t RunBackup(void)
     }
     if (RomStaged && unlink(RomOld) == 0) RomStaged = false;
     if (SaveStaged && unlink(SaveOld) == 0) SaveStaged = false;
-    RemoveObsoleteCopies(&Info, RomFinal, SaveFinal);
+    // Only next to a loose one: nothing is ever cleaned up in the folder.
+    if (!Modified && !SaveUnreadable &&
+        strncmp(RomFinal, BackupDirectory, strlen(BackupDirectory)) == 0 &&
+        strchr(RomFinal + strlen(BackupDirectory) + 1, '/') == NULL)
+    {
+        RemoveObsoleteCopies(&Info, RomFinal, SaveFinal);
+    }
     Result = ESP_OK;
 
 Cleanup:
@@ -1847,16 +2014,17 @@ Cleanup:
     {
         printf("CARTBACKUP_ROM=%s\n", RomFinal);
         if (Info.RamSize > 0) printf("CARTBACKUP_SAVE=%s\n", SaveFinal);
-        printf("CARTBACKUP=PASS title=\"%s\" rom=%lu save=%lu\n",
+        Games_Invalidate();     // a new SD game
+        printf("CARTBACKUP=PASS title=\"%s\" rom=%lu save=%lu rereads=%u\n",
                Info.Title, (unsigned long)Info.RomSize,
-               (unsigned long)Info.RamSize);
-        CartBackupUI_SetComplete(RomFinal);
+               (unsigned long)Info.RamSize, Rereads);
+        CartBackupUI_SetComplete(SaveUnreadable ? "Game OK, no save" : RomFinal);
     }
     else
     {
         printf("CARTBACKUP=FAIL error=%s\n", esp_err_to_name(Result));
-        CartBackupUI_SetError(ErrorDetail[0] != '\0'
-                                  ? ErrorDetail : esp_err_to_name(Result));
+        CartBackupUI_SetError(ErrorDetail[0] != '\0' ? ErrorDetail
+                              : FailWhere[0] != '\0' ? FailWhere : esp_err_to_name(Result));
     }
     return Result;
 }

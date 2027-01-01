@@ -34,6 +34,11 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 ## v0.5 (beta)
 - ✅ Extras in SYSTEM. Games: Song Quiz (moved here), Ping-Pong, Bricks and High Scores. Applications: calculator, stopwatch and timer.
 
+## v0.6 (beta)
+- ✅ Game library: proper titles, maker, year, genre, players, language and version for about 4,600 games, lists by all of these, and renaming files (with their saves) to the games' titles.
+- ✅ Backups go into one folder per console, starting with Game Boy (Color).
+- ✅ Repros and modified games with a wrong built-in checksum can be backed up and played.
+
 ## Next
 - Installers for Mac and Linux (being tested).
 - A sleep mode for falling asleep to music.
@@ -43,7 +48,7 @@ Ideas and plans, roughly in order. Want to help with one? Open an issue or a pul
 - An app for copying files and updating, for phones and computers, with faster music copying.
 - More languages: maybe Arabic and Hebrew.
 - M4A support: AAC (and maybe Apple Lossless) in the MP4 container. Needs a GPL-compatible AAC decoder (FAAD2 is GPLv2-or-later; Espressif's own codec library is closed, so it can't ship in a GPL project) and an MP4 reader that streams the song's tables from the SD card instead of loading them. Depends on the memory audit: AAC decoding needs more RAM than MP3. Songs bought with old iTunes copy protection (.m4p) can't play.
-- Smart game library: proper titles from a game database, per-game settings.
+- More for the game library: popular ROM hacks and homebrew, per-game settings.
 - WiFi mode (WiFi and Bluetooth share one radio and memory, so it's one or the other at a time): clock sync for games with a clock, updates. Backport ChroMagic 2 features once its source is published.
 - Car stereos (don't work yet).
 - Maybe: song titles on car stereos and headphones that show them (depends on the Bluetooth library).

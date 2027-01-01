@@ -252,9 +252,11 @@ bool CartMapper_PlanRomBank(const CartMapperInfo_t *pInfo, uint32_t Bank,
             {
                 return false;
             }
+            // The high bit first: some repro cartridges have one bank register
+            // at 0x2000-0x3fff, and the last write is the one that counts.
             return Bank == 0 ||
-                   (AddWrite(pPlan, 0x2000, Bank & 0xff) &&
-                    AddWrite(pPlan, 0x3000, (Bank >> 8) & 1));
+                   (AddWrite(pPlan, 0x3000, (Bank >> 8) & 1) &&
+                    AddWrite(pPlan, 0x2000, Bank & 0xff));
 
         case kCartMapper_Huc1:
             return Bank <= 0x3f &&

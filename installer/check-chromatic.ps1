@@ -2,7 +2,7 @@
 # It only reads: nothing on the Chromatic is changed. The BlueTunes installer runs it at the end.
 #   powershell -NoProfile -ExecutionPolicy Bypass -File check-chromatic.ps1 [-Port COM4]
 # Exit code: 0 = everything matches, 2 = another FPGA version answered, 3 = no answer.
-param([string]$Port = '', [string]$Fpga = '18.52', [int]$Seconds = 120, [switch]$FunctionsOnly)
+param([string]$Port = '', [string]$Fpga = '18.53', [int]$Seconds = 120, [switch]$FunctionsOnly)
 
 # The FPGA's version message in the output of the console command "fpgarxtrace":
 # 8f 06 02, then 16 bits: bit 13 newer board (18.51+), bits 6-11 minor version, bits 0-5 major version.

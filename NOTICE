@@ -37,14 +37,24 @@ headphones (A2DP/AVRCP), game audio to Bluetooth, an MP3 player with ID3
 tags, a music library (by artist, album, song, genre and year), playlists, a
 song quiz and other small games, a calculator, a stopwatch and a timer,
 a now-playing screen and sound settings, menus in 17 languages,
+a game library with titles and details,
 faster saving for SD games, a HOME boot menu, GAME BOY
 MODE (an SD game patch, and a boot ROM change for cartridges based on SameBoy's
-boot ROM sources), and FPGA 18.52 (an audio link between the FPGA and the
+boot ROM sources), and FPGA 18.53 (an audio link between the FPGA and the
 ESP32, game hold at power-on, GAME BOY MODE boot bit, game sound level, SD
 game memory read twice, a saving message, music in the webcam sound, and
 support for newer Chromatic boards, following ModRetro's published FPGA code:
 https://github.com/ModRetro/oss-chromatic-console-fpga). The changes
 are listed file by file in the git history and in docs/DEV_NOTES.md.
+
+Game library:
+The titles and details of games (mcu/main/game_table.inc) are made from
+libretro-database (https://github.com/libretro/libretro-database), with names
+from No-Intro, and from Wikipedia's "List of Game Boy games" and "List of Game
+Boy Color games" (https://en.wikipedia.org), changed and combined with our own
+list. Both sources are under CC BY-SA 4.0
+(https://creativecommons.org/licenses/by-sa/4.0/); the files used are in
+game-database/. Game names are trademarks of their owners.
 
 MP3 decoding:
 mcu/components/minimp3/minimp3.h is minimp3 by lieff

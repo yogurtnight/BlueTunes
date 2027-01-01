@@ -1,0 +1,7508 @@
+{{Short description|None}}
+[[File:Nintendo-Game-Boy-Color-FL.jpg|thumb|125px|Atomic Purple variant of the [[Game Boy Color]]]]
+{{Use mdy dates|date=September 2026}}
+This '''list of Game Boy Color games''' includes '''{{table row counter|id=list}}{{efn|This number is always up to date by this [[Template:Table row counter|script]].}}''' licensed releases from the [[Game Boy Color]]'s launch in 1998 to the final release in 2003. The last official release for the system was ''Doraemon no Study Boy: Kanji Yomikaki Master'', which was released in Japan on July 18, 2003. However, multiple unlicensed games (many of which are developed and distributed by fans) have been released since then. Additionally, there were several games which were developed and officially licensed, but were cancelled before release.
+
+Games were released under two classes of cartridges. "Dual Mode" cartridges are compatible with Game Boy systems that predate the Game Boy Color, and feature both Game Boy and Game Boy Color versions of the game on the cartridges. Their boxes are labeled "Compatible with Game Boy" and the cartridges are typically molded in black to distinguish them from original Game Boy cartridges. Many of them also support features of the [[Super Game Boy]] peripheral for the [[Super Nintendo Entertainment System]]. Cartridges compatible only with the Game Boy Color, [[Game Boy Advance]], [[Game Boy Advance SP]], and the [[Game Boy Player]] peripheral for the [[GameCube]] typically feature the disclaimers "Only for Game Boy Color" and "Not compatible with other Game Boy systems!" on their box art and sometimes on the cartridge, with the cartridge typically made of clear plastic.
+
+This list is organized alphabetically by the games' localized English titles, or by ''[[rōmaji]]'' transliterations when exclusive to Japan. The releases are sorted into 3 main regions (Japan, North America, and European Union/PAL region), specifying if certain European games had country-specific distribution. There is also one game exclusive to the country of South Korea.
+
+{{Compact TOC|pre1=Licensed games (released)|custom1=Aftermarket releases|seealso=yes|notesfirst=yes|refs=yes}}
+
+== Licensed games (released) ==
+
+===Regions===
+
+{|id= "region" class="wikitable" style="margin:1em auto;"
+!Regions released
+!NA+EU+JP
+!NA+EU
+!NA+JP
+!EU+JP
+!Unique
+!Total
+!Region description
+|-
+! style="text-align:left;" | NA=North America
+| rowspan="3" |77
+| rowspan="2" |269
+|26
+!
+|72
+|'''444'''
+|North America and other [[NTSC]] territories.
+|-
+! style="text-align:left;" | EU=Europe and other PAL territories
+!
+| rowspan="2" |12
+|103
+|'''461'''
+|[[PAL]]/[[SECAM]] territories: much of [[Europe]] and [[Australia]].
+|-
+! style="text-align:left;" | J=Japan
+!
+|26
+|357
+|'''472'''
+|Japan, Hong Kong and other [[NTSC-J]] territories.
+|-
+! style="text-align:left;" | Combined
+|77
+|271
+|26
+|12
+|530
+|'''{{table row counter|id=list}}'''{{efn|The total includes ''Bomberman Selection'', a [[Korea]]-only release published in 2003.}}
+|
+|}
+
+===List of games===
+{{sticky header}}
+{| id = "list" | class="wikitable sortable mw-collapsible plainrowheaders sticky-header" style="font-size:90%;"
+!width=30%| Title
+!Dual Mode<ref>{{cite web |title=Game List - Released Titles |url=http://www.gameboy.com:80/gamelist.html |website=GameBoy.com |publisher=Nintendo of America |access-date=August 20, 2018 |archive-url=https://web.archive.org/web/20010119180900/http://www.gameboy.com/gamelist.html |archive-date=January 19, 2001 |date=January 19, 2001 |url-status=live }}</ref>
+!Cartridge feature
+!Developer
+!Publisher
+!First released<ref name="Famitsu">{{Cite magazine|url=https://www.famitsu.com/schedule/gb|title=All Game Boy and GBC games officially released in Japan from 1989 to 2003 |magazine=[[Famitsu]]}}</ref><ref name="NintendoList">{{cite web |url=http://www.nintendo.com/consumer/downloads/cgb_games.pdf |publisher=Nintendo of America |access-date=April 13, 2023 |title=Game Boy Color Games |url-status=dead |archive-url=https://web.archive.org/web/20040610021821/http://www.nintendo.com/consumer/downloads/cgb_games.pdf |archive-date=June 10, 2004 }}</ref>
+!width=5%|JP
+!width=5%|NA
+!width=5%|EU/PAL
+|-
+|''[[Disney's 102 Dalmatians: Puppies to the Rescue|102 Dalmatians: Puppies to the Rescue]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Activision]]
+|{{Vgrtbl|NA|2000-12-06|EU|2000-12-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[3D Pocket Pool]]''
+|{{No}}
+|{{n/a}}
+|[[Aardvark Software]]
+|[[Virgin Interactive]]
+|{{Vgrtbl|EU|2001-03-30}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[3-D Ultra Pinball: Thrillride]]''
+|{{No}}<!-- Checked -->
+|{{Yes|[[Rumble Pak]]}}
+|[[Left Field Productions]]
+|[[Sierra On-Line]]
+|{{Vgrtbl|NA|December 1, 2000}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[10-Pin Bowling (video game)|10 Pin Bowling]]''
+|{{No}}<!-- Checked -->
+|{{Yes|[[Rumble Pak]]}}
+|[[Morning Star Multimedia]]
+|[[Majesco]]
+|{{Vgrtbl|NA, EU|1999-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[1942 (video game)|1942]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Capcom]]
+|{{Vgrtbl|NA|May 1, 2000|EU|January 1, 2001}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[720°]]''
+|{{Yes}} <!-- Checked -->
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA, EU|March 1, 2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|A}}''[[Action Man: Search for Base X]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-02-06|EU|2001-03-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of The Smurfs video games|The Adventures of the Smurfs]]''
+|{{No}}
+|{{n/a}}
+|[[Infogrames]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|2001-10-11}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Airforce Delta|AirForce Delta]]''<br />•''Deadly Skies''<sup> EU</sup>
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Climax Entertainment|Climax]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-11-22|NA|2000-11-21|EU|December 2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Disney's Aladdin (Genesis video game)|Aladdin]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2000-11-7|EU|2000-11-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Alfred's Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[Möbius Entertainment]]
+|[[Sales Curve Interactive]]
+|{{Vgrtbl|EU|2000-09-01}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Alice in Wonderland (2000 video game)|Alice in Wonderland]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|2000-10-04|EU|2001-04-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Aliens: Thanatos Encounter]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[THQ]]
+|{{Vgrtbl|NA, EU|2001-03-30}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[All-Star Baseball 2000]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Realtime Associates]]
+|[[Acclaim Entertainment|Acclaim Sports]]
+|{{Vgrtbl|NA, EU|May 1, 2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[All-Star Baseball 2001]]''
+|{{No}}
+|{{n/a}}
+|[[KnowWonder]]
+|[[Acclaim Entertainment|Acclaim Sports]]
+|{{Vgrtbl|NA|June 1, 2000}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[All Star Tennis 2000]]''
+|{{Yes}}
+|{{n/a}}
+|[[Smart Dog]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|1999-06-25}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Alone in the Dark: The New Nightmare]]''
+|{{No}}
+|{{n/a}}
+|[[Pocket Studios]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2001-06-27|EU|2001-05-18}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Animal Breeder 3]]''
+|{{Yes}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|1999-06-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Animal Breeder 4]]''
+|{{No}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|2001-01-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Animastar GB]]''
+|{{No}}
+|{{n/a}}
+|[[Aki Corp.]]
+|[[Media Factory]]
+|{{Vgrtbl|JP|2001-03-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Animorphs (Game Boy Color game)|Animorphs]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|Runny-Fun
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2000-11-07|EU|2000-12-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Antz (video game)|Antz]]''
+|{{Yes}}
+|{{n/a}}
+|[[CLCE & Planet]]
+|[[Infogrames]]
+|{{Vgrtbl|NA, EU|1999-09-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Antz Racing]]''
+|{{No}}
+|{{n/a}}
+|RFX Interactive
+|[[Acclaim Entertainment]]<sup>NA</sup><br />[[Electronic Arts]]<sup>EU</sup>
+|{{Vgrtbl|NA|2001-06-01|EU|2001-03-30}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Antz World Sportz]]''
+|{{No}}
+|{{n/a}}
+|[[M4 Limited]]
+|Light and Shadow Production
+|{{Vgrtbl|EU|2001-11-30}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[AquaLife]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tamsoft]]
+|[[Tamsoft]]
+|{{Vgrtbl|JP|1999-10-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Puyo Puyo#Games|Arle no Bouken: Mahou no Jewel]]''
+|{{Yes}}
+|{{n/a}}
+|[[Compile]]
+|[[Compile]]
+|{{Vgrtbl|JP|2000-03-31}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Armada F/X Racers]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Metro3D]]
+|[[Metro3D]]
+|{{Vgrtbl|NA|2000-08-25}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Armorines: Project S.W.A.R.M.]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Neon Software]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|NA|1999-12-1|EU|2000-12-3}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Army Men]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA, EU|2000-02-22}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Army Men 2]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2000-10-31|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Army Men: Air Combat]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Fluid Studios]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2000-11-20|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Army Men: Sarge's Heroes 2]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Game Brains]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2000-11-21|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Arthur video games#Other games|Arthur's Absolutely Fun Day!]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Magnin & Associates]]
+|[[The Learning Company]]<br>[[Mattel Interactive]]
+|{{Vgrtbl|NA, EU|2000-09-07}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Asterix games#Video games|Astérix: Search for Dogmatix]]''<br />•''Astérix: Auf Der Suche Nach Idefix''<sup> DE</sup>
+|{{No}}
+|{{n/a}}
+|[[Rebellion Developments|Rebellion]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|2000-05-31}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Asterix & Obelix (video game)|Astérix & Obelix]]''
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Asterix & Obelix Take On Caesar (video game)|Astérix & Obélix vs. Caesar]]''
+|{{Yes}}
+|{{n/a}}
+|[[Cryo Interactive]]
+|[[Cryo Interactive]]
+|{{Vgrtbl|EU|2000-08}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Asteroids (video game)|Asteroids]]''
+|{{Yes}} <!-- Checked -->
+|{{n/a}}
+|[[Syrox Developments]]
+|[[Activision]]
+|{{Vgrtbl|NA, EU|1999-9-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Atlantis: The Lost Empire (video game)|Atlantis: The Lost Empire]]''
+|{{No}}
+|{{n/a}}
+|[[Eurocom]]
+|[[THQ]]
+|{{Vgrtbl|NA, EU|2001-06-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Austin Powers: Oh, Behave!]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Rockstar Games]]
+|{{Vgrtbl|NA|2000-09-18|EU|2000-11-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Austin Powers: Welcome to My Underground Lair!]]''
+|{{No}}<!-- Checked -->
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Rockstar Games]]
+|{{Vgrtbl|NA|2000-09-18|EU|2000-11-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Azarashi Sentai Inazuma: Doki Doki Daisakusen!?]]''
+|{{No}}
+|{{n/a}}
+|[[Omega Products]]
+|Omega Products
+|{{Vgrtbl|JP|2002-03-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Azure Dreams]]''<br />•''[[Other Life: Azure Dreams]]''<sup> JP</sup>
+|{{Yes}} <!-- Checked -->
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-08-05|NA|February 2000|EU|2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|B}}''[[B-Daman Bakugaiden: Victory e no Michi]]''
+|{{Yes}}
+|{{n/a}}
+|[[C.P. Brain]]
+|[[Media Factory]]
+|{{Vgrtbl|JP|1999-01-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[B-Daman Bakugaiden V: Final Mega Tune]]''
+|{{No}}
+|{{n/a}}
+|[[Media Factory]]
+|[[Media Factory]]
+|{{Vgrtbl|JP|2000-02-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Babe and Friends]]''
+|{{Yes}}<!-- Checked -->
+|{{n/a}}
+|[[Aqua Pacific]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA, EU|1999-11-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Baby Felix|Baby Felix: Halloween]]''
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Light and Shadow Production]]
+|{{Vgrtbl|EU|2001-12-19}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Backgammon]]''
+|{{Yes}}
+|{{n/a}}
+|Altron
+|[[JVCKenwood Victor Entertainment#Video games|JVC Music Europe]]<sup> EU</sup><br />Altron<sup> JP</sup>
+|{{Vgrtbl|JP|1999-08-27|EU|2000-12-01}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[Bad Badtz-Maru Robo Battle|Bad Batsumaru: Robo Battle]]''
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-08-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!!|Bakukyuu Renpatsu!! Super B-Daman: Gekitan! Rising Valkyrie!]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Takara]]
+|{{Vgrtbl|JP|2000-03-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Bakusou Dekotora Densetsu GB Special: Otoko Dokyou no Tenka Touitsu]]''
+|{{No}}
+|{{n/a}}
+|[[Kid (company)|KID]]
+|[[Kid (company)|KID]]
+|{{Vgrtbl|JP|2000-07-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Bakuten Shoot Beyblade]]''
+|{{No}}
+|{{n/a}}
+|[[Broccoli (company)|Broccoli]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|2001-07-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Ballistic (video game)|Ballistic]]''<br />•''Puzz Loop''<sup> JP</sup>
+|{{Yes}} <!-- Checked -->
+|{{n/a}}
+|[[Mitchell Corporation]]
+|[[Infogrames]] <sup>NA</sup><br />[[Capcom]]<sup>JP</sup>
+|{{Vgrtbl|JP|2000-03-17|NA|November 2000}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Balloon Fight GB]]''
+|{{Yes}}
+|{{n/a}}
+|[[Pax Softonica]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-07-31}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Barbie|Barbie: Fashion Pack Games]]''
+|{{Yes}}
+|{{n/a}}
+|[[Hyperspace Cowgirls]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA, EU|2000-9-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Barbie: Magic Genie Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|2000-11-11}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Adventures with Barbie: Ocean Discovery|Barbie: Ocean Discovery]]''
+|{{Yes}}
+|{{n/a}}
+|[[Realtime Associates]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA, EU|1999-5-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Barbie|Barbie: Pet Rescue]]''<br />•''Barbie: Pet Patrol''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|HotGen
+|Vivendi Universal Interactive Publishing
+|{{Vgrtbl|NA|2001-08-15|EU|2001-12-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Barcode Taisen Bardigun]]''
+|{{Yes}}
+|{{n/a}}
+|[[Graphic Research]]
+|[[Tamsoft]]
+|{{Vgrtbl|JP|1999-12-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Bass Masters Classic''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[THQ]]
+|{{Vgrtbl|NA|1999-11-4|EU|1999-12-31}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Batman: Chaos in Gotham]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2001-04-16|EU|2001}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Batman Beyond: Return of the Joker (video game)|Batman Beyond: Return of the Joker]]''<br />•''Batman of the Future: Return of the Joker''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Kemco]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2000-11-20|EU|2000-12-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Battleship (1993 video game)|Battleship]]''
+|{{Yes}}
+|{{n/a}}
+|[[Pack-In-Video]]
+|[[Majesco]]
+|{{Vgrtbl|NA, EU|1999-1-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[BattleTanx]]''
+|{{No}}
+|{{n/a}}
+|[[Lucky Chicken Games]]
+|[[The 3DO Company|3DO]]
+|{{Vgrtbl|NA, EU|2000-3-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Beatmania video games#Beatmania|Beatmania GB]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-03-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Beatmania video games#Beatmania|Beatmania GB2: GotchaMix]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-11-25}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Beatmania video games#Beatmania|Beatmania GB: GotchaMix 2]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-09-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Disney's Beauty and the Beast: A Board Game Adventure|Beauty and the Beast: A Board Game Adventure]]''
+|{{Yes}}
+|{{n/a}}
+|[[Left Field Productions]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|1999-10-25|EU|December 1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Benjamin Blümchen: Ein Verrückter Tag im Zoo]]''
+|{{No}}
+|{{n/a}}
+|[[BVM Produktion]]
+|[[Kiddinx]]
+|{{Vgrtbl|EU|2001-11-06}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Beyblade|Beyblade: Fighting Tournament]]''
+|{{No}}
+|{{n/a}}
+|[[Hudson Soft]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|2000-08-11}}||{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Bibi Blocksberg|Bibi Blocksberg: Im Bann Der Hexenkugel]]''
+|{{No}}
+|{{n/a}}
+|[[BVM Produktion]]
+|[[Kiddinx]]
+|{{Vgrtbl|EU|2001-11-06}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Bibi und Tina: Fohlen "Felix" in Gefahr]]''
+|{{No}}
+|{{n/a}}
+|[[BVM Produktion]]
+|[[Kiddinx]]
+|{{Vgrtbl|EU|2002-08-28}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Bikkuriman 2000: Charging Card GB]]''
+|{{Yes}}
+|{{n/a}}
+|[[Imagineer (Japanese company)|Imagineer]]
+|Imagineer
+|{{Vgrtbl|JP|2000-06-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Billy Bob's Huntin'-n-Fishin']]''
+|{{No}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA, EU|1999-11-17}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Bionic Commando: Elite Forces]]''
+|{{No}}
+|{{n/a}}
+|[[Nintendo Software Technology]]
+|[[Nintendo]]
+|{{Vgrtbl|NA, AUS|2000-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Black Bass Lure Fishing|Black Bass: Lure Fishing]]''
+|{{Yes}}
+|{{n/a}}
+|[[Hot-B]]
+|[[Majesco]]
+|{{Vgrtbl|NA, EU|1999-9-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Black Onyx]]''
+|{{No}}
+|{{n/a}}
+|Atelier Double
+|[[Taito]]
+|{{Vgrtbl|JP|1999-03-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Blade (2000 video game)|Blade]]''
+|{{No}}
+|{{n/a}}
+|[[HAL Laboratory]]
+|[[Activision]]
+|{{Vgrtbl|NA|2000-11-20|EU|2000-12-8}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Blaster Master: Enemy Below]]''<br />•''Meta Fight EX''<sup> JP</sup>
+|{{Yes}} (Western releases only)
+|{{n/a}}
+|[[Sunsoft]]
+|[[Sunsoft]]
+|{{Vgrtbl|JP|2000-02-24|NA|2000-09-24|EU|2000-10-27}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Blue's Clues (video game series)|Blue's Clues: Blue's Alphabet Book]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|2001-01-30}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Boarder Zone]]''<br />•''Supreme Snowboarding''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[Infogrames]]
+|{{Vgrtbl|NA, EU|1999-12-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Bob et Bobette: Les Dompteurs du Temps]]''
+|{{No}}
+|{{n/a}}
+|[[Engine Software]]
+|Witan Entertainment
+|{{Vgrtbl|EU|2001-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Bob the Builder#Video games|Bob the Builder: Fix It Fun!]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex]]
+|[[BBC Multimedia]] <sup>EU</sup><br />[[THQ]]<sup> NA</sup>
+|{{Vgrtbl|NA|September 1, 2001|EU|2000-11-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Boku no Camp-jou|Boku no Camp Jou]]''
+|{{No}}
+|{{n/a}}
+|[[D-1000 Project]]
+|[[Naxat Soft]]
+|{{Vgrtbl|JP|2000-09-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Bomberman Max|Bomberman Max: Blue Champion]]''<br />•''Bomberman Max: Hikari no Yuusha''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Hudson Soft]]
+|[[Vatical Entertainment]]<br />Hudson Soft<sup> JP</sup>
+|{{Vgrtbl|JP|1999-12-17|NA|2000-05-14}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Bomberman Max|Bomberman Max: Red Challenger]]''<br />•''Bomberman Max: Yami no Senshi''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Hudson Soft]]
+|[[Vatical Entertainment]]<br />Hudson Soft<sup> JP</sup>
+|{{Vgrtbl|JP|1999-12-17|NA|2000-05-14}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Bomberman Quest]]''
+|{{Yes}}
+|{{n/a}}
+|[[Hudson Soft]]
+|[[Electro Brain]]<br />Hudson Soft<sup> JP</sup><br />[[Virgin Interactive]]<sup> EU</sup>
+|{{Vgrtbl|JP|1998-12-24|NA|November 1999|EU|May 1999}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Bomberman video games#Compilations and re-releases|Bomberman Selection]]''
+|{{No}}
+|{{n/a}}
+|[[Hudson Soft]]
+|[[Jupiter Corp.]]
+|{{Vgrtbl|KOR|2003-04-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Bouken! Dondoko Shima''
+|{{No}}
+|{{n/a}}
+|[[D-1000 Project]]
+|Global A Entertainment
+|{{Vgrtbl|JP|2002-04-18}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Brave Saga: Shinshou Astaria|Brave Saga Shinshou Astaria]]''
+|{{No}}
+|{{n/a}}
+|[[Takara]]
+|[[Takara]]
+|{{Vgrtbl|JP|2001-01-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Buffy the Vampire Slayer (2000 video game)|Buffy the Vampire Slayer]]''
+|{{No}}
+|{{n/a}}
+|[[Game Brains]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-09-25|EU|2000-11-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Bugs Bunny: Crazy Castle 3]]''
+|{{Yes}}
+|{{n/a}}
+|[[Kemco]]
+|[[Nintendo]]<br />[[Kemco]]<sup> JP</sup>
+|{{Vgrtbl|JP, NA, EU|1999-01-29}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Bugs Bunny in Crazy Castle 4]]''
+|{{No}}
+|{{n/a}}
+|[[Kemco]]
+|[[Kemco]]
+|{{Vgrtbl|JP|2000-04-21|NA, EU|2000-07-03}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[A Bug's Life (GBC video game)|A Bug's Life]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tiertex Design Studios]]
+|[[THQ]]<sup> NA</sup><br />[[Activision]]<sup> EU</sup>
+|{{Vgrtbl|NA|1998-12-1|EU|1999-12-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Buzz Lightyear of Star Command (video game)|Buzz Lightyear of Star Command]]''
+|{{No}}
+|{{n/a}}
+|[[Traveller's Tales]]
+|[[Activision]]
+|{{Vgrtbl|NA|2000-11-07|EU|2001-02-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Burger Burger Pocket: Hamburger Simulation]]''
+|{{Yes}}
+|{{N/A}}
+|Biox
+|[[Gaps Inc.]]
+|{{Vgrtbl|JP|1999-03-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Burger Paradise International]]''
+|{{No}}
+|{{N/A}}
+|Biox
+|[[Gaps Inc.]]
+|{{Vgrtbl|JP|2000-04-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Bust-A-Move 4]]''<br />•''Puzzle Bobble 4''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Acclaim Entertainment|Club Acclaim]]<br />Altron<sup> JP</sup>
+|{{Vgrtbl|JP|2000-04-28|NA, EU|June 1999}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Bust-A-Move Millennium]]''<br />•''Puzzle Bobble Millennium''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Dreams Co., Ltd.]]
+|[[Acclaim Entertainment|Club Acclaim]]<br />Altron<sup> JP</sup>
+|{{Vgrtbl|JP|2000-12-22|NA|2000-10-27|EU|2000-11-17}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|C}}''[[Caesars Palace II]]''
+|{{No}}
+|{{n/a}}
+|[[RuneCraft Ltd.]]
+|[[Interplay Entertainment]]
+|{{Vgrtbl|NA, EU|1999-7-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Cannon Fodder (video game)|Cannon Fodder]]''
+|{{No}}
+|{{n/a}}
+|[[Codemasters]]
+|[[Codemasters]]
+|{{Vgrtbl|NA|2000-12-05|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Cardcaptor Sakura#Video games|Cardcaptor Sakura: Itsumo Sakura-chan to Issho!]]''
+|{{Yes}}
+|{{n/a}}
+|[[M²TO]]
+|[[M²TO]]
+|{{Vgrtbl|JP|1999-05-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Cardcaptor Sakura#Video games|Cardcaptor Sakura: Tomoeda Shougakkou Daiundoukai]]''
+|{{No}}
+|{{n/a}}
+|[[M²TO]]
+|[[M²TO]]
+|{{Vgrtbl|JP|2000-10-06}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Carl Lewis Athletics 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2000-09-15}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Carmageddon]]''
+|{{No}}
+|{{n/a}}
+|[[Aqua Pacific]]
+|[[Titus Software]]<sup> NA</sup><br />[[Sales Curve Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA|April 1, 2000|EU|April 1, 2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Casper (video game)|Casper]]''
+|{{No}}
+|{{n/a}}
+|[[G3 Interactive]]
+|[[Interplay Entertainment]]
+|{{Vgrtbl|NA, EU|2000-5-1}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''Catwoman''
+|{{No}}
+|{{n/a}}
+|[[Kemco]]
+|[[Kemco]]
+|{{Vgrtbl|NA|1999-12-1|EU|2000-1-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|D}}''[[Dogz and Catz#Game Boy Color ports|Catz]]''
+|{{No}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[Mindscape (company)|Mindscape]]
+|{{Vgrtbl|NA, EU|1999-12-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Centipede (video game)|Centipede]]''
+|{{Yes}}
+|{{n/a}}
+|[[Accolade, Inc.|Accolade]]
+|[[Majesco]]
+|{{Vgrtbl|NA|1998-11-30|EU|1998}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Championship Motocross 2001 Featuring Ricky Carmichael]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-10-05}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Chase H.Q.: Secret Police]]''<br />•''Taito Memorial: Chase H.Q.''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Dreams Co., Ltd.]]
+|[[Metro3D]]<sup> NA</sup><br />[[Gaga Communications Inc.]]<sup> EU</sup><br />[[Jorudan]]<sup> JP</sup>
+|{{Vgrtbl|JP|2000-05-26|NA|2000-05-30|EU|August 2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''Checkmate''
+|{{Yes}}
+|{{n/a}}
+|Altron
+|Altron
+|{{Vgrtbl|JP|1999-04-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Chee-Chai Alien]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Creatures, Inc.]]
+|[[Creatures, Inc.]]
+|{{Vgrtbl|JP|2001-02-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Chessmaster]]''
+|{{Yes}}
+|{{n/a}}
+|[[Park Place Productions]]
+|[[Mindscape (company)|Mindscape]]
+|{{Vgrtbl|NA, EU|1999-11-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Chi to Ase to Namida no Koukou Yakyuu]]''
+|{{No}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|1999-11-03}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Chibi Maruko-chan#Video games|Chibi Maruko-chan: Go Chounai Minna de Game Da Yo!]]''
+|{{No}}
+|{{n/a}}
+|[[Epoch Co.|Epoch]]
+|Epoch
+|{{Vgrtbl|JP|2001-08-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Chicken Run (video game)|Chicken Run]]''
+|{{No}}
+|{{n/a}}
+|[[Blitz Games]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-11-03|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Choro Q Hyper GB]]''
+|{{No}}
+|{{n/a}}
+|[[Electronics Application]]
+|[[Takara]]
+|{{Vgrtbl|JP|1999-07-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Chou Gals! Kotobuki Ran]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2001-07-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Chou Gals! Kotobuki Ran|Chou Gals! Kotobuki Ran 2: Miracle Getting]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2002-02-07}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Bubble Bobble#Re-releases|Classic Bubble Bobble]]''<br />•''Taito Memorial: Bubble Bobble''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Dreams Co., Ltd.]]
+|[[Metro3D]]<sup> NA</sup><br />[[Gaga Communications Inc.]]<sup> EU</sup><br />[[Jorudan]]<sup> JP</sup>
+|{{Vgrtbl|NA, EU|1999-10-1|JP|2000-05-26}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Colin McRae Rally (video game)|Colin McRae Rally]]''
+|{{No}}
+|{{n/a}}
+|[[Spellbound Entertainment]]
+|[[THQ]]
+|{{Vgrtbl|EU|2001-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Columns (video game)#Ports, sequels, and clones|Columns GB: Tezuka Ozamu Characters]]''
+|{{Yes}}
+|{{n/a}}
+|[[Game Studio (company)|Game Studio]]
+|[[Media Factory]]
+|{{Vgrtbl|JP|1999-11-05}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Command Master]]''
+|{{No}}
+|{{Yes|Tilt sensor}}
+|[[Brain Dock]]
+|[[Enix]]
+|{{Vgrtbl|JP|2000-11-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Commander Keen (2001 video game)|Commander Keen]]''
+|{{No}}
+|{{n/a}}
+|[[David A. Palmer Productions]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-05-30|EU|2001-06-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Conker's Pocket Tales]]''
+|{{Yes}}
+|{{n/a}}
+|[[Rare (company)|Rare]]
+|[[Rare (company)|Rare]]
+|{{Vgrtbl|NA|1999-06-08|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Cool Bricks]]''
+|{{No}}
+|{{n/a}}
+|[[Freestylez]]
+|[[Sales Curve Interactive]]
+|{{Vgrtbl|EU|1999-12-01}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Croc (2000 video game)|Croc]]''
+|{{No}}
+|{{n/a}}
+|[[Virtucraft]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-06-06|EU|2000-12-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Croc 2 (2001 video game)|Croc 2]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-01-25|EU|2001-02-02}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Cross Hunter: Monster Hunter Version]]''
+|{{No}}
+|{{n/a}}
+|[[Game Village]]
+|[[Game Village]]
+|{{Vgrtbl|JP|2001-04-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Cross Hunter: Treasure Hunter Version]]''
+|{{No}}
+|{{n/a}}
+|[[Game Village]]
+|[[Game Village]]
+|{{Vgrtbl|JP|2001-04-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Cross Hunter: X Hunter Version]]''
+|{{No}}
+|{{n/a}}
+|[[Game Village]]
+|Game Village
+|{{Vgrtbl|JP|2001-04-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Cruis'n Exotica]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|2000-11-06}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Crystalis]]''
+|{{No}}
+|{{n/a}}
+|[[Nintendo Software Technology]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|2000-06-26}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Cubix - Robots for Everyone: Race 'N Robots|Cubix: Robots for Everyone - Race 'N Robots]]''
+|{{No}}
+|{{n/a}}
+|[[Blitz Games]]
+|[[The 3DO Company]]
+|{{Vgrtbl|US|2001-11-13}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[CyberTiger]]''
+|{{No}}
+|{{n/a}}
+|[[Xantera]]
+|[[Electronic Arts]]
+|{{Vgrtbl|NA|January 1, 2000|EU|2000-11-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Cyborg Kuro-chan#Other merchandise|Cyborg Kuro-chan: Devil Fukkatsu!!]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-03-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Cyborg Kuro-chan#Other merchandise|Cyborg Kuro-chan 2: White Woods no Gyakushuu]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-10-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Daa! Daa! Daa! Totsuzen ★ Card de Battle de Uranai!?''
+|{{No}}
+|{{n/a}}
+|[[Video System]]
+|Video System
+|{{Vgrtbl|JP|2000-12-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Daffy Duck: Fowl Play]]''<br />•''Daffy Duck: Auf Schatzsuche''<sup> DE</sup><br />•''Daffy Duck: Subette Koronde Ookanemochi''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Sunsoft]]
+|[[Sunsoft]]
+|{{Vgrtbl|JP|2000-01-01|NA|December 1999|EU|2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Daikaijuu Monogatari: The Miracle of the Zone II]]''
+|{{Yes}}
+|{{n/a}}
+|[[Birthday (company)|Birthday]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|1999-03-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Daiku no Gen-san: Kachikachi no Tonkachi ga Kachi]]''
+|{{Yes}}
+|{{n/a}}
+|Biox
+|[[Gaps Inc.]]
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dance Dance Revolution GB]]''
+|{{No}}
+|{{n/a}}
+|[[KCET]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-08-03}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dance Dance Revolution Disney Mix|Dance Dance Revolution GB: Disney Mix]]''
+|{{No}}
+|{{n/a}}
+|[[KCET]]
+|[[Konami]]
+|{{Vgrtbl|JP|2001-03-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dance Dance Revolution GB2]]''
+|{{No}}
+|{{n/a}}
+|[[KCET]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-11-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dance Dance Revolution GB3]]''
+|{{No}}
+|{{n/a}}
+|[[KCET]]
+|[[Konami]]
+|{{Vgrtbl|JP|2001-03-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Furby|Dancing Furby]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Tomy Corporation]]
+|{{Vgrtbl|JP|1999-12-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Das Geheimnis der Happy Hippo-Insel]]''
+|{{No}}
+|{{n/a}}
+|[[Kritzelkratz 3000]]
+|[[JoWooD Productions]]
+|{{Vgrtbl|DE|2001-05-17}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Data-Navi Pro Yakyuu]]''
+|{{No}}
+|{{n/a}}
+|[[Now Production]]
+|[[Nowpro]]
+|{{Vgrtbl|JP|2000-07-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Data-Navi Pro Yakyuu 2]]''
+|{{No}}
+|{{n/a}}
+|[[Now Production]]
+|[[Nowpro]]
+|{{Vgrtbl|JP|2001-07-13}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dave Mirra Freestyle BMX]]''
+|{{No}}
+|{{n/a}}
+|[[Neon Studios]]
+|[[Acclaim Entertainment|Acclaim Max Sports]]
+|{{Vgrtbl|NA|2000-11-9|EU|2000-12-8}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[David Beckham Soccer]]''
+|{{No}}
+|{{n/a}}
+|[[Yoyo Entertainment]]
+|[[Rage Software]]
+|{{Vgrtbl|EU|2002-02-08}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[David O'Leary's Total Soccer 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Exient Entertainment]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|January 1, 2000}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Hello Kitty#Video games|Dear Daniel no Sweet Adventure: Kitty-chan o Sagashite]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-07-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Deer Hunter (video game)|Deer Hunter]]''
+|{{No}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Vatical Entertainment]]
+|{{Vgrtbl|NA|1999-12-22}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Déjà Vu (video game)|Déjà Vu I&II: The Casebooks of Ace Harding]]''<br />•''Deja Vu I&II''<sup>JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Infinite Ventures]]
+|[[Vatical Entertainment]]<sup> NA</sup><br />[[Kemco]]<sup> JP</sup>
+|{{Vgrtbl|JP|1999-10-15|NA|December 1999}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Di Gi Charat#Games|Dejiko no Mahjong Party]]''
+|{{No}}
+|{{n/a}}
+|[[Broccoli (company)|Broccoli]]
+|[[King Records (developer)|King Records]]
+|{{Vgrtbl|JP|2000-12-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Denki Blocks]]''
+|{{No}}
+|{{n/a}}
+|[[Denki]]
+|[[Rage Software]]
+|{{Vgrtbl|EU|September 1, 2001}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Densha de Go!]]''
+|{{No}}
+|{{n/a}}
+|[[Taito]]
+|[[CyberFront]]
+|{{Vgrtbl|JP|1999-12-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Densha de Go! 2]]''
+|{{No}}
+|{{n/a}}
+|[[Taito]]
+|[[CyberFront]]
+|{{Vgrtbl|JP|2000-12-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Die Maus]]''
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Die Maus: Verrueckte Olympiade]]''
+|{{No}}
+|{{n/a}}
+|[[:de:Neon Studios|Neon Studios]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|2001-9-26}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Die Original Moorhuhn Jagd]]''
+|{{No}}
+|{{n/a}}
+|[[Nival Interactive]]
+|[[Ravensburger Interactive Media]]
+|{{Vgrtbl|EU|January 1, 2000}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Dino Breeder 3: Gaia Fukkatsu]]''
+|{{Yes}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|1999-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dino Breeder 4]]''
+|{{Yes}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Disney's Dinosaur (video game)|Dinosaur]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2000-05-19|EU|2000-10-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dinosaur'us]]''
+|{{No}}
+|{{n/a}}
+|RFX Interactive
+|[[Electronic Arts]]
+|{{Vgrtbl|EU|2001-02-02}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Diva Starz: Mall Mania]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Vivendi Universal Interactive Publishing]]
+|{{Vgrtbl|NA|2001-12-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dogz and Catz#Game Boy Color ports|Dogz]]''
+|{{No}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[Mindscape (company)|Mindscape]]
+|{{Vgrtbl|NA|1999-12-1|EU|2000-1-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dokapon MillenniumQuest|Dokapon?! Millennium Quest]]''
+|{{Yes}}
+|{{n/a}}
+|[[Asmik Ace]]
+|Asmik Ace
+|{{Vgrtbl|JP|2000-07-14}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Doki Doki Densetsu: Mahoujin Guruguru]]''
+|{{No}}
+|{{n/a}}
+|[[Tamtam]]
+|[[Enix]]
+|{{Vgrtbl|JP|2000-11-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Doki Doki Sasete!!]]''
+|{{No}}
+|{{n/a}}
+|[[Victor Interactive Software]]
+|Victor Interactive Software
+|{{Vgrtbl|JP|2001-10-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Donald Duck: Goin' Quackers]]''<br />•''Donald Duck: Quack Attack''<sup> EU</sup><br />•''Donald Duck: Daisy o Tsukue!''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Ubi Soft Milan]]
+|[[Ubi Soft]]
+|{{Vgrtbl|JP|2000-12-01|NA|2000-10-19|EU|2000-10-20}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Donkey Kong Country]]''
+|{{No}}
+|{{n/a}}
+|[[Rare Ltd.|Rare]]
+|[[Nintendo]]
+|{{Vgrtbl|PAL|2000-11-17|NA|2000-11-20|JP|2001-01-21}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Donkey Kong Land III|Donkey Kong GB: Dinky Kong & Dixie Kong]]''
+|{{No}}
+|{{n/a}}
+|[[Rare (company)|Rare]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-01-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon: Aruke Aruke Labyrinth]]''
+|{{Yes}}
+|{{n/a}}
+|[[Epoch Co.|Epoch]]
+|Epoch
+|{{Vgrtbl|JP|1999-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon: Kimi to Pet no Monogatari]]''
+|{{Yes}}
+|{{n/a}}
+|[[Epoch Co.|Epoch]]
+|Epoch
+|{{Vgrtbl|JP|2001-03-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon Kart 2]]''
+|{{Yes}}
+|{{n/a}}
+|[[Epoch Co.|Epoch]]
+|Epoch
+|{{Vgrtbl|JP|1999-03-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon Memories: Nobita no Omoide Daibouken]]''
+|{{Yes}}
+|{{n/a}}
+|[[Epoch Co.|Epoch]]
+|Epoch
+|{{Vgrtbl|JP|2000-03-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Quiz Boy]]''
+|{{No}}
+|{{n/a}}
+|[[Shogakukan]]
+|[[Shogakukan]]
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Quiz Boy 2]]''
+|{{No}}
+|{{n/a}}
+|[[Shogakukan]]
+|[[Shogakukan]]
+|{{Vgrtbl|JP|2002-10-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy: Gakushuu Kanji Game]]''
+|{{No}}
+|{{n/a}}
+|[[Shogakukan]]
+|[[Shogakukan]]
+|{{Vgrtbl|JP|2001-01-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy: Kanji Yomikaki Master]]''
+|{{No}}
+|{{n/a}}
+|[[Shogakukan]]
+|[[Shogakukan]]
+|{{Vgrtbl|JP|2003-07-18}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Doraemon video games#Other platforms|Doraemon no Study Boy: Kuku Game]]''
+|{{No}}
+|{{n/a}}
+|[[Shogakukan]]
+|[[Shogakukan]]
+|{{Vgrtbl|JP|2000-12-20}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Doug's Big Game]]''
+|{{No}}
+|{{n/a}}
+|[[Magellan Interactive]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-12-15|EU|2001-04-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ask Dr. Rin!|Dr. Rin ni Kiitemite!: Koi no Rin Fuusui]]''
+|{{No}}
+|{{n/a}}
+|[[Will (company)|Will]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|2002-02-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dracula: Crazy Vampire]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[DreamCatcher Interactive]]<sup> NA</sup><br />[[Cryo Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2001-10-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dragon Ball Z: Legendary Super Warriors]]''<br />•''Dragon Ball Z: Densetsu no Chou Senshi-tachi''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Banpresto]]
+|[[Infogrames]]<sup> NA/EU</sup><br />[[Banpresto]] <sup> JP</sup>
+|{{Vgrtbl|JP|2002-08-09|NA|2002-11-08|EU|2002-06-30}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dragon Dance (video game)|Dragon Dance]]''<br />•''Pocket Color Block''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Crave Entertainment]]<sup> NA/EU</sup><br />[[Bottom Up (Company)|Bottom Up]]<sup> JP</sup>
+|{{Vgrtbl|JP|1998-12-18|NA|August 2000|EU|2000-09-30}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dragon Tales#Video games|Dragon Tales: Dragon Adventures]]''
+|{{No}}
+|{{n/a}}
+|Handheld Games
+|[[NewKidCo]]
+|{{Vgrtbl|NA|2001-11-15}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Dragon Tales#Video games|Dragon Tales: Dragon Wings]]''
+|{{No}}
+|{{n/a}}
+|[[Zed Two Limited]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2000-12-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dragon Quest|Dragon Warrior I & II]]''<br />•''Dragon Quest I & II''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Enix]]
+|{{Vgrtbl|JP|1999-09-23|NA|2000-09-27}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Dragon Warrior III]]''<br />•''Dragon Quest III''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[Enix]]
+|{{Vgrtbl|JP|2000-12-08|NA|2001-07-07}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Dragon Warrior Monsters]]''<br />•''Dragon Quest Monsters: Terry no Wonderland''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Eidos Interactive]]<sup> NA/EU</sup><br />[[Enix]]<sup> JP</sup>
+|{{Vgrtbl|JP|1998-09-25|NA|2000-01-25|EU|January 2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dragon Warrior Monsters 2|Dragon Warrior Monsters 2: Cobi's Journey]]''<br />•''Dragon Quest Monsters 2: Malta no Fushigina Kagi - Ruka no Tabidachi''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Enix]]
+|{{Vgrtbl|JP|2001-03-09|NA|2001-09-15}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Dragon Warrior Monsters 2|Dragon Warrior Monsters 2: Tara's Adventure]]''<br />•''Dragon Quest Monsters 2: Malta no Fushigina Kagi - Iru no Bouken''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Enix]]
+|{{Vgrtbl|JP|2001-03-09|NA|2001-09-15}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Dragon's Lair (GBC video game)|Dragon's Lair]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Capcom]]
+|{{Vgrtbl|NA|2001-01-15|EU|2001-08-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Driver: You Are the Wheelman]]''<br />•''Driver''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|April 1, 2000|EU|January 1, 2001}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dropzone]]''
+|{{Yes}}
+|{{n/a}}
+|[[Awesome Developments]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[DT: Lords of Genomes]]''
+|{{Yes}}
+|{{n/a}}
+|[[Game Studio (company)|Game Studio]]
+|[[Media Factory]]
+|{{Vgrtbl|JP|2001-05-25}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Duke Nukem II|Duke Nukem]]''
+|{{No}}
+|{{n/a}}
+|[[Torus Games]]
+|[[GT Interactive]]
+|{{Vgrtbl|NA, EU|1999-09-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Dukes of Hazzard (video game)|The Dukes of Hazzard: Racing for Home]]''<br />•''The Dukes of Hazzard''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Spellbound Entertainment]]
+|[[SouthPeak Interactive]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2000-11-07}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Dungeon Savior]]''
+|{{Yes}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|2000-08-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[DX Jinsei Game]]''
+|{{No}}
+|{{n/a}}
+|[[Takara]]
+|[[Takara]]
+|{{Vgrtbl|JP|2001-04-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[DX Monopoly GB]]''
+|{{Yes}}
+|{{n/a}}
+|[[Takara]]
+|[[Takara]]
+|{{Vgrtbl|JP|2000-04-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|E}}''[[E.T. the Extra-Terrestrial in video games#E.T. and the Cosmic Garden (2002)|E.T. The Extra-Terrestrial and the Cosmic Garden]]''
+|{{No}}
+|{{n/a}}
+|[[Zed Two Limited]]
+|[[NewKidCo]]
+|{{Vgrtbl|NA, EU|2002-03-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[E.T. the Extra-Terrestrial in video games#E.T.: Digital Companion (2001)|E.T. The Extra-Terrestrial: Digital Companion]]''
+|{{No}}
+|{{n/a}}
+|[[Powerhead Games]]
+|[[NewKidCo]]
+|{{Vgrtbl|NA|2001-10-18}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[E.T. the Extra-Terrestrial in video games#E.T.: Escape from Planet Earth (2001)|E.T. The Extra-Terrestrial: Escape from Planet Earth]]''<br />•''E.T. The Extra-Terrestrial: The 20th Anniversary''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|2001-11-04|EU|2002}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Earthworm Jim: Menace 2 the Galaxy]]''
+|{{Yes}}
+|{{n/a}}
+|[[David A. Palmer Productions]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA, EU|1999-11-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[ECW Hardcore Revolution]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|NA, EU|2000-2-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Elevator Action EX]] <sup>JP</sup>''<br />•''Elevator Action''<sup> EU</sup><br />•''[[Dexter's Laboratory: Robot Rampage]]''<sup> NA</sup>
+|{{No}}
+|{{n/a}}
+|Altron
+|[[Taito]]<sup> JP</sup><br />[[TDK Mediactive]]<sup> EU</sup><br />[[BAM! Entertainment]]<sup> NA</sup>
+|{{Vgrtbl|JP|2000-09-29|EU|2000|NA|2000-11-23}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Elie no Atelier GB]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-01-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[The Emperor's New Groove (video game)|The Emperor's New Groove]]''
+|{{No}}
+|{{n/a}}
+|[[Sandbox Studios]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|December 1, 2000|EU|2001-03-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[ESPN International Track & Field]]''<br />•''International Track & Field: Summer Games''<sup> EU</sup><br />•''Ganbare Nippon! Olympic 2000''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-07-13|NA|2000-10-03|EU|2000-09-08}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[ESPN National Hockey Night (game)|ESPN National Hockey Night]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|NA|2001-03-15}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Evel Knievel (video game)|Evel Knievel]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Rockstar Games]]<sup> NA</sup><br />[[Take 2 Interactive]]<sup> EU</sup>
+|{{Vgrtbl|EU|1999-10-1|NA|1999-12-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Ghostbusters video games#Extreme Ghostbusters|Extreme Ghostbusters]]''
+|{{No}}
+|{{n/a}}
+|[[Magic Pockets]]
+|[[Light and Shadow Production]]
+|{{Vgrtbl|EU|2001-05-30}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Extreme Sports with the Berenstain Bears]]''
+|{{No}}
+|{{n/a}}
+|[[Magnin & Associates]]
+|[[Sound Source Interactive]]
+|{{Vgrtbl|NA, EU|2000-11-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|F}}''[[FA Premier League Stars 2001|The F.A. Premier League Stars 2001]]''
+|{{No}}
+|{{n/a}}
+|[[Krisalis Software]]
+|[[THQ]]
+|{{Vgrtbl|EU|2001-06-29}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[F1 Championship Season 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex]]
+|[[EA Sports]]
+|{{Vgrtbl|EU|2000-12-19}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[F1 Racing Championship]]''
+|{{No}}
+|{{n/a}}
+|[[Ubi Soft]]
+|[[Video System]]
+|{{Vgrtbl|EU|2000-11-10}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[F-1 World Grand Prix]]''
+|{{No}}
+|{{n/a}}
+|[[Video System]]
+|Video System
+|{{Vgrtbl|JP|2000-10-01|EU|2000}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[F1 World Grand Prix II]]''
+|{{No}}
+|{{n/a}}
+|[[ITL (video game developer)|ITL]]
+|[[Konami]]<sup> NA/EU></sup><br />[[Video System]]<sup> JP</sup>
+|{{Vgrtbl|JP|2000-02-24|NA, EU|2000-01}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[F-18 Thunder Strike]]''
+|{{No}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Majesco]]<sup> NA</sup><br />[[Take 2 Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2000-05}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Hello Kitty#Video games|Fairy Kitty no Kaiun Jiten: Yousei no Kuni no Uranai Shugyou]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1998-12-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Ferret Monogatari: Watashi no Okini Iri]]''
+|{{No}}
+|{{n/a}}
+|[[Culture Brain]]
+|Culture Brain
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[FIFA 2000]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tiertex]]
+|[[THQ]]<sup> NA</sup><br />[[EA Sports]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|1999-11-30}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Fish Files]]''
+|{{No}}
+|{{n/a}}
+|[[7th Sense]]
+|[[Microids]]
+|{{Vgrtbl|EU|2001-11-30|NA|Cancelled}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Fisher Price Rescue Heroes Fire Frenzy]]''
+|{{No}}
+|{{n/a}}
+|[[Engine Software]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|2000-11-07}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Fix & Foxi - Episode 1: Lupo]]''
+|{{No}}
+|{{n/a}}
+|[[Similis (game developer)|Similis]]
+|[[Ravensburger Interactive Media]]
+|{{Vgrtbl|EU|2000-11}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[List of The Flintstones media#Video games|The Flintstones: Burgertime in Bedrock]]''
+|{{No}}
+|{{n/a}}
+|[[Conspiracy Entertainment]]
+|[[Classified Games]]<sup> NA</sup><br />[[Swing! Entertainment Media AG]]<sup> DE</sup>
+|{{Vgrtbl|NA|2001-05-30}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Flipper & Lopaka]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2001-03-16}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Force 21 (video game)|Force 21]]''
+|{{No}}
+|{{n/a}}
+|[[The Code Monkeys]]
+|[[Red Storm Entertainment]]
+|{{Vgrtbl|NA|2000-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Formula One 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take 2 Interactive]]
+|{{Vgrtbl|NA|2000-12-18}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[List of Fort Boyard video games|Fort Boyard]]''
+|{{No}}
+|{{n/a}}
+|[[Microids]]
+|[[Microids]]
+|{{Vgrtbl|EU|2001-11-09}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Frogger]]''
+|{{Yes}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Majesco]]
+|{{Vgrtbl|NA|1998-12-31|EU|1997}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Frogger 2: Swampy's Revenge|Frogger 2]]''
+|{{No}}
+|{{n/a}}
+|[[Game Titan]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|2000-09-23}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[From TV Animation – One Piece: Birth of Luffy's Dream Pirate Crew!|From TV Animation One Piece: Yume no Luffy Kaizokudan Tanjou!]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|2001-04-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[From TV Animation – One Piece: Grand Line Dream Adventure Log|From TV Animation One Piece: Maboroshi no Grand Line Boukenki!]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|2002-06-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Front Row (video game)|Front Row]]''
+|{{No}}
+|{{n/a}}
+|[[Kid (company)|KID]]
+|KID
+|{{Vgrtbl|JP|1999-10-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Fushigi no Dungeon: Fuurai no Shiren GB2: Sabaku no Majou]]''
+|{{No}}
+|{{n/a}}
+|[[ChunSoft]]
+|ChunSoft
+|{{Vgrtbl|JP|2001-07-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Gaia Master Duel: Card Attackers''
+|{{No}}
+|{{n/a}}
+|
+|[[Capcom]]
+|{{Vgrtbl|JP|2001-06-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Gakkyuu Ou Yamazaki''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Koei]]
+|{{Vgrtbl|JP|1999-05-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|G}}''[[Gakuen Battle Fishers: Yoky Shiimono wa Tsure]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-03-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Galaga: Destination Earth]]''
+|{{No}}
+|{{n/a}}
+|[[Pipe Dream Interactive]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|2000-09-25}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Game Boy Wars|Game Boy Wars 2]]''
+|{{Yes}}
+|{{n/a}}
+|[[Hudson Soft]]
+|Hudson Soft
+|{{Vgrtbl|JP|1998-11-20}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Game Boy Wars|Game Boy Wars 3]]''
+|{{No}}
+|{{n/a}}
+|[[Hudson Soft]]
+|Hudson Soft
+|{{Vgrtbl|JP|2001-08-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Game Conveni 21''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Starfish (company)|Starfish]]
+|{{Vgrtbl|JP|2000-05-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Game & Watch Gallery 2]]''<br />•''Game Boy Gallery 3''<sup> AU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Nintendo]]
+|{{Vgrtbl|NA, EU|1998-11-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Game & Watch Gallery 3]]''<br />•''Game Boy Gallery 3''<sup> JP</sup><br />•''Game Boy Gallery 4''<sup> AU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|1999-04-08|NA|1999-12-06|EU|2000-02}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ganbare Goemon: Mononoke Dōchū Tobidase Nabe-Bugyō!]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-12-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Ganbare Goemon: Seikūshi Dynamites Arawaru!!]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-12-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Ganbare Goemon: Tengu-tou no Gyakushuu!]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-01-14}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[GB Harobots]]''
+|{{No}}
+|{{n/a}}
+|[[Sunrise Interactive]]
+|Sunrise Interactive
+|{{Vgrtbl|JP|2000-12-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Gensoumaden Saiyuuki: Sabaku no Shikami''
+|{{No}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2001-03-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Gessou! Dangun Racer Onsoku Buster: Dangun Tama''
+|{{No}}
+|{{n/a}}
+|
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-10-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Get Mushi Club: Minna no Konchuu Daizukan]]''
+|{{Yes}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Jaleco Entertainment]]
+|Jaleco Entertainment
+|{{Vgrtbl|JP|1999-08-13}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Gex: Enter the Gecko (GBC video game)|Gex: Enter the Gecko]] ''
+|{{Yes}}
+|{{n/a}}
+|[[David A. Palmer Productions]]
+|[[Crave Entertainment]]<sup> NA</sup><br />[[Interplay Entertainment]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|1998-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Gex 3: Deep Pocket Gecko]]''<br />•''Gex 3: Deep Cover Gecko''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[David A. Palmer Productions]]
+|[[Eidos Interactive]]
+|{{Vgrtbl|NA|1999-11-15|EU|2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ghosts 'n Goblins (video game)|Ghosts 'n Goblins]]''
+|{{Yes}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Capcom]]
+|{{Vgrtbl|NA|2000-01|EU|2001-08-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Gift (video game)|Gift]]''<br />•''Gifty''<sup> DE</sup>
+|{{No}}
+|{{n/a}}
+|[[Cryo Interactive]]
+|Cryo Interactive
+|{{Vgrtbl|EU|2001-08-31}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Gobs of Games]]''<br />•''Games Frenzy''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[2N Productions]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA, EU|2000-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Godzilla: The Series#Video games|Godzilla: The Series]]''
+|{{Yes}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA|1999-12|EU|2000-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Godzilla: The Series#Video games|Godzilla: The Series - Monster Wars]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA, EU|2000-11-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Gold and Glory: The Road to El Dorado]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2000-04-30|EU|2000-08-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Golf Daisuki''
+|{{Yes}}
+|{{n/a}}
+|[[KID]]
+|KID
+|{{Vgrtbl|JP|1999-10-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Golf Ou: The King of Golf''
+|{{Yes}}
+|{{n/a}}
+|[[Ubisoft|Digital Kids]]
+|Digital Kids
+|{{Vgrtbl|JP|1999-07-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Gonta no Okiraku Daibouken''
+|{{No}}
+|{{n/a}}
+|
+|[[Lay-Up]]
+|{{Vgrtbl|JP|2000-09-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Goraku Ou Tango!''
+|{{Yes}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2000-02-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Grandia: Parallel Trippers''
+|{{No}}
+|{{n/a}}
+|[[Game Arts]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|2000-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Grand Theft Auto (video game)|Grand Theft Auto]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Rockstar Games]]
+|{{Vgrtbl|NA|1999-11-22|EU|1999-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Grand Theft Auto 2]]''
+|{{No}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Rockstar Games]]
+|{{Vgrtbl|NA|2000-12|EU|2000-11-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Gran Duel: Shinki Dungeon no Hihou''
+|{{No}}
+|{{n/a}}
+|[[Studio VeX]]
+|[[Bottom Up (Company)|Bottom Up]]
+|{{Vgrtbl|JP|1999-12-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[The Great Battle Pocket]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|1999-12-03}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Gremlins: Unleashed!]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Light and Shadow Production]]
+|{{Vgrtbl|EU|2001-09-23}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[The Grinch (GBC video game)|The Grinch]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-11-22|NA, EU|2000-11-24}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''Guruguru Garakutas''
+|{{Yes}}
+|{{n/a}}
+|Multimedia Intelligence Transfer
+|[[Atlus]]
+|{{Vgrtbl|JP|1999-09-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Guruguru Town Hanamaru-kun''
+|{{No}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2001-04-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Gute Zeiten Schlechte Zeiten Quiz]]''
+|{{No}}
+|{{n/a}}
+|[[Software 2000]]
+|Software 2000
+|{{Vgrtbl|DE|2000-05}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Gyouten Ningen Batseelor: Doctor Guy no Yabou''
+|{{No}}
+|{{n/a}}
+|
+|[[Konami]]
+|{{Vgrtbl|JP|2001-11-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|H}}''[[Halloween Racer]]''
+|{{No}}
+|{{n/a}}
+|[[Visual Impact]]
+|[[Microids]]
+|{{Vgrtbl|EU|1999-01}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Hamster Club''
+|{{Yes}}
+|{{n/a}}
+|Nekogumi
+|[[Jorudan]]
+|{{Vgrtbl|JP|1999-10-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Club 2''
+|{{Yes}}
+|{{n/a}}
+|Nekogumi
+|[[Jorudan]]
+|{{Vgrtbl|JP|2000-12-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Club: Awasete Chuu''
+|{{No}}
+|{{n/a}}
+|Nekogumi
+|[[Jorudan]]
+|{{Vgrtbl|JP|2000-09-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Club: Oshiema Chuu''
+|{{No}}
+|{{n/a}}
+|Nekogumi
+|[[Jorudan]]
+|{{Vgrtbl|JP|2001-09-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Monogatari GB + Magi Ham Mahou no Shoujo''
+|{{No}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|2002-08-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Paradise''
+|{{Yes}}
+|{{n/a}}
+|[[Shimada Kikaku]]
+|[[Atlus]]
+|{{Vgrtbl|JP|1999-02-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Paradise 2''
+|{{No}}
+|{{n/a}}
+|[[Ubisoft|Digital Kids]]
+|[[Atlus]]
+|{{Vgrtbl|JP|2000-03-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Paradise 3''
+|{{No}}
+|{{n/a}}
+|[[Ubisoft|Digital Kids]]
+|[[Atlus]]
+|{{Vgrtbl|JP|2000-12-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hamster Paradise 4''
+|{{No}}
+|{{n/a}}
+|[[Ubisoft|Digital Kids]]
+|[[Atlus]]
+|{{Vgrtbl|JP|2001-09-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hamtaro: Tomodachi Daisakusen Dechu]]''
+|{{No}}
+|{{n/a}}
+|[[Pax Softonica]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-09-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hamtaro: Ham-Hams Unite!]]''<br />•''Tottoko Hamtaro 2: Hamchans Daishuugou Dechu''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Pax Softonica]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2001-04-21|NA|2002-10-28|EU|2003-01-10}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Hanasaka Tenshi Tenten-kun no Beat Breaker]]''
+|{{Yes}}
+|{{n/a}}
+|[[ITL (video game developer)|ITL]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hana Yori Dango: Another Love Story]]''
+|{{No}}
+|{{n/a}}
+|
+|[[TDK Core]]
+|{{Vgrtbl|JP|2001-07-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hands of Time (videogame)|Hands of Time]]''
+|{{No}}
+|{{n/a}}
+|[[Mirage Technologies|Mirage]]
+|[[Titus Software]]
+|{{Vgrtbl|NA|2001-10-02|EU|2001-06-29}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Harley-Davidson: Race Across America]]''
+|{{No}}
+|{{n/a}}
+|[[Running Dog Software]]
+|[[WizardWorks]]
+|{{Vgrtbl|NA|2000-12-22}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Harry Potter and the Chamber of Secrets (video game)|Harry Potter and the Chamber of Secrets]]''
+|{{No}}
+|{{n/a}}
+|[[Griptonite Games]]
+|[[Electronic Arts]]
+|{{Vgrtbl|NA|2002-11-05|EU|2002-11-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Harry Potter and the Philosopher's Stone (GBC video game)|Harry Potter and the Philosopher's Stone]]''<br />•''Harry Potter and the Sorcerer's Stone''<sup> NA</sup><br />•''Harry Potter to Kenja no Ishi''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Griptonite Games]]
+|[[Electronic Arts]]<sup> NA/EU</sup><br />[[EA Victor]]<sup> JP</sup>
+|{{Vgrtbl|JP|2001-12-01|NA|2001-11-15|EU|2001-11-16}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Harvest Moon GB|Harvest Moon GBC]]''<br />•''Harvest Moon GB''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Natsume Inc.]]<sup> NA</sup><br />[[Nintendo]]<sup> EU</sup>
+|{{Vgrtbl|NA|1999-11|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Harvest Moon 2 GBC]]''<br />•''Bokujo Monogatari 2 GB''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Victor Interactive Software]]
+|Victor Interactive Software<sup> JP</sup><br />[[Natsume Inc.]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|JP|1999-08-06|NA|2000-11-07|EU|2001-03-30}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Harvest Moon 3 GBC]]''<br />•''Bokujo Monogatari GB3: Boy Meets Girl''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Victor Interactive Software]]
+|Victor Interactive Software<sup> JP</sup><br />[[Natsume Inc.]]<sup> NA</sup>
+|{{Vgrtbl|JP|2000-09-29|NA|2001-11-14}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Hello Kitty's Cube Frenzy]]''
+|{{Yes}}
+|{{n/a}}
+|[[Torus Games]]
+|[[NewKidCo]]
+|{{Vgrtbl|NA|1999-12-28|EU|2001-03-30}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Hello Kitty#Video games|Hello Kitty no Beads Koubou]]''
+|{{Yes}}
+|{{n/a}}
+|
+|{{anchor|I}}[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1999-07-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hello Kitty#Video games|Hello Kitty no Happy House]]''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2002-03-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hello Kitty#Video games|Hello Kitty no Magical Museum]]''
+|{{Yes}}
+|{{n/a}}
+|Atelier Double
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1999-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hello Kitty#Video games|Hello Kitty no Sweet Adventure: Daniel-kun ni Aitai]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-07-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hello Kitty#Video games|Hello Kitty to Dear Daniel no Dream Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-04-14}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hercules: The Legendary Journeys (video game)|Hercules: The Legendary Journeys]]''
+|{{No}}
+|{{n/a}}
+|[[Titus Software]]
+|Titus Software
+|{{Vgrtbl|EU|2001-09-14}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Heroes of Might and Magic]]''
+|{{No}}
+|{{n/a}}
+|[[KnowWonder]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2000-04-29|EU|2000-10-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Heroes of Might and Magic II]]''
+|{{No}}
+|{{n/a}}
+|[[KnowWonder]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2000-12|EU|2001-03-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Hero Hero-kun''
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-02-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hexcite: The Shapes of Victory]]''<br />•''Glocal HexCite''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Landwarf]]
+|[[Ubi Soft]]<sup> NA/EU</sup><br />[[NEC Interchannel]]<sup> JP</sup>
+|{{Vgrtbl|JP|1998-10-21|NA, EU|1999-01-10}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Hiryū no Ken|Hiryuu no Ken Retsuden GB]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|2000-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Hissatsu Pachinko Boy: CR Monster House''
+|{{No}}
+|{{n/a}}
+|
+|[[Sunsoft]]
+|{{Vgrtbl|JP|2000-03-31}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hole in One Golf]]''<br />•''Golf de Oha Suta''<sup> JP</sup>
+|{{Yes}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Natsume Co., Ltd.]]
+|[[Epoch Co.|Epoch]] <sup>JP</sup><br />[[Natsume Inc.]]<sup>NA</sup>
+|{{Vgrtbl|JP|1999-04-23|NA|1999-08-30}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Hollywood Pinball]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take-Two Interactive]]<sup> EU</sup><br />[[Starfish (company)|Starfish]]<sup> JP</sup>
+|{{Vgrtbl|JP|1999-12-23|EU|1999}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[Honkaku 4 Ninda Mahjong: Mahjong Ou]]''
+|{{Yes}}
+|{{n/a}}
+|[[Warashi]]
+|Warashi
+|{{Vgrtbl|JP|1999-02-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Honkaku Hanafuda GB''
+|{{No}}
+|{{n/a}}
+|
+|Altron
+|{{Vgrtbl|JP|2000-02-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Honkaku Shougi: Shougi Ou]]''
+|{{Yes}}
+|{{n/a}}
+|[[Warashi]]
+|Warashi
+|{{Vgrtbl|JP|1998-11-13}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Honkaku Taisen Shougi Ayumu''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|2000-02-18}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hot Wheels Stunt Track Driver|Hot Wheels: Stunt Track Driver]]''
+|{{Yes}}
+|{{n/a}}
+|[[Lucky Chicken Games]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|2000-01|EU|2000-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Hoyle Card Games]]''
+|{{No}}
+|{{n/a}}
+|[[Sandbox Interactive]]
+|[[Sierra On-Line]]
+|{{Vgrtbl|NA|2000-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Hoyle Casino]]''
+|{{No}}
+|{{n/a}}
+|[[Pulsar Interactive]]
+|[[Sierra On-Line]]
+|{{Vgrtbl|NA|2000-10-24}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Hugo (series)#Game Boy series|Hugo 2½]]''
+|{{Yes}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Hugo: Black Diamond Fever]]''
+|{{No}}
+|{{n/a}}
+|[[ITE Media]]
+|ITE Media
+|{{Vgrtbl|EU|2001-12-07}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Hugo: The Evil Mirror]]''
+|{{No}}
+|{{n/a}}
+|[[ITE Media]]
+|ITE Media
+|{{Vgrtbl|EU|2002-05-02}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Hunter × Hunter|Hunter X Hunter: Hunter no Keifu]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-06-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hunter × Hunter|Hunter X Hunter: Kindan no Hihou]]''
+|{{No}}
+|{{n/a}}
+|[[ITL (video game developer)|ITL]]
+|[[Konami]]
+|{{Vgrtbl|JP|2001-04-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Hype: The Time Quest]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2000-09-15}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Ide Yosuke no Mahjong Kyoushitsu GB''
+|{{No}}
+|{{n/a}}
+|
+|[[Athena (game developer)|Athena]]
+|{{Vgrtbl|JP|2000-06-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Indiana Jones and the Infernal Machine]]''
+|{{No}}
+|{{n/a}}
+|HotGen
+|[[THQ]]
+|{{Vgrtbl|NA|2001-03-22|EU|2001-05-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Inspector Gadget: Operation Madkactus]]''
+|{{No}}
+|{{n/a}}
+|RFX Interactive
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2000-12-01|NA|2001-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[International Karate 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Studio 3]]
+|Studio 3
+|{{Vgrtbl|EU|2000-11-24}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[International Rally]]''<br />•''Cross Country Racing''<sup> EU</sup><br />•''It's a World Rally''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|1999-05-13|NA, EU|2000-09}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[International Superstar Soccer '99]]''<br />•''World Soccer GB2''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|1999-06-24|NA|2000-01|EU|1999-05-15}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[International Superstar Soccer 2000]]''<br />•''World Soccer GB 2000''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-07-06|NA|2000-12|EU|2000-09-15}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[International Track & Field]]''<br />•''Hyper Olympic Track & Field GB''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|1999-07-01|NA|2000-01-19|EU|1999-11}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''Itsudemo Pachinko GB: CR Monster House''
+|{{No}}
+|{{n/a}}
+|Graphic Research
+|[[Tamsoft]]
+|{{Vgrtbl|JP|2000-07-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Dogtato#Video Game|Jagainu-kun]]''
+|{{No}}
+|{{n/a}}
+|[[Pack-In-Video]]
+|[[Victor Interactive Software]]
+|{{Vgrtbl|JP|2000-03-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Jankyuusei: Cosplay ★ Paradise''
+|{{No}}
+|{{n/a}}
+|
+|[[ELF Corporation|élf]]
+|{{Vgrtbl|JP|2001-04-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Janosch: Das grosse Panama-Spiel''
+|{{No}}
+|{{n/a}}
+|[[NEON Software GmbH]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|{{anchor|J}}''[[Jaguar Mishin Sashi Senyou Soft: Mario Family]]''
+|{{No}}
+|{{Yes|[[Jaguar JN-100|Jaguar's JN-100/JN-2000 sewing machines]]}}
+|[[Natsume Co., Ltd.]]
+|[[Jaguar (JP company)|Jaguar]]
+|{{Vgrtbl|JP|2001-08-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Jeff Gordon XS Racing]]''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[ASC Games]]
+|{{Vgrtbl|NA|1999-11-11}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Jeremy McGrath Supercross 2000]]''
+|{{No}}
+|{{n/a}}
+|[[M4 Entertainment]]
+|[[Acclaim Entertainment|Acclaim Sports]]
+|{{Vgrtbl|NA|2000-04-06|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Jet de Go!: Let's go by Airliner''
+|{{No}}
+|{{n/a}}
+|
+|Altron
+|{{Vgrtbl|JP|2000-10-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Jim Henson's Bear in the Big Blue House]]''
+|{{No}}
+|{{n/a}}
+|[[Ubi Soft]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2002-03-21|EU|2001}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Jim Henson's Muppets (video game)|Jim Henson's Muppets]]''
+|{{Yes}} (some European cartridges only)
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take 2 Interactive]]
+|{{Vgrtbl|NA|2000-04|EU|2000-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Jimmy White's 2: Cueball|Jimmy White's Cue Ball]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Vatical Entertainment]]
+|{{Vgrtbl|EU|2000-12-22}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Jinsei Game: Tomedachi Takusan Tsukurouyo!]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Takara]]
+|{{Vgrtbl|JP|1999-04-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Jissen ni Yakudatsu Tsumego''
+|{{No}}
+|{{n/a}}
+|[[Pony Canyon]]
+|Pony Canyon
+|{{Vgrtbl|JP|2000-08-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''J.League Excite Stage GB''
+|{{No}}
+|{{n/a}}
+|Art
+|[[Epoch]]
+|{{Vgrtbl|JP|1999-08-13}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''J.League Excite Stage Tactics''
+|{{No}}
+|{{n/a}}
+|
+|[[Epoch Co.|Epoch]]
+|{{Vgrtbl|JP|2001-07-20}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Beyblade|Jisedai Begoma Battle Beyblade]]''
+|{{No}}
+|{{n/a}}
+|[[Rokumendo]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|1999-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Daikatana (GBC video game)|John Romero's Daikatana]]''
+|{{No}}
+|{{n/a}}
+|[[Will Co., Ltd.]]
+|[[Kemco]]
+|{{Vgrtbl|JP|2001-05-01|NA|Cancelled|EU|2000-09-29}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''Joryuu Janshi ni Chousen GB: Watashitachi ni Chousen Shitene''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|1999-12-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[JumpStart: Dino Adventure Field Trip]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Illusions]]
+|[[Knowledge Adventure]]
+|{{Vgrtbl|NA|2001-10-18}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[The Jungle Book (franchise)#Video games|The Jungle Book: Mowgli's Wild Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[Ubi Soft]]
+|Ubi Soft
+|{{Vgrtbl|NA|2000-11-20|EU|2000-12-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Juukou Senki Bullet Battlers''
+|{{Yes}}
+|{{n/a}}
+|[[Konami|KCEK]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-10-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kaijin Zona''
+|{{Yes}}
+|{{n/a}}
+|[[Vistec]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-10-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kaitei Densetsu!! Treasure World''
+|{{Yes}}
+|{{n/a}}
+|[[Nexus Interact]]
+|[[Dazz]]
+|{{Vgrtbl|JP|2000-08-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kakurenbo Battle Monster Tactics''
+|{{No}}
+|{{n/a}}
+|
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-11-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kakutou Ryouri Densetsu Bistro Recipe: Gekitou ★ Foodon Battle Hen''
+|{{Yes}}
+|{{n/a}}
+|[[Red 5 Software]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|1999-10-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kakutou Ryouri Densetsu Bistro Recipe: Kettou ★ Bistgarm Hen''
+|{{Yes}}
+|{{n/a}}
+|[[Red 5 Software]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|1999-12-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kandume Monsters Parfait''
+|{{Yes}}
+|{{n/a}}
+|Airsystem Tokyo
+|[[Starfish (company)|Starfish]]
+|{{Vgrtbl|JP|1999-06-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kanji Boy''
+|{{Yes}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|1999-06-03}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kanji Boy 2''
+|{{Yes}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2000-06-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|K}}''[[Kanji Boy 3]]''
+|{{No}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|2003-06-05}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kanji de Puzzle''
+|{{Yes}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Käpt'n Blaubär Club|Käpt'n Blaubär: Die Verrückte Schatzsuche]]''
+|{{No}}
+|{{n/a}}
+|[[Shin'en]]
+|[[Ravensburger Interactive Media]]
+|{{Vgrtbl|DE|2001-01-10}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Karamuchou wa Oosawagi!: Okawari!]]''
+|{{Yes}}
+|{{n/a}}
+|[[Starfish (company)|Starfish]]
+|Starfish
+|{{Vgrtbl|JP|2000-08-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Karamuchou wa Oosawagi!: Porinkiis to Okashina Nakamatachi]]''
+|{{Yes}}
+|{{n/a}}
+|[[Starfish (company)|Starfish]]
+|Starfish
+|{{Vgrtbl|JP|1998-12-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Karan Koron Gakuen: Hanafuda Mahjong''
+|{{No}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2000-07-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Kaseki Sousei Reborn II: Monster Digger]]''
+|{{Yes}}
+|{{n/a}}
+|[[Starfish (company)|Starfish]]
+|Starfish
+|{{Vgrtbl|JP|1999-02-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Katou Ichi-Ni-San Kudan: Shougi Kyoushitsu]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|2000-04-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kawaii Pet Shop Monogatari''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Taito]]
+|{{Vgrtbl|JP|1999-09-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kawaii Pet Shop Monogatari 2''
+|{{Yes}}
+|{{n/a}}
+|[[Taito]]
+|Taito
+|{{Vgrtbl|JP|2000-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Keep the Balance]]''
+|{{No}}
+|{{n/a}}
+|[[Karma Studios]]
+|[[JoWooD Productions]]
+|{{Vgrtbl|EU|2001-11-02}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Keibajou he Gyoukou! Wide''
+|{{Yes}}
+|{{n/a}}
+|
+|Hect
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Keitai Denju Telefang|Keitai Denju Telefang: Power Version]]''
+|{{Yes}}
+|{{Yes|[[Real-time clock]]}}
+|[[Natsume Co., Ltd.]]
+|[[Smilesoft]]
+|{{Vgrtbl|JP|2000-11-03}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Keitai Denju Telefang|Keitai Denju Telefang: Speed Version]]''
+|{{Yes}}
+|{{Yes|[[Real-time clock]]}}
+|[[Natsume Co., Ltd.]]
+|[[Smilesoft]]
+|{{Vgrtbl|JP|2000-11-03}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Kelly Club: Clubhouse Fun]]''<br />•''Shelly Club''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Vivendi Universal Games]]
+|{{Vgrtbl|NA, EU|2001-10-31}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ken Griffey Jr.'s Slugfest]]''
+|{{No}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|1999-06}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Kettō Transformers Beast Wars: Beast Senshi Saikyō Ketteisen|Kettou Transformers Beast Wars: Beast Senshi Saikyo Ketteisen]]''
+|{{Yes}}
+|{{n/a}}
+|[[Gaibrain]]
+|[[Takara]]
+|{{Vgrtbl|JP|1999-03-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kidou Senkan Nadesico: Ruri Ruri Mahjong''
+|{{No}}
+|{{n/a}}
+|[[Studio Saizensen]]
+|[[King Records (developer)|King Records]]
+|{{Vgrtbl|JP|1999-12-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kindaichi Shounen no Jikenbo: 10nenme no Shoutaijou''
+|{{Yes}}
+|{{n/a}}
+|[[Aspect Co.|Aspect]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|2000-12-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kinniku Banzuke GB: Chousensha wa Kimida!''
+|{{Yes}}
+|{{n/a}}
+|[[KCE Sapporo]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-11-25}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kinniku Banzuke GB2: Mezase! Muscle Champion''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Konami]]
+|{{Vgrtbl|JP|2000-08-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kinniku Banzuke GB3: Shinseiki Survival Retsuden!''
+|{{No}}
+|{{n/a}}
+|
+|[[Konami]]
+|{{Vgrtbl|JP|2001-02-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Kirby Tilt 'n' Tumble]]''
+|{{No}}
+|{{Yes|Tilt sensor}}
+|[[Nintendo R&D2]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-08-23|NA|2001-04-11}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Kirikou (video game)|Kirikou]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Wanadoo Edition]]
+|{{Vgrtbl|EU|2001-11-16}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Kisekae Series 2: Oshare Nikki''
+|{{No}}
+|{{n/a}}
+|
+|[[Victor Interactive Software]]
+|{{Vgrtbl|JP|2001-03-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Kisekae Series 3: Kisekae Hamster''
+|{{No}}
+|{{n/a}}
+|Kouyousha
+|[[Victor Interactive Software]]
+|{{Vgrtbl|JP|2001-12-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Klax (computer game)|Klax]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|1999-04}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Klustar]]''
+|{{Yes}}
+|{{n/a}}
+|[[Rebellion Developments|Rebellion]]
+|[[Infogrames]]
+|{{Vgrtbl|NA, EU|1999-07}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Knockout Kings]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[EA Sports]]
+|{{Vgrtbl|NA|1999-12-07}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''K.O.: The Pro Boxing''
+|{{No}}
+|{{n/a}}
+|
+|Altron
+|{{Vgrtbl|JP|2000-08-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Konami GB Collection Vol.1]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|EU|2000-01}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Konami GB Collection Vol.2]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|EU|2000-01}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Konami GB Collection Vol.3]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|EU|2000-05}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Konami GB Collection Vol.4]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|EU|2000-05}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Konchuu Fighters''
+|{{No}}
+|{{n/a}}
+|[[Ubisoft|Digital Kids]]
+|Digital Kids
+|{{Vgrtbl|JP|2002-07-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Konchuu Hakase 2''
+|{{Yes}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|1999-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Konchuu Hakase 3''
+|{{No}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2001-07-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Koushien Pocket]]''
+|{{Yes}}
+|{{n/a}}
+|[[Magical Company|Magical Company (Mahou)]]
+||Magical Company (Mahou)
+|{{Vgrtbl|JP|1999-03-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Koto Battle: Tengai no Moribito]]''
+|{{No}}
+|{{n/a}}
+|[[AlphaDream]]
+|[[Alphastar]]
+|{{Vgrtbl|JP|2001-03-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[KRTL: Jay und Die Spielzeugdiebe]]''
+|{{No}}
+|{{n/a}}
+|[[Eclipse Entertainment]]
+|[[THQ]]
+|{{Vgrtbl|DE|2000-06-30}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[The Land Before Time (2001 video game)|The Land Before Time]]''
+|{{No}}
+|{{n/a}}
+|[[Eclipse Entertainment]]
+|[[Conspiracy Entertainment]]
+|{{Vgrtbl|NA|2001-07-14|EU|2001-06-29}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|L}}''[[Las Vegas Cool Hand]]''<br />•''Cool Hand''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take 2 Interactive]]
+|{{Vgrtbl|NA, EU|1998-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Laura's Happy Adventures|Laura]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2000-12-06|EU|2000-12-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Legend of the River King]]''<br />•''Legend of the River King GB''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Natsume Inc.]]
+|{{Vgrtbl|NA|1999-11-23|EU|2000-12-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Legend of the River King 2]]''<br />•''Kawa no Nushi Tsuri 4''<sup> JP</sup>
+|{{Yes}}
+|{{Yes|[[Rumble Pak]]}} (JP only)
+|Victor Interactive Software
+|Victor Interactive Software <sup>JP</sup><br />[[Natsume Inc.]]<sup>NA</sup><br />[[Ubi Soft]] <sup>EU</sup>
+|{{Vgrtbl|JP|1999-07-16|NA|2001-04-17|EU|2001-03-30}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Legend of Zelda: Link's Awakening DX]]''
+|{{Yes}}
+|{{n/a}}
+|[[Nintendo Entertainment Analysis & Development|Nintendo EAD]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|1998-12-12|NA|1998-12-15|EU|1999-01}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Legend of Zelda: Oracle of Ages]]''
+|{{No}}
+|{{Yes|GBA Special Features}}
+|[[Flagship (company)|Flagship]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2001-02-27|NA|2001-05-14|EU|2001-10-05}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Legend of Zelda: Oracle of Seasons]]''
+|{{No}}
+|{{Yes|GBA Special Features}}
+|[[Flagship (company)|Flagship]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2001-02-27|NA|2001-05-14|EU|2001-10-05}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Lego Alpha Team (video game)|Lego Alpha Team]]''
+|{{No}}
+|{{n/a}}
+|[[Climax Studios]]
+|[[Lego Media]]
+|{{Vgrtbl|NA, EU|2000-11}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Lego Island 2: The Brickster's Revenge]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Lego Media]]
+|{{Vgrtbl|NA, EU|2001-03-30}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Lego Racers (video game)|Lego Racers]]''
+|{{No}}
+|{{n/a}}
+|[[Climax Studios]]
+|[[Lego Media]]
+|{{Vgrtbl|NA, EU|2000-12-29}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Lego Stunt Rally]]''
+|{{No}}
+|{{n/a}}
+|Graphic State Games
+|[[Lego Media]]
+|{{Vgrtbl|NA, EU|2000-12-29}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Lemmings (computer game)|Lemmings]] & [[Oh No! More Lemmings]]''<br />•''Lemmings VS''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[J-Wing]]
+|[[Take 2 Interactive]]<sup> NA</sup><br />J-Wing<sup> JP</sup>
+|{{Vgrtbl|JP|2000-04-07|NA|2000-12}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Les Visiteurs]]''
+|{{Yes}}
+|{{N/a}}
+|[[Gaumont Multimedia]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|1999-11-26}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Lil' Monster]]''<br />•''Gem Gem Monster''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Kid (company)|KID]]
+|[[Agetec]]<sup> NA</sup><br />[[Kid (company)|KID]]<sup> JP</sup>
+|{{Vgrtbl|JP|1999-07-30|NA|2000-08}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[The Lion King: Simba's Mighty Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[Torus Games]]
+|[[Activision]]
+|{{Vgrtbl|NA|December 1, 2000|EU|2001-03-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Little Magic''
+|{{No}}
+|{{n/a}}
+|Altron
+|Altron
+|{{Vgrtbl|JP|1999-11-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[The Little Mermaid II: Pinball Frenzy]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Left Field Productions]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|2000-09-24|EU|2001-03-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Little Nicky (computer game)|Little Nicky]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2000-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Lode Runner#Legacy|Lode Runner: Domudomu Dan no Yabou]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[XING Entertainment]]
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Record of Lodoss War: Eiyū Kishiden|Lodoss Tou Senki: Eiyuu Kishiden GB]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tomy]]
+|Tomy
+|{{Vgrtbl|JP|1998-12-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Logical''
+|{{No}}
+|{{n/a}}
+|[[Conspiracy Entertainment]]
+|[[Sunsoft]]<sup> NA</sup><br />[[THQ]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|1999-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Looney Tunes]]''
+|{{Yes}}
+|{{n/a}}
+|[[Sunsoft]]
+|Sunsoft
+|{{Vgrtbl|NA, EU|1999-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Looney Tunes: Carrot Crazy]]''<br />•''Bugs Bunny & Lola Bunny: Operation Carrot Patch''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|1999-01|EU|1998}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Looney Tunes: Marvin Strikes Back!]]''<BR />•''Looney Tunes Collector: Martian Revenge!''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Infogrames]]
+|Infogrames
+|{{Vgrtbl|NA, EU|2000-11-23}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Looney Tunes: Twouble!]]''<br />•''Sylvester & Tweety: Breakfast on the Run''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|NA, EU|1998-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Looney Tunes Collector: Alert!]]''<br />•''Looney Tunes Collector: Martian Alert!''<sup> EU</sup><br />•''Looney Tunes Collector: Martian Quest!''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Infogrames]]
+|Infogrames<sup> NA/EU</sup><br />[[Syscom]]<sup> JP</sup>
+|{{Vgrtbl|JP|2001-12-14|NA, EU|2000-06-24}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Looney Tunes Racing]]''
+|{{No}}
+|{{n/a}}
+|[[Xantera]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2000-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Love Hina|Love Hina Party]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Marvelous Entertainment]]
+|{{Vgrtbl|JP|2001-01-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Love Hina|Love Hina Pocket]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Marvelous Entertainment]]
+|{{Vgrtbl|JP|2000-08-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Luca no Puzzle de Daibouken!''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Human Entertainment]]
+|{{Vgrtbl|JP|1999-06-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Lucky Luke#Video games|Lucky Luke]]''
+|{{No}}
+|{{n/a}}
+|[[Infogrames]]
+|Infogrames
+|{{Vgrtbl|NA|1999-07-09|EU|1999-05}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Lucky Luke#Video games|Lucky Luke: Desperado Train]]''
+|{{No}}
+|{{n/a}}
+|[[Infogrames]]
+|Infogrames
+|{{Vgrtbl|EU|2000-01}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Lufia: The Legend Returns]]''<br />•''Estpolis Denki: Yomigaeru Densetsu''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Neverland (company)|Neverland]]
+|[[Natsume Inc.]]<sup> NA</sup><br />[[Taito]]<sup> JP</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|JP|2001-09-07|NA|2001-09-20|EU|2001-10-23}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|M}}''[[M&M's#Joint marketing campaigns|M&M's Minis Madness]]''
+|{{No}}
+|{{n/a}}
+|[[Pipe Dream Interactive]]
+|[[Majesco]]<sup> NA</sup><br />[[JoWooD Productions]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-12-08|EU|2001-09-07}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Macross 7: Ginga no Heart o Furuwasero!!''
+|{{No}}
+|{{n/a}}
+|[[Aisystem Tokyo]]
+|[[Epoch]]
+|{{Vgrtbl|JP|2000-03-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Madden NFL 2000]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tiertex]]
+|[[THQ]]<sup> NA</sup><br />[[EA Sports]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|1999-11}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Madden NFL 2001]]''
+|{{No}}
+|{{n/a}}
+|[[3d6 Games]]
+|[[EA Sports]]
+|{{Vgrtbl|NA|2000-11-13}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Madden NFL 2002]]''
+|{{No}}
+|{{n/a}}
+|[[3d6 Games]]
+|[[EA Sports]]
+|{{Vgrtbl|NA|2001-09}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Magi Nation (video game)|Magi Nation]]''
+|{{No}}
+|{{n/a}}
+|[[Interactive Imagination]]
+|Interactive Imagination
+|{{Vgrtbl|NA|2001-03-15}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''Magical Chase GB: Minarai Mahoutsukai Kenja no Tani e''
+|{{No}}
+|{{n/a}}
+|
+|[[Micro Cabin]]
+|{{Vgrtbl|JP|2000-08-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Magical Drop III|Magical Drop]]''
+|{{No}}
+|{{n/a}}
+|[[Conspiracy Entertainment]]
+|[[Classified Games]]<sup> NA</sup><br />[[Swing! Entertainment AG]]<sup> DE</sup>
+|{{Vgrtbl|NA|2000-10-18}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Magical Tetris Challenge]]''<br />•''Tetris Adventure: Susume Mickey to Nakamatachi''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Capcom]]
+|Capcom<sup> NA</sup><br />[[Activision]]<sup> EU</sup>
+|{{Vgrtbl|JP|1999-11-12|NA|2000-02-17|EU|2000-03-24}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''Mahjong Joou''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Warashi]]
+|{{Vgrtbl|JP|2000-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Mahjong Quest]]''
+|{{Yes}}
+|{{n/a}}
+|[[J-Wing]]
+|J-Wing
+|{{Vgrtbl|JP|1998-12-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Majokko Mari-chan no Kisekae Monogatari''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Pack-In-Video]]
+|{{Vgrtbl|JP|1999-09-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Marble Madness]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|1999-12|EU|2000-03-13}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Marie no Atelier GB''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-01-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Mario Golf]]''
+|{{No}}
+|{{n/a}}
+|[[Camelot Software Planning]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|1999-08-10|NA|1999-10-05|EU|1999-10-26}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mario Tennis]]''
+|{{No}}
+|{{n/a}}
+|[[Camelot Software Planning]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-11-01|NA|2001-01-16|EU|2001-02-02}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Mary-Kate and Ashley video games|Mary-Kate & Ashley: Crush Course]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Acclaim Entertainment|Club Acclaim]]
+|{{Vgrtbl|NA, EU|2001-11}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mary-Kate and Ashley: Get A Clue]]''
+|{{Yes}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Acclaim Entertainment|Club Acclaim]]
+|{{Vgrtbl|NA, EU|2000-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mary-Kate & Ashley: Pocket Planner]]''
+|{{Yes}}
+|{{n/a}}
+|Powerhead Games
+|[[Acclaim Entertainment|Club Acclaim]]
+|{{Vgrtbl|NA|2000-11-29|EU|2001-03-02}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mary-Kate & Ashley: Winners Circle]]''
+|{{No}}
+|{{n/a}}
+|[[M4 Limited]]
+|[[Acclaim Entertainment|Club Acclaim]]
+|{{Vgrtbl|NA|2001-03-02|EU|2001-05-25}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Mask of Zorro (video game)|The Mask of Zorro]]''
+|{{No}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[Sunsoft]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2000-01-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mat Hoffman's Pro BMX]]''
+|{{No}}
+|{{n/a}}
+|[[HotGen]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-05-14|EU|2001-06-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Matchbox Caterpillar Construction Zone]]''
+|{{Yes}}
+|{{n/a}}
+|[[Realtime Associates]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|January 1, 2000|EU|January 1, 2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Matchbox Emergency Patrol]]''
+|{{No}}
+|{{n/a}}
+|[[Lucky Chicken Games]]
+|[[THQ]]
+|{{Vgrtbl|NA, DE|2001-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Maya the Bee#Video games|Maya the Bee & Her Friends]]''
+|{{Yes}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Maya the Bee#Video games|Maya the Bee: Garden Adventures]]''<br />•''Die Biene Maja: Auf Der Klatschmohnwiese''<sup> DE</sup>
+|{{No}}
+|{{n/a}}
+|[[Neon Software]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|EU|2000-11-17}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[McDonald's|McDonald's Monogatari: Honobono Tenchou Ikusei Game]]''
+|{{No}}
+|{{n/a}}
+|
+|[[TDK Core]]
+|{{Vgrtbl|JP|2001-07-20}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 2: Kabuto Version]]''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1999-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 2: Kuwagata Version]]''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1999-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 2: Parts Collection]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1999-10-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 3: Kabuto Version]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 3: Kuwagata Version]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 3: Parts Collection]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-11-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 4: Kabuto Version]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-03-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 4: Kuwagata Version]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-03-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 5 - Susutake Mura no Tenkousei: Kabuto Version]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-12-14}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot 5 - Susutake Mura no Tenkousei: Kuwagata Version]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-12-14}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot Card Robottle: Kabuto Version]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-03-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Medabots#Video games|Medarot Card Robottle: Kuwagata Version]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2000-03-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Mega Man Xtreme]]''<br />•''Rockman X: Cyber Mission''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Capcom]]
+|Capcom
+|{{Vgrtbl|JP|2000-10-20|NA|2001-01-11|EU|2001-08-24}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mega Man Xtreme 2]]''<br />•''Rockman X: Soul Eraser''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Capcom]]
+|Capcom
+|{{Vgrtbl|JP|2001-06-19|NA|2001-10-30|EU|2002-02-08}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Megami Tensei Gaiden: Last Bible II]]''
+|{{Yes}}
+|{{n/a}}
+|[[Multimedia Intelligence Transfer]]
+|[[Atlus]]
+|{{Vgrtbl|JP|1999-04-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Detective Conan|Meitantei Conan: Karakuri Jiin Satsujin Jiken]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|2000-02-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Detective Conan|Meitantei Conan: Kigantou Hihou Densetsu]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|2000-03-31}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Detective Conan|Meitantei Conan: Norowareta Kouro]]''
+|{{Yes}}
+|{{n/a}}
+|[[Alpha Unit]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|2001-06-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Men in Black: The Series (video game)|Men in Black: The Series]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tiertex]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA|1998-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Men in Black 2: The Series]]''
+|{{No}}
+|{{n/a}}
+|[[David A. Palmer Productions]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA, EU|2000-07-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Merlin (video game)|Merlin]]''
+|{{No}}
+|{{n/a}}
+|RFX Interactive
+|[[Electronic Arts]]
+|{{Vgrtbl|EU|2001-02-02}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Metal Gear: Ghost Babel|Metal Gear Solid]]''<sup> NA</sup><br />•''Metal Gear: Ghost Babel''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[Konami]]
+|{{Vgrtbl|JP|2000-04-27|NA|2000-04-24|EU|2000-05}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Metal Walker]]''<SUP> NA</sup><br />•''Bakusou Senki Metal Walker GB: Kotetsu no Yuujou''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Capcom]]
+|{{Vgrtbl|JP|1999-12-24|NA|2001-02-06}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''Metamode''
+|{{No}}
+|{{n/a}}
+|
+|[[Koei]]
+|{{Vgrtbl|JP|2000-02-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Mia Hamm Soccer Shootout]]''<sup> NA</sup><br />•''Telefoot Soccer 2000''<sup> EU</SUP><br />•''European Super League''<sup> EU</SUP>
+|{{No}}
+|{{n/a}}
+|[[Aqua Pacific]]
+|[[SouthPeak Interactive]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-10-27|EU|2001-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mickey's Racing Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[Rare Ltd.|Rare]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|1999-11-22|EU|1999-11-25}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mickey's Speedway USA]]''
+|{{No}}
+|{{n/a}}
+|[[Rare (company)|Rare]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|2001-03-25|EU|2001-03-23}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Micro Machines 1 and 2: Twin Turbo]]''
+|{{No}}
+|{{n/a}}
+|[[Virtucraft]]
+|[[THQ]]
+|{{Vgrtbl|NA, EU|2000-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Micro Machines V3]]''
+|{{No}}
+|{{n/a}}
+|[[Novalicious]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-11-13|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Micro Maniacs]]''
+|{{No}}
+|{{n/a}}
+|[[Hyperion Studios]]
+|[[THQ]]
+|{{Vgrtbl|EU|2001-11-02}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Microsoft Entertainment Pack: The Puzzle Collection|Microsoft: The 6-in-1 Puzzle Collection Entertainment Pack]]''
+|{{No}}
+|{{n/a}}
+|[[Conspiracy Entertainment]]
+|[[Classified Games]]<sup> NA</sup><br />Conspiracy Entertainment<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2000-10-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Microsoft Entertainment Pack#The Best of Microsoft Entertainment Pack|Microsoft: The Best of Entertainment Pack]]''
+|{{No}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[Classified Games]]<sup> NA</sup><br />[[Cryo Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA|2001-06|EU|2001-08-31}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Microsoft Pinball Arcade]]''
+|{{No}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[Classified Games]]<sup> NA</sup><br />[[Cryo Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2001-05}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Midway Presents Arcade Hits: Joust / Defender]]''
+|{{Yes}}<!-- Checked -->
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|1999-03|EU|1999-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Midway Presents Arcade Hits: Moon Patrol / Spy Hunter]]''
+|{{Yes}}<!-- Checked -->
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA, EU|1999-05}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Millennium Winter Sports]]''<br />•''Hyper Olympic Winter 2000''<sup> JP</sup><br />•''Konami Winter Games''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|20000-01-27|NA|2000-04|EU|2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''Minna no Shougi: Shokyuu Hen''
+|{{Yes}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|1999-12-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Minnie & Friends: Yume no Kuni wo Sagashite]]''
+|{{No}}
+|{{n/a}}
+|[[Hudson Soft]]
+|Hudson Soft
+|{{Vgrtbl|JP|2001-12-13}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Missile Command]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[The Code Monkeys]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA, EU|1999-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mission: Impossible (2000 video game)|Mission: Impossible]]''
+|{{No}}
+|{{n/a}}
+|[[Rebellion Developments|Rebellion]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2000-02-22|EU|2000-08-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Shigeru Mizuki|Mizuki Shigeru no Shin Youkaiden]]''
+|{{No}}
+|{{n/a}}
+|
+|Prime System
+|{{Vgrtbl|JP|2001-07-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Mobile Golf]]''
+|{{No}}
+|{{n/a}}
+|[[Camelot Software Planning]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2001-05-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Momotarou Densetsu 1-2]]''
+|{{No}}
+|{{n/a}}
+|[[Tam Tam (video game developer)|TamTam]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|2001-01-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Monkey Puncher]]''<BR />•''Saru Puncher''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|Atelier Double
+|[[Event Evolution Entertainment]]<sup> EU</sup><br />[[Taito]]<sup> JP</sup>
+|{{Vgrtbl|JP|2000-03-24|EU|2000-12}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[Monopoly (1991 video game)|Monopoly]]''
+|{{Yes}}
+|{{n/a}}
+|[[Sculptured Software]]
+|[[Majesco]]<sup> NA</sup><br />[[Hasbro Interactive]]<sup> JP</sup>
+|{{Vgrtbl|JP|1998-12-11|NA|1999-05}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Monster Rancher Battle Card GB]]''<br />•''Monster Farm Battle Card GB''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Graphic Research]]
+|[[Tecmo]]
+|{{Vgrtbl|JP|1999-12-24|NA|2000-04}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Monster ★ Race 2]]''
+|{{Yes}}
+|{{n/a}}
+|[[Koei]]
+|Koei
+|{{Vgrtbl|JP|1999-03-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Monster Rancher Explorer]]''<br />•''Solomon''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Graphic Research]]
+|[[Tecmo]]
+|{{Vgrtbl|JP|2000-09-29|NA|2000-10-30}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Monsters, Inc. (video game)|Monsters, Inc.]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-10-19|EU|2002-02-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Monster Traveler]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Taito]]
+|{{Vgrtbl|JP|2002-03-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Montezuma's Return]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take 2 Interactive]]
+|{{Vgrtbl|NA, EU|1998-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Moomins|Moomin's Tale]]''<br />•''Mumin no Daibouken''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Pixel (company)]]
+|[[Sunsoft]]
+|{{Vgrtbl|JP|2000-06-30|EU|2000-12-01}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[Moorhuhn#Game Boy Color|Moorhuhn 2: Die Jagd Geht Weiter]]''
+|{{No}}
+|{{n/a}}
+|[[Similis (game developer)]]
+|[[Ravensburger Interactive Media]]
+|{{Vgrtbl|DE|2001-04-06}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Moorhuhn#Game Boy Color|Moorhuhn 3: ...Es Gibt Huhn!]]''
+|{{No}}
+|{{n/a}}
+|[[Similis (game developer)]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2002-07-11}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Mortal Kombat 4]]''
+|{{Yes}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games]]
+|{{Vgrtbl|NA|1998-12|EU|1999-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Motocross Maniacs 2]]''<br />•''Crazy Bikers''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|NA|1999-09-14|EU|1999-09-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mr. Driller]]''
+|{{No}}
+|{{n/a}}
+|[[Namco]]
+|Namco<sup> NA/JP</sup><br />[[Virgin Interactive]]<sup> EU</sup>
+|{{Vgrtbl|JP|2000-06-29|NA, EU|2000-08-02}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Mr. Nutz]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Infogrames]]
+|{{Vgrtbl|NA, EU|1999-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ms. Pac-Man|Ms. Pac-Man: Special Color Edition]]''<br />•''Ms. Pac-Man: Special Colour Edition''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Namco]]
+|Namco<sup> NA</sup><br />[[Acclaim Entertainment]]<sup> EU</sup>
+|{{Vgrtbl|NA<ref>{{cite web|date=March 18, 2019|url=https://www.nintendo.com/consumer/downloads/dmg_games.pdf|archive-url=https://web.archive.org/web/20160304111407/https://www.nintendo.com/consumer/downloads/dmg_games.pdf |title=Game Boy (original) Games |url-status=dead|archive-date=March 4, 2016}}</ref>|1999-11|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[MTV Sports: Pure Ride]]''
+|{{No}}
+|{{n/a}}
+|[[Visual Impact]]
+|[[THQ]]
+|{{Vgrtbl|NA, EU|2000-12-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[MTV Sports: Skateboarding featuring Andy Macdonald]]''
+|{{No}}
+|{{n/a}}
+|[[Yellowbelly Corporation]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-08-28|EU|2000-12-17}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[MTV Sports: T.J. Lavin's Ultimate BMX]]''
+|{{No}}
+|{{n/a}}
+|Handheld Games
+|[[THQ]]
+|{{Vgrtbl|NA|2000-12-15|EU|2000-12-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Mummy (video game)|The Mummy]]''<br />•''Hamunaptra: Ushinawareta Sabaku no Miyako''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-11-30|NA, EU|2000-12-15}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Mummy (franchise)#Video games|The Mummy Returns]]''
+|{{No}}
+|{{n/a}}
+|[[Game Brains]]
+|[[Universal Interactive]]
+|{{Vgrtbl|NA|2001-04-26|EU|2001-05-18}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Invincible King Tri-Zenon|Muteki Ou Tri-Zenon]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Marvelous Entertainment]]
+|{{Vgrtbl|JP|2001-03-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Cooking Series 1: Oishii Cake Okusan''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2000-12-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Cooking Series 2: Oishii Panya-San''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2001-04-20}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Cooking Series 3: Tanoshii Obentou''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2001-06-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Cooking Series 4: Tanoshii Dessert''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2001-11-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Cooking Series 5: Komugi-Chan no Cake o Tsukurou!''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2002-04-05}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Pet Series 1: Kawaii Hamster''
+|{{Yes}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2000-01-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Pet Series 2: Kawaii Usagi''
+|{{Yes}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2000-03-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Pet Series 3: Kawaii Koinu''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2000-08-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Pet Series 4: Kawaii Koneko''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2001-02-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nakayoshi Pet Series 5: Kawaii Hamster 2''
+|{{No}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2001-04-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|N}}''[[NASCAR 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[EA Sports]]
+|{{Vgrtbl|NA|2000-07}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NASCAR Challenge]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Morning Star Multimedia]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|1999-11-15}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NASCAR Heat]]''
+|{{No}}
+|{{n/a}}
+|[[Game Titan]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|2000-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NASCAR Racers]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|2000-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[The Nations: Land of Legends]]''
+|{{No}}
+|{{n/a}}
+|[[Neon Software]]
+|[[JoWooD Productions]]
+|{{Vgrtbl|EU|2002-02-08}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[NBA 3 on 3 featuring Kobe Bryant]]''
+|{{Yes}}
+|{{n/a}}
+|[[Left Field Productions]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|1999-12-07}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NBA Hoopz]]''
+|{{No}}
+|{{n/a}}
+|[[Torus Games]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|2001-02-25}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NBA in the Zone]]''<br />•''NBA Pro '99''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|NA|1999-05|EU|1999-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[NBA in the Zone 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|NA|2000-04-27|EU|2000-09-29}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[NBA Jam '99]]''
+|{{Yes}}
+|{{n/a}}
+|[[Torus Games]]
+|[[Acclaim Entertainment|Acclaim Sports]]
+|{{Vgrtbl|NA|1999-04|EU|1998}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[NBA Jam 2001]]''
+|{{No}}
+|{{n/a}}
+|[[dc Studios]]
+|[[Acclaim Entertainment|Acclaim Sports]]
+|{{Vgrtbl|NA, EU|2000-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[NBA Showtime: NBA on NBC]]''
+|{{No}}
+|{{n/a}}
+|[[Torus Games]]
+|[[Midway Games]]
+|{{Vgrtbl|NA|2000-01}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''Net de Get: Mini-Game @ 100''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|2001-07-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Network Boukenki Bug Site: Alpha Version''
+|{{No}}
+|{{n/a}}
+|KAZe
+|[[Smile Soft]]
+|{{Vgrtbl|JP|2001-11-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Network Boukenki Bug Site: Beta Version''
+|{{No}}
+|{{n/a}}
+|KAZe
+|[[Smile Soft]]
+|{{Vgrtbl|JP|2001-11-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[The New Addams Family Series]]''
+|{{No}}
+|{{n/a}}
+|[[7th Sense]]
+|[[Microids]]
+|{{Vgrtbl|EU|2002-02-08}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[List of Mary-Kate and Ashley video games|The New Adventures of Mary-Kate & Ashley]]''
+|{{Yes}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Acclaim Entertainment|Club Acclaim]]
+|{{Vgrtbl|NA|1999-12|EU|2001-11-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[NFL Blitz]]''
+|{{Yes}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games]]
+|{{Vgrtbl|NA, EU|1998-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[NFL Blitz 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games]]
+|{{Vgrtbl|NA|1999-12-08}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NFL Blitz 2001]]''
+|{{No}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Midway Games]]
+|{{Vgrtbl|NA|2000-09-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NHL 2000]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tiertex]]
+|[[THQ]]<sup> NA</sup><br />[[EA Sports]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|1999-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[NHL Blades of Steel]]''
+|{{No}}
+|{{n/a}}
+|[[Climax Studios]]
+|[[Konami]]
+|{{Vgrtbl|NA|1999-07-06}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[NHL Blades of Steel 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Climax Studios]]
+|[[Konami]]
+|{{Vgrtbl|NA|2000-04-21}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Nicktoons Racing]]''
+|{{No}}
+|{{n/a}}
+|[[Pipe Dream Interactive]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|2000-12-07}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[List of Nintama Rantarō video games#Game Boy Color|Nintama Rantarou: Ninjutsu Gakuen ni Nyuugakushou no Dan]]''
+|{{No}}
+|{{n/a}}
+|[[Polygon Magic]]
+|ASK
+|{{Vgrtbl|JP|2001-03-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Nisemon: Puzzle da Mon! - Feromon Kyuushutsu Daisakusen!''
+|{{No}}
+|{{n/a}}
+|[[Prime System]]
+|[[Prime System]]
+|{{Vgrtbl|JP|2001-08-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Nobunaga's Ambition II]]''
+|{{Yes}}
+|{{n/a}}
+|[[Koei]]
+|Koei
+|{{Vgrtbl|JP|1999-04-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[No Fear Downhill Mountain Biking]]''
+|{{No}}
+|{{n/a}}
+|[[Spellbound Entertainment]]
+|[[THQ]]
+|{{Vgrtbl|EU|2001-11-2}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Noddy and the Birthday Party]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex Design Studios]]
+|[[BBC Multimedia]]
+|{{Vgrtbl|EU|2000-12-31}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[NSYNC: Get to the Show]]''
+|{{No}}
+|{{n/a}}
+|[[Stunt Puppy Entertainment]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2001-12-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''Nushi Tsuri Adventure: Kite no Bouken''
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[Victor Interactive Software]]
+|{{Vgrtbl|JP|2000-08-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[NYR: New York Race]]''
+|{{No}}
+|{{n/a}}
+|[[Kalisto Entertainment|Kalisto]]
+|[[Wanadoo Edition]]
+|{{Vgrtbl|EU|2001-11-16}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|{{anchor|O}}''[[Oddworld Adventures 2]]''
+|{{Yes}}
+|{{n/a}}
+|[[Saffire Corporation|Saffire]]
+|[[GT Interactive]]<sup> NA</sup><br />[[Infogrames]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-01|EU|2000-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Ohasuta Dance Dance Revolution GB''
+|{{No}}
+|{{n/a}}
+|[[Now Production]]
+|[[Konami]]
+|{{Vgrtbl|JP|2001-02-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Ohasuta Yama-chan & Raymond]]''
+|{{Yes}}
+|{{n/a}}
+|[[Epoch Co.|Epoch]]
+|Epoch
+|{{Vgrtbl|JP|1999-03-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Rascal the Raccoon|Oide Rascal]]''
+|{{No}}
+|{{n/a}}
+|[[Agatsuma Entertainment]]
+|[[Tamsoft]]
+|{{Vgrtbl|JP|2001-04-25}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Ojarumaru: Mitsunegai Jinja no Ennichi de Ojaru!''
+|{{Yes}}
+|{{n/a}}
+|
+|[[MTO (video game company)|MTO]]
+|{{Vgrtbl|JP|2000-06-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Ojarumaru: Tsukiyo ga Ike no Takaramono''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2000-07-14}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[O'Leary Manager 2000]]''
+|{{No}}
+|{{n/a}}
+|[[Live Media]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2000-09-15}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Othello Millennium''
+|{{Yes}}
+|{{n/a}}
+|[[Tomcat System]]
+|[[Tsukuda Original]]
+|{{Vgrtbl|JP|1999-10-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Ottifanten: Kommando Stoertebeker''
+|{{No}}
+|{{n/a}}
+|[[Kritzelkratz]]
+|[[JoWooD Entertainment AG]]
+|{{Vgrtbl|EU|2001-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Ou Dorobou Jing: Angel Version]]''
+|{{Yes}}
+|{{n/a}}
+|[[C.P. Brain]]
+|Nippon Computer Systems Corp.
+|{{Vgrtbl|JP|1999-03-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Ou Dorobou Jing: Devil Version]]''
+|{{Yes}}
+|{{n/a}}
+|[[C.P. Brain]]
+|Nippon Computer Systems Corp.
+|{{Vgrtbl|JP|1999-03-12}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Owarai Yowiko no Game-dou: Oyaji Sagashite Sanchoume''
+|{{Yes}}
+|{{n/a}}
+|[[Konami|KCEK]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-12-25}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|P}}''[[Pac-Man|Pac-Man: Special Color Edition]]''<br />•''Pac-Man: Special Colour Edition''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Namco]]
+|Namco<sup> NA</sup><br />[[Acclaim Entertainment]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|1999-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Pachinko CR Mouretsu Genjin T''
+|{{Yes}}
+|{{n/a}}
+|
+|Hect
+|{{Vgrtbl|JP|1999-06-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pachinko Hisshou Guide: Data no Ou-sama''
+|{{Yes}}
+|{{n/a}}
+|
+|[[BOSS Communication]]
+|{{Vgrtbl|JP|1999-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pachi Pachi Pachi-Slot: New Pulsar Hen]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Starfish (company)|Starfish]]
+|{{Vgrtbl|JP|1999-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Paperboy (video game)|Paperboy]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games]]
+|{{Vgrtbl|NA, EU|1999-3-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Papyrus (video game)|Papyrus]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2000-2-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Perfect Choro Q]]''
+|{{No}}
+|{{n/a}}
+|[[Electronics Application]]
+|[[Takara]]
+|{{Vgrtbl|JP|2000-08-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Perfect Dark (GBC video game)|Perfect Dark]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Rare (company)|Rare]]
+|Rare
+|{{Vgrtbl|NA|2000-08-28|EU|2000-08-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Pia Carrot e Youkoso!! 2.2''
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[NEC Interchannel]]
+|{{Vgrtbl|JP|2000-12-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pitfall: Beyond the Jungle]]''<sup> NA/EU</sup><br />•''Pitfall GB''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[David A. Palmer Productions]]
+|[[Crave Entertainment]]<sup> NA</sup><br />[[Interplay Entertainment]]<sup> EU</sup><br />[[Pony Canyon]]<sup> JP</sup>
+|{{Vgrtbl|NA|1998-12|JP, EU|1999-05-28}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Planet of the Apes (2001 film)#Video game|Planet of the Apes]]''
+|{{No}}
+|{{n/a}}
+|[[Torus Games]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2001-12-06|EU|2001-11-23}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Player Manager 2001]]''<br />•''Anpfiff: Der RTL Fussball-Manager''<sup> DE</sup>
+|{{No}}
+|{{n/a}}
+|[[G3 Interactive]]
+|[[THQ]]
+|{{Vgrtbl|EU|2001-09-21}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Pocket Billiard: Funk The 9 Ball''
+|{{No}}
+|{{n/a}}
+|[[Sun-Tec]]
+|[[Tamsoft]]
+|{{Vgrtbl|JP|2000-02-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket Bomberman]]''
+|{{Yes}}
+|{{n/a}}
+|[[Hudson Soft]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|1998-11-18|EU|1999-1-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pocket Bowling]]''
+|{{Yes}}
+|{{n/a}}
+|[[Athena (game developer)|Athena]]
+|[[Jaleco]]<sup> NA</sup><br />Athena<sup> JP</sup>
+|{{Vgrtbl|JP|1998-10-23|NA|1999-08-15}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''Pocket Cooking''
+|{{No}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2001-08-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket Color Billiard]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Bottom Up (Company)|Bottom Up]]
+|{{Vgrtbl|JP|1999-12-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket Color Mahjong]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Bottom Up (Company)|Bottom Up]]
+|{{Vgrtbl|JP|1999-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pocket Color Trump''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Bottom Up (Company)|Bottom Up]]
+|{{Vgrtbl|JP|1999-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket Densha 2]]''
+|{{Yes}}
+|{{n/a}}
+|[[Coconuts Japan]]
+|[[Coconuts Japan]]
+|{{Vgrtbl|JP|1999-04-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket Family GB2]]''
+|{{No}}
+|{{n/a}}
+|[[Hudson Soft]]
+|Hudson Soft
+|{{Vgrtbl|JP|1999-08-06}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket GI Stable]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami|KCEN]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-04-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pocket Hanafuda''
+|{{No}}
+|{{n/a}}
+|
+|[[Bottom Up (Company)|Bottom Up]]
+|{{Vgrtbl|JP|1999-06-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pocket King''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Namco]]
+|{{Vgrtbl|JP|2001-02-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pocket Lure Boy''
+|{{No}}
+|{{n/a}}
+|[[Kaga Tech]]
+|[[King Records (developer)|King Records]]
+|{{Vgrtbl|JP|1999-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket Music]]''
+|{{No}}
+|{{n/a}}
+|[[Jester Interactive]]
+|[[Rage Software]]
+|{{Vgrtbl|EU|2002-02-22}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Pocket Pro Wrestling: Perfect Wrestler''
+|{{No}}
+|{{n/a}}
+|[[Dream Japan]]
+|[[J-Wing]]
+|{{Vgrtbl|JP|2000-03-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pocket Pro Yakyuu''
+|{{No}}
+|{{n/a}}
+|[[Pixel]]
+|[[Epoch Co.|Epoch]]
+|{{Vgrtbl|JP|2000-03-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Puyo Puyo SUN|Pocket Puyo Puyo SUN]]''
+|{{Yes}}
+|{{n/a}}
+|[[Compile]]
+|Compile
+|{{Vgrtbl|JP|1998-11-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Puyo Puyo~n|Pocket Puyo Puyo~n]]''
+|{{No}}
+|{{n/a}}
+|[[Compile]]
+|Compile
+|{{Vgrtbl|JP|2000-09-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pocket Racing]]''<br />•''Pocket GT''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[MTO (video game company)|MTO]]
+|[[Virgin Interactive]]
+|{{Vgrtbl|JP|1999-10-15|EU|2000}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[Pocket Soccer]]''
+|{{No}}
+|{{n/a}}
+|[[Game-Play Studios]]
+|[[Nintendo]]
+|{{Vgrtbl|EU|2001-03-16}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Pokémon Trading Card Game (video game)#Sequel|Pokémon Card GB2: Great Rocket-Dan Sanjō!]]''
+|{{No}}
+|{{n/a}}
+||{{hlist|[[Hudson Soft]]|[[Creatures Inc.]]}}
+|[[The Pokémon Company]]
+|{{Vgrtbl|JP|2001-03-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pokémon Crystal|Pokémon Crystal Version]]''
+|{{No}}
+|{{Yes|[[Real-time clock]]}}
+|[[Game Freak]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-12-14|NA|2001-07-29|EU|2001-11-02}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pokémon Gold|Pokémon Gold Version]]''
+|{{Yes}}
+|{{Yes|[[Real-time clock]]}}
+|[[Game Freak]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|1999-11-21|NA|2000-10-14|EU|2001-04-06}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pokémon Pinball]]''
+|{{Yes}}
+|{{Yes|[[Rumble Pak]]}}
+||{{hlist|[[HAL Laboratory]]|[[Jupiter Corporation]]}}
+|[[Nintendo]]
+|{{Vgrtbl|JP|1999-04-14|NA|1999-06-28|EU|2000-10-06}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pokémon Puzzle Challenge]]''<br /> •''Pokémon de Panepon''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Intelligent Systems]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-09-21|NA|2000-09-01|EU|2001-06-08}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pokémon Silver|Pokémon Silver Version]]''
+|{{Yes}}
+|{{Yes|[[Real-time clock]]}}
+|[[Game Freak]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|1999-11-21|NA|2000-10-14|EU|2001-04-06}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pokémon Trading Card Game (video game)|Pokémon Trading Card Game]]''<br />•''Pokémon Card GB''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+||{{hlist|[[Hudson Soft]]|[[Creatures Inc.]]}}
+|[[Nintendo]]
+|{{Vgrtbl|JP|1998-12-18|NA|2000-04-10|EU|2000-12-08}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Polaris SnoCross]]''<br />•''SnowCross''<sup> EU</sup>
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Vicarious Visions]]
+|[[Vatical Entertainment]]<sup> NA</sup><br />[[Wanadoo]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-02|EU|2001-11-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pong: The Next Level]]''
+|{{No}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|1999-12|EU|2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Winnie the Pooh (franchise)#Video games|Pooh and Tigger's Hunny Safari]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Electronic Arts]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|December 1, 2001|EU|2002-02-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pop'n Music|Pop'n Music GB]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-03-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pop'n Music|Pop'n Music GB: Animation Melody]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-09-07}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pop'n Music|Pop'n Music GB: Disney Tunes]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-11-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Portal Runner]]''
+|{{No}}
+|{{n/a}}
+|Handheld Games
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2001-09}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Power Pro Kun Pocket]]''
+|{{Yes}}
+|{{n/a}}
+|Diamond Head
+|[[Konami]]
+|{{Vgrtbl|JP|1999-04-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Power Pro Kun Pocket 2''
+|{{Yes}}
+|{{n/a}}
+|Diamond Head
+|[[Konami]]
+|{{Vgrtbl|JP|2000-03-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[The Powerpuff Girls: Bad Mojo Jojo]]''
+|{{No}}
+|{{n/a}}
+|[[Sennari Interactive]]
+|[[Bam! Entertainment]]
+|{{Vgrtbl|NA, EU|2000-11-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Powerpuff Girls: Battle Him]]''
+|{{No}}
+|{{n/a}}
+|[[Sennari Interactive]]
+|[[Bam! Entertainment]]
+|{{Vgrtbl|NA|2001-02-27|EU|2001-07-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Powerpuff Girls: Paint the Townsville Green]]''
+|{{No}}
+|{{n/a}}
+|[[Sennari Interactive]]
+|[[Bam! Entertainment]]
+|{{Vgrtbl|NA, EU|2000-11-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Power Quest (game)|Power Quest]]''
+|{{Yes}}
+|{{n/a}}
+|[[Japan System Supply]]
+|[[Sunsoft]]
+|{{Vgrtbl|NA|1998-12|EU|1999-07-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Power Rangers Lightspeed Rescue (video game)|Power Rangers: Lightspeed Rescue]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-06|EU|2000-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Power Rangers Time Force (video game)|Power Rangers: Time Force]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-04-15|EU|2001-11-23}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Power Spike Pro Beach Volleyball]]''<sup> NA</sup><br />•''Beach 'n Ball''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Spark Creative]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2000-12-22|EU|2001-05-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Poyon no Dungeon Room: Daikaiju Monogatari]]''
+|{{Yes}}
+|{{n/a}}
+|[[Birthday (company)|Birthday]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|1999-02-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Poyon no Dungeon Room 2]]''
+|{{No}}
+|{{n/a}}
+|[[Birthday (company)|Birthday]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|2000-06-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Prince Naseem Boxing]]''
+|{{No}}
+|{{n/a}}
+|[[Virtucraft]]
+|[[THQ]]
+|{{Vgrtbl|EU|2001-08-03}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Prince of Persia]]''
+|{{Yes}}
+|{{n/a}}
+|Ed Magnin and Associates
+|[[Red Orb Entertainment]]
+|{{Vgrtbl|NA, EU|1999-07-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Pro Darts]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Vatical Entertainment]]
+|{{Vgrtbl|NA|2002-02-07}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Professional Mahjong Goku GB II]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Athena (game developer)|Athena]]
+|{{Vgrtbl|JP|1999-03-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pro Mahjong Tsuwamono GB''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|1999-07-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Pro Mahjong Tsuwamono GB2''
+|{{No}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|2000-02-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Pro Pool]]''
+|{{No}}
+|{{n/a}}
+|[[Blade Interactive]]
+|[[Codemasters]]
+|{{Vgrtbl|NA, EU|2000-09-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Project S-11]]''
+|{{No}}
+|{{n/a}}
+|[[Paragon 5]]
+|[[Sunsoft]]
+|{{Vgrtbl|NA|2000-12-11}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Puchi Carat]]''
+|{{Yes}}
+|{{n/a}}
+|[[ITL (video game developer)|ITL]]
+|[[Event Evolution Entertainment]]<sup> EU</sup><br />[[Taito]]<sup> JP</sup>
+|{{Vgrtbl|JP|1999-04-23|EU|2000-12-08}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''Pumuckl's Abenteuer bei den Piraten''
+|{{No}}
+|{{n/a}}
+|[[NEON Software GmbH]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|DE|1999-05-12}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Pumuckl's Abenteuer im Geisterschloss''
+|{{No}}
+|{{n/a}}
+|[[NEON Studios]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|DE|2000-11-15}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Puyo Puyo|Puyo Puyo Gaiden: Puyo Wars]]''
+|{{Yes}}
+|{{n/a}}
+|[[Compile]]
+|Compile
+|{{Vgrtbl|JP|1999-08-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Puzzle de Shoubuyo! Wootama-chan''
+|{{Yes}}
+|{{n/a}}
+|[[Kouyousha]]
+|[[Naxat Soft]]
+|{{Vgrtbl|JP|2000-09-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Puzzle Master]]''
+|{{Yes}}
+|{{n/a}}
+|[[Metro3D]]
+|Metro3D
+|{{Vgrtbl|NA|1999-12}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Puzzled (2000 video game)|Puzzled]]''
+|{{No}}
+|{{n/a}}
+|[[Elo Interactive]]
+|[[Conspiracy Entertainment]]<sup> NA</sup><br />[[Swing! Entertainment AG]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2001-03-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|Q}}''[[Q*bert]]''
+|{{No}}
+|{{n/a}}
+|[[Pipe Dream Interactive]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA|2000-09-25}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Qix Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[Taito]]
+|[[Event Evolution Entertainment]]<sup> EU</sup><br />[[Taito]]<sup> JP</sup>
+|{{Vgrtbl|JP|1999-10-22|EU|2000-12-15}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[Quest: Brian's Journey]]''<sup> NA</sup><br />•''Elemental Tale - Jack no Daibouken: Daimaou no Gyakushuu''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|Atelier Double
+|[[Sunsoft]]<sup> NA</sup><br />[[Imagineer (Japanese company)|Imagineer]]<sup> JP</sup>
+|{{Vgrtbl|JP|2000-01-15|NA|2000-01-23}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Quest: Fantasy Challenge]]''<sup> NA</sup><br />•''Holy Magic Century''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Imagineer (Japanese company)|Imagineer]]
+|[[Sunsoft]]<sup> NA</sup><br />[[Virgin Games]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|1999-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Quest for Camelot (1998 video game)|Quest for Camelot]]''
+|{{Yes}}
+|{{n/a}}
+|[[Titus Intertactive]]
+|[[Titus Interactive]]<br>[[Nintendo]]
+|{{Vgrtbl|NA|1998-12|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Qui Qui]]''
+|{{Yes}}
+|{{n/a}}
+|[[Magical Company|Magical Company (Mahou)]]
+|Magical Company (Mahou)
+|{{Vgrtbl|JP|1999-03-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|R}}''[[R-Type|R-Type DX]]''
+|{{Yes}}
+|{{n/a}}
+|[[Bits Studios]]
+|[[Nintendo]]<sup> NA/EU</sup><br />[[Epoch Co.|Epoch]]<sup> JP</sup>
+|{{Vgrtbl|NA|1999-06|EU|1999-07-20|JP|1999-11-22}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tom Clancy's Rainbow Six|Rainbow Six]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Red Storm Entertainment]]
+|{{Vgrtbl|NA, EU|2000-04-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rainbow Islands]]''
+|{{No}}
+|{{n/a}}
+|[[Taito]]
+|[[TDK Mediactive]]
+|{{Vgrtbl|EU|2001-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Rampage: World Tour]]''
+|{{Yes}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA, EU|1998-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rampage 2: Universal Tour]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA, EU|1999-11}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rampart (arcade game)|Rampart]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|1999-11-17}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Rats!]]''<sup> NA</sup><br />•''Reservoir Rat''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take 2 Interactive]]
+|{{Vgrtbl|NA|1998-12|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rayman]]''<br />•''Rayman: Mister Dark no Wana''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Ubi Soft]]
+|{{Vgrtbl|JP|2000-03-24|NA|2000-03-29|EU|2000-07-24}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rayman 2: The Great Escape]]''<br />•''Rayman 2 Forever''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Ubi Soft Milan]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2002-01-01|EU|2001-12-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Razor Freestyle Scooter]]''<br />•''Freestyle Scooter''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA|2001-06-12|EU|2001-06-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ready 2 Rumble Boxing]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Crawfish Interactive]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA, EU|1999-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Real Pro Yakyuu!: Central League Hen]]''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|Natsume Co., Ltd.
+|{{Vgrtbl|JP|1999-04-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Real Pro Yakyuu!: Pacific League Hen]]''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|Natsume Co., Ltd.
+|{{Vgrtbl|JP|1999-04-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Resident Evil Gaiden]]''<BR />•''BioHazard Gaiden''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Capcom]]<br/>M4 Ltd.
+|[[Capcom]]<sup> NA/JP</sup><br />[[Virgin Interactive]]<sup> EU</sup>
+|{{Vgrtbl|JP|2002-03-29|NA|2002-06-03|EU|2001-12-14}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Return of the Ninja]]''
+|{{No}}
+|{{n/a}}
+|[[Act Japan]]
+|[[Natsume Inc.]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|EU|2001-03-30|NA|2001-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Revelations: The Demon Slayer]]''<br />•''Megami Tensei Gaiden: Last Bible''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Multimedia Intelligence Transfer]]
+|[[Atlus]]
+|{{Vgrtbl|JP|1999-03-19|NA|1999-08}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Rhino Rumble]]''
+|{{No}}
+|{{n/a}}
+|[[Lost Boys Games|Formula]]
+|[[Telegames]]
+|{{Vgrtbl|NA|2002-03-29|EU|2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rip-Tide Racer]]''
+|{{Yes}}
+|{{n/a}}
+|[[Cryo Interactive]]
+|Cryo Interactive
+|{{Vgrtbl|EU|2000-07}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Road Champs: BXS Stunt Biking]]''
+|{{No}}
+|{{n/a}}
+|HotGen
+|[[Activision]]
+|{{Vgrtbl|NA|2000-12-05|EU|2001-02-23}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Road Rash]]''
+|{{No}}
+|{{n/a}}
+|[[3d6 Games]]
+|[[Electronic Arts]]
+|{{Vgrtbl|NA|2000-11-29|EU|2000-12-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Roadsters (video game)|Roadsters Trophy]]''<br />•''Roadsters '99''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Titus Software]]
+|[[Titus Software]]
+|{{Vgrtbl|NA|2000-01}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Robin Hood (2001 video game)|Robin Hood]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Electronic Arts]]
+|{{Vgrtbl|EU|2001-03-30}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[RoboCop (2001 video game)|RoboCop]]''
+|{{No}}
+|{{n/a}}
+|[[Mirage Interactive]]
+|[[Titus Software]]
+|{{Vgrtbl|EU|2001-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Robopon|Robot Ponkottsu: Comic BomBom Special Version]]''
+|{{Yes}}
+|{{Yes|[[Infrared Receiver]]}}
+|[[Hudson Soft]]<br/>[[Red Entertainment]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|1999-12-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Robopon|Robot Ponkottsu: Moon Version]]''
+|{{Yes}}
+|{{Yes|[[Infrared Receiver]]}}
+|[[Hudson Soft]]<br/>[[Red Entertainment]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|1999-12-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Robopon|Robot Ponkottsu: Star Version]]''
+|{{Yes}}
+|{{Yes|[[Infrared Receiver]]}}
+|[[Hudson Soft]]<br/>[[Red Entertainment]]
+|[[Hudson Soft]]
+|{{Vgrtbl|JP|1998-12-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Robopon: Sun Version]]''<br />•''Robot Ponkottsu: Sun Version''<sup> JP</sup>
+|{{Yes}}
+|{{Yes|[[Infrared Receiver]]}}
+|[[Hudson Soft]]<br/>[[Red Entertainment]]
+|[[Atlus]]<sup> NA</sup><br />[[Hudson Soft]]<sup> JP</sup>
+|{{Vgrtbl|JP|1998-12-04|NA|2000-12-14}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Robot Wars: Metal Mayhem]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex Design Studios]]
+|[[BBC Multimedia]]
+|{{Vgrtbl|EU|2000-12-07}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Rocket Power#Video games|Rocket Power: Gettin' Air]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-03-27|EU|2001-05-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rocky Mountain Trophy Hunter]]''
+|{{No}}
+|{{n/a}}
+|[[Xantera]]
+|[[WizardWorks]]
+|{{Vgrtbl|NA|2000-09-06}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''Rokumon Tengai Mon-Colle-Knight GB''
+|{{No}}
+|{{n/a}}
+|
+|[[Kadokawa Shoten]]
+|{{Vgrtbl|JP|2000-12-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Roland Garros French Open]]''
+|{{No}}
+|{{n/a}}
+|[[Visual Impact]]
+|[[Cryo Interactive]]
+|{{Vgrtbl|EU|2000-06-09}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Ronaldo V-Soccer]]''<br />•''Ronaldo V-Football''<sup> EU</sup><br />•''UEFA 2000''<sup> EU</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|NA, EU|2001-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Roswell Conspiracies: Aliens, Myths and Legends#Other media|Roswell Conspiracies: Aliens, Myths & Legends]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Red Storm Entertainment]]
+|{{Vgrtbl|NA, EU|2001-05-28}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rox (video game)|Rox]]''
+|{{Yes}}
+|{{n/a}}
+|Altron
+|[[Titus Software]]
+|{{Vgrtbl|JP|1999-03-05|NA|2000|EU|2001-03-09}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[RPG Tsukuru GB]]''
+|{{No}}
+|{{n/a}}
+|[[Kuusou Kagaku]]
+|[[ASCII Entertainment]]
+|{{Vgrtbl|JP|2000-03-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Rugrats: Time Travelers]]''
+|{{Yes}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[THQ]]
+|{{Vgrtbl|NA|1999-11|EU|2000-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rugrats: Totally Angelica]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-05-05|EU|2000-09-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Rugrats in Paris: The Movie]]''
+|{{No}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-11-15|EU|2001-03-30}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Rugrats Movie (video game)|The Rugrats Movie]]''
+|{{Yes}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[THQ]]
+|{{Vgrtbl|NA|1999-02-28|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|S}}''[[Sabrina: The Animated Series#Video games|Sabrina the Animated Series: Spooked!]]''
+|{{No}}
+|{{n/a}}
+|[[WayForward]]
+|[[Simon & Schuster Interactive]]
+|{{Vgrtbl|NA|2001-11-06|EU|2001-11-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Sabrina: The Animated Series#Video games|Sabrina the Animated Series: Zapped!]]''
+|{{No}}
+|{{n/a}}
+|[[WayForward]]
+|[[Simon & Schuster Interactive]]
+|{{Vgrtbl|NA|2000-11|EU|2000-11-17}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Sakata Gorou Kudan no Renju Kyoushitsu''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|1999-06-25}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Sakura Wars|Sakura Taisen GB: Geki Hana Kumi Nyuutai!]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Media Factory]]
+|{{Vgrtbl|JP|2000-07-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Sakura Wars|Sakura Taisen GB2: Thunder Volt Sakusen]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Sega]]
+|{{Vgrtbl|JP|2001-12-06}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Samurai Kid''
+|{{No}}
+|{{n/a}}
+|Biox
+|[[Koei]]
+|{{Vgrtbl|JP|2001-02-02}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[San Francisco Rush 2049]]''
+|{{No}}
+|{{n/a}}
+|Handheld Games
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|2000-09-07|EU|2000-12-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''San Goku Shi: Game Boy Ban 2''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Koei]]
+|{{Vgrtbl|JP|1999-07-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Sanrio Timenet: Kako Hen]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1998-11-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Sanrio Timenet: Mirai Hen]]''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|1998-11-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Santa Claus Junior]]''
+|{{No}}
+|{{n/a}}
+|[[Neon Studios]]
+|[[JoWooD Productions]]
+|{{Vgrtbl|EU|2001-11-30}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Scrabble]]''
+|{{No}}
+|{{n/a}}
+|[[Runecraft]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2001-11-30}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Scooby-Doo! Classic Creep Capers]]''
+|{{No}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-02-20|EU|2001-03-30}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Hiryū no Ken|SD Hiryuu no Ken EX]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|1999-04-30}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Seipoi Densetsu''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Gaps]]
+|{{Vgrtbl|JP|2000-04-14}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Seme COM Dungeon: Drururuaga''
+|{{Yes}}
+|{{n/a}}
+|Kuusou Kagaku
+|[[Namco]]
+|{{Vgrtbl|JP|2000-12-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Senkai Ibonroku Juntei Taisen: TV Animation Senkaiden Houshin Engi Yori''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Banpresto]]
+|{{Vgrtbl|JP|2000-11-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Sesame Street video games#Elmo's 123s|Sesame Street: Elmo's 123s]]''
+|{{Yes}}
+|{{n/a}}
+|[[Bonsai Entertainment Corporation]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|1999-03|EU|2001-04-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Elmo's ABCs|Sesame Street: Elmo's ABCs]]''
+|{{Yes}}
+|{{n/a}}
+|[[Bonsai Entertainment Corporation]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|1999-03|EU|2001-04-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Adventures of Elmo in Grouchland (video game)|Sesame Street: The Adventures of Elmo in Grouchland]]''
+|{{Yes}}
+|{{n/a}}
+|[[Bonsai Entertainment Corporation]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|1999-10|EU|2000-11}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Sesame Street video games#Sesame Street: Sports|Sesame Street Sports]]''
+|{{No}}
+|{{n/a}}
+|[[Bonsai Entertainment Corporation]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA|2001-11-15|EU|2001-12-13}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Sgt. Rock#Video games|Sgt. Rock: On the Frontline]]''<br />•''Front Line: The Next Mission''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|Altron
+|[[Bam! Entertainment]]
+|{{Vgrtbl|NA|2000-12-17|JP|2001-02-23}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[Shadowgate Classic]]''<br />•''Shadowgate Returns''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Infinite Ventures]]
+|[[Nintendo]]<sup> NA/EU</sup><br />[[Kemco]]<sup> JP</sup>
+|{{Vgrtbl|JP|1999-08-13|NA|1999-01|EU|1999}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Shaman King|Shaman King Chou Senjiryakketsu: Funbari Hen]]''
+|{{No}}
+|{{n/a}}
+|[[Studio Saizensen]]
+|[[King Records (developer)|King Records]]
+|{{Vgrtbl|JP|2001-12-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Shaman King|Shaman King Chou Senjiryakketsu: Meramera Hen]]''
+|{{No}}
+|{{n/a}}
+|[[Studio Saizensen]]
+|[[King Records (developer)|King Records]]
+|{{Vgrtbl|JP|2001-12-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Shamus (video game)|Shamus]]''
+|{{Yes}}
+|{{n/a}}
+|[[Junglevision Software]]
+|[[Vatical Entertainment]]<sup> NA</sup><br />[[Telegames]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-03|EU|2000-10}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Shanghai (video game)|Shanghai Pocket]]''
+|{{Yes}}
+|{{n/a}}
+|[[Sunsoft]]
+|Sunsoft
+|{{Vgrtbl|NA, EU|1998-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Shantae (video game)|Shantae]]''
+|{{No}}
+|{{Yes|GBA Special Features}}
+|[[WayForward]]
+|[[Capcom]]
+|{{Vgrtbl|NA|2002-06-02}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Shaun Palmer's Pro Snowboarder]]''
+|{{No}}
+|{{n/a}}
+|[[ITL (video game developer)|ITL]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-11}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Shin Megami Tensei: Devil Children|Shin Megami Tensei Devil Children: Aka no Shou]]''
+|{{Yes}}
+|{{n/a}}
+|Multimedia Intelligence Transfer
+|[[Atlus]]
+|{{Vgrtbl|JP|2000-11-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Shin Megami Tensei: Devil Children|Shin Megami Tensei Devil Children: Kuro no Shou]]''
+|{{Yes}}
+|{{n/a}}
+|Multimedia Intelligence Transfer
+|[[Atlus]]
+|{{Vgrtbl|JP|2000-11-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Shin Megami Tensei: Devil Children|Shin Megami Tensei Devil Children: Shiro no Shou]]''
+|{{No}}
+|{{n/a}}
+|Multimedia Intelligence Transfer
+|[[Atlus]]
+|{{Vgrtbl|JP|2001-07-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Shin Megami Tensei Trading Card: Card Summoner''
+|{{No}}
+|{{n/a}}
+|
+|[[Enterbrain]]
+|{{Vgrtbl|JP|2001-07-27}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Neon Genesis Evangelion video games#PC and console games|Shin Seiki Evangelion: Mahjong Hokan Keikaku]]''
+|{{No}}
+|{{n/a}}
+|[[Studio Saizensen]]
+|[[King Records (developer)|King Records]]
+|{{Vgrtbl|JP|2000-09-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Shogi 2]]''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Pony Canyon]]
+|{{Vgrtbl|JP|1999-03-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Shogi 3''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Pony Canyon]]
+|{{Vgrtbl|JP|2001-12-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Shoubushi Densetsu Tetsuya: Shinjuku Tenun-hen''
+|{{No}}
+|{{n/a}}
+|
+|[[Athena (game developer)|Athena]]
+|{{Vgrtbl|JP|2001-02-09}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Shrek: Fairy Tale Freakdown]]''
+|{{No}}
+|{{n/a}}
+|[[Prolific (company)|Prolific]]
+|[[TDK Mediactive]]
+|{{Vgrtbl|NA, EU|2001-05-29}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|T}}''[[The Shutokou Racing]]''
+|{{Yes}}
+|{{n/a}}
+|[[Opera House]]
+|[[Pony Canyon]]
+|{{Vgrtbl|JP|1998-12-18}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[The Simpsons: Night of the Living Treehouse of Horror]]''
+|{{No}}
+|{{n/a}}
+|[[Software Creations (UK)|Software Creations]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-03-26|EU|2001-04-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of The Smurfs video games#The Smurfs' Nightmare|The Smurfs' Nightmare]]''<sup> NA</sup><br />•''Die Schlumpfe: Im Alptraumland''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|1999-2-28|EU|2000-1-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Snoopy Tennis]]''
+|{{No}}
+|{{n/a}}
+|[[Mermaid Studios]]
+|[[Infogrames]]
+|{{Vgrtbl|JP|2001-06-20|NA|2001-04-06|EU|2001-10-26}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''Snowboard Champion''
+|{{No}}
+|{{n/a}}
+|[[Dream Japan]]
+|[[Bottom Up (Company)|Bottom Up]]
+|{{Vgrtbl|JP|2000-03-31}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Snow White and the Seven Dwarfs (1937 film)#Video games|Snow White and the Seven Dwarfs]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA|2001-06-15|EU|2001-06-16}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Soccer Manager]]''
+|{{No}}
+|{{n/a}}
+|[[Broadsword Interactive]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|EU|2000-07-07}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Soukoban Densetsu: Hikari to Yami no Kuni''
+|{{Yes}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|1999-12-25}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Anpanman#Video games|Soreike! Anpanman: 5tsu no Tou no Ousama]]''
+|{{No}}
+|{{n/a}}
+|[[Graphic Research]]
+|[[Tamsoft]]
+|{{Vgrtbl|JP|2000-11-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Anpanman#Video games|Soreike! Anpanman: Fushigi na Nikoniko Album]]''
+|{{Yes}}
+|{{n/a}}
+|[[Graphic Research]]
+|[[Tamsoft]]
+|{{Vgrtbl|JP|1999-12-03}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Soul Getter: Houkago Bouken RPG''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Micro Cabin]]
+|{{Vgrtbl|JP|2000-08-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Space Invaders X|Space Invaders]]''<br />•''Space Invaders X''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Activision]]<sup> NA/EU</sup><br />[[Taito]]<sup> JP</sup>
+|{{Vgrtbl|JP|2000-09-29|NA, EU|1999-10-27}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Space Marauder]]''<br />•''Burai Fighter Color''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[KID]]
+|[[Agetec]]<sup> NA</sup><br />KID<sup> JP</sup>
+|{{Vgrtbl|JP|1999-07-23|NA|2000-08-28}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''Space-Net: Cosmo Blue''
+|{{No}}
+|{{n/a}}
+|
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-03-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Space-Net: Cosmo Red''
+|{{No}}
+|{{n/a}}
+|
+|[[Imagineer (Japanese company)|Imagineer]]
+|{{Vgrtbl|JP|2001-03-16}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Space Station Silicon Valley]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take-Two Interactive]]
+|{{Vgrtbl|EU|1999-07}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Spawn (1999 video game)|Spawn]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|NA|1999-09-15}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Speedy Gonzales#In other media|Speedy Gonzales: Aztec Adventure]]''
+|{{Yes}}
+|{{n/a}}
+|[[Sunsoft]]
+|Sunsoft
+|{{Vgrtbl|NA|1999-12-26|EU|2000-02}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Spider-Man (2000 video game)|Spider-Man]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Activision]]<sup> NA/EU</sup><br />[[Success (company)|Success]]<sup> JP</sup>
+|{{Vgrtbl|JP|2001-04-27|NA|2000-08|EU|2000-09-15}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Spider-Man 2: The Sinister Six]]''<br />•''Spider-Man 2: Enter the Sinister Six''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Torus Games]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-05-30|EU|2001-06-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Spirou: The Robot Invasion]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2000-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[SpongeBob SquarePants: Legend of the Lost Spatula]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-03-14|EU|2001-05-04}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Spy vs. Spy (1984 video game)|Spy vs. Spy]]''
+|{{No}}
+|{{n/a}}
+|[[Kemco]]
+|[[Vatical Entertainment]]<sup> NA</sup><br />Kemco<sup> EU/JP</sup>
+|{{Vgrtbl|JP|1999-07-23|NA, EU|1999-06}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Star Ocean: Blue Sphere]]''
+|{{Yes}}
+|{{n/a}}
+|[[tri-Ace]]
+|[[Enix]]
+|{{Vgrtbl|JP|2001-06-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Star Wars: Yoda Stories]]''
+|{{Yes}}
+|{{n/a}}
+|[[Torus Games]]
+|[[THQ]]
+|{{Vgrtbl|NA, EU|1999-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Star Wars Episode I: Obi-Wan's Adventures]]''
+|{{No}}
+|{{n/a}}
+|HotGen
+|[[THQ]]
+|{{Vgrtbl|NA|2000-11-27|EU|2000-12-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Star Wars Episode I: Racer]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Pax Softonica]]
+|[[Nintendo]]
+|{{Vgrtbl|NA, EU|1999-12-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Street Fighter Alpha: Warriors' Dreams]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Capcom]]<sup> NA/JP</sup><br />[[Virgin Interactive]]<sup> EU</sup>
+|{{Vgrtbl|EU|1999-12-17|NA|2000-03-24|JP|2001-03-30|}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Stuart Little (franchise)#Video games|Stuart Little: The Journey Home]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-08-24|EU|2001-09-07}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Super Black Bass: Real Fight]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|HOT B
+|[[Starfish (company)|Starfish]]
+|{{Vgrtbl|JP|1999-12-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Super Bombliss DX''
+|{{Yes}}
+|{{n/a}}
+|[[TOSE]]
+|[[Bullet Proof Software]]
+|{{Vgrtbl|JP|1999-12-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Super Breakout]]''
+|{{Yes}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Majesco]]
+|{{Vgrtbl|NA|1998-12|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Super Chinese Fighter EX''
+|{{No}}
+|{{n/a}}
+|
+|[[Culture Brain]]
+|{{Vgrtbl|JP|1999-12-24}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Super Doll Licca-chan|Super Doll Licca-chan: Kisekae Daisakusen]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Vial One]]
+|{{Vgrtbl|JP|2000-10-06}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Super Me-Mail GB: Me-Mail Bear no Happy Mail Town''
+|{{No}}
+|{{n/a}}
+|
+|[[Konami]]
+|{{Vgrtbl|JP|2000-12-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Super Mario Bros. Deluxe]]''
+|{{No}}
+|{{n/a}}
+|[[Nintendo R&D2]]
+|Nintendo
+|{{Vgrtbl|NA|1999-05-10|EU|1999-07-01|JP|2000-03-01}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Super Real Fishing]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Bottom Up (Company)|Bottom Up]]
+|Bottom Up
+|{{Vgrtbl|JP|1999-10-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Super Robot Pinball''
+|{{No}}
+|{{n/a}}
+|
+|[[Media Factory]]
+|{{Vgrtbl|JP|2001-02-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Super Robot Wars video games#Super Robot Wars – Link Battler|Super Robot Wars: Link Battler]]''
+|{{Yes}}
+|{{n/a}}
+|[[Amble (Company)|Amble]]
+|[[Banpresto]]
+|{{Vgrtbl|JP|1999-10-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Supercross Freestyle]]''
+|{{No}}
+|{{n/a}}
+|[[Velez & Dubail]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|2000-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Survival Kids]]''<br />•''Stranded Kids''<sup> EU</sup><br />•''Survival Kids: Kotou no Boukensha''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-06-17|NA|1999-10|EU|1999-12-10}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Survival Kids 2: Dasshutsu!! Futago-jima]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-07-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Suzuki Alstare Extreme Racing]]''
+|{{No}}
+|{{n/a}}
+|[[Visual Impact]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Sweet Ange]]''
+|{{Yes}}
+|{{n/a}}
+|[[Koei]]
+|Koei
+|{{Vgrtbl|JP|1999-12-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Swing''
+|{{No}}
+|{{n/a}}
+|[[Software 2000]]
+|Software 2000
+|{{Vgrtbl|DE|2000-10-20}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[SWIV]]''
+|{{No}}
+|{{n/a}}
+|[[The Conversion Company]]
+|[[Sales Curve Interactive]]
+|{{Vgrtbl|EU|2001-03-16}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Sylvanian Families: Otogi no Kuni no Pendant''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Epoch Co.|Epoch]]
+|{{Vgrtbl|JP|1999-10-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Sylvanian Families 2: Irozuku Mori no Fantasy''
+|{{No}}
+|{{n/a}}
+|
+|[[Epoch Co.|Epoch]]
+|{{Vgrtbl|JP|2000-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Sylvanian Families 3: Hoshi Furu Yoru no Sunadokei''
+|{{No}}
+|{{n/a}}
+|
+|[[Epoch Co.|Epoch]]
+|{{Vgrtbl|JP|2001-12-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Sylvanian Melody: Mori no Nakama to Odori Mashi!''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Epoch Co.|Epoch]]
+|{{Vgrtbl|JP|2000-03-17}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Tabaluga]]''
+|{{Yes}}
+|{{n/a}}
+|[[NEON Software GmbH]]
+|[[Infogrames]]
+|{{Vgrtbl|DE|1999-05-03}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''Taisen Tsume Shougi''
+|{{No}}
+|{{n/a}}
+|[[Athena (game developer)|Athena]]
+|Athena
+|{{Vgrtbl|JP|2000-07-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Tales of Phantasia: Narikiri Dungeon''
+|{{Yes}}
+|{{n/a}}
+|[[Alfa System]]
+|[[Namco]]
+|{{Vgrtbl|JP|2000-11-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Tanimura Hitoshi Ryuu Pachinko Kouryaku Daisakusen: Don Quijote ga Iku''
+|{{Yes}}
+|{{n/a}}
+|
+|[[Atlus]]
+|{{Vgrtbl|JP|2000-08-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Tarzan (video game)|Tarzan]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Activision]]<sup> NA/EU</sup><br />[[Syscom]]<sup> JP</sup>
+|{{Vgrtbl|NA, EU|1999-06-24|JP|2000-03-24}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tasmanian Devil: Munching Madness]]''
+|{{Yes}}
+|{{n/a}}
+|[[M4 Limited]]
+|[[Sunsoft]]
+|{{Vgrtbl|NA, EU|1999-11}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Taxi 2#Video games|Taxi 2]]''
+|{{No}}
+|{{n/a}}
+|[[Visual Impact]]
+|[[Ubi Soft]]
+|{{Vgrtbl|FR|2000-06}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Taxi 3#Video games|Taxi 3]]''
+|{{No}}
+|{{n/a}}
+|[[Visual Impact]]
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2002-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Tech Deck Skateboarding]]''
+|{{No}}
+|{{n/a}}
+|Handheld Games
+|[[Activision]]
+|{{Vgrtbl|NA|2001-03-25|EU|2001-04-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Test Drive 6]]''
+|{{Yes}}
+|{{n/a}}
+|[[Xantera]]
+|[[Infogrames]]<sup> NA</sup><br />[[Cryo Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA|1999-11-16|EU|2000-07}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Test Drive 2001]]''
+|{{No}}
+|{{n/a}}
+|[[Xantera]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2000-12-05}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Test Drive Cycles]]''
+|{{No}}
+|{{n/a}}
+|[[Xantera]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2000-08}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Test Drive Le Mans]]''<br />•''Le Mans 24 Hours''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Velez & Dubail]]
+|[[Infogrames]]
+|{{Vgrtbl|NA, EU|2000-06-02}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Test Drive Off-Road 3]]''<br />•''4x4 World Trophy''<sup> EU</sup>
+|{{Yes}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Xantera]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|1999-11|EU|2000-04-19}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tetris DX]]''
+|{{Yes}}
+|{{n/a}}
+|[[Nintendo]]
+|Nintendo
+|{{Vgrtbl|JP|1998-10-21|NA|1998-11-18|EU|1999-07-01}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Thomas & Friends merchandise#Video games|Thomas the Tank Engine & Friends: The Friends of Sodor]]''
+|{{No}}
+|{{n/a}}
+|[[Tamsoft]]
+|Tamsoft
+|{{Vgrtbl|JP|2001-9-28}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Three Lions (video game)|Three Lions]] <sup>EU</sup>''•Alexi Lala's International Soccer <sup>NA</sup><br />•''Golden Goal''<sup> DE</sup><br />•''Pro Foot''<sup> FR</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Tarantula Studios]]
+|[[Take 2 Interactive]]
+|{{Vgrtbl|NA|1999-4-17|EU|1999-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Thunderbirds (2000 video game)|Thunderbirds]]''
+|{{No}}
+|{{n/a}}
+|[[Pukka Games]]
+|[[Sales Curve Interactive]]
+|{{Vgrtbl|EU|2000-12-01}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Tiger Woods PGA Tour 2000]]''
+|{{Yes}}
+|{{n/a}}
+|[[Xantera]]
+|[[THQ]]<sup> NA</sup><br />[[EA Sports]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-01|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The Adventures of Tintin#Video games|Tintin: Le Temple Du Soleil]]''
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|2000-09-08}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Tintin in Tibet (video game)|Tintin in Tibet]]''
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|2001-12-03}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Tiny Toon Adventures: Buster Saves the Day]]''
+|{{No}}
+|{{n/a}}
+|[[Warthog (company)|Warthog]]
+|[[Conspiracy Entertainment]]
+|{{Vgrtbl|NA|2001-07-29|EU|2001-06-29}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tiny Toon Adventures: Dizzy's Candy Quest]]''
+|{{No}}
+|{{n/a}}
+|[[Lost Boys Games|Formula]]
+|[[Conspiracy Entertainment]]
+|{{Vgrtbl|EU|2001-11-02}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Titus the Fox]]''
+|{{Yes}}
+|{{n/a}}
+|[[Aqua Pacific]]
+|[[Titus Software]]
+|{{Vgrtbl|NA|2000-11|EU|2000-09-22}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[TNN Outdoors Fishing Champ]]''<br />•''Super Black Bass Pocket 3''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Starfish (company)|Starfish]]
+|[[ASC Games]]<sup> NA</sup><br />Starfish<sup> JP</sup>
+|{{Vgrtbl|JP|1998-11-27|NA|1999-12}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[TOCA Touring Car Championship]]''
+|{{No}}
+|{{n/a}}
+|[[Spellbound Entertainment]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-11-14|EU|2001-11-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Toki Tori]]''
+|{{No}}
+|{{n/a}}
+|[[Two Tribes Interactive]]
+|[[Capcom]]
+|{{Vgrtbl|NA|2001-09-12|EU|2002-03-01}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tokimeki Memorial Pocket: Culture Hen: Komorebi no Melody]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami|KCEK]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-02-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Tokimeki Memorial Pocket: Sport Hen: Koutei no Photograph]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami|KCEK]]
+|[[Konami]]
+|{{Vgrtbl|JP|1999-02-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Tokoro-san no Setagaya Country Club''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|Natsume Co., Ltd.
+|{{Vgrtbl|JP|2000-08-11}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Tom and Jerry video games#Game Boy Color|Tom and Jerry]]''
+|{{No}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Majesco]]
+|{{Vgrtbl|NA|1999-09-27|EU|2000-07-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Tom and Jerry video games#Game Boy Color|Tom and Jerry: Mouse Hunt]]''
+|{{No}}
+|{{n/a}}
+|[[Conspiracy Entertainment]]
+|Conspiracy Entertainment<br />[[Swing! Entertainment Media AG]]<sup> EU</sup>
+|{{Vgrtbl|NA|2001-03-14|EU|2000-12-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Tom and Jerry video games#Game Boy Color|Tom and Jerry in Mouse Attacks!]]''
+|{{No}}
+|{{n/a}}
+|[[Warthog (company)|Warthog]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubi Soft]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2000-12-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tomb Raider (GBC video game)|Tomb Raider]]''
+|{{No}}
+|{{n/a}}
+|[[Core Design]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-06-08|EU|2000-07-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tomb Raider: Curse of the Sword]]''
+|{{No}}
+|{{n/a}}
+|[[Core Design]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-06-01|EU|2001-08-17}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tonic Trouble]]''
+|{{No}}
+|{{n/a}}
+|RFX Interactive
+|[[Ubi Soft]]
+|{{Vgrtbl|EU|2000-1-1}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Tonka Construction Site]]''
+|{{No}}
+|{{n/a}}
+|[[Sunset Entertainment]]
+|[[TDK Mediactive]]
+|{{Vgrtbl|NA|2002-05-30}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Tonka Raceway]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Morning Star Multimedia]]
+|[[Hasbro Interactive]]
+|{{Vgrtbl|NA, EU|1999-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tony Hawk's Pro Skater]]''<sup> NA</sup><br />•''Tony Hawk's Skateboarding''<sup> EU</sup>
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Activision]]
+|{{Vgrtbl|NA, EU|2000-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tony Hawk's Pro Skater 2]]''
+|{{No}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[Activision]]
+|{{Vgrtbl|NA|2000-11-07|EU|2000-11-17}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tony Hawk's Pro Skater 3]]''
+|{{No}}
+|{{n/a}}
+|HotGen
+|[[Activision]]
+|{{Vgrtbl|NA|2001-11-15|EU|2001-11-23}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Toobin']]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Midway Games|Midway]]
+|{{Vgrtbl|NA|2000-05-18}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Toonsylvania (video game)|Toonsylvania]]''
+|{{No}}
+|{{n/a}}
+|RFX Interactive
+|[[Ubi Soft]]
+|{{Vgrtbl|NA, EU|2000-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tootuff]]''•''Titeuf''<sup> FR</sup>
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Infogrames]]
+|{{Vgrtbl|EU|2001-06-15}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Top Gear Pocket]]''<sup> NA/JP</sup><br />•''Top Gear Rally''<sup> EU</sup>
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Vision Works]]
+|[[Kemco]]
+|{{Vgrtbl|JP, NA|1999-04-23|EU|1999}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Top Gear Pocket 2]]''<sup> NA/JP</sup><br />•''Top Gear Rally 2''<sup> EU</sup>
+|{{No}}
+|{{Yes|[[Rumble Pak]]}} (Japan only)
+|[[Vision Works]]
+|[[Vatical Entertainment]]<sup> NA</sup><br />[[Kemco]]<sup> EU/JP</sup>
+|{{Vgrtbl|JP|1999-12-17|NA|2000-01|EU|2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Top Gun: Firestorm]]''
+|{{No}}
+|{{n/a}}
+|[[Fluid Studios]]
+|[[Titus Software]]
+|{{Vgrtbl|NA|2001-12-04|EU|2001-07-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Trade & Battle: Card Hero|Toreedo & Batoru Kaado Hiiroo]]''
+|{{Yes}}
+|{{n/a}}
+||{{hlist|[[Nintendo R&D1]]|[[Intelligent Systems]]}}
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-02-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Totsugeki! Pappara Tai''
+|{{Yes}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|2000-03-10}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Towers: Lord Baniff's Deceit]]''
+|{{No}}
+|{{n/a}}
+|[[JV Games]]
+|[[Vatical Entertainment]]<sup> NA</sup><br />[[Telegames]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2000-06-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Toy Story 2 (video game)|Toy Story 2]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tiertex]]
+|[[THQ]]<sup> NA</sup><br />[[Activision]]<sup> EU</sup>
+|{{Vgrtbl|NA|1999-1-1|EU|2000-3-1}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Toy Story Racer]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-02-28|EU|2001-03-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Trick Boarder]]''<br />•''Trickboarder GP''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|Act Japan
+|[[Athena (game developer)|Athena]] <sup>JP</sup><br />[[Natsume Inc.]]<sup>NA</sup>
+|{{Vgrtbl|JP|2000-03-31|NA|2000-06-14|EU|2000}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Triple Play 2001]]''
+|{{No}}
+|{{n/a}}
+|Handheld Games
+|[[THQ]]
+|{{Vgrtbl|NA, EU|2000-05-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Trouballs]]''
+|{{No}}
+|{{n/a}}
+|[[Paragon 5]]
+|[[Capcom]]
+|{{Vgrtbl|NA|2001-10-02}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''Tsuriiko!!''
+|{{No}}
+|{{n/a}}
+|
+|[[ASCII Entertainment]]
+|{{Vgrtbl|JP|2001-07-19}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Tsuri Sensei 2''
+|{{Yes}}
+|{{n/a}}
+|
+|[[J-Wing]]
+|{{Vgrtbl|JP|1999-07-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Turok: Rage Wars (GBC video game)|Turok: Rage Wars]]''
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|NA, EU|2000-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Turok 2: Seeds of Evil (GBC video game)|Turok 2: Seeds of Evil]]''<br />•''Turok 2: Jikku Senshi''<sup> JP</sup>
+|{{Yes}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|NA, EU|1998-12|JP|1999-09-10}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Turok 3: Shadow of Oblivion (GBC video game)|Turok 3: Shadow of Oblivion]]''
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Acclaim Entertainment]]
+|{{Vgrtbl|NA|2000-07-27|EU|2000-09-08}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tweenies: Doodles' Bones]]''
+|{{No}}
+|{{n/a}}
+|[[Tiertex Design Studios]]
+|[[BBC Multimedia]]
+|{{Vgrtbl|EU|2001-10-19}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Tweety's High-Flying Adventure (video game)|Tweety's High-Flying Adventure]]''
+|{{No}}
+|{{n/a}}
+|[[Kemco]]
+|Kemco
+|{{Vgrtbl|JP|2000-08-11|NA, EU|2000-11}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Tyco R/C Racin' Ratz]]''
+|{{No}}
+|{{n/a}}
+|[[KnowWonder]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|2000-11-28}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''Uchuu Nin Tanaka Tarou de RPG Tsukuru GB2''
+|{{No}}
+|{{n/a}}
+|
+|[[Enterbrain]]
+|{{Vgrtbl|JP|2001-07-20}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|U}}''[[Ultimate Fighting Championship (video game)|Ultimate Fighting Championship]]''
+|{{No}}
+|{{n/a}}
+|[[Fluid Studios]]
+|[[Crave Entertainment]]
+|{{Vgrtbl|NA|2000-11-27|EU|2001}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ultimate Paintball]]''
+|{{No}}
+|{{n/a}}
+|[[Morning Star Multimedia]]
+|[[Majesco]]
+|{{Vgrtbl|NA, EU|2000-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Ultimate Surfing]]''<br />•''Naminori Yarou!!''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Act Japan]]
+|[[Natsume Inc.]]
+|{{Vgrtbl|JP|2001-07-01|NA|2001-06-05|EU|2001-06-18}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Uno (video game)|Uno]]''
+|{{Yes}}
+|{{n/a}}
+|HotGen
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|1999-12-16|EU|2000-12-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|V}}''[[Vegas Games]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[The 3DO Company|3DO]]
+|{{Vgrtbl|NA|2000-02|EU|2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Vigilante 8]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Vicarious Visions]]
+|[[Vatical Entertainment]]
+|{{Vgrtbl|NA|1999-12-15}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[VIP (video game)|VIP]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[Ubi Soft]]
+|{{Vgrtbl|NA, EU|2001-08-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[V-Rally: Edition '99]]''<br />•''V-Rally: Championship Edition''<sup> EU/JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Bit Managers]]
+|[[Infogrames]]<sup> NA/EU</sup><br />[[Spike (company)|Spike]]<sup> JP</sup>
+|{{Vgrtbl|NA, EU|1999-06|JP|1999-10-14}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|W}}''[[Wacky Races (2000 video game)|Wacky Races]]''<br />•''Chiki Chiki Machine Mou Race''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Velez & Dubail]]
+|[[Infogrames]]<sup> NA/EU</sup><br />[[Syscom]]<sup> JP</sup>
+|{{Vgrtbl|JP|2001-11-22|NA|2000-06-09|EU|2000-06-30}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Walt Disney World Quest: Magical Racing Tour]]''
+|{{No}}
+|{{n/a}}
+|[[Prolific (company)|Prolific]]
+|[[Activision]]<sup> NA</sup><br />[[Eidos Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA|2000-12-07|EU|2000-12-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Warau Inu no Bouken GB: Silly Go Lucky!''
+|{{No}}
+|{{n/a}}
+|[[Capcom]]
+|Capcom
+|{{Vgrtbl|JP|2001-02-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Wario Land II]]''
+|{{Yes}}
+|{{n/a}}
+|[[Nintendo R&D1]]
+|Nintendo
+|{{Vgrtbl|JP|1998-10-21|NA|1999-03-31|EU|1999}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Wario Land 3]]''
+|{{No}}
+|{{n/a}}
+|[[Nintendo R&D1]]
+|[[Nintendo]]
+|{{Vgrtbl|JP|2000-03-21|NA|2000-05-30|EU|2000-04-14}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Warlocked]]''
+|{{No}}
+|{{n/a}}
+|[[Bits Studios]]
+|[[Nintendo]]
+|{{Vgrtbl|NA|2000-07-24}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Warriors of Might and Magic]]''
+|{{No}}
+|{{n/a}}
+|[[Climax Studios]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2000-12-22|EU|2001-04-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Watashi no Kitchen''
+|{{No}}
+|{{n/a}}
+|
+|[[Kirat]]
+|{{Vgrtbl|JP|2001-12-21}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Watashi no Restaurant]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Kirat]]
+|{{Vgrtbl|JP|2002-04-26}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[WCW Mayhem (video game)|WCW Mayhem]]''
+|{{No}}
+|{{n/a}}
+|[[2n Productions]]
+|[[Electronic Arts]]
+|{{Vgrtbl|NA|2000-05-10|EU|2000-08-03}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Wendy: Every Witch Way]]''
+|{{No}}
+|{{Yes|GBA Special Features}}
+|[[WayForward|WayForward Technologies]]
+|[[TDK Mediactive]]
+|{{Vgrtbl|NA, EU|2001-04-28}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Wendy: Der Traum von Arizona]]''
+|{{No}}
+|{{n/a}}
+|[[Kiddinx]]
+|Kiddinx
+|{{Vgrtbl|DE|2002-11-20}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Wetrix GB]]''
+|{{Yes}} (JP only)
+|{{n/a}}
+|[[Zed Two Ltd.]]
+|[[Infogrames]]<sup> EU</sup><br />[[Imagineer (Japanese company)|Imagineer]]<sup> JP</sup>
+|{{Vgrtbl|JP|1999-10-29|EU|2000-09-29}}
+|{{Ya}}||{{Na}}||{{Ya}}
+|-
+|''[[Who Wants to Be a Millionaire#Video game adaptations|Who Wants to Be a Millionaire: 2nd Edition]]''
+|{{No}}
+|{{n/a}}
+|[[Valleycrest Productions]]
+|[[THQ]]
+|{{Vgrtbl|NA|2000-09-25}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[The Wild Thornberrys: Rambler]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Mattel Interactive]]
+|{{Vgrtbl|NA|2000-10-31}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Wings of Fury]]''
+|{{Yes}}
+|{{n/a}}
+|[[Magnin & Associates]]
+|[[Red Orb Entertainment]]
+|{{Vgrtbl|NA, EU|1999-12}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Winnie the Pooh: Adventures in the 100 Acre Wood]]''<br />•''Kuma no Pooh-san: Mori no Takaramono''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[TOSE]]
+|[[NewKidCo]]<sup> NA</sup><br />[[Ubisoft]]<sup> EU</sup><br />[[Tomy]]<sup> JP</sup>
+|{{Vgrtbl|JP|2000-07-07|NA|2000-03|EU|2000-04}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[Wizardry (video game series)|Wizardry: Proving Grounds of the Mad Overlord]]''
+|{{No}}
+|{{n/a}}
+|[[Game Studio (company)|Game Studio]]
+|[[ASCII Entertainment]]
+|{{Vgrtbl|JP|2001-02-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Wizardry (video game series)|Wizardry II: Llygamyn no Isan]]''
+|{{No}}
+|{{n/a}}
+|[[Game Studio (company)|Game Studio]]
+|[[ASCII Entertainment]]
+|{{Vgrtbl|JP|2001-02-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Wizardry (video game series)|Wizardry III: Diamond no Kishi]]''
+|{{No}}
+|{{n/a}}
+|[[Game Studio (company)|Game Studio]]
+|[[ASCII Entertainment]]
+|{{Vgrtbl|JP|2001-02-23}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Wizardry (video game series)|Wizardry Empire]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Starfish (company)|Starfish]]
+|{{Vgrtbl|JP|1999-10-29}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Wizardry (video game series)|Wizardry Empire: Fukkatsu no Tsue]]''
+|{{No}}
+|{{n/a}}
+|
+|[[Starfish (company)|Starfish]]
+|{{Vgrtbl|JP|2000-12-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Woody Woodpecker: Escape from Buzz Buzzard Park]]''
+|{{No}}
+|{{n/a}}
+|[[Planet Interactive]]
+|[[DreamCatcher Interactive]]<sup> NA</sup><br />[[Cryo Interactive]]<sup> EU</sup>
+|{{Vgrtbl|NA, EU|2001-09}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Woody Woodpecker Racing (GBC video game)|Woody Woodpecker Racing]]''<br />•''Woody Woodpecker no Go! Go! Racing''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2001-03-15|NA, EU|2000-12-15}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[World Destruction League: Thunder Tanks]]''
+|{{No}}
+|{{n/a}}
+|[[Sunset Entertainment]]
+|[[The 3DO Company]]
+|{{Vgrtbl|NA|2000-12-12|EU|2001-04-06}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[The World Is Not Enough (2001 video game)|The World Is Not Enough]]''
+|{{No}}
+|{{n/a}}
+|[[2n Productions]]
+|[[Electronic Arts]]
+|{{Vgrtbl|NA|2001-09-11|EU|2001-09-28}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Worms: Armageddon]]''
+|{{No}}
+|{{n/a}}
+|[[Infogrames]]
+|Infogrames
+|{{Vgrtbl|NA|2000-01|EU|2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[WWF Attitude]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Acclaim Entertainment|Acclaim Sports]]
+|{{Vgrtbl|NA|1999-06|EU|1999}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[WWF Betrayal]]''
+|{{No}}
+|{{n/a}}
+|[[WayForward]]
+|[[THQ]]
+|{{Vgrtbl|NA|2001-08-07|EU|2001-08-24}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[WWF WrestleMania 2000 (video game)|WWF WrestleMania 2000]]''
+|{{Yes}}
+|{{n/a}}
+|[[Natsume Co., Ltd.]]
+|[[THQ]]
+|{{Vgrtbl|NA, EU|1999-11}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|X}}''[[X-Men: Mutant Academy]]''
+|{{No}}
+|{{n/a}}
+|[[Crawfish Interactive]]
+|[[Activision]]<sup> NA</sup><br />[[Success (company)|Success]]<sup> JP</sup>
+|{{Vgrtbl|NA|2000-07|JP|2001-04-27}}
+|{{Ya}}||{{Ya}}||{{Na}}
+|-
+|''[[X-Men: Mutant Wars]]''
+|{{No}}
+|{{n/a}}
+|[[Avit, Inc.]]
+|[[Activision]]
+|{{Vgrtbl|NA, EU|2000-11-17}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[X-Men: Wolverine's Rage]]''
+|{{No}}
+|{{n/a}}
+|[[Digital Eclipse]]
+|[[Activision]]
+|{{Vgrtbl|NA|2001-05-15|EU|2001-06-15}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Xena: Warrior Princess (video game)|Xena: Warrior Princess]]''
+|{{No}}
+|{{n/a}}
+|[[Titus Software]]
+|Titus Software
+|{{Vgrtbl|NA|2001-08|EU|2001-09-14}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Xtreme Sports (video game)|Xtreme Sports]]''
+|{{No}}
+|{{n/a}}
+|[[WayForward]]
+|[[Infogrames]]
+|{{Vgrtbl|NA|2000-06-28}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[Xtreme Wheels]]''
+|{{No}}
+|{{n/a}}
+|[[Spike (company)|Spike]]
+|[[Bam! Entertainment]]<sup> NA</sup><br />[[Bergsala]]<sup> EU</sup>
+|{{Vgrtbl|EU|2000-11-23|NA|2001-04-26}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|{{anchor|Y}}''[[Yakōchū|Yakouchuu GB]]''
+|{{No}}
+|{{n/a}}
+|[[Athena]]
+|Athena
+|{{Vgrtbl|JP|1999-10-22}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Yars' Revenge]]''
+|{{Yes}}
+|{{n/a}}
+|[[Telegames]]
+|Telegames
+|{{Vgrtbl|NA|1999-09|EU|2000}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''[[Yogi Bear: Great Balloon Blast]]''<br />•''Pop'n Pop''<sup> EU, JP</sup>
+|{{No}}
+|{{n/a}}
+|[[ITL (video game developer)|ITL]]
+|[[Bam! Entertainment]]<sup> NA</sup><br />[[JVCKenwood Victor Entertainment#Video games|JVC Music Europe]]<sup> EU</sup><br />[[Jorudan]]<sup> JP</sup>
+|{{Vgrtbl|NA|2000-12-17|JP|2001-02-16|EU|2001}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Yu-Gi-Oh! video games#Yu-Gi-Oh! Duel Monsters II: Dark Duel Stories|Yu-Gi-Oh! Duel Monsters II: Dark Duel Stories]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|1999-07-08}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Yu-Gi-Oh! video games#Yu-Gi-Oh! Duel Monsters III: Tri-Holy God Advent|Yu-Gi-Oh! Dark Duel Stories]]''<br />•''Yu-Gi-Oh! Duel Monsters III: Tri-Holy God Advent''<sup> JP</sup>
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-07-13|NA|2002-03-18|EU|2003-03}}
+|{{Ya}}||{{Ya}}||{{Ya}}
+|-
+|''[[List of Yu-Gi-Oh! video games#Yu-Gi-Oh! Duel Monsters 4: Battle of Great Duelists|Yu-Gi-Oh! Duel Monsters 4: Battle of Great Duelists - Jounouchi Deck]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-12-07}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Yu-Gi-Oh! video games#Yu-Gi-Oh! Duel Monsters 4: Battle of Great Duelists|Yu-Gi-Oh! Duel Monsters 4: Battle of Great Duelists - Kaiba Deck]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-12-07}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Yu-Gi-Oh! video games#Yu-Gi-Oh! Duel Monsters 4: Battle of Great Duelists|Yu-Gi-Oh! Duel Monsters 4: Battle of Great Duelists - Yugi Deck]]''
+|{{No}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-12-07}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Yu-Gi-Oh! video games|Yu-Gi-Oh! Monster Capsule GB]]''
+|{{Yes}}
+|{{n/a}}
+|[[Konami]]
+|Konami
+|{{Vgrtbl|JP|2000-04-13}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|{{anchor|Z}}''[[Zebco Fishing]]''
+|{{No}}
+|{{Yes|[[Rumble Pak]]}}
+|[[Vicarious Visions]]
+|[[Vatical Entertainment]]
+|{{Vgrtbl|NA|1999-09|EU|2000-10-20}}
+|{{Na}}||{{Ya}}||{{Ya}}
+|-
+|''Zen-Nippon Shounen Soccer Taikai: Mezase Nippon Ichi!''
+|{{No}}
+|{{n/a}}
+|Boom
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2001-09-07}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Zidane: Football Generation]]''
+|{{No}}
+|{{n/a}}
+|[[Aqua Pacific]]
+|[[Cryo Interactive]]
+|{{Vgrtbl|EU|2002-06-14}}
+|{{Na}}||{{Na}}||{{Ya}}
+|-
+|''[[Zoboomafoo#Other media|Zoboomafoo: Playtime in Zobooland]]''
+|{{No}}
+|{{n/a}}
+|[[Vicarious Visions]]
+|[[Encore Software]]
+|{{Vgrtbl|NA|2001-10}}
+|{{Na}}||{{Ya}}||{{Na}}
+|-
+|''[[List of Zoids video games#Zoids, Jashin Fukkatsu! Geno Breaker Hen (Evil God Revived! Geno Breaker Story) (Game Boy & Game Boy Color)|Zoids: Jashin Fukkatsu! Genobreaker Hen]]''
+|{{Yes}}
+|{{n/a}}
+|[[Tomy Corporation]]
+|Tomy Corporation
+|{{Vgrtbl|JP|2000-08-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[List of Zoids video games#Zoids, Shirogane no Juukishin Liger Zero (Silver Beast Machine God Liger Zero) (Game Boy Color)|Zoids: Shirogane no Jukishin Liger Zero]]''
+|{{No}}
+|{{n/a}}
+|[[WiLL|Will]]
+|[[Tomy Corporation]]
+|{{Vgrtbl|JP|2001-06-15}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''[[Zok Zok Heroes]]''
+|{{No}}
+|{{n/a}}
+|KAZe
+|[[Media Factory]]
+|{{Vgrtbl|JP|2000-08-04}}
+|{{Ya}}||{{Na}}||{{Na}}
+|}
+
+== Games exclusive to Nintendo Power cartridge peripheral ==
+Several games were released only digitally through the Japanese exclusive [[Nintendo Power (cartridge)|Nintendo Power]] Game Boy peripheral.
+
+{| class="wikitable sortable mw-collapsible plainrowheaders" style="font-size:90%;"
+! Title
+! [[Backward compatibility|Dual Mode]]
+! Cartridge feature
+! Developer
+! Publisher
+! First released
+! JP
+! NA
+! EU/PAL
+|-
+|''Koguru Guruguru: Guruguru to Nakayoshi''
+|{{No}}
+|{{n/a}}
+|
+|[[Sting (company)|Sting]]
+|{{Vgrtbl|JP|2001-07-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Loppi Puzzle Magazine: Hirameku Puzzle Dai-2-Gou''
+|{{No}}
+|{{n/a}}
+|
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2001-10-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Loppi Puzzle Magazine: Hirameku Puzzle Dai-3-Gou''
+|{{No}}
+|{{n/a}}
+|
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2001-12-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Loppi Puzzle Magazine: Hirameku Puzzle Soukangou''
+|{{No}}
+|{{n/a}}
+|[[Game Studio (company)|Game Studio]]
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2001-09-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Loppi Puzzle Magazine: Kangaeru Puzzle Dai-2-Gou''
+|{{No}}
+|{{n/a}}
+|
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2001-10-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Loppi Puzzle Magazine: Kangaeru Puzzle Dai-3-Gou''
+|{{No}}
+|{{n/a}}
+|
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2001-12-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|-
+|''Loppi Puzzle Magazine: Kangaeru Puzzle Soukangou''
+|{{No}}
+|{{n/a}}
+|[[Game Studio (company)|Game Studio]]
+|[[Success (company)|Success]]
+|{{Vgrtbl|JP|2001-08-01}}
+|{{Ya}}||{{Na}}||{{Na}}
+|}
+
+== Aftermarket releases ==
+
+{| class="wikitable sortable"
+! Title
+! [[Backward compatibility|Backward compatible]]
+! Cartridge feature
+! Developer
+! Publisher
+! First released
+|-
+| ''Buck and the Cursed Cartridge''<ref>{{Cite web|url=https://www.ign.com/games/buck-and-the-cursed-cartridge|title=Buck and the Cursed Cartridge|publisher=[[IGN]]|date=2025-10-31|accessdate=2026-06-05}}</ref>|| {{no}} || {{n/a}} || [[ModRetro]] || [[GameStop]] || October 31, 2025
+|-
+| ''[[Grimace's Birthday]]''<ref>{{Cite web |last=Alexander |first=Cristina |date=14 June 2023 |title=McDonald's Released a Brand-New Game Boy Color Game for Grimace's Birthday |url=https://www.ign.com/articles/mcdonalds-released-a-brand-new-game-boy-color-game-for-grimaces-birthday |access-date=22 June 2023 |website=[[IGN]]}}</ref><ref>{{Cite web |last=Bardhan |first=Ashley |date=13 June 2023 |title=McDonald's Just Released A Game That Runs On Game Boy Color |url=https://kotaku.com/mcdonalds-grimaces-birthday-gameboy-free-game-pc-1850534656 |access-date=22 June 2023 |website=[[Kotaku]]}}</ref>|| {{No}} || {{n/a}} || Krool Toys || [[McDonald's]] || June 12, 2023
+|-
+| ''Infinity''<ref>{{cite web | title=Lost Game Boy RPG Infinity Due December 22nd; Pre-Orders Available Now | website=RPGFan | date=2025-10-21 | url=https://www.rpgfan.com/2025/10/21/tactical-rpg-infinity-to-release-q4/ | access-date=2026-05-27}}</ref>|| {{no}} || {{n/a}} || Incube8 Games || Incube8 Games || December 22, 2025
+|-
+| ''Patchy Matchy''<ref>{{cite web | title=Patchy Matchy review | website=GameSpew | date=2025-06-06 | url=https://www.gamespew.com/2025/01/patchy-matchy-review-modretro-chromatic/ | access-date=2026-09-26}}</ref> || {{Yes}} || {{n/a}} || ModRetro || ModRetro || December 17, 2024
+|-
+| ''[[Rugrats: Retro Rewind Collection#Release|Rugrats Portable Collection]]''<ref>{{cite web | last=Hagues | first=Alana | title=Rugrats: Retro Rewind Collection Will Bring PS1, N64, & GB Favourites To Switch This May | website=Nintendo Life | date=April 27, 2026 | url=https://www.nintendolife.com/news/2026/04/rugrats-retro-rewind-collection-will-bring-ps1-n64-and-gb-favourites-to-switch-this-may | access-date=April 27, 2026}}</ref><ref>{{cite web | last=Fischer | first=Tyler | title=Three Game Boy Color Games Not Seen Since 2000 Are Getting Special Release in 2027 | website=[[ComicBook.com]] | date=May 1, 2026 | url=https://comicbook.com/gaming/news/game-boy-color-games-2027/ | access-date=June 25, 2026}}</ref>|| {{No}} || {{n/a}} || [[Software Creations]] || [[Limited Run Games]] || 2027
+|-
+| ''Tobu Tobu Girl Deluxe''<ref>{{Cite web |last=Ochalla |first=Bryan |date=17 April 2019 |title=Tobu Tobu Girl |url=http://www.hardcoregaming101.net/tobu-tobu-girl/ |access-date=9 May 2025 |website=[[Hardcore Gaming 101]]}}</ref><ref>{{Cite web |last=McFerran |first=Damien |date=24 November 2019 |title=Feature: Hands-On With Tobu Tobu Girl Deluxe, A Challenging New Game Boy Title With A Cute Look |url=https://www.nintendolife.com/news/2019/11/feature_hands-on_with_tobu_tobu_girl_deluxe_a_challenging_new_game_boy_title_with_a_cute_look |access-date=9 May 2025 |website=NintendoLife}}</ref>|| {{Yes}} || {{n/a}} || Tangram Games || First Press Games || October 28, 2019
+|-
+| ''[[Tyrannosaurus Tex]]''<ref>{{Cite web|url=http://retrogamingmagazine.com/2016/03/08/tyrannosaurus-tex-unreleased-game-boy-color-title-acquired-by-piko-interactive/|title=Tyrannosaur Tex Unreleased Game Boy Color Title Acquired by Piko Interactive|publisher=Retro Gaming Mag|first=Carl|last=Williams|date=2016-03-08|accessdate=2017-10-09}}</ref>|| {{No}} || {{n/a}} || [[Slitherine Software]] || [[Piko Interactive]] || May 2018
+|}
+
+== See also ==
+* [[Lists of video games]]
+* [[Lists of Game Boy games]]
+* [[List of Game Boy games]]
+* [[List of Game Boy Advance games]]
+* [[List of Super Game Boy games]]
+* [[List of cancelled Game Boy Color games]]
+
+== Notes ==
+{{notelist}}
+
+== References ==
+* [https://web.archive.org/web/20160305065820/https://www.nintendo.com/consumer/downloads/cgb_games.pdf Game Boy Color games list] at [[Nintendo]].com
+
+{{Reflist}}
+{{Game Boy line}}
+{{Video game lists by platform}}
+
+[[Category:Lists of Nintendo games|Game Boy Color]]
+[[Category:Lists of video games by platform|Game Boy Color]]
+[[Category:Game Boy Color games|*]]

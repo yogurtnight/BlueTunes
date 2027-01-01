@@ -141,6 +141,10 @@ static bool MakeCredits(void)
         "\n"
         "minimp3\n" GREY "lieff" END
         "\n"
+        "libretro-database\n" GREY "libretro, No-Intro" END
+        "\n"
+        "Game lists (CC BY-SA)\n" GREY "Wikipedia" END
+        "\n"
         "LVGL\n" GREY "lvgl" END
         "\n"
         "ESP-IDF, esptool\n" GREY "Espressif" END

@@ -21,11 +21,11 @@ typedef struct {
     lv_obj_t *pButton;
     BackupState_t State;
     uint8_t Percent;
-    char Detail[32];
+    char Detail[64];
     bool RenderValid;
     BackupState_t RenderedState;
     uint8_t RenderedPercent;
-    char RenderedDetail[32];
+    char RenderedDetail[64];
     CartBackupStartCallback_t StartCallback;
 } BackupUiContext_t;
 
@@ -136,7 +136,7 @@ OSD_Result_t CartBackupUI_Draw(void *pArg)
             lv_label_set_text_fmt(Context.pStatus, "%s\n%u%%", Tr(Detail), Percent);
             break;
         case kState_Complete:
-            lv_label_set_text_fmt(Context.pStatus, Tr("Done\n%s"), Detail);
+            lv_label_set_text_fmt(Context.pStatus, Tr("Done\n%s"), Tr(Detail));
             break;
         case kState_Error:
             if (strcmp(Detail, "No SD card installed") == 0)
@@ -174,6 +174,14 @@ OSD_Result_t CartBackupUI_OnButton(Button_t Button, ButtonState_t State,
     Callback = Context.StartCallback;
     CurrentState = Context.State;
     portEXIT_CRITICAL(&ContextLock);
+    if (CurrentState == kState_Complete)
+    {
+        // Done: back to the start. Only another press backs up again.
+        portENTER_CRITICAL(&ContextLock);
+        if (Context.State == kState_Complete) Context.State = kState_Idle;
+        portEXIT_CRITICAL(&ContextLock);
+        return kOSD_Result_Ok;
+    }
     if (Callback != NULL && CurrentState != kState_Running)
     {
         if (PCBackupMode_GetState() == kPCBackupModeState_On)

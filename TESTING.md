@@ -62,6 +62,7 @@ Start the log, reproduce the problem, then copy everything from the start of the
 - [ ] Sound Check Music+Game, speaker and wired headphones: the game is never louder than the music, and it fades in when music stops. No distortion at the top of the volume wheel.
 - [ ] Long names (songs, folders, games) wait a moment, scroll, pause, and repeat. Menus stay responsive while music plays, and the music doesn't stutter with the menu open.
 - [ ] The settings are still there after turning the console off and on.
+- [ ] On battery, without USB: turn it off and on many times over a few days. It starts every time.
 
 **C5. New in v0.3**
 - [ ] The installer's last check says the FPGA file is correct and shows your board (please tell us which, with your Chromatic's edition).
@@ -73,7 +74,7 @@ Start the log, reproduce the problem, then copy everything from the start of the
 - [ ] Webcam (OBS): the game and music on the speaker or wired headphones are both heard.
 
 **C6. New in v0.4**
-- [ ] AUDIO > Music: Artists, Albums, Songs, Genres and Year show your songs in the right place. LEFT/RIGHT jumps to the next letter.
+- [ ] AUDIO > Music Library: Artists, Albums, Songs, Genres and Year show your songs in the right place. LEFT/RIGHT jumps to the next letter.
 - [ ] Add, remove or rename a few songs on the card: the lists are right the next time you open them.
 - [ ] Artists: people are under their last name, bands under their own name. START on an artist switches it, and it's still like that after a restart.
 - [ ] SELECT on an artist, album, genre or year shuffles just that one.
@@ -89,6 +90,15 @@ Start the log, reproduce the problem, then copy everything from the start of the
 - [ ] Stopwatch and Timer go on when you leave them, and during a game.
 - [ ] The timer's alarm: on the speaker, with wired headphones and with Bluetooth headphones. Music pauses and stays paused.
 - [ ] Unplug or disconnect the headphones while the alarm rings: it goes on, on the speaker.
+
+**C8. New in v0.6**
+- [ ] BACKUPS, with the list left open until everything is read: are the titles right? How many games, and how long did it take?
+- [ ] START on a few games: maker, year, language, region and version.
+- [ ] Show: Game Boy, Game Boy Color, Dual mode, Color only, Makers, Genres, Years and Players have the right games.
+- [ ] Rename games, then start a renamed game that had a save: the save is still there.
+- [ ] Back up a cartridge: it lands in `BACKUPS/Game Boy (Color)`. A when it's done only goes back.
+- [ ] A repro or modified game: it backs up, and the backup starts. A repro with the original ROM is recognized as an exact copy, without "(modified)".
+- [ ] A cartridge that names a save in its header but has no save chip: the game is backed up, and the screen says "Game OK, no save".
 
 **D. Battery**
 - [ ] Same game, full batteries: how long with Bluetooth off, and with Bluetooth streaming? Approximate times are fine.

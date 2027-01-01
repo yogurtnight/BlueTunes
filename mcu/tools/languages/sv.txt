@@ -202,8 +202,8 @@ Play/Pause
 	Spela/Pausa
 Stop Music
 	Stoppa musik
-Music
-	Musik
+Music Library
+	Musikbibliotek
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Spellista
 Reading ROM
 	Läser ROM
+Game OK, no save
+	Spel OK, ingen sparfil
 Reading save
 	Läser sparfil
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Skjut iväg bollen
 Game over
 	Spelet är slut
+Show: %s
+	Visa: %s
+All games
+	Alla spel
+Dual mode
+	Dubbelt läge
+Color only
+	Endast färg
+Makers
+	Tillverkare
+Years
+	År
+Players
+	Spelare
+1 player
+	1 spelare
+%u players
+	%u spelare
+Move games
+	Flytta spel
+Moving games
+	Flyttar spel
+Listing games
+	Letar efter spel
+Games moved
+	Spelen är flyttade
+Could not move
+	Kunde inte flytta
+Name taken: not all moved
+	Namn upptaget: ej alla
+Couldn't list games
+	Kunde inte göra listan
+Couldn't read game
+	Kunde inte läsa spelet
+Exit your game first
+	Avsluta spelet först
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Flytta dina spel och\nsparfiler till mappen\nGame Boy (Color)?
+A: Yes  B: No
+	A: Ja  B: Nej
+A: Change  B: Back
+	A: Ändra  B: Tillbaka
+START: Info
+	START: Info
+Reading %u/%u
+	Läser %u/%u
+Reading game...
+	Läser spelet...
+Not in the database
+	Finns inte i databasen
+Listed as: %s
+	Visas som: %s
+No games here
+	Inga spel här
+Action
+	Action
+Adventure
+	Äventyr
+Board games
+	Brädspel
+Card games
+	Kortspel
+Casual
+	Vardagsspel
+Collection
+	Samling
+Demo
+	Demo
+Educational
+	Lärospel
+Fighting
+	Fighting
+Gambling
+	Hasardspel
+Pinball
+	Flipper
+Platformer
+	Plattform
+Puzzle
+	Pussel
+Quiz
+	Frågesport
+Racing
+	Racing
+Role-playing
+	Rollspel
+Shooter
+	Skjutspel
+Simulation
+	Simulering
+Sports
+	Sport
+Strategy
+	Strategi
+Other
+	Övrigt
+Rename games
+	Byt namn på spel
+Renaming games
+	Byter namn på spel
+Games renamed
+	Spelen har bytt namn
+Not all renamed
+	Alla bytte inte namn
+Could not rename
+	Kunde inte byta namn
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Ge filerna spelens\nnamn? Sparfilerna\nbyter också namn.

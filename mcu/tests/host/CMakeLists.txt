@@ -51,11 +51,13 @@ target_link_libraries(pc_home_test PRIVATE lvgl_host m)
 enable_testing()
 add_test(NAME pc_mode_home COMMAND pc_home_test)
 add_test(NAME backups_menu COMMAND osd_test)
-add_executable(rom_browser_test rom_browser_test.c "${FW_ROOT}/main/rom_browser.c" "${FW_ROOT}/main/gb_mode.c")
-target_compile_definitions(rom_browser_test PRIVATE ROM_BROWSER_ROOT="${CMAKE_CURRENT_BINARY_DIR}/rom-browser-fixture"
-  GB_MODE_LIST="${CMAKE_CURRENT_BINARY_DIR}/gbmode-list.txt")
-target_link_libraries(rom_browser_test PRIVATE lvgl_host m)
-add_test(NAME backup_folders COMMAND rom_browser_test)
+# SD GAMES on a made-up card: memfs.h replaces the files of these.
+set(SD_GAMES_SOURCES sd_games_test.c "${FW_ROOT}/main/rom_browser.c" "${FW_ROOT}/main/games.c" "${FW_ROOT}/main/game_table.c" "${FW_ROOT}/main/gb_mode.c")
+set_source_files_properties(${SD_GAMES_SOURCES} PROPERTIES COMPILE_OPTIONS "-include;${CMAKE_CURRENT_LIST_DIR}/memfs.h")
+add_executable(sd_games_test ${SD_GAMES_SOURCES} memfs.c "${FW_ROOT}/components/osd/system/rom_browser_ui.c")
+target_include_directories(sd_games_test BEFORE PRIVATE memfs_stubs library_stubs)
+target_link_libraries(sd_games_test PRIVATE lvgl_host m)
+add_test(NAME sd_games COMMAND sd_games_test)
 add_test(NAME pc_mode_lifecycle COMMAND pc_mode_test)
 find_package(Python3 COMPONENTS Interpreter REQUIRED)
 add_test(NAME qspi_input_timing COMMAND "${Python3_EXECUTABLE}"

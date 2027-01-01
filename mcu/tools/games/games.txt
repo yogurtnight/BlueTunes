@@ -1,0 +1,71 @@
+# Our own list of games: ones the big database doesn't have (homebrew,
+# Chromatic games, ROM hacks), and what it or the game itself gets wrong.
+#
+#   how to recognise it | title | released | developer | publisher | genre | players | notes
+#
+# How to recognise it:
+#   CATINAPLANE      the name inside the game (the start of it is enough). Every
+#                    version of the game counts. A file that is named like
+#                    this counts as well.
+#   crc 1234ABCD     exactly this file, by its CRC32. For ROM hacks: they have
+#                    the same name inside as the game they were made from.
+# Released: a year or a date like 2025-12-31.
+# Unknown parts stay empty; then the big database's are used, if it knows the
+# game. Genres: see GENRES in tools/make_game_table.py.
+# Notes, with commas between them:
+#   game boy     listed as a Game Boy game although it also has color
+#   dual         runs on a Game Boy too, even if the game says "Color only"
+#   chromatic    made for the Chromatic
+#   version 1.1  shown with the title and put in the file's name; only with crc
+#   file         only for files that are named like this, not by the name inside
+#                (hacks have the same). For backups of cartridges that aren't
+#                exact copies; the rest comes from the big database.
+# A better title for a game in the big database:
+#   rename Its title there | The title here
+# After a change: python tools/make_game_table.py
+
+# Yogurt Night: v1.1, and below it any version
+crc CCE09AAF    | Cat In A Plane       | 2025-12-13 | Sam Lichtenstein | Yogurt Night Productions, LLC | Action | 1 | game boy, dual, version 1.1
+crc 7F6AAA3B    | Cat On A Snowboard   | 2026-08-29 | Sam Lichtenstein | Yogurt Night Productions, LLC | Action | 1 | game boy, dual, version 1.1
+CATINAPLANE     | Cat In A Plane       | 2025-12-13 | Sam Lichtenstein | Yogurt Night Productions, LLC | Action | 1 | game boy, dual
+CATONASNOWBOARD | Cat On A Snowboard   | 2026-08-29 | Sam Lichtenstein | Yogurt Night Productions, LLC | Action | 1 | game boy, dual
+
+# Chromatic: what the big database doesn't have (it has Rayman, Croc, Baby T-Rex,
+# Earthworm Jim, Toki Tori, Sabrina and others). The names inside most of these
+# are guessed; a file called like the game is recognised in any case.
+PATCHYMATCH          | Patchy Matchy                 | 2024 | Malamute                         | ModRetro | Puzzle       |  | game boy, dual, chromatic
+DRAGONYHM            | Dragonyhm                     | 2024 | Spacebot Interactive             | ModRetro | Role-playing |  | dual, chromatic
+DRAGONHYM            | Dragonyhm                     | 2024 | Spacebot Interactive             | ModRetro | Role-playing |  | dual, chromatic
+INTHEDARK2           | In The Dark 2                 | 2024 | Gumpy Function, Pearacidic Games | ModRetro | Puzzle       |  | chromatic
+TRAUMATARIUM         | Traumatarium Penitent         | 2025 | Eligos Games | ModRetro | Role-playing | | chromatic
+HERMANO              | Hermano                       | 2025 | Pat Morita Team                  | ModRetro | Platformer   |  | chromatic
+CHANTEY              | Chantey                       | 2025 | Gortyn Code                      | ModRetro | Role-playing |  | chromatic
+GRAVITORQUEDX        | Gravitorque DX                | 2025 | POLËT Games                      | ModRetro | Puzzle       |  | chromatic
+WICKEDPLAGUE         | Wicked Plague                 | 2025 | Locus-motion                     | ModRetro | Adventure    |  | chromatic
+SELFSIMULATED        | Self Simulated                | 2025 | 2nd Law Games                    | ModRetro | Platformer   |  | chromatic
+FIRSTCONTACT         | First Contact Protocol        | 2025 | Ben Jelter                       | ModRetro |              |  | chromatic
+TALESOFMONSTERLANDDX | Tales of Monsterland DX       | 2025 | Joel J Games                     | ModRetro | Platformer   |  | chromatic
+BUCKANDTHE           | Buck and the Cursed Cartridge | 2025 | Play Instinct                    | ModRetro | Platformer   | 1 | chromatic
+ATARI90S             | Atari '90s Rewind Collection  | 2025 | | ModRetro | Collection | | chromatic
+AEONMETAL            | Aeon Metal Fighters           |      | Dune                             | ModRetro | Shooter      |  | chromatic
+ASTRALFLUX           | Astral Flux: Origins          |      | Cosmocat Games                   | ModRetro | Platformer   | 1 | chromatic
+PINEAPPLEKIDDX       | Pineapple Kid DX              |      | MHZ Games                        | ModRetro | Puzzle       |  | chromatic
+FALLFROMSPACE        | Fall From Space               |      | Joel J Games                     | ModRetro | Role-playing |  | chromatic
+
+# Sold as Game Boy games
+POKEMON YEL     | | | Game Freak | Nintendo | Role-playing | | game boy
+
+# Backups of cartridges have the name inside the game as their file name
+POKEMON RED     | Pokémon Red Version | | | | | | file
+POKEMON BLUE    | Pokémon Blue Version | | | | | | file
+POKEMON GLD     | Pokémon Gold Version | | | | | | file
+POKEMON SLV     | Pokémon Silver Version | | | | | | file
+PM CRYSTAL      | Pokémon Crystal Version | | | | | | file
+
+# As they are called on the box (Pokemon becomes Pokémon by itself)
+rename Pokemon - Red Version | Pokémon Red Version
+rename Pokemon - Blue Version | Pokémon Blue Version
+rename Pokemon - Yellow Version - Special Pikachu Edition | Pokémon Yellow Version - Special Pikachu Edition
+rename Pokemon - Gold Version | Pokémon Gold Version
+rename Pokemon - Silver Version | Pokémon Silver Version
+rename Pokemon - Crystal Version | Pokémon Crystal Version

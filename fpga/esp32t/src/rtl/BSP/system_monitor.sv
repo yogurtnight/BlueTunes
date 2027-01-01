@@ -558,7 +558,7 @@ module system_monitor(
     reg [13:0] version = {
         1'd0,  // 1 bit reserved
         1'd0,  // 1 bit debug,
-        6'd52, // 6 bits minor version (39: ESP32 audio link, 40: game hold, 41: GAME BOY MODE boot bit, 42: game sound level on the speaker, 43: SD game memory read twice, 44: SD games keep exact time, 45: smaller sound filter, 46: music in the webcam sound, 47: SD game picture shift and save-copy pause fixed, 48: saving icon, menu keeps up with double speed SD games, 49: headphone jack reported while the menu is closed, 50: webcam mix for music 12 dB down instead of 18, 51: newer boards: cartridge slot power, slow charging, link cable, 52: newer boards: charging speed by battery temperature, screen dark when switched off, all boards: screen setup timing)
+        6'd53, // 6 bits minor version (39: ESP32 audio link, 40: game hold, 41: GAME BOY MODE boot bit, 42: game sound level on the speaker, 43: SD game memory read twice, 44: SD games keep exact time, 45: smaller sound filter, 46: music in the webcam sound, 47: SD game picture shift and save-copy pause fixed, 48: saving icon, menu keeps up with double speed SD games, 49: headphone jack reported while the menu is closed, 50: webcam mix for music 12 dB down instead of 18, 51: newer boards: cartridge slot power, slow charging, link cable, 52: newer boards: charging speed by battery temperature, screen dark when switched off, all boards: screen setup timing, 53: charger watchdog on while running from the battery)
         6'd18  // 6 bits major version
     };
 

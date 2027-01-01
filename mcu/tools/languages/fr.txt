@@ -202,8 +202,8 @@ Play/Pause
 	Lecture/Pause
 Stop Music
 	Arrêter
-Music
-	Musique
+Music Library
+	Bibliothèque
 Bluetooth Settings
 	Réglages Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Playlist
 Reading ROM
 	Lecture ROM
+Game OK, no save
+	Jeu OK, pas de sauvegarde
 Reading save
 	Lecture sauvegarde
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Lancer la balle
 Game over
 	Partie terminée
+Show: %s
+	Voir : %s
+All games
+	Tous les jeux
+Dual mode
+	Mode double
+Color only
+	Couleur seulement
+Makers
+	Éditeurs
+Years
+	Années
+Players
+	Joueurs
+1 player
+	1 joueur
+%u players
+	%u joueurs
+Move games
+	Déplacer les jeux
+Moving games
+	Déplacement
+Listing games
+	Recherche des jeux
+Games moved
+	Jeux déplacés
+Could not move
+	Déplacement impossible
+Name taken: not all moved
+	Nom pris : pas tous
+Couldn't list games
+	Liste impossible
+Couldn't read game
+	Lecture impossible
+Exit your game first
+	Quittez d'abord le jeu
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Déplacer vos jeux et\nsauvegardes dans\nGame Boy (Color) ?
+A: Yes  B: No
+	A: Oui  B: Non
+A: Change  B: Back
+	A: Changer  B: Retour
+START: Info
+	START: Infos
+Reading %u/%u
+	Lecture %u/%u
+Reading game...
+	Lecture du jeu...
+Not in the database
+	Pas dans la base
+Listed as: %s
+	Classé : %s
+No games here
+	Aucun jeu ici
+Action
+	Action
+Adventure
+	Aventure
+Board games
+	Jeux de société
+Card games
+	Jeux de cartes
+Casual
+	Grand public
+Collection
+	Compilation
+Demo
+	Démo
+Educational
+	Éducatif
+Fighting
+	Combat
+Gambling
+	Jeux d'argent
+Pinball
+	Flipper
+Platformer
+	Plateforme
+Puzzle
+	Réflexion
+Quiz
+	Quiz
+Racing
+	Course
+Role-playing
+	Jeu de rôle
+Shooter
+	Tir
+Simulation
+	Simulation
+Sports
+	Sport
+Strategy
+	Stratégie
+Other
+	Autres
+Rename games
+	Renommer les jeux
+Renaming games
+	Renommage
+Games renamed
+	Jeux renommés
+Not all renamed
+	Pas tous renommés
+Could not rename
+	Échec du renommage
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Nommer les fichiers\ncomme les jeux ? Les\nsauvegardes aussi.

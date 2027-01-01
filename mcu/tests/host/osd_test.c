@@ -36,7 +36,7 @@ const AudioUIBackend_t *AudioUI_GetBackend(void) { return NULL; }
 void OSD_SetFast(bool Fast) { (void)Fast; }
 
 LV_IMG_DECLARE(menu_system);
-static const char *Names[] = {"Bomberman.gb", "Kirby.gb", "Links_Awakening_DX_An_Extra_Long_Backup_Name.gbc", "Mario.gb", "Pokemon_Crystal.gbc", "Pokemon_Gold.gbc", "Zelda_An_Extra_Long_Backup_Filename_For_Scrolling.gbc"};
+static const char *Names[] = {"Bomberman", "Kirby", "Links_Awakening_DX_An_Extra_Long_Backup_Name", "Mario", "Pokemon_Crystal", "Pokemon_Gold", "Zelda_An_Extra_Long_Backup_Filename_For_Scrolling"};
 static size_t Count = 7;
 static int Opens, Closes, Starts;
 static esp_err_t OpenResult, StartResult;
@@ -50,23 +50,25 @@ static esp_err_t BackupStart(void) { ++BackupStarts; return ESP_OK; }
 static char StartedName[80];
 /* A game runs: "Exit Game" on top. Changes under an open list. */
 static bool GameRuns, ExitRow;
-static bool UpdateRows(size_t *pCount) {
+static bool UpdateRows(size_t *pCount, size_t *pSelected) {
     if (ExitRow == GameRuns) return false;
+    if (GameRuns) { if (Count > 0 && OpenResult == ESP_OK) ++*pSelected; } else if (*pSelected > 0) --*pSelected;
     ExitRow = GameRuns; *pCount = (OpenResult == ESP_OK ? Count : 0) + ExitRow; return true;
 }
 static esp_err_t Open(size_t *pCount) { ++Opens; ExitRow = GameRuns; *pCount = FolderFixture ? (Depth == 2 ? 0 : 2) : (OpenResult == ESP_OK ? Count : 0) + ExitRow; return OpenResult; }
 static const char *NameAt(size_t Index) {
     if (FolderFixture) {
         assert(Depth < 2 && Index < 2);
-        return Depth == 0 ? (Index == 0 ? "Bomberman.gb" : "Japan.v1")
-                          : (Index == 0 ? "Empty.folder" : "Pokemon.gbc");
+        return Depth == 0 ? (Index == 0 ? "Bomberman" : "Japan.v1")
+                          : (Index == 0 ? "Empty.folder" : "Pokemon");
     }
     if (ExitRow) { if (Index == 0) return "Exit Game"; --Index; }
     assert(Index < Count); return Names[Index];
 }
 static bool IsDirectory(size_t Index) { return FolderFixture && Index == (Depth == 0 ? 1 : 0); }
 static bool AtRoot(void) { return Depth == 0; }
-static esp_err_t Enter(size_t Index, size_t *pCount) {
+static esp_err_t Enter(size_t Index, size_t *pCount, size_t *pSelected) {
+    (void)pSelected;
     assert(IsDirectory(Index)); ++Depth; return Open(pCount);
 }
 static esp_err_t Parent(size_t *pCount, size_t *pSelected) {
@@ -86,8 +88,8 @@ uint16_t Button_GetHeld(void) { return HeldButtons; }
 bool OSD_IsVisible(void) { return true; }
 static TickType_t Ticks;
 TickType_t xTaskGetTickCount(void) { return Ticks += 1; }
-static esp_err_t Start(const char *pName) {
-    ++Starts; snprintf(StartedName, sizeof(StartedName), "%s", pName);
+static esp_err_t Start(size_t Index) {
+    ++Starts; snprintf(StartedName, sizeof(StartedName), "%s", NameAt(Index));
     if (CompleteImmediately) assert(RomBrowserUI_SetComplete());
     return StartResult;
 }
@@ -299,7 +301,7 @@ int main(void) {
     Snapshot("backups");
     CheckRows(Screen);
     assert(Text(Screen, "Bomberman") && Text(Screen, "Pokemon Crystal"));
-    assert(Text(Screen, "Mario (GB)") && Text(Screen, "SELECT: GB mode"));   /* GAME BOY MODE */
+    assert(Text(Screen, "(GB) Mario") && Text(Screen, "SELECT: GB mode"));   /* GAME BOY MODE */
     HeldButtons = 1u << kButton_Select; Menu.fnDraw(Screen);
     assert(GbToggles == 0);                                 /* on letting go, not on press */
     HeldButtons = 0; Menu.fnDraw(Screen);
@@ -330,7 +332,7 @@ int main(void) {
     CheckRows(Screen);
     Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL);
-    assert(Starts == 1 && strcmp(StartedName, "Kirby.gb") == 0);
+    assert(Starts == 1 && strcmp(StartedName, "Kirby") == 0);
     RomBrowserUI_SetProgress(1, 2); Menu.fnDraw(Screen);
     assert(Text(Screen, "Loading\nKirby\n50%"));
     Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
@@ -383,10 +385,10 @@ int main(void) {
     Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
     assert(Text(Screen, "2/7") && !Text(Screen, "Exit Game"));
     GameRuns = true; Menu.fnDraw(Screen);
-    assert(Text(Screen, "Exit Game") && Text(Screen, "3/8") && Text(Screen, "Mario (GB)"));
+    assert(Text(Screen, "Exit Game") && Text(Screen, "3/8") && Text(Screen, "(GB) Mario"));
     Snapshot("backups-exit-game");
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL);
-    assert(strcmp(StartedName, "Kirby.gb") == 0);
+    assert(strcmp(StartedName, "Kirby") == 0);
     assert(RomBrowserUI_SetComplete()); Menu.fnDraw(Screen);
     Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL);
     Menu.fnOnButton(kButton_Up, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
@@ -444,7 +446,7 @@ int main(void) {
     assert(Depth == 1 && Text(Screen, "1/2"));
     Menu.fnOnButton(kButton_Down, kButtonState_Pressed, NULL);
     Menu.fnOnButton(kButton_A, kButtonState_Pressed, NULL); Menu.fnDraw(Screen);
-    assert(Starts == FolderStarts + 1 && !strcmp(StartedName, "Pokemon.gbc"));
+    assert(Starts == FolderStarts + 1 && !strcmp(StartedName, "Pokemon"));
     Menu.fnOnButton(kButton_B, kButtonState_Pressed, NULL);
     assert(Depth == 1);
     assert(RomBrowserUI_SetComplete()); Menu.fnDraw(Screen);
@@ -487,6 +489,19 @@ int main(void) {
     assert(Text(Screen, "Back up\nto SD card"));
     CartBackupUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
     assert(BackupStarts == 1);
+    // Done: A goes back to the start, only the next one backs up again.
+    CartBackupUI_SetComplete("/sdcard/CHROMAGIC/BACKUPS/Game Boy (Color)/TETRIS.gb");
+    CartBackupUI_Draw(Screen);
+    assert(Text(Screen, "Done\nTETRIS.gb"));
+    CartBackupUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    CartBackupUI_Draw(Screen);
+    assert(BackupStarts == 1 && Text(Screen, "Back up\nto SD card"));
+    CartBackupUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(BackupStarts == 2);
+    // After a failure it tries again at once, as the screen says.
+    CartBackupUI_SetError("TEST");
+    CartBackupUI_OnButton(kButton_A, kButtonState_Pressed, NULL);
+    assert(BackupStarts == 3);
     CartBackupUI_OnTransition(NULL);
     lv_obj_del(Background);
     puts("PASS: menu routing, list scrolling, exact file selection, progress, immediate completion, errors, cleanup, firmware layout");

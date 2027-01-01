@@ -202,8 +202,8 @@ Play/Pause
 	Play/Pausa
 Stop Music
 	Ferma musica
-Music
-	Musica
+Music Library
+	Libreria musicale
 Bluetooth Settings
 	Opzioni Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Playlist
 Reading ROM
 	Lettura ROM
+Game OK, no save
+	Gioco OK, nessun salvataggio
 Reading save
 	Lettura dati
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Lancia la palla
 Game over
 	Partita finita
+Show: %s
+	Mostra: %s
+All games
+	Tutti i giochi
+Dual mode
+	Modo doppio
+Color only
+	Solo a colori
+Makers
+	Produttori
+Years
+	Anni
+Players
+	Giocatori
+1 player
+	1 giocatore
+%u players
+	%u giocatori
+Move games
+	Sposta giochi
+Moving games
+	Sposto i giochi
+Listing games
+	Cerco i giochi
+Games moved
+	Giochi spostati
+Could not move
+	Impossibile spostare
+Name taken: not all moved
+	Nome in uso: non tutti
+Couldn't list games
+	Elenco non riuscito
+Couldn't read game
+	Gioco non leggibile
+Exit your game first
+	Esci prima dal gioco
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Spostare giochi e\nsalvataggi in\nGame Boy (Color)?
+A: Yes  B: No
+	A: Sì  B: No
+A: Change  B: Back
+	A: Cambia  B: Indietro
+START: Info
+	START: Info
+Reading %u/%u
+	Leggo %u/%u
+Reading game...
+	Leggo il gioco...
+Not in the database
+	Non nel database
+Listed as: %s
+	Elencato come: %s
+No games here
+	Nessun gioco qui
+Action
+	Azione
+Adventure
+	Avventura
+Board games
+	Da tavolo
+Card games
+	Di carte
+Casual
+	Casual
+Collection
+	Raccolta
+Demo
+	Demo
+Educational
+	Educativo
+Fighting
+	Combattimento
+Gambling
+	D'azzardo
+Pinball
+	Flipper
+Platformer
+	Piattaforme
+Puzzle
+	Rompicapo
+Quiz
+	Quiz
+Racing
+	Corse
+Role-playing
+	Gioco di ruolo
+Shooter
+	Sparatutto
+Simulation
+	Simulazione
+Sports
+	Sport
+Strategy
+	Strategia
+Other
+	Altro
+Rename games
+	Rinomina giochi
+Renaming games
+	Rinomino i giochi
+Games renamed
+	Giochi rinominati
+Not all renamed
+	Non tutti rinominati
+Could not rename
+	Impossibile rinominare
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Dare ai file il nome\ndei giochi? Anche ai\nsalvataggi.

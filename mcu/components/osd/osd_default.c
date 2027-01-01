@@ -531,6 +531,7 @@ static void CreateMenuBackups(void)
             .fnOnButton = RomBrowserUI_OnButton,
             .fnOnTransition = RomBrowserUI_OnTransition,
         },
+        .fnClaimedButtons = RomBrowserUI_ClaimedButtons,
         .pImageDesc = &menu_system,
     };
     Backups.Accent = lv_color_make(0x66, 0xFF, 0x66);

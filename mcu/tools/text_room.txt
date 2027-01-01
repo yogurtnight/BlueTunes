@@ -105,6 +105,8 @@ Power save on:\nnew batteries
 	75
 No SD card installed
 	65
+Game OK, no save
+	65
 SD card not responding
 	65
 Not enough memory
@@ -147,7 +149,7 @@ Play/Pause
 	90
 Stop Music
 	90
-Music
+Music Library
 	90
 Bluetooth Settings
 	90
@@ -413,3 +415,25 @@ A: Launch the ball
 	132
 Game over
 	132
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	126
+A: Yes  B: No
+	80
+A: Change  B: Back
+	126
+START: Info
+	80
+Exit your game first
+	126
+Games moved
+	126
+Could not move
+	126
+Name your files like\nthe games? Saves are\nrenamed as well.
+	126
+Games renamed
+	126
+Not all renamed
+	126
+Could not rename
+	126

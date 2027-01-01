@@ -202,8 +202,8 @@ Play/Pause
 	Play/Pause
 Stop Music
 	Musik stoppen
-Music
-	Musik
+Music Library
+	Musikbibliothek
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Playlist
 Reading ROM
 	Liest ROM
+Game OK, no save
+	Spiel OK, kein Spielstand
 Reading save
 	Liest Spielstand
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Ball starten
 Game over
 	Spiel vorbei
+Show: %s
+	Zeige: %s
+All games
+	Alle Spiele
+Dual mode
+	Dual-Modus
+Color only
+	Nur in Farbe
+Makers
+	Hersteller
+Years
+	Jahre
+Players
+	Spieler
+1 player
+	1 Spieler
+%u players
+	%u Spieler
+Move games
+	Spiele verschieben
+Moving games
+	Verschiebe Spiele
+Listing games
+	Suche Spiele
+Games moved
+	Spiele verschoben
+Could not move
+	Verschieben fehlgeschlagen
+Name taken: not all moved
+	Name vergeben: nicht alle
+Couldn't list games
+	Liste nicht möglich
+Couldn't read game
+	Spiel nicht lesbar
+Exit your game first
+	Erst das Spiel beenden
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Spiele und Stände in\nden Ordner Game Boy\n(Color) verschieben?
+A: Yes  B: No
+	A: Ja  B: Nein
+A: Change  B: Back
+	A: Ändern  B: Zurück
+START: Info
+	START: Info
+Reading %u/%u
+	Lese %u/%u
+Reading game...
+	Lese Spiel...
+Not in the database
+	Nicht in der Datenbank
+Listed as: %s
+	Gilt als: %s
+No games here
+	Keine Spiele hier
+Action
+	Action
+Adventure
+	Abenteuer
+Board games
+	Brettspiele
+Card games
+	Kartenspiele
+Casual
+	Gelegenheitsspiel
+Collection
+	Sammlung
+Demo
+	Demo
+Educational
+	Lernspiel
+Fighting
+	Kampfspiel
+Gambling
+	Glücksspiel
+Pinball
+	Flipper
+Platformer
+	Jump 'n' Run
+Puzzle
+	Rätsel
+Quiz
+	Quiz
+Racing
+	Rennspiel
+Role-playing
+	Rollenspiel
+Shooter
+	Shooter
+Simulation
+	Simulation
+Sports
+	Sport
+Strategy
+	Strategie
+Other
+	Andere
+Rename games
+	Spiele umbenennen
+Renaming games
+	Benenne Spiele um
+Games renamed
+	Spiele umbenannt
+Not all renamed
+	Nicht alle umbenannt
+Could not rename
+	Umbenennen ging nicht
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Dateien wie die Spiele\nbenennen? Spielstände\nauch.

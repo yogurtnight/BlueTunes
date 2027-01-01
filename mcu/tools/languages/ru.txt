@@ -202,8 +202,8 @@ Play/Pause
 	Играть/Пауза
 Stop Music
 	Остановить
-Music
-	Музыка
+Music Library
+	Медиатека
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Плейлист
 Reading ROM
 	Чтение ROM
+Game OK, no save
+	Игра OK, без сохранения
 Reading save
 	Чтение сохр.
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Запустить мяч
 Game over
 	Игра окончена
+Show: %s
+	Показ: %s
+All games
+	Все игры
+Dual mode
+	Двойной режим
+Color only
+	Только цветные
+Makers
+	Издатели
+Years
+	Годы
+Players
+	Игроки
+1 player
+	1 игрок
+%u players
+	Игроков: %u
+Move games
+	Перенести игры
+Moving games
+	Перенос игр
+Listing games
+	Поиск игр
+Games moved
+	Игры перенесены
+Could not move
+	Не удалось перенести
+Name taken: not all moved
+	Имя занято: не все
+Couldn't list games
+	Не удалось создать список
+Couldn't read game
+	Не удалось прочитать
+Exit your game first
+	Сначала выйдите из игры
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Перенести игры и\nсохранения в папку\nGame Boy (Color)?
+A: Yes  B: No
+	A: Да  B: Нет
+A: Change  B: Back
+	A: Изменить  B: Назад
+START: Info
+	START: Инфо
+Reading %u/%u
+	Чтение %u/%u
+Reading game...
+	Чтение игры...
+Not in the database
+	Нет в базе
+Listed as: %s
+	В списке: %s
+No games here
+	Игр нет
+Action
+	Экшен
+Adventure
+	Приключения
+Board games
+	Настольные
+Card games
+	Карточные
+Casual
+	Казуальные
+Collection
+	Сборник
+Demo
+	Демо
+Educational
+	Обучающая
+Fighting
+	Драки
+Gambling
+	Азартные
+Pinball
+	Пинбол
+Platformer
+	Платформер
+Puzzle
+	Головоломка
+Quiz
+	Викторина
+Racing
+	Гонки
+Role-playing
+	Ролевая
+Shooter
+	Стрелялка
+Simulation
+	Симулятор
+Sports
+	Спорт
+Strategy
+	Стратегия
+Other
+	Другое
+Rename games
+	Переименовать игры
+Renaming games
+	Переименование игр
+Games renamed
+	Игры переименованы
+Not all renamed
+	Переименованы не все
+Could not rename
+	Не удалось переименовать
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Назвать файлы как игры?\nСохранения тоже.

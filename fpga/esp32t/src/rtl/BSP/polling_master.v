@@ -306,13 +306,16 @@ module polling_master#(
                 else
                     if(txActive)
                     begin
-                        // As stock since 18.12: charging ends by itself, after 12
-                        // hours at most, and the charger's watchdog (which would
-                        // put its own charge current back) is off.
+                        // Charging ends by itself, after 12 hours at most. The
+                        // charger's watchdog (which would put its own charge
+                        // current back) is off while USB power is there, as stock
+                        // since 18.12. On battery it is on (40 s): the charger can
+                        // cut the battery off (REG07 bit 5), and then only the
+                        // watchdog or USB power brings it back.
                         i2c_read_write       <= 'd0; // Write
                         state                <= S_INLIM;
                         i2c_register_address <= 8'd05; // Timers
-                        i2c_mosi_data        <= 8'h8C;
+                        i2c_mosi_data        <= pmic_sys_status[2] ? 8'h8C : 8'h9C; // [2]: USB power good
                         i2c_device_address   <= PMIC;
                         new_fault            <= i2c_miso_data;
                         txActive             <= 1'd0;

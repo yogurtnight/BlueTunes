@@ -202,8 +202,8 @@ Play/Pause
 	再生/停止
 Stop Music
 	音楽を終了
-Music
-	音楽
+Music Library
+	音楽ライブラリ
 Bluetooth Settings
 	Bluetooth設定
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	プレイリスト
 Reading ROM
 	ROM読込中
+Game OK, no save
+	ゲームはOK、セーブなし
 Reading save
 	セーブ読込中
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: ボールを打つ
 Game over
 	ゲームオーバー
+Show: %s
+	表示: %s
+All games
+	すべてのゲーム
+Dual mode
+	両対応
+Color only
+	カラー専用
+Makers
+	メーカー
+Years
+	年
+Players
+	プレイ人数
+1 player
+	1人
+%u players
+	%u人
+Move games
+	ゲームを移動
+Moving games
+	移動中
+Listing games
+	ゲームを確認中
+Games moved
+	移動しました
+Could not move
+	移動できません
+Name taken: not all moved
+	同じ名前あり: 一部のみ
+Couldn't list games
+	一覧を作れません
+Couldn't read game
+	ゲームを読めません
+Exit your game first
+	先にゲームを終了
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	ゲームとセーブを\nGame Boy (Color)\nフォルダに移動?
+A: Yes  B: No
+	A: はい  B: いいえ
+A: Change  B: Back
+	A: 変更  B: 戻る
+START: Info
+	START: 情報
+Reading %u/%u
+	読み込み %u/%u
+Reading game...
+	読み込み中...
+Not in the database
+	データベースにありません
+Listed as: %s
+	分類: %s
+No games here
+	ゲームがありません
+Action
+	アクション
+Adventure
+	アドベンチャー
+Board games
+	ボードゲーム
+Card games
+	カードゲーム
+Casual
+	カジュアル
+Collection
+	コレクション
+Demo
+	デモ
+Educational
+	学習
+Fighting
+	格闘
+Gambling
+	ギャンブル
+Pinball
+	ピンボール
+Platformer
+	プラットフォーム
+Puzzle
+	パズル
+Quiz
+	クイズ
+Racing
+	レース
+Role-playing
+	ロールプレイング
+Shooter
+	シューティング
+Simulation
+	シミュレーション
+Sports
+	スポーツ
+Strategy
+	ストラテジー
+Other
+	その他
+Rename games
+	ゲーム名に変更
+Renaming games
+	名前を変更中
+Games renamed
+	名前を変更しました
+Not all renamed
+	一部は変更できません
+Could not rename
+	変更できません
+Name your files like\nthe games? Saves are\nrenamed as well.
+	ファイル名をゲーム名に\n変更しますか?\nセーブも変更します。

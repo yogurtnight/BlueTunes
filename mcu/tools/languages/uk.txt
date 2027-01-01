@@ -202,8 +202,8 @@ Play/Pause
 	Грати/Пауза
 Stop Music
 	Зупинити
-Music
-	Музика
+Music Library
+	Медіатека
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Плейлист
 Reading ROM
 	Читання ROM
+Game OK, no save
+	Гра OK, без збереження
 Reading save
 	Читання збереж.
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Запустити м'яч
 Game over
 	Гру закінчено
+Show: %s
+	Показ: %s
+All games
+	Усі ігри
+Dual mode
+	Подвійний режим
+Color only
+	Лише кольорові
+Makers
+	Видавці
+Years
+	Роки
+Players
+	Гравці
+1 player
+	1 гравець
+%u players
+	Гравців: %u
+Move games
+	Перенести ігри
+Moving games
+	Перенесення ігор
+Listing games
+	Пошук ігор
+Games moved
+	Ігри перенесено
+Could not move
+	Не вдалося перенести
+Name taken: not all moved
+	Назва зайнята: не всі
+Couldn't list games
+	Не вдалося скласти список
+Couldn't read game
+	Не вдалося прочитати
+Exit your game first
+	Спершу вийдіть із гри
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	Перенести ігри та\nзбереження в папку\nGame Boy (Color)?
+A: Yes  B: No
+	A: Так  B: Ні
+A: Change  B: Back
+	A: Змінити  B: Назад
+START: Info
+	START: Інфо
+Reading %u/%u
+	Читання %u/%u
+Reading game...
+	Читання гри...
+Not in the database
+	Немає в базі
+Listed as: %s
+	У списку: %s
+No games here
+	Ігор немає
+Action
+	Екшн
+Adventure
+	Пригоди
+Board games
+	Настільні
+Card games
+	Карткові
+Casual
+	Казуальні
+Collection
+	Збірка
+Demo
+	Демо
+Educational
+	Навчальна
+Fighting
+	Бійка
+Gambling
+	Азартні
+Pinball
+	Пінбол
+Platformer
+	Платформер
+Puzzle
+	Головоломка
+Quiz
+	Вікторина
+Racing
+	Перегони
+Role-playing
+	Рольова
+Shooter
+	Стрілялка
+Simulation
+	Симулятор
+Sports
+	Спорт
+Strategy
+	Стратегія
+Other
+	Інше
+Rename games
+	Перейменувати ігри
+Renaming games
+	Перейменування ігор
+Games renamed
+	Ігри перейменовано
+Not all renamed
+	Перейменовано не всі
+Could not rename
+	Не вдалося змінити назву
+Name your files like\nthe games? Saves are\nrenamed as well.
+	Назвати файли як ігри?\nЗбереження також.

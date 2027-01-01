@@ -15,6 +15,7 @@
 #include "freertos/task.h"
 #include "audio_backend.h"
 #include "gb_mode.h"
+#include "rom_folders.h"
 #include "sound_fx.h"
 #include "pwrmgr.h"
 #include "pc_backup.h"
@@ -477,9 +478,27 @@ static esp_err_t VirtualCommand(uint8_t Command,
         pInfo != NULL ? pInfo->ConfigurationHigh : 0, pResponse);
 }
 
+// The game's own checksum is wrong. A Game Boy doesn't check it, and many
+// modified games have a wrong one, so what counts is that the card was read
+// correctly: the file is the same when it's read again.
+static esp_err_t ReadAgain(FILE *pRom, uint32_t Size, uint32_t Expected)
+{
+    if (pRom == NULL) return ESP_ERR_INVALID_CRC;
+    if (fseek(pRom, 0, SEEK_SET) != 0) return ESP_FAIL;
+    uint32_t Crc = 0;
+    for (uint32_t Offset = 0; Offset < Size; Offset += sizeof(TransferBuffer))
+    {
+        if (!ReadRom(pRom, Offset, TransferBuffer, sizeof(TransferBuffer))) return ESP_FAIL;
+        Crc = esp_rom_crc32_le(Crc, TransferBuffer, sizeof(TransferBuffer));
+        if ((Offset & 0x3ffff) == 0) vTaskDelay(1);
+    }
+    printf("VIRTUAL_CART_CHECKSUM wrong in the game, read again: %s\n", Crc == Expected ? "same" : "different");
+    return Crc == Expected ? ESP_OK : ESP_ERR_INVALID_CRC;
+}
+
 static esp_err_t UploadRom(FILE *pRom, const VirtualCartInfo_t *pInfo)
 {
-    uint32_t Sum = 0;
+    uint32_t Sum = 0, Crc = 0;
     const uint32_t Total = pInfo->MappedRomSize + pInfo->RamSize;
     for (uint32_t Offset = 0; Offset < pInfo->MappedRomSize;
          Offset += sizeof(TransferBuffer))
@@ -488,6 +507,7 @@ static esp_err_t UploadRom(FILE *pRom, const VirtualCartInfo_t *pInfo)
         {
             if (!ReadRom(pRom, Offset, TransferBuffer, sizeof(TransferBuffer)))
                 return ESP_FAIL;
+            Crc = esp_rom_crc32_le(Crc, TransferBuffer, sizeof(TransferBuffer));
         }
         else
         {
@@ -521,7 +541,7 @@ static esp_err_t UploadRom(FILE *pRom, const VirtualCartInfo_t *pInfo)
         }
     }
     return (uint16_t)Sum == pInfo->GlobalChecksum
-        ? ESP_OK : ESP_ERR_INVALID_CRC;
+        ? ESP_OK : ReadAgain(pRom, pInfo->RomSize, Crc);
 }
 
 static esp_err_t MakeCompanionPath(const char *pRomPath,
@@ -1657,9 +1677,8 @@ static esp_err_t RunLoad(const char *pPath)
     SoundFx_ResetGame();        // game sound check: a new game, a new level
     AudioBackend_SetGbModeBoot(false);  // SD games: GAME BOY MODE is in the ROM copy (below)
     {
-        const size_t RootLength = strlen(RomDirectory);
-        Info.GbMode = strncasecmp(pPath, RomDirectory, RootLength) == 0 &&
-                      GbMode_IsOn(GB_MODE_LIST, pPath + RootLength);
+        const char *const pListName = RomFolders_ListName(pPath);
+        Info.GbMode = pListName != NULL && GbMode_IsOn(GB_MODE_LIST, pListName);
     }
 
     printf("VIRTUAL_CART_START path=%s title=\"%s\" mapper=\"%s\" rom=%lu save=%lu mbc1m=%u gbmode=%u\n",

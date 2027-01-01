@@ -373,6 +373,7 @@ The FPGA file and the ESP32 firmware belong together: 0.3 needs FPGA 18.52. The 
 | 18.50 | Louder music on the speaker and wired headphones; the webcam mix expects it |
 | 18.51 | Newer boards: cartridge slot power (`cart_slot_power.sv`), link cable, slow charging |
 | 18.52 | Newer boards: charging speed by battery temperature, screen dark when switched off. All boards: screen setup timing |
+| 18.53 | The charger's 40-second watchdog is on again while running from the battery (`polling_master.v`) |
 
 The FPGA is about 99 % full, so anything new needs room made first.
 
@@ -431,3 +432,33 @@ Only the ESP32 firmware changed: 0.5 uses the same FPGA 18.52 as 0.3 and 0.4.
 ## The timer's alarm
 
 `Countdown_Poll` (`countdown.c`) runs on every pass of the menu task, so the timer goes on whatever is on the screen. The alarm is a sound of the music player's output (`main/alarm_sound.c`), so it goes where music would go; a playing song is paused. On Bluetooth and wired headphones it has a fixed, moderate level. On the speaker it's higher pitched and much louder: `AudioOut_SetSpeakerAlarm` adds it after the headroom that music gets, just below clipping (`SoundFx_AlarmPeak`). The volume wheel still counts. If the headphones go away while it rings, it moves to the speaker.
+
+# Version 0.6
+
+0.6 has a new FPGA file, 18.53.
+
+## Not turning on until USB is plugged in
+
+With 0.3 to 0.5, a Chromatic with a charged Power Core sometimes stayed off until it was connected to USB. The charger chip (BQ24296M) can cut the battery off (REG07 bit 5). Only USB power, a register write or reset, or its watchdog brings it back, and 18.52 and stock since 18.12 turn the watchdog off. The likely cause is that this bit gets set by accident while switching off, but that isn't proven. Since 18.53 the watchdog is only off while USB power is there, so on battery the chip resets itself after 40 seconds.
+
+If the console is switched off for that long, the charger also goes back to its own charge current (2 A instead of 1 A) until BlueTunes runs again. ModRetro's firmware up to 18.8 did the same.
+
+## Game library
+
+`main/games.c` keeps an index of all SD games on the card (`CHROMAGIC/.games1.bin`), brought up to date in the background while the list is open. Each new game is read once as a whole for its CRC32, which is what the database knows it by. Use `read()` for that, not `fread()`: newlib's `fread` gets 128 bytes at a time from the card, and without a buffer single bytes, so a game took minutes. The log shows a line per game: `GAMES read "file" size=.. ms=.. crc=.. exact / not an exact copy: Title`.
+
+A game that isn't an exact copy is looked up by its file name, and in our own list also by the name inside its header. It gets a title and details, but no language, region or version, and isn't offered for renaming.
+
+`main/game_table.c` looks games up in `main/game_table.inc`, which `python tools/make_game_table.py` writes from:
+- `game-database/`: files from libretro-database (names from No-Intro) and two lists from Wikipedia, all CC BY-SA 4.0;
+- `mcu/tools/games/games.txt`: our own list, for Chromatic games, homebrew and corrections. How to add a game is explained at its top.
+
+A new table has another `GAME_TABLE_ID`, and all games are then looked up again without reading them again.
+
+## Wrong checksums
+
+The Game Boy doesn't check a game's global checksum, and repros or modified games often have a wrong one. When it doesn't match, the ROM is read a second time, both for a backup (`cart_backup.c`) and when an SD game starts (`ReadAgain` in `virtual_cart.c`). The same twice is accepted. Such a backup is called `NAME (modified)`, so it never replaces the original's backup or save.
+
+The same data twice doesn't prove a backup is right. On MBC5 cartridges the bank's low byte was written to 0x2000 first and the high bit to 0x3000 after it. A repro with a single bank register at 0x2000-0x3fff took the 0 for the high bit as the bank number, so bank 1 came out as a copy of bank 0, both times. `CartMapper_PlanRomBank` now writes 0x3000 first; `cart_mapper_test` covers both kinds of cartridge.
+
+The FPGA captures each cartridge byte into the block memory and into the block's CRC on the same clock edge. When a data line isn't stable at that moment, the two can differ, and the block then fails its check every time it is fetched (`ESP_ERR_INVALID_CRC`). `cart_backup.c` selects and reads such a ROM bank again, up to four times. A save bank is read up to eight times, and after a misread only two reads that agree count. Some cartridges name save memory in their header but seem to have none; then the game is kept without a save ("Game OK, no save"). A failed backup shows the stage, bank, offset and, after SAME (wrong in the FPGA) or DIFF (lost on the way), the byte and bits that differed.

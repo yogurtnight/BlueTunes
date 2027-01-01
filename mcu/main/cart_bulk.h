@@ -44,6 +44,11 @@ esp_err_t CartBulk_ReadRangeNext(uint8_t Data[kCartBulkBlockSize]);
 esp_err_t CartBulk_ReadRangeEnd(void);
 esp_err_t CartBulk_ReadRangeAbort(void);
 
+// After a read that ended in ESP_ERR_INVALID_CRC: every try gave the same data.
+bool CartBulk_BadBlockWasStable(void);
+// ... and the byte that differed from its check, if it was only one.
+bool CartBulk_FindBadByte(uint16_t *pOffset, uint8_t *pBits);
+
 void CartBulk_OnStreamEvent(const uint8_t *pPayload, size_t Length);
 
 esp_err_t CartBulk_RegisterConsoleCommand(void);

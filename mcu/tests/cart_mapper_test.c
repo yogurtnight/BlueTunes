@@ -64,8 +64,8 @@ static void TestRomPlans(void)
     CartMapperInfo_t Info = Decode(0x1b);
     assert(CartMapper_PlanRomBank(&Info, 0x101, &Plan));
     assert(Plan.WindowAddress == 0x4000 && Plan.WriteCount == 2);
-    assert(Plan.Writes[0].Address == 0x2000 && Plan.Writes[0].Value == 1);
-    assert(Plan.Writes[1].Address == 0x3000 && Plan.Writes[1].Value == 1);
+    assert(Plan.Writes[0].Address == 0x3000 && Plan.Writes[0].Value == 1);
+    assert(Plan.Writes[1].Address == 0x2000 && Plan.Writes[1].Value == 1);
     assert(CartMapper_PlanRomBank(&Info, 0, &Plan));
     assert(Plan.WindowAddress == 0 && Plan.WriteCount == 0);
 
@@ -80,6 +80,33 @@ static void TestRomPlans(void)
     assert(Plan.WindowAddress == 0 && Plan.WriteCount == 2);
     assert(Plan.Writes[0].Address == 0x6000 && Plan.Writes[0].Value == 1);
     assert(Plan.Writes[1].Address == 0x4000 && Plan.Writes[1].Value == 1);
+}
+
+// Reads every bank the way a backup does: a write that wouldn't change anything
+// since the last bank is left out. Clone: a repro cartridge with one bank
+// register at 0x2000-0x3fff (seen on a repro of a 1 MB MBC5 game: its bank 1
+// came out as bank 0).
+static void TestMbc5Banks(bool Clone, uint32_t Banks)
+{
+    const CartMapperInfo_t Info = Decode(0x1b);
+    unsigned Low = 1, High = 0, One = 1;
+    int Sent[2] = {-1, -1};         // 0x2000, 0x3000
+    for (uint32_t Bank = 0; Bank < Banks; ++Bank)
+    {
+        CartMapperPlan_t Plan;
+        assert(CartMapper_PlanRomBank(&Info, Bank, &Plan));
+        for (size_t i = 0; i < Plan.WriteCount; ++i)
+        {
+            const uint8_t Value = Plan.Writes[i].Value;
+            const bool IsHigh = Plan.Writes[i].Address >= 0x3000;
+            if (Sent[IsHigh] == Value) continue;
+            Sent[IsHigh] = Value;
+            if (IsHigh) High = Value & 1; else Low = Value;
+            One = Value;
+        }
+        if (Bank == 0) assert(Plan.WindowAddress == 0x0000);
+        else assert(Plan.WindowAddress == 0x4000 && Bank == (Clone ? One : (High << 8 | Low)));
+    }
 }
 
 static void TestRamAndRestorePlans(void)
@@ -111,6 +138,8 @@ int main(void)
     TestDecode();
     TestGeometry();
     TestRomPlans();
+    TestMbc5Banks(false, 512);
+    TestMbc5Banks(true, 256);
     TestRamAndRestorePlans();
     puts("cart_mapper_test: PASS");
     return 0;

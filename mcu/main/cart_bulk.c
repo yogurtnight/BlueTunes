@@ -210,6 +210,46 @@ static esp_err_t ValidateVirtualQspiResponse(uint16_t Sequence)
     return ESP_OK;
 }
 
+// A block whose data doesn't match its check: what each try gave. The same every
+// time: the block was already wrong in the FPGA. Different: lost on the way here.
+static uint32_t BadCrc[kQspiAttempts];
+static uint32_t BadCheck;
+static unsigned BadCount;
+
+bool CartBulk_BadBlockWasStable(void)
+{
+    for (unsigned i = 1; i < BadCount; ++i)
+    {
+        if (BadCrc[i] != BadCrc[0]) return false;
+    }
+    return BadCount > 1;
+}
+
+// The difference between two CRCs depends only on which bits differ and where:
+// goes back from the end of the block to the one byte that explains it.
+bool CartBulk_FindBadByte(uint16_t *pOffset, uint8_t *pBits)
+{
+    if (BadCount == 0) return false;
+    uint32_t Difference = BadCheck ^ BadCrc[0];
+    for (int Offset = kCartBulkBlockSize - 1; Offset >= 0; --Offset)
+    {
+        // One byte back.
+        uint32_t Before = Difference;
+        for (unsigned i = 0; i < 8; ++i)
+        {
+            Before = (Before & 0x80000000u) ? ((Before ^ 0xedb88320u) << 1) | 1u : Before << 1;
+        }
+        if (Before != 0 && Before <= 0xffu)
+        {
+            *pOffset = (uint16_t)Offset;
+            *pBits = (uint8_t)Before;
+            return true;
+        }
+        Difference = Before;
+    }
+    return false;
+}
+
 static esp_err_t ValidateQspiResponse(uint8_t Sequence,
                                       bool HasExpectedCrc,
                                       uint32_t ExpectedCrc)
@@ -224,9 +264,13 @@ static esp_err_t ValidateQspiResponse(uint8_t Sequence,
     }
 
     const uint32_t QspiCrc = ReadLittleEndian32(&QspiResponse[8]);
-    if ((HasExpectedCrc && QspiCrc != ExpectedCrc) ||
-        BlockCrc32(QspiResponse) != QspiCrc)
+    const uint32_t DataCrc = BlockCrc32(QspiResponse);
+    if ((HasExpectedCrc && QspiCrc != ExpectedCrc) || DataCrc != QspiCrc)
     {
+        BadCheck = QspiCrc;
+        if (BadCount < kQspiAttempts) BadCrc[BadCount++] = DataCrc;
+        printf("CARTBULK_CRC sequence=%u check=%08lx data=%08lx\n", Sequence,
+               (unsigned long)QspiCrc, (unsigned long)DataCrc);
         return ESP_ERR_INVALID_CRC;
     }
     return ESP_OK;
@@ -771,6 +815,7 @@ esp_err_t CartBulk_ReadRangeNext(uint8_t Data[kCartBulkBlockSize])
              ++Block)
         {
             const uint8_t Sequence = StreamExpectedSequence + Block;
+            BadCount = 0;
             for (unsigned Attempt = 0; Attempt < kQspiAttempts; ++Attempt)
             {
                 Result = ReadQspiResponseAt(

@@ -5,6 +5,7 @@
 static uint8_t *ExpectedImage;
 static uint32_t ImageSize, DecodeSize, Uploaded;
 static uint32_t Progress, ProgressTotal;
+static FILE *Spoil;     // this file changes after it was read once: a bad read
 
 esp_err_t CartBulk_WritePSRAMBlock(uint32_t address, const uint8_t *data)
 {
@@ -15,6 +16,11 @@ esp_err_t CartBulk_WritePSRAMBlock(uint32_t address, const uint8_t *data)
         assert(data[i] == (offset < ImageSize ? ExpectedImage[offset] : 0xff));
     }
     Uploaded += kCartBulkBlockSize;
+    if (Spoil != NULL && Uploaded == ImageSize) {
+        const long at = ftell(Spoil);
+        assert(fseek(Spoil, 0x3456, SEEK_SET) == 0 && fputc(ExpectedImage[0x3456] ^ 4, Spoil) != EOF);
+        assert(fflush(Spoil) == 0 && fseek(Spoil, at, SEEK_SET) == 0);
+    }
     return ESP_OK;
 }
 void RomBrowserUI_SetProgress(uint32_t value, uint32_t total)
@@ -95,8 +101,12 @@ int main(int argc, char **argv)
         assert(fputc(ExpectedImage[0x2345], file) != EOF);
         VirtualCartInfo_t info = {0}; DecodeSize = 131072;
         assert(DecodeHeader(file, &info) == ESP_OK);
+        // Wrong checksum, but read correctly: it's played, as on a Game Boy.
+        assert(UploadRom(file, &info) == ESP_OK && Uploaded == DecodeSize);
+        // Not the same when it's read again: refused.
+        rewind(file); Uploaded = Progress = 0; Spoil = file;
         assert(UploadRom(file, &info) == ESP_ERR_INVALID_CRC);
-        fclose(file);
+        Spoil = NULL; fclose(file);
     }
     free(ExpectedImage); puts("PASS: actual MCU geometry and upload bytes");
     return 0;

@@ -202,8 +202,8 @@ Play/Pause
 	재생/일시정지
 Stop Music
 	음악 정지
-Music
-	음악
+Music Library
+	음악 보관함
 Bluetooth Settings
 	블루투스 설정
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	재생목록
 Reading ROM
 	ROM 읽는 중
+Game OK, no save
+	게임 OK, 세이브 없음
 Reading save
 	세이브 읽기
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: 공 발사
 Game over
 	게임 오버
+Show: %s
+	보기: %s
+All games
+	모든 게임
+Dual mode
+	듀얼 모드
+Color only
+	컬러 전용
+Makers
+	제작사
+Years
+	연도
+Players
+	인원
+1 player
+	1인용
+%u players
+	%u인용
+Move games
+	게임 옮기기
+Moving games
+	옮기는 중
+Listing games
+	게임 찾는 중
+Games moved
+	게임을 옮겼습니다
+Could not move
+	옮길 수 없음
+Name taken: not all moved
+	같은 이름: 일부만 옮김
+Couldn't list games
+	목록을 만들 수 없음
+Couldn't read game
+	게임을 읽을 수 없음
+Exit your game first
+	먼저 게임을 종료하세요
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	게임과 세이브를\nGame Boy (Color)\n폴더로 옮길까요?
+A: Yes  B: No
+	A: 예  B: 아니요
+A: Change  B: Back
+	A: 변경  B: 뒤로
+START: Info
+	START: 정보
+Reading %u/%u
+	읽는 중 %u/%u
+Reading game...
+	게임 읽는 중...
+Not in the database
+	데이터베이스에 없음
+Listed as: %s
+	분류: %s
+No games here
+	게임이 없습니다
+Action
+	액션
+Adventure
+	어드벤처
+Board games
+	보드 게임
+Card games
+	카드 게임
+Casual
+	캐주얼
+Collection
+	모음집
+Demo
+	데모
+Educational
+	교육
+Fighting
+	격투
+Gambling
+	도박
+Pinball
+	핀볼
+Platformer
+	플랫폼
+Puzzle
+	퍼즐
+Quiz
+	퀴즈
+Racing
+	레이싱
+Role-playing
+	롤플레잉
+Shooter
+	슈팅
+Simulation
+	시뮬레이션
+Sports
+	스포츠
+Strategy
+	전략
+Other
+	기타
+Rename games
+	게임 이름으로 바꾸기
+Renaming games
+	이름 바꾸는 중
+Games renamed
+	이름을 바꿨습니다
+Not all renamed
+	일부는 바꾸지 못함
+Could not rename
+	이름을 바꿀 수 없음
+Name your files like\nthe games? Saves are\nrenamed as well.
+	파일 이름을 게임\n이름으로 바꿀까요?\n세이브도 바뀝니다.

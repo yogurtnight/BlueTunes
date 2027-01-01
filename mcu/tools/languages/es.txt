@@ -202,8 +202,8 @@ Play/Pause
 	Tocar/Pausa
 Stop Music
 	Parar música
-Music
-	Música
+Music Library
+	Biblioteca musical
 Bluetooth Settings
 	Bluetooth
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	Lista
 Reading ROM
 	Leyendo ROM
+Game OK, no save
+	Juego OK, sin partida
 Reading save
 	Leyendo partida
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: Lanzar la bola
 Game over
 	Fin del juego
+Show: %s
+	Ver: %s
+All games
+	Todos los juegos
+Dual mode
+	Modo dual
+Color only
+	Solo color
+Makers
+	Compañías
+Years
+	Años
+Players
+	Jugadores
+1 player
+	1 jugador
+%u players
+	%u jugadores
+Move games
+	Mover juegos
+Moving games
+	Moviendo juegos
+Listing games
+	Buscando juegos
+Games moved
+	Juegos movidos
+Could not move
+	No se pudo mover
+Name taken: not all moved
+	Nombre en uso: no todos
+Couldn't list games
+	No se pudo hacer la lista
+Couldn't read game
+	No se pudo leer
+Exit your game first
+	Sal primero del juego
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	¿Mover tus juegos y\npartidas a la carpeta\nGame Boy (Color)?
+A: Yes  B: No
+	A: Sí  B: No
+A: Change  B: Back
+	A: Cambiar  B: Volver
+START: Info
+	START: Info
+Reading %u/%u
+	Leyendo %u/%u
+Reading game...
+	Leyendo juego...
+Not in the database
+	No está en la base
+Listed as: %s
+	Figura como: %s
+No games here
+	No hay juegos aquí
+Action
+	Acción
+Adventure
+	Aventura
+Board games
+	Juegos de mesa
+Card games
+	Juegos de cartas
+Casual
+	Casual
+Collection
+	Colección
+Demo
+	Demo
+Educational
+	Educativo
+Fighting
+	Lucha
+Gambling
+	Azar
+Pinball
+	Pinball
+Platformer
+	Plataformas
+Puzzle
+	Puzle
+Quiz
+	Preguntas
+Racing
+	Carreras
+Role-playing
+	Rol
+Shooter
+	Disparos
+Simulation
+	Simulación
+Sports
+	Deportes
+Strategy
+	Estrategia
+Other
+	Otros
+Rename games
+	Renombrar juegos
+Renaming games
+	Renombrando juegos
+Games renamed
+	Juegos renombrados
+Not all renamed
+	No todos renombrados
+Could not rename
+	No se pudo renombrar
+Name your files like\nthe games? Saves are\nrenamed as well.
+	¿Nombrar los archivos\ncomo los juegos?\nPartidas incluidas.

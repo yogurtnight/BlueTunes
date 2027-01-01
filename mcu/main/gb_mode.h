@@ -45,6 +45,7 @@ GbModeKind_t GbMode_Kind(const uint8_t *pHeader, size_t Size);
 GbPatch_t GbMode_Patch(uint8_t *pBank0, size_t Size);
 
 // The list of games set to GAME BOY MODE: one ROM path per line, below the
-// BACKUPS folder (e.g. "Pokemon/Pokemon Silver.gbc"), case ignored.
+// console's folder or BACKUPS (e.g. "Pokemon/Pokemon Silver.gbc"; see
+// rom_folders.h), case ignored.
 bool GbMode_IsOn(const char *pListPath, const char *pRomBelow);
 bool GbMode_Set(const char *pListPath, const char *pRomBelow, bool On);

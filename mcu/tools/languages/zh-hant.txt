@@ -202,8 +202,8 @@ Play/Pause
 	播放/暫停
 Stop Music
 	停止音樂
-Music
-	音樂
+Music Library
+	音樂庫
 Bluetooth Settings
 	藍牙設定
 Playback Settings
@@ -510,6 +510,8 @@ Playlist
 	播放清單
 Reading ROM
 	讀取ROM
+Game OK, no save
+	遊戲正常，無存檔
 Reading save
 	讀取存檔
 Checking SD
@@ -678,3 +680,111 @@ A: Launch the ball
 	A: 發球
 Game over
 	遊戲結束
+Show: %s
+	顯示: %s
+All games
+	所有遊戲
+Dual mode
+	雙模式
+Color only
+	僅限彩色
+Makers
+	廠商
+Years
+	年份
+Players
+	人數
+1 player
+	1人
+%u players
+	%u人
+Move games
+	移動遊戲
+Moving games
+	正在移動
+Listing games
+	正在尋找遊戲
+Games moved
+	遊戲已移動
+Could not move
+	無法移動
+Name taken: not all moved
+	名稱已存在: 部分未移動
+Couldn't list games
+	無法建立列表
+Couldn't read game
+	無法讀取遊戲
+Exit your game first
+	請先退出遊戲
+Move your games and\nsaves into the folder\nGame Boy (Color)?
+	將遊戲和存檔移到\nGame Boy (Color)\n資料夾?
+A: Yes  B: No
+	A: 是  B: 否
+A: Change  B: Back
+	A: 更改  B: 返回
+START: Info
+	START: 資訊
+Reading %u/%u
+	讀取 %u/%u
+Reading game...
+	正在讀取...
+Not in the database
+	資料庫中沒有
+Listed as: %s
+	分類: %s
+No games here
+	沒有遊戲
+Action
+	動作
+Adventure
+	冒險
+Board games
+	棋盤
+Card games
+	卡牌
+Casual
+	休閒
+Collection
+	合集
+Demo
+	展示
+Educational
+	教育
+Fighting
+	格鬥
+Gambling
+	博弈
+Pinball
+	彈珠台
+Platformer
+	平台
+Puzzle
+	益智
+Quiz
+	問答
+Racing
+	賽車
+Role-playing
+	角色扮演
+Shooter
+	射擊
+Simulation
+	模擬
+Sports
+	體育
+Strategy
+	策略
+Other
+	其他
+Rename games
+	重新命名遊戲
+Renaming games
+	正在重新命名
+Games renamed
+	遊戲已重新命名
+Not all renamed
+	部分未重新命名
+Could not rename
+	無法重新命名
+Name your files like\nthe games? Saves are\nrenamed as well.
+	將檔名改為遊戲名稱?\n存檔也會一起改名。

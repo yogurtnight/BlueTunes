@@ -1,0 +1,15 @@
+https://github.com/libretro/libretro-database at a5a2ece03e18ee4eab3bf176f24e86797524c7b4
+License: CC BY-SA 4.0. Names from No-Intro.
+
+521bba4ab57c5beeb0f4d836c95235163d0651b1483dfd9e1814f19e2ea44118  no-intro/Nintendo - Game Boy.dat  531037
+f09f63f46b9701f00d988ddb2aec95726a40968a15690ed64fa7b53d17848e65  developer/Nintendo - Game Boy.dat  166951
+80afd04704216fc4ebde678b2ab4c054eafdd78777f03b5efc157cb8b6a7fd8a  publisher/Nintendo - Game Boy.dat  176151
+3d88c5579fdb2f9c6d828170defe34b89cd855792fbb937e3c6f50a51c4b63c2  genre/Nintendo - Game Boy.dat  166649
+3b36730fd4a3974a12d7406327883d7d42bc1a93f62e62b2334ecdd51680dec3  releaseyear/Nintendo - Game Boy.dat  92230
+ba42ab3fbca3be3dd5a14d5b92951fa3a1f61b6e63cdda8b677f1fe6355b756a  maxusers/Nintendo - Game Boy.dat  130263
+b035e7daa626e392f6147b3765ca748c48ce8b5f32873768a8fdd3d331073b36  no-intro/Nintendo - Game Boy Color.dat  676081
+11179bf47c42b27b5da92f45320990e52b48399f4ff25da9165a4364eab78e63  developer/Nintendo - Game Boy Color.dat  169243
+c8aa1595bdd6c0202f7810eb993566eee2cffbf23fd968c6de4e90981f7fdea7  publisher/Nintendo - Game Boy Color.dat  181266
+affde021868fa8042e360cd910e85e320953d9ab6c49ed0d565bbadd581a30a0  genre/Nintendo - Game Boy Color.dat  170421
+a89f8dedb4d231c473a3189b27a1f0073ec03cb6917842c44772370d66f67e56  releaseyear/Nintendo - Game Boy Color.dat  112137
+e9cec56583fa0534420d430d15eb2a9f2b5a85ffed6bc113ae4580b6bd38d5f5  maxusers/Nintendo - Game Boy Color.dat  112202

@@ -1,5 +1,5 @@
 @echo off
-title BlueTunes v0.5.0-beta installer
+title BlueTunes v0.6.0-beta installer
 rem BlueTunes installer for Windows. Double-click it.
 rem Made for older and newer Chromatic boards, with stock firmware, ChroMagic
 rem or an earlier BlueTunes: it writes everything
@@ -9,7 +9,7 @@ setlocal
 cd /d "%~dp0"
 
 echo.
-echo  BlueTunes v0.5.0-beta installer
+echo  BlueTunes v0.6.0-beta installer
 echo  ==============================
 echo  1. Turn the Chromatic on and connect it to this computer by USB.
 echo  2. Close ChroMagician, MR Updater and any serial monitor.
@@ -50,7 +50,7 @@ echo [1/2] ESP32 firmware...
 if errorlevel 1 goto :failed
 echo.
 echo [2/2] FPGA file (takes a minute or two)...
-"%TOOLS%\openFPGALoader.exe" --cable gwu2x --write-flash --verify --reset files\bluetunes-fpga-18.52.fs
+"%TOOLS%\openFPGALoader.exe" --cable gwu2x --write-flash --verify --reset files\bluetunes-fpga-18.53.fs
 if errorlevel 1 goto :failed_fpga
 echo.
 echo  Installed! One last check, which also shows which board your Chromatic has:
@@ -60,7 +60,7 @@ echo.
 echo Waiting for the Chromatic (up to 2 minutes, or close this window to skip)...
 set "CHECKPORT="
 if /i "%PORT:~0,3%"=="COM" set "CHECKPORT=-Port %PORT%"
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\check-chromatic.ps1" %CHECKPORT% -Fpga 18.52
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\check-chromatic.ps1" %CHECKPORT% -Fpga 18.53
 if errorlevel 3 goto :no_answer
 if errorlevel 2 goto :wrong_fpga
 if errorlevel 1 goto :no_answer

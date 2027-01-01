@@ -228,7 +228,7 @@ int main(void)
     Snapshot("a-menu-music");
     AudioUI_OnButton(kButton_B, kButtonState_Pressed, NULL);
     AudioUI_Draw(&Ctx);
-    assert(Text(Screen, "Music") && !Text(Screen, "Artists"));
+    assert(Text(Screen, "Music Library") && !Text(Screen, "Artists"));
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // (cursor stayed on Music)
     AudioUI_OnButton(kButton_A, kButtonState_Pressed, NULL);                        // Artists
     AudioUI_Draw(&Ctx);
